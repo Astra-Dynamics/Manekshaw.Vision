@@ -30,6 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://fahbbsdgurtwmfjhtxkh.supabase.co';
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
     const dispatchToken = process.env.GITHUB_DISPATCH_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
 
     // 1. Verify caller's Supabase JWT
@@ -68,16 +69,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!isAdmin && userId) {
       try {
+        // Use server-side service_role key if configured; otherwise use verified caller JWT under profiles_select_own
+        const headers: Record<string, string> = {
+          Accept: 'application/json'
+        };
+
+        if (supabaseServiceKey) {
+          headers.apikey = supabaseServiceKey;
+          headers.Authorization = `Bearer ${supabaseServiceKey}`;
+        } else {
+          headers.apikey = supabaseAnonKey;
+          headers.Authorization = `Bearer ${token}`;
+        }
+
         const profileRes = await fetch(
           `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              apikey: supabaseAnonKey,
-              Accept: 'application/json'
-            }
-          }
+          { headers }
         );
+
         if (profileRes.ok) {
           const profileRows = await profileRes.json();
           if (Array.isArray(profileRows) && profileRows.length > 0) {
