@@ -306,7 +306,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Direct Native fetch against Supabase PostgREST
     if (supabaseKey) {
       try {
-        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&order=published_at.desc&limit=250`;
+        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&order=published_at.desc&limit=450`;
         if (category) articlesUrl += `&category=eq.${encodeURIComponent(category)}`;
         if (hotspot) articlesUrl += `&related_hotspot=eq.${encodeURIComponent(hotspot)}`;
         if (region) articlesUrl += `&region=eq.${encodeURIComponent(region)}`;
