@@ -17,6 +17,19 @@ const GITHUB_REPO = process.env.GITHUB_REPO || 'Manekshaw.Vision';
 const WORKFLOW_ID = 'ingest-intel.yml';
 const COOLDOWN_SECONDS = 300; // 5-minute abuse protection window
 
+function buildSupabaseHeaders(key: string, bearerJwt?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: key,
+    Accept: 'application/json'
+  };
+  if (bearerJwt) {
+    headers.Authorization = `Bearer ${bearerJwt}`;
+  } else if (key.split('.').length === 3) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // CORS & Security headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -30,6 +43,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://fahbbsdgurtwmfjhtxkh.supabase.co';
     const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
     const dispatchToken = process.env.GITHUB_DISPATCH_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '';
 
     // 1. Verify caller's Supabase JWT
@@ -68,16 +82,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!isAdmin && userId) {
       try {
+        const headers = supabaseServiceKey
+          ? buildSupabaseHeaders(supabaseServiceKey)
+          : buildSupabaseHeaders(supabaseAnonKey, token);
+
         const profileRes = await fetch(
           `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              apikey: supabaseAnonKey,
-              Accept: 'application/json'
-            }
-          }
+          { headers }
         );
+
         if (profileRes.ok) {
           const profileRows = await profileRes.json();
           if (Array.isArray(profileRows) && profileRows.length > 0) {
