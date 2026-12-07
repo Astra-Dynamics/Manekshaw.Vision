@@ -23,6 +23,7 @@ import urllib.error
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 from typing import List, Dict, Any, Optional, Tuple
 
 # Try optional imports
@@ -191,27 +192,65 @@ def clean_html_text(raw_html: str) -> str:
 def hash_id(value: str) -> str:
     return hashlib.sha256(value.encode('utf-8')).hexdigest()[:16]
 
-def parse_iso_time(date_str: str) -> str:
-    """Parses various date formats into an ISO-8601 UTC string."""
-    now_iso = datetime.now(timezone.utc).isoformat()
-    if not date_str:
-        return now_iso
-    formats = [
-        '%a, %d %b %Y %H:%M:%S %z',
-        '%a, %d %b %Y %H:%M:%S GMT',
-        '%Y-%m-%dT%H:%M:%S%z',
-        '%Y-%m-%dT%H:%M:%SZ',
-        '%Y-%m-%d %H:%M:%S'
-    ]
-    for fmt in formats:
+def parse_iso_time(date_str: str) -> Optional[str]:
+    """Parses RFC 2822 (including 2-digit years) and ISO-8601 dates into UTC ISO-8601.
+    Returns None when unparseable or older than RETENTION_DAYS instead of fabricating 'now'."""
+    if not date_str or not date_str.strip():
+        return None
+    raw = date_str.strip()
+    now = datetime.now(timezone.utc)
+    dt: Optional[datetime] = None
+
+    # 1. RFC 2822 / RSS pubDate (handles 'Sat, 05 Dec 26 07:57:21 +0100' and timezones)
+    try:
+        parsed = parsedate_to_datetime(raw)
+        if parsed is not None:
+            dt = parsed
+    except Exception:
+        pass
+
+    # 2. ISO-8601 (Atom published/updated, dc:date)
+    if dt is None:
         try:
-            dt = datetime.strptime(date_str.strip(), fmt)
-            if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
-            return dt.astimezone(timezone.utc).isoformat()
+            iso_candidate = raw[:-1] + '+00:00' if raw.endswith('Z') else raw
+            dt = datetime.fromisoformat(iso_candidate)
         except Exception:
-            continue
-    return now_iso
+            pass
+
+    # 3. Fallback strptime patterns
+    if dt is None:
+        formats = (
+            '%a, %d %b %Y %H:%M:%S %z',
+            '%a, %d %b %y %H:%M:%S %z',
+            '%a, %d %b %Y %H:%M:%S GMT',
+            '%a, %d %b %y %H:%M:%S GMT',
+            '%Y-%m-%dT%H:%M:%S%z',
+            '%Y-%m-%dT%H:%M:%SZ',
+            '%Y-%m-%d %H:%M:%S',
+            '%d %b %Y',
+        )
+        for fmt in formats:
+            try:
+                dt = datetime.strptime(raw, fmt)
+                break
+            except Exception:
+                continue
+
+    if dt is None:
+        return None
+
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    dt_utc = dt.astimezone(timezone.utc)
+
+    # Drop articles outside the 30-day operational retention window
+    if dt_utc < now - timedelta(days=RETENTION_DAYS):
+        return None
+    # Clamp slight clock-skew ahead of UTC now
+    if dt_utc > now + timedelta(minutes=15):
+        dt_utc = now
+
+    return dt_utc.isoformat()
 
 def get_uploads_playlist_id(channel_id: str) -> str:
     """Derives YouTube uploads playlist ID (UU...) from channel ID (UC...)."""
@@ -263,6 +302,47 @@ class Georesolver:
         # Default fallback: Sovereign India SOI Default
         return ([86.35, 25.06], 'GLOBAL', 'global', None)
 
+_OFFTOPIC_NOISE_TERMS = (
+    'food waste', 'food loss', 'atoms4food', 'food safety', 'cancer care', 'prostate cancer',
+    'breast cancer', 'lung cancer', 'radiotherapy', 'malnutrition', 'soil erosion', 'fertilizer',
+    'crop yield', 'pest control', 'insect', 'mosquito', 'diabetes', 'recipe', 'cooking',
+    'celebrity', 'box office', 'film festival', 'fashion week', 'horoscope', 'premier league',
+    'world cup', 'wordle', 'crossword', 'cooking show', 'art exhibition', 'book review'
+)
+
+_SECURITY_OSINT_TERMS = (
+    'safeguard', 'enrichment', 'centrifuge', 'warhead', 'weapon', 'missile', 'strike',
+    'airstrike', 'drone', 'military', 'army', 'navy', 'air force', 'defense', 'defence',
+    'conflict', 'war', 'ceasefire', 'troop', 'border', 'nato', 'pentagon', 'centcom',
+    'idf', 'pla', 'irgc', 'houthi', 'hezbollah', 'hamas', 'ukraine', 'russia', 'taiwan',
+    'south china sea', 'ladakh', 'lac', 'kashmir', 'iran', 'israel', 'gaza', 'lebanon',
+    'syria', 'korea', 'sanction', 'cyber', 'ransomware', 'hack', 'espionage', 'sabotage',
+    'subsea', 'oil', 'crude', 'tanker', 'shipping', 'maritime', 'chokepoint', 'tariff',
+    'semiconductor', 'tsmc', 'zaporizhzhia', 'fordow', 'natanz', 'yongbyon',
+    'non-proliferation', 'security council', 'physical protection', 'incident', 'emergency',
+    'nuclear threat', 'nuclear plant', 'nuclear facility', 'reactor', 'radiation', 'uranium',
+    'explosion', 'attack', 'coup', 'election', 'summit', 'treaty', 'geopolitic', 'intel',
+    'seismic', 'earthquake', 'tsunami', 'cyclone', 'typhoon', 'volcano'
+)
+
+_DEDICATED_DEFENSE_DOMAINS = {
+    'defense.gov', 'breakingdefense.com', 'defenseone.com', 'news.usni.org',
+    'warontherocks.com', 'bellingcat.com', 'thediplomat.com', 'krebsonsecurity.com',
+    'therecord.media', 'defensenews.com', 'twz.com', 'gcaptain.com', 'lowyinstitute.org'
+}
+
+
+def is_defense_osint_relevant(title: str, summary: str, source_meta: Dict[str, Any]) -> bool:
+    """Filters out civilian lifestyle, food-science, and medical articles unrelated to defense/OSINT."""
+    combined = f"{title} {summary}".lower()
+    if any(noise in combined for noise in _OFFTOPIC_NOISE_TERMS):
+        return False
+    domain = (source_meta.get('domain') or '').lower()
+    if domain in _DEDICATED_DEFENSE_DOMAINS:
+        return True
+    return any(term in combined for term in _SECURITY_OSINT_TERMS)
+
+
 # ====================================================================
 # Pass 1: Local Deterministic Keyword Classifier
 # ====================================================================
@@ -270,18 +350,22 @@ def classify_keyword(text: str) -> Tuple[str, str]:
     """Returns (category, severity)"""
     lower = text.lower()
     
-    # Severity
+    # Severity (avoid matching 'nuclear science' / 'nuclear medicine' as critical)
     critical_terms = [
-        'nuclear', 'ballistic missile', 'hypersonic', 'airstrike', 'intercepted',
+        'nuclear weapon', 'nuclear strike', 'nuclear attack', 'nuclear threat',
+        'nuclear warhead', 'nuclear test', 'nuclear escalation', 'reactor meltdown',
+        'radiation leak', 'ballistic missile', 'hypersonic', 'airstrike', 'intercepted',
         'mass casualty', 'invasion', 'sunk', 'killed in strike'
     ]
     high_terms = [
         'drone strike', 'missile', 'artillery', 'warship', 'destroyer', 'adiz',
-        'air defense', 'sanctions', 'sabotage', 'gps jamming', 'clash'
+        'air defense', 'sanctions', 'sabotage', 'gps jamming', 'clash',
+        'uranium enrichment', 'centrifuge', 'safeguards', 'zaporizhzhia',
+        'fordow', 'natanz', 'non-proliferation'
     ]
     medium_terms = [
         'patrol', 'exercise', 'deployment', 'summit', 'briefing', 'naval drills',
-        'warning', 'advisory'
+        'warning', 'advisory', 'nuclear facility', 'physical protection'
     ]
     
     severity = 'low'
@@ -554,16 +638,25 @@ def parse_feed_xml(xml_content: bytes, source_meta: Dict[str, Any]) -> List[Dict
             if not desc:
                 desc = title
 
-            # Published Date
+            # Published Date (supports RSS pubDate, Atom published/updated, Dublin Core dc:date)
             p_node = elem.find('pubDate')
             if p_node is None:
                 p_node = elem.find('published')
             if p_node is None:
+                p_node = elem.find('{http://www.w3.org/2005/Atom}published')
+            if p_node is None:
                 p_node = elem.find('updated')
             if p_node is None:
                 p_node = elem.find('{http://www.w3.org/2005/Atom}updated')
+            if p_node is None:
+                p_node = elem.find('{http://purl.org/dc/elements/1.1/}date')
             pub_str = p_node.text if (p_node is not None and p_node.text) else ''
             published_at = parse_iso_time(pub_str)
+            if not published_at:
+                continue
+
+            if not is_defense_osint_relevant(title, desc, source_meta):
+                continue
 
             items.append({
                 "title": title,

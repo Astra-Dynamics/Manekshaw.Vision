@@ -12,6 +12,9 @@ export const AlertTicker: React.FC<AlertTickerProps> = ({ alerts, onSelectAlert 
 
   if (!alerts || alerts.length === 0 || isDismissed) return null;
 
+  const tickerAlerts = alerts.slice(0, 14);
+  const marqueeDurationSec = Math.max(120, tickerAlerts.length * 16);
+
   return (
     <div className="w-full bg-[var(--bg-sunken)] dark:bg-[var(--bg-surface-subtle)] border-b border-[var(--border-subtle)] px-3 py-1 flex items-center gap-3 overflow-hidden select-none z-20 text-xs font-sans dark:font-mono backdrop-blur-md transition-colors">
       {/* Sleek Ticker Badge */}
@@ -22,8 +25,11 @@ export const AlertTicker: React.FC<AlertTickerProps> = ({ alerts, onSelectAlert 
 
       {/* Marquee Content */}
       <div className="flex-1 overflow-hidden relative">
-        <div className="animate-marquee-dashboard hover:pause flex items-center gap-8 whitespace-nowrap">
-          {alerts.concat(alerts).map((item, idx) => (
+        <div
+          className="animate-marquee-dashboard hover:pause flex items-center gap-8 whitespace-nowrap"
+          style={{ animationDuration: `${marqueeDurationSec}s` }}
+        >
+          {tickerAlerts.concat(tickerAlerts).map((item, idx) => (
             <div
               key={`${item.id}-${idx}`}
               onClick={() => onSelectAlert(item)}

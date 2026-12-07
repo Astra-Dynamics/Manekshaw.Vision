@@ -237,19 +237,25 @@ export async function getAggregatedOsintFeed(): Promise<IntelNewsItem[]> {
   }
   const merged: IntelNewsItem[] = [...quakes, ...liveDispatches];
 
-  // Prefer real-time dispatches/sensors with publishedAt over static Offline Archive items,
-  // then sort by severity (critical first) and newest timestamp
+  // Prefer real-time items with recent timestamps, then sort by severity and newest timestamp
+  const now = Date.now();
+  const recencyBucket = (ts: number) => {
+    if (!ts) return 0;
+    const ageHours = (now - ts) / 3600000;
+    if (ageHours <= 24) return 3;
+    if (ageHours <= 72) return 2;
+    return 1;
+  };
   const sorted = merged.sort((a, b) => {
-    const aLive = a.publishedAt ? 1 : 0;
-    const bLive = b.publishedAt ? 1 : 0;
-    if (aLive !== bLive) return bLive - aLive;
+    const aTime = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const bTime = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    const bucketDiff = recencyBucket(bTime) - recencyBucket(aTime);
+    if (bucketDiff !== 0) return bucketDiff;
 
     const sevRank = { critical: 3, high: 2, medium: 1, low: 0 };
     const sevDiff = (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
     if (sevDiff !== 0) return sevDiff;
 
-    const aTime = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-    const bTime = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
     return bTime - aTime;
   });
 

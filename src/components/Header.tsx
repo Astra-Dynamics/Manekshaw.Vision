@@ -586,6 +586,10 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* 2. Center: Seamless Integrated Alert Dispatch Marquee with Mask Fade */}
+      {(() => {
+        const tickerAlerts = (alerts || []).slice(0, 14);
+        const marqueeDurationSec = Math.max(120, tickerAlerts.length * 16);
+        return (
       <div className="flex-1 min-w-0 mx-2.5 hidden md:flex items-center overflow-hidden h-full">
         <div
           className="flex-1 min-w-0 overflow-hidden relative"
@@ -594,9 +598,12 @@ export const Header: React.FC<HeaderProps> = ({
             WebkitMaskImage: 'linear-gradient(to right, transparent, black 16px, black calc(100% - 20px), transparent)'
           }}
         >
-          <div className="animate-marquee-dashboard flex items-center gap-8 whitespace-nowrap font-mono text-[11px]">
-            {alerts && alerts.length > 0 ? (
-              alerts.concat(alerts).map((item, idx) => (
+          <div
+            className="animate-marquee-dashboard flex items-center gap-8 whitespace-nowrap font-mono text-[11px]"
+            style={{ animationDuration: `${marqueeDurationSec}s` }}
+          >
+            {tickerAlerts.length > 0 ? (
+              tickerAlerts.concat(tickerAlerts).map((item, idx) => (
                 <div
                   key={`${item.id}-${idx}`}
                   onClick={() => onSelectAlert && onSelectAlert(item)}
@@ -636,6 +643,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
       </div>
+        );
+      })()}
 
       {/* 3. Center-Right Telemetry Readouts (Coordinates & World Clock) */}
       <div className="hidden lg:flex items-center gap-1.5 shrink-0 relative mr-1">
