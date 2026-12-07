@@ -2,7 +2,7 @@ import { IntelNewsItem } from '../types';
 import { BREAKING_INTEL_DISPATCHES } from './newsService';
 import { getLiveIntelDispatches } from './liveFeedAdapter';
 
-const OSINT_CACHE_KEY = 'manvis_osint_feed_cache';
+const OSINT_CACHE_KEY = 'manvis_osint_feed_cache_v2';
 const OSINT_CACHE_TTL = 3 * 60 * 1000; // 3 minutes
 
 export function clearOsintCache(): void {
@@ -237,11 +237,20 @@ export async function getAggregatedOsintFeed(): Promise<IntelNewsItem[]> {
   }
   const merged: IntelNewsItem[] = [...quakes, ...liveDispatches];
 
-  // Sort by severity (critical first) and then newest
+  // Prefer real-time dispatches/sensors with publishedAt over static Offline Archive items,
+  // then sort by severity (critical first) and newest timestamp
   const sorted = merged.sort((a, b) => {
+    const aLive = a.publishedAt ? 1 : 0;
+    const bLive = b.publishedAt ? 1 : 0;
+    if (aLive !== bLive) return bLive - aLive;
+
     const sevRank = { critical: 3, high: 2, medium: 1, low: 0 };
-    const diff = (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
-    return diff;
+    const sevDiff = (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
+    if (sevDiff !== 0) return sevDiff;
+
+    const aTime = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+    const bTime = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+    return bTime - aTime;
   });
 
   try {
