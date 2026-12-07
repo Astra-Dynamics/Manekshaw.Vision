@@ -67,13 +67,15 @@ LLM_USAGE_TELEMETRY: List[Dict[str, Any]] = []
 # Helper Utilities
 # ====================================================================
 def is_service_role_key(key: str) -> bool:
-    """Inspects Supabase JWT token payload to verify if role is 'service_role'."""
+    """Validates whether key is a Supabase service_role JWT or sb_secret_ key (never anon/publishable)."""
     if not key:
         return False
-    # If explicitly set as SUPABASE_SERVICE_ROLE_KEY in environment
-    if os.environ.get('SUPABASE_SERVICE_ROLE_KEY') and key == os.environ.get('SUPABASE_SERVICE_ROLE_KEY'):
+    stripped = key.strip()
+    if stripped.startswith('sb_publishable_'):
+        return False
+    if stripped.startswith('sb_secret_'):
         return True
-    parts = key.split('.')
+    parts = stripped.split('.')
     if len(parts) == 3:
         try:
             padded = parts[1] + '=' * (-len(parts[1]) % 4)
@@ -83,6 +85,18 @@ def is_service_role_key(key: str) -> bool:
         except Exception:
             pass
     return False
+
+
+def build_supabase_headers(key: str, content_type: Optional[str] = None, prefer: Optional[str] = None) -> Dict[str, str]:
+    """Builds PostgREST headers supporting both legacy JWTs and sb_secret_/sb_publishable_ keys."""
+    headers: Dict[str, str] = {"apikey": key}
+    if key.count('.') == 2:
+        headers["Authorization"] = f"Bearer {key}"
+    if content_type:
+        headers["Content-Type"] = content_type
+    if prefer:
+        headers["Prefer"] = prefer
+    return headers
 
 def clean_url(url: str) -> str:
     """Strips tracking query parameters (utm_*, fbclid, etc.) from canonical links."""
@@ -383,60 +397,67 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         except Exception as e:
             print(f"[WARN] Groq LLM pass failed, testing Gemini failover: {e}")
 
-    # 2. Try Gemini 1.5 Flash Failover
+    # 2. Try Gemini Flash Failover (header-based API key avoids URL leakage)
     if GEMINI_API_KEY:
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_API_KEY}"
-            gemini_payload = json.dumps({
-                "contents": [{
-                    "parts": [{"text": f"{system_prompt}\n\nInput Headlines:\n{user_content}"}]
-                }],
-                "generationConfig": {"temperature": 0.0}
-            }).encode('utf-8')
+        gemini_payload = json.dumps({
+            "contents": [{
+                "parts": [{"text": f"{system_prompt}\n\nInput Headlines:\n{user_content}"}]
+            }],
+            "generationConfig": {"temperature": 0.0}
+        }).encode('utf-8')
 
-            req = urllib.request.Request(
-                url,
-                data=gemini_payload,
-                headers={"Content-Type": "application/json", "User-Agent": USER_AGENT}
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                res_json = json.loads(resp.read().decode('utf-8'))
-                raw_ans = res_json['candidates'][0]['content']['parts'][0]['text']
+        for gemini_model in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent"
+                req = urllib.request.Request(
+                    url,
+                    data=gemini_payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": GEMINI_API_KEY,
+                        "User-Agent": USER_AGENT
+                    }
+                )
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    res_json = json.loads(resp.read().decode('utf-8'))
+                    raw_ans = res_json['candidates'][0]['content']['parts'][0]['text']
 
-                # Telemetry capture
-                usage_meta = res_json.get('usageMetadata', {})
-                prompt_tok = usage_meta.get('promptTokenCount', len(user_content) // 4)
-                comp_tok = usage_meta.get('candidatesTokenCount', 150)
-                tot_tok = usage_meta.get('totalTokenCount', prompt_tok + comp_tok)
-                LLM_USAGE_TELEMETRY.append({
-                    "date": today_date,
-                    "provider": "gemini",
-                    "model": "gemini-1.5-flash",
-                    "request_count": 1,
-                    "token_count": tot_tok,
-                    "prompt_tokens": prompt_tok,
-                    "completion_tokens": comp_tok,
-                    "cost_estimate": 0.0,
-                    "last_called": now_iso,
-                    "timestamp": now_iso
-                })
+                    # Telemetry capture
+                    usage_meta = res_json.get('usageMetadata', {})
+                    prompt_tok = usage_meta.get('promptTokenCount', len(user_content) // 4)
+                    comp_tok = usage_meta.get('candidatesTokenCount', 150)
+                    tot_tok = usage_meta.get('totalTokenCount', prompt_tok + comp_tok)
+                    LLM_USAGE_TELEMETRY.append({
+                        "date": today_date,
+                        "provider": "gemini",
+                        "model": gemini_model,
+                        "request_count": 1,
+                        "token_count": tot_tok,
+                        "prompt_tokens": prompt_tok,
+                        "completion_tokens": comp_tok,
+                        "cost_estimate": 0.0,
+                        "last_called": now_iso,
+                        "timestamp": now_iso
+                    })
 
-                match = re.search(r'\[.*\]', raw_ans, re.DOTALL)
-                if match:
-                    classifications = json.loads(match.group(0))
-                    lookup = {c["id"]: c for c in classifications if "id" in c}
-                    for it in items:
-                        if it["id"] in lookup:
-                            ref = lookup[it["id"]]
-                            if ref.get("summary"):
-                                it["summary"] = ref["summary"][:280]
-                            if ref.get("category"):
-                                it["category"] = ref["category"]
-                            if ref.get("severity"):
-                                it["severity"] = ref["severity"]
-                    return items
-        except Exception as e:
-            print(f"[WARN] Gemini failover pass failed: {e}")
+                    match = re.search(r'\[.*\]', raw_ans, re.DOTALL)
+                    if match:
+                        classifications = json.loads(match.group(0))
+                        lookup = {c["id"]: c for c in classifications if "id" in c}
+                        for it in items:
+                            if it["id"] in lookup:
+                                ref = lookup[it["id"]]
+                                if ref.get("summary"):
+                                    it["summary"] = ref["summary"][:280]
+                                if ref.get("category"):
+                                    it["category"] = ref["category"]
+                                if ref.get("severity"):
+                                    it["severity"] = ref["severity"]
+                        return items
+            except urllib.error.HTTPError as e:
+                print(f"[WARN] Gemini failover ({gemini_model}) HTTP {e.code}")
+            except Exception as e:
+                print(f"[WARN] Gemini failover ({gemini_model}) failed: {e}")
 
     return items
 
@@ -612,15 +633,15 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
     except Exception as e:
         print(f"[WARN] NASA EONET sensor fetch notice: {e}")
 
-    # 3. NOAA/NWS Weather Alerts
+    # 3. NOAA/NWS Weather Alerts (api.weather.gov rejects 'limit' parameter with HTTP 400)
     try:
         req = urllib.request.Request(
-            "https://api.weather.gov/alerts/active?status=actual&severity=Extreme&limit=10",
+            "https://api.weather.gov/alerts/active?status=actual&severity=Extreme",
             headers={"User-Agent": "ManekshawVision/1.0 (+https://www.manvis.tech)", "Accept": "application/geo+json"}
         )
         with urllib.request.urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode('utf-8'))
-            for f in data.get('features', []):
+            for f in data.get('features', [])[:10]:
                 p = f.get('properties', {})
                 headline = p.get('headline') or p.get('event', 'Severe Weather Warning')
                 desc = (p.get('description') or '')[:200]
@@ -794,8 +815,8 @@ def resolve_youtube_streams() -> List[Dict[str, Any]]:
 # ====================================================================
 # Supabase REST Client
 # ====================================================================
-def upsert_supabase(table: str, records: List[Dict[str, Any]], on_conflict: Optional[str] = None) -> bool:
-    """Upserts records into Supabase via REST API with merge-duplicates preference."""
+def upsert_supabase(table: str, records: List[Dict[str, Any]], on_conflict: Optional[str] = None, batch_size: int = 100) -> bool:
+    """Upserts records into Supabase in batches via REST API with merge-duplicates preference."""
     if not SUPABASE_KEY or not records:
         return False
 
@@ -803,43 +824,41 @@ def upsert_supabase(table: str, records: List[Dict[str, Any]], on_conflict: Opti
     if on_conflict:
         url += f"?on_conflict={urllib.parse.quote(on_conflict)}"
 
-    headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates"
-    }
+    headers = build_supabase_headers(
+        SUPABASE_KEY,
+        content_type="application/json",
+        prefer="resolution=merge-duplicates",
+    )
 
-    try:
-        data = json.dumps(records).encode('utf-8')
-        req = urllib.request.Request(url, data=data, headers=headers, method='POST')
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            return resp.status in (200, 201)
-    except urllib.error.HTTPError as e:
-        err_msg = ""
+    for start in range(0, len(records), batch_size):
+        chunk = records[start:start + batch_size]
         try:
-            err_msg = e.read().decode('utf-8', errors='ignore')
-        except Exception:
-            pass
-        if e.code == 401:
-            print(f"[WARN] Supabase HTTP 401 on {table}: {err_msg}")
-        else:
-            print(f"[WARN] Supabase HTTP {e.code} on {table}: {err_msg}")
-        return False
-    except Exception as e:
-        print(f"[WARN] Supabase error on {table}: {e}")
-        return False
+            data = json.dumps(chunk).encode('utf-8')
+            req = urllib.request.Request(url, data=data, headers=headers, method='POST')
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status not in (200, 201, 204):
+                    print(f"[ERROR] Supabase unexpected HTTP {resp.status} on {table}")
+                    return False
+        except urllib.error.HTTPError as e:
+            err_msg = ""
+            try:
+                err_msg = e.read().decode('utf-8', errors='ignore')
+            except Exception:
+                pass
+            print(f"[ERROR] Supabase HTTP {e.code} on {table}: {err_msg}")
+            return False
+        except Exception as e:
+            print(f"[ERROR] Supabase error on {table}: {e}")
+            return False
+
+    return True
 
 def prune_supabase_records() -> None:
     """Prunes articles and clusters older than 30 days via RPC stored procedure or REST API."""
     if not SUPABASE_KEY:
         return
 
-    headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Content-Type": "application/json"
-    }
+    headers = build_supabase_headers(SUPABASE_KEY, content_type="application/json")
 
     # 1. Attempt calling the prune_old_intel stored procedure first
     rpc_success = False
@@ -904,18 +923,15 @@ def run_pipeline():
     FEED_HEALTH_TELEMETRY = []
     LLM_USAGE_TELEMETRY = []
 
-    # 2. Fetch Active Feeds
-    active_sources = [s for s in sources if s.get('active', True)]
-    # Process up to 12 diverse feeds per 15-minute run to respect free-tier execution limits
-    for src in active_sources[:12]:
-        feed_url = src.get('feedUrl')
-        if not feed_url:
-            continue
+    # 2. Fetch All Active Feeds in parallel
+    active_sources = [s for s in sources if s.get('active', True) and s.get('feedUrl')]
 
+    def _fetch_one_source(src: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+        feed_url = src.get('feedUrl', '')
         status_code = 0
         etag_header = None
         last_mod_header = None
-        item_count = 0
+        items: List[Dict[str, Any]] = []
         error_msg = None
 
         try:
@@ -929,47 +945,6 @@ def run_pipeline():
                 last_mod_header = resp.headers.get('Last-Modified')
                 xml_data = resp.read()
                 items = parse_feed_xml(xml_data, src)
-                item_count = len(items)
-
-                for it in items:
-                    norm_url = it['link']
-                    if norm_url in seen_urls:
-                        continue
-                    # Check title similarity (>80% word overlap)
-                    t_lower = it['title'].lower()
-                    if any(len(set(t_lower.split()) & set(st.split())) / max(len(t_lower.split()), 1) > 0.8 for st in seen_titles):
-                        continue
-
-                    seen_urls.add(norm_url)
-                    seen_titles.append(t_lower)
-
-                    combined_text = it['title'] + ' ' + it['summary']
-                    coords, country, region, hotspot = georesolver.resolve(combined_text)
-                    cat, sev = classify_keyword(combined_text)
-
-                    art_id = f"art_{hash_id(norm_url)}"
-                    all_articles.append({
-                        "id": art_id,
-                        "title": it['title'],
-                        "summary": it['summary'],
-                        "source": it['source'],
-                        "source_name": it.get('source_name', it['source']),
-                        "source_url": norm_url,
-                        "source_domain": it['source_domain'],
-                        "tier": it['tier'],
-                        "source_tier": it['tier'],
-                        "state_funded": it['state_funded'],
-                        "published_at": it['published_at'],
-                        "category": cat,
-                        "severity": sev,
-                        "coordinates": coords,
-                        "related_hotspot": hotspot,
-                        "country_code": country,
-                        "link": norm_url,
-                        "url": norm_url,
-                        "created_at": now_iso,
-                        "ingested_at": now_iso
-                    })
         except urllib.error.HTTPError as e:
             status_code = e.code
             error_msg = f"HTTP {e.code}"
@@ -977,7 +952,7 @@ def run_pipeline():
             status_code = 500
             error_msg = str(e)[:100]
 
-        FEED_HEALTH_TELEMETRY.append({
+        health = {
             "feed_url": feed_url,
             "domain": src.get("domain", ""),
             "etag": etag_header,
@@ -987,11 +962,58 @@ def run_pipeline():
             "status": status_code if status_code else 200,
             "last_error": error_msg,
             "error_message": error_msg,
-            "last_item_count": item_count,
-            "articles_fetched": item_count,
+            "last_item_count": len(items),
+            "articles_fetched": len(items),
             "last_checked": now_iso,
             "last_fetch_at": now_iso
-        })
+        }
+        return health, items
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        feed_results = list(executor.map(_fetch_one_source, active_sources))
+
+    for health, items in feed_results:
+        FEED_HEALTH_TELEMETRY.append(health)
+        for it in items:
+            norm_url = it['link']
+            if norm_url in seen_urls:
+                continue
+            # Check title similarity (>80% word overlap)
+            t_lower = it['title'].lower()
+            if any(len(set(t_lower.split()) & set(st.split())) / max(len(t_lower.split()), 1) > 0.8 for st in seen_titles):
+                continue
+
+            seen_urls.add(norm_url)
+            seen_titles.append(t_lower)
+
+            combined_text = it['title'] + ' ' + it['summary']
+            coords, country, region, hotspot = georesolver.resolve(combined_text)
+            cat, sev = classify_keyword(combined_text)
+
+            art_id = f"art_{hash_id(norm_url)}"
+            all_articles.append({
+                "id": art_id,
+                "title": it['title'],
+                "summary": it['summary'],
+                "source": it['source'],
+                "source_name": it.get('source_name', it['source']),
+                "source_url": norm_url,
+                "source_domain": it['source_domain'],
+                "tier": it['tier'],
+                "source_tier": it['tier'],
+                "state_funded": it['state_funded'],
+                "published_at": it['published_at'],
+                "category": cat,
+                "severity": sev,
+                "coordinates": coords,
+                "related_hotspot": hotspot,
+                "country_code": country,
+                "region": region,
+                "link": norm_url,
+                "url": norm_url,
+                "created_at": now_iso,
+                "ingested_at": now_iso
+            })
 
     print(f"Fetched & deduped {len(all_articles)} fresh intelligence articles.")
 
@@ -1119,25 +1141,37 @@ def run_pipeline():
 
     # 7. Persist Strictly to Supabase (ZERO REPO DATA COMMITS)
     is_service_role = is_service_role_key(SUPABASE_KEY)
+    in_ci = os.environ.get('GITHUB_ACTIONS') == 'true'
 
     if SUPABASE_KEY and is_service_role:
         print("[DB] Upserting records into Supabase...")
-        if all_articles:
-            upsert_supabase('articles', all_articles)
-        if clusters:
-            upsert_supabase('clusters', clusters)
-        if hotspot_scores:
-            upsert_supabase('hotspot_scores', hotspot_scores)
-        if streams:
-            upsert_supabase('youtube_streams', streams)
+        critical_failures: List[str] = []
+        critical_tables = [
+            ('articles', all_articles, 'id'),
+            ('clusters', clusters, 'id'),
+            ('hotspot_scores', hotspot_scores, 'id'),
+            ('youtube_streams', streams, 'id'),
+        ]
+        for tbl_name, tbl_records, conflict_col in critical_tables:
+            if tbl_records and not upsert_supabase(tbl_name, tbl_records, on_conflict=conflict_col):
+                critical_failures.append(tbl_name)
+
         if FEED_HEALTH_TELEMETRY:
-            upsert_supabase('feed_health', FEED_HEALTH_TELEMETRY)
+            upsert_supabase('feed_health', FEED_HEALTH_TELEMETRY, on_conflict='feed_url')
         if LLM_USAGE_TELEMETRY:
             upsert_supabase('llm_usage', LLM_USAGE_TELEMETRY, on_conflict='date,provider,model')
+
+        if critical_failures:
+            print(f"[ERROR] Failed to persist critical tables to Supabase: {', '.join(critical_failures)}")
+            sys.exit(1)
+
         prune_supabase_records()
         print("[DB] Supabase synchronization complete.")
+    elif in_ci:
+        print("[ERROR] SUPABASE_SERVICE_ROLE_KEY is missing or is a read-only anon/publishable key in CI. Aborting instead of faking success.")
+        sys.exit(1)
     elif SUPABASE_KEY:
-        print("[INFO] Service Role Key not set (read-only anon key detected); skipping database upsert in read-only environment.")
+        print("[INFO] Service Role Key not set (read-only anon/publishable key detected); skipping database upsert in local read-only environment.")
     else:
         print("[INFO] SUPABASE_SERVICE_ROLE_KEY not present; skipping remote DB upsert. Local execution succeeded.")
 

@@ -17,6 +17,19 @@ const GITHUB_REPO = process.env.GITHUB_REPO || 'Manekshaw.Vision';
 const WORKFLOW_ID = 'ingest-intel.yml';
 const COOLDOWN_SECONDS = 300; // 5-minute abuse protection window
 
+function buildSupabaseHeaders(key: string, bearerJwt?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: key,
+    Accept: 'application/json'
+  };
+  if (bearerJwt) {
+    headers.Authorization = `Bearer ${bearerJwt}`;
+  } else if (key.split('.').length === 3) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // CORS & Security headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -69,18 +82,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!isAdmin && userId) {
       try {
-        // Use server-side service_role key if configured; otherwise use verified caller JWT under profiles_select_own
-        const headers: Record<string, string> = {
-          Accept: 'application/json'
-        };
-
-        if (supabaseServiceKey) {
-          headers.apikey = supabaseServiceKey;
-          headers.Authorization = `Bearer ${supabaseServiceKey}`;
-        } else {
-          headers.apikey = supabaseAnonKey;
-          headers.Authorization = `Bearer ${token}`;
-        }
+        const headers = supabaseServiceKey
+          ? buildSupabaseHeaders(supabaseServiceKey)
+          : buildSupabaseHeaders(supabaseAnonKey, token);
 
         const profileRes = await fetch(
           `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role`,

@@ -16,6 +16,19 @@ const GITHUB_OWNER = process.env.GITHUB_OWNER || 'Astra-Dynamics';
 const GITHUB_REPO = process.env.GITHUB_REPO || 'Manekshaw.Vision';
 const WORKFLOW_ID = 'ingest-intel.yml';
 
+function buildSupabaseHeaders(key: string, bearerJwt?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: key,
+    Accept: 'application/json'
+  };
+  if (bearerJwt) {
+    headers.Authorization = `Bearer ${bearerJwt}`;
+  } else if (key.split('.').length === 3) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -54,17 +67,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!isAdmin && userData?.id) {
       try {
-        const headers: Record<string, string> = {
-          Accept: 'application/json'
-        };
-
-        if (supabaseServiceKey) {
-          headers.apikey = supabaseServiceKey;
-          headers.Authorization = `Bearer ${supabaseServiceKey}`;
-        } else {
-          headers.apikey = supabaseAnonKey;
-          headers.Authorization = `Bearer ${token}`;
-        }
+        const headers = supabaseServiceKey
+          ? buildSupabaseHeaders(supabaseServiceKey)
+          : buildSupabaseHeaders(supabaseAnonKey, token);
 
         const profileRes = await fetch(
           `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userData.id)}&select=role`,

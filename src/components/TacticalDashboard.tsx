@@ -1216,7 +1216,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [liveEarthquakes, setLiveEarthquakes] = useState<MapFeatureItem[]>([]);
   const [liveEonet, setLiveEonet] = useState<MapFeatureItem[]>([]);
   const [liveWeather, setLiveWeather] = useState<MapFeatureItem[]>([]);
-  const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>(BREAKING_INTEL_DISPATCHES);
+  const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>([]);
   const [liveHotspots, setLiveHotspots] = useState<IntelHotspot[]>(INTEL_HOTSPOTS);
 
   // Active time-range filtered news feed
