@@ -828,9 +828,14 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   }}
                   onClick={() => {
                     if (item.coordinates) {
+                      const mappedLayer =
+                        item.category === 'natural' ? 'natural' :
+                        item.category === 'economic' ? 'economic' :
+                        item.category === 'cyber' ? 'outages' :
+                        item.category === 'geopolitical' ? 'hotspots' : 'military';
                       onSelectFeature({
                         id: item.id,
-                        layer: 'military',
+                        layer: mappedLayer,
                         name: item.title,
                         coordinates: item.coordinates,
                         category: item.category,
@@ -1004,9 +1009,14 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           onClick={(e) => {
                             e.stopPropagation();
                             onCenterMap(item.coordinates!);
+                            const mappedLayer =
+                              item.category === 'natural' ? 'natural' :
+                              item.category === 'economic' ? 'economic' :
+                              item.category === 'cyber' ? 'outages' :
+                              item.category === 'geopolitical' ? 'hotspots' : 'military';
                             onSelectFeature({
                               id: item.id,
-                              layer: 'military',
+                              layer: mappedLayer,
                               name: item.title,
                               coordinates: item.coordinates!,
                               category: item.category,
@@ -2101,7 +2111,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     )}
                     {isStandardFeature && (
                       <span className={`text-[10px] font-mono px-2 py-0.5 rounded-[2px] uppercase font-bold ${isLight ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30' : 'bg-sky-500/15 text-sky-500 border border-sky-500/30'}`}>
-                        {(selectedFeature as MapFeatureItem).layer} Layer
+                        {/^(art_|news_|base_|quake_)/.test(selectedFeature.id)
+                          ? `${(selectedFeature as MapFeatureItem).category || 'OSINT'} Dispatch`
+                          : `${(selectedFeature as MapFeatureItem).layer} Layer`}
                       </span>
                     )}
                     {'severity' in selectedFeature && selectedFeature.severity && (
