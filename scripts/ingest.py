@@ -307,7 +307,9 @@ _OFFTOPIC_NOISE_TERMS = (
     'breast cancer', 'lung cancer', 'radiotherapy', 'malnutrition', 'soil erosion', 'fertilizer',
     'crop yield', 'pest control', 'insect', 'mosquito', 'diabetes', 'recipe', 'cooking',
     'celebrity', 'box office', 'film festival', 'fashion week', 'horoscope', 'premier league',
-    'world cup', 'wordle', 'crossword', 'cooking show', 'art exhibition', 'book review'
+    'world cup', 'wordle', 'crossword', 'cooking show', 'art exhibition', 'book review',
+    'subway attack', 'distracted motorist', 'cruise control', 'ticket prices', 'budget airlines',
+    'population may take a dive', 'golf', 'tennis', 'marathon'
 )
 
 _SECURITY_OSINT_TERMS = (
@@ -350,22 +352,27 @@ def classify_keyword(text: str) -> Tuple[str, str]:
     """Returns (category, severity)"""
     lower = text.lower()
     
-    # Severity (avoid matching 'nuclear science' / 'nuclear medicine' as critical)
+    # Severity (specific kinetic/strategic/cyber triggers, avoiding civilian science noise)
     critical_terms = [
+        'airstrike', 'air strike', 'missile strike', 'missile attack', 'drone strike', 'drone attack',
+        'rocket attack', 'bomb attack', 'car bomb', 'suicide bomb', 'ballistic missile', 'hypersonic',
+        'military attack', 'attacks on tankers', 'tanker attack', 'vessel struck', 'ship hit',
+        'shelling', 'artillery strike', 'intercepted', 'mass casualty', 'invasion', 'sunk',
+        'killed in strike', 'kills ', 'killing of', 'deadly strike', 'cyberattack halts',
         'nuclear weapon', 'nuclear strike', 'nuclear attack', 'nuclear threat',
         'nuclear warhead', 'nuclear test', 'nuclear escalation', 'reactor meltdown',
-        'radiation leak', 'ballistic missile', 'hypersonic', 'airstrike', 'intercepted',
-        'mass casualty', 'invasion', 'sunk', 'killed in strike'
+        'radiation leak', 'm6.', 'm7.', 'm8.'
     ]
     high_terms = [
-        'drone strike', 'missile', 'artillery', 'warship', 'destroyer', 'adiz',
-        'air defense', 'sanctions', 'sabotage', 'gps jamming', 'clash',
+        'cyberattack', 'cyber attack', 'cyber threat', 'ransomware', 'attack on iran', 'strikes',
+        'missile', 'artillery', 'warship', 'destroyer', 'stealth drone', 'adiz',
+        'air defense', 'sanctions', 'sabotage', 'gps jamming', 'clash', 'water cannon',
         'uranium enrichment', 'centrifuge', 'safeguards', 'zaporizhzhia',
-        'fordow', 'natanz', 'non-proliferation'
+        'fordow', 'natanz', 'non-proliferation', 'hybrid attacks', 'iran war'
     ]
     medium_terms = [
-        'patrol', 'exercise', 'deployment', 'summit', 'briefing', 'naval drills',
-        'warning', 'advisory', 'nuclear facility', 'physical protection'
+        'patrol', 'exercise', 'exercises', 'deployment', 'summit', 'briefing', 'naval drills',
+        'warning', 'advisory', 'nuclear facility', 'physical protection', 'threat', 'escalat'
     ]
     
     severity = 'low'
@@ -470,7 +477,7 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     # Prepare minimal payload for LLM grounding (by ID only)
     prompt_items = [
         {"id": it["id"], "title": it["title"], "summary": it["summary"][:200]}
-        for it in sorted_items[:15]  # batch size capped at 15 items
+        for it in sorted_items[:25]  # batch size capped at 25 items
     ]
 
     system_prompt = (
@@ -479,6 +486,10 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         "'id' (matching input id), 'summary' (concise factual summary under 240 chars), "
         "'category' ('military'|'geopolitical'|'cyber'|'natural'|'economic'), "
         "'severity' ('critical'|'high'|'medium'|'low'). "
+        "Severity rubric: 'critical' = active kinetic strikes, bombings, maritime tanker/vessel attacks, lethal combat, "
+        "industrial-halting cyberattacks, nuclear weapon incidents, or M6.0+ earthquakes; "
+        "'high' = military deployments, war threats, sanctions, ADIZ/border clashes, serious cyber threats, M5+ earthquakes; "
+        "'medium' = military drills, diplomatic warnings, advisories; 'low' = routine analysis or non-urgent policy. "
         "Strict rules: Never invent facts. Output ONLY valid JSON array with no markdown formatting."
     )
 
