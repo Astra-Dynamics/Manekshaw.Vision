@@ -360,12 +360,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (supabaseKey) {
       try {
+        const headers: Record<string, string> = {
+          apikey: supabaseKey,
+          Accept: 'application/json'
+        };
+        if (supabaseKey.split('.').length === 3) {
+          headers.Authorization = `Bearer ${supabaseKey}`;
+        }
         const resp = await fetch(`${supabaseUrl}/rest/v1/youtube_streams?order=checked_at.desc&limit=100`, {
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-            Accept: 'application/json'
-          }
+          headers
         });
         if (resp.ok) {
           const raw = await resp.json();

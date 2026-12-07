@@ -5,9 +5,9 @@ export async function fetchWeatherAlerts(): Promise<MapFeatureItem[]> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
 
-    // US National Weather Service Active Alerts
+    // US National Weather Service Active Alerts (NWS rejects 'limit' parameter with HTTP 400)
     const res = await fetch(
-      'https://api.weather.gov/alerts/active?status=actual&message_type=alert&limit=15',
+      'https://api.weather.gov/alerts/active?status=actual&message_type=alert',
       {
         headers: { 'User-Agent': 'ManekshawVision/1.0 (https://www.manvis.tech)' },
         signal: controller.signal

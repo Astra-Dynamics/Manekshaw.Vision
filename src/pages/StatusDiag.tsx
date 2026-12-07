@@ -42,10 +42,10 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
   theme = 'dark'
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
-  const [feedStatus, setFeedStatus] = useState<'healthy' | 'degraded' | 'syncing'>('healthy');
-  const [lastSyncTime, setLastSyncTime] = useState<string>('Just now');
-  const [itemCount, setItemCount] = useState<number>(183);
-  const [clusterCount, setClusterCount] = useState<number>(9);
+  const [feedStatus, setFeedStatus] = useState<'healthy' | 'degraded' | 'syncing'>('syncing');
+  const [lastSyncTime, setLastSyncTime] = useState<string>('Checking...');
+  const [itemCount, setItemCount] = useState<number>(0);
+  const [clusterCount, setClusterCount] = useState<number>(0);
   const [streams, setStreams] = useState<StreamDiagItem[]>([]);
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
 
@@ -57,10 +57,11 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
       if (feedRes.ok) {
         const feedData = await feedRes.json();
         if (feedData.success) {
-          setItemCount(feedData.dispatches?.length || 0);
-          setClusterCount(feedData.clusters?.length || 0);
+          const isFallback = Boolean(feedData.isFallback || feedData.dataSource === 'fallback');
+          setItemCount(isFallback ? 0 : (feedData.dispatches?.length || 0));
+          setClusterCount(isFallback ? 0 : (feedData.clusters?.length || 0));
           setLastSyncTime(new Date().toLocaleTimeString());
-          setFeedStatus('healthy');
+          setFeedStatus(isFallback ? 'degraded' : 'healthy');
         }
       } else {
         setFeedStatus('degraded');
@@ -157,9 +158,19 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
               <Activity size={16} className="text-sky-400" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold text-emerald-400 flex items-center gap-1.5">
-                <CheckCircle2 size={16} /> OPERATIONAL
-              </span>
+              {feedStatus === 'healthy' ? (
+                <span className="text-xl font-bold text-emerald-400 flex items-center gap-1.5">
+                  <CheckCircle2 size={16} /> OPERATIONAL
+                </span>
+              ) : feedStatus === 'degraded' ? (
+                <span className="text-xl font-bold text-amber-400 flex items-center gap-1.5">
+                  <AlertTriangle size={16} /> FALLBACK / DB EMPTY
+                </span>
+              ) : (
+                <span className="text-xl font-bold text-sky-400 flex items-center gap-1.5">
+                  <RefreshCw size={16} className="animate-spin" /> SYNCING
+                </span>
+              )}
             </div>
             <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
               <span>Cron Cadence:</span>

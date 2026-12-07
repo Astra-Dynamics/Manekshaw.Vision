@@ -75,14 +75,14 @@ export interface CorroboratedIntelCluster {
 }
 
 // In-Memory Baseline Fallbacks (Self-contained, zero external imports)
+// Marked explicitly as Offline Archive — never fabricated as "12m ago"
 const BASELINE_DISPATCHES: IntelNewsItem[] = [
   {
     id: 'base_me_1',
     title: 'CENTCOM: Coalition Destroyers Intercept Dual Anti-Ship Ballistic Missiles Over Bab-el-Mandeb',
     summary: 'Arleigh Burke-class guided missile destroyers operating in southern Red Sea engaged two ASBMs launched from coastal launch pads near Al-Hudaydah; zero commercial casualties reported.',
     source: 'CENTCOM Media Operations / Reuters',
-    timeAgo: '12m ago',
-    publishedAt: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
+    timeAgo: 'Offline Archive',
     category: 'military',
     severity: 'critical',
     region: 'middle-east',
@@ -96,8 +96,7 @@ const BASELINE_DISPATCHES: IntelNewsItem[] = [
     title: 'IRGC Navy Deploys Fast-Attack Catamarans in Strait of Hormuz Separation Scheme',
     summary: 'Maritime trade telemetry indicates Iranian naval speedboats shadowing VLCC crude carriers passing east of Ras Musandam peninsula; UKMTO issues advisory 024.',
     source: 'UKMTO / Lloyd\'s List Maritime',
-    timeAgo: '35m ago',
-    publishedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
+    timeAgo: 'Offline Archive',
     category: 'military',
     severity: 'high',
     region: 'middle-east',
@@ -111,8 +110,7 @@ const BASELINE_DISPATCHES: IntelNewsItem[] = [
     title: 'Taiwan MND Detects 32 PLA Aircraft and 7 PLAN Vessels in Southwestern ADIZ Incursions',
     summary: 'J-16 multirole strike fighters and Y-8 ASW aircraft conducted combat air patrols crossing the median line; RoCAF CAP sorties scrambled and land-based missile systems tracked movements.',
     source: 'Ministry of National Defense R.O.C.',
-    timeAgo: '45m ago',
-    publishedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+    timeAgo: 'Offline Archive',
     category: 'military',
     severity: 'high',
     region: 'indo-pacific',
@@ -126,8 +124,7 @@ const BASELINE_DISPATCHES: IntelNewsItem[] = [
     title: 'Indian Army & PLA Conclude Disengagement Patrol Verification at Depsang and Demchok',
     summary: '14 Corps ground commanders verify coordinated verification patrols across Y-Junction and Charding Nullah sectors in Eastern Ladakh under bilateral border disengagement framework.',
     source: 'HQ Northern Command (Udhampur) / ANI',
-    timeAgo: '1h 10m ago',
-    publishedAt: new Date(Date.now() - 70 * 60 * 1000).toISOString(),
+    timeAgo: 'Offline Archive',
     category: 'geopolitical',
     severity: 'medium',
     region: 'india',
@@ -141,8 +138,7 @@ const BASELINE_DISPATCHES: IntelNewsItem[] = [
     title: 'General Staff of AFU Reports Standoff Drone Strikes on Russian Fuel Terminal in Feodosia',
     summary: 'Ukrainian long-range strike drones targeted oil transshipment hub in occupied Crimea; satellite telemetry indicates multi-tank conflagration along marine export pier.',
     source: 'General Staff of the Armed Forces of Ukraine / Reuters',
-    timeAgo: '2h ago',
-    publishedAt: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+    timeAgo: 'Offline Archive',
     category: 'military',
     severity: 'critical',
     region: 'europe',
@@ -265,6 +261,17 @@ const TIME_LIMITS: Record<string, number> = {
   '30d': 30 * 24 * 60 * 60 * 1000,
 };
 
+function buildSupabaseHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: key,
+    Accept: 'application/json'
+  };
+  if (key.split('.').length === 3) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Always set CORS & Caching headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -307,11 +314,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const clustersUrl = `${supabaseUrl}/rest/v1/clusters?order=last_updated.desc&limit=50`;
         const hotspotUrl = `${supabaseUrl}/rest/v1/hotspot_scores?order=updated_at.desc`;
 
-        const headers = {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
-          Accept: 'application/json'
-        };
+        const headers = buildSupabaseHeaders(supabaseKey);
 
         const [artRes, clsRes, hsRes] = await Promise.allSettled([
           fetch(articlesUrl, { headers }),
@@ -452,9 +455,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       };
     });
 
+    if (!fetchedFromSupabase) {
+      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
+    }
+
     const responsePayload = {
       status: 'ok',
       success: true,
+      dataSource: fetchedFromSupabase ? 'supabase' : 'fallback',
+      isFallback: !fetchedFromSupabase,
       count: articles.length,
       timeRange,
       timestamp: new Date().toISOString(),
@@ -470,7 +479,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const etag = computeETag({
       count: articles.length,
       topId: articles[0]?.id || '',
-      range: timeRange
+      range: timeRange,
+      isFallback: !fetchedFromSupabase
     });
 
     res.setHeader('ETag', etag);
@@ -487,6 +497,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({
       status: 'ok',
       success: false,
+      dataSource: 'fallback',
+      isFallback: true,
       error: err?.message || 'Serverless function fallback',
       count: BASELINE_DISPATCHES.length,
       timeRange: '7d',

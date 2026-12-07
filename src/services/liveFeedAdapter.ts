@@ -3,12 +3,13 @@ import { BREAKING_INTEL_DISPATCHES } from './newsService';
 import { INTEL_HOTSPOTS } from '../data/hotspots';
 import { CONFLICT_ZONES } from '../data/conflicts';
 
-const FEED_CACHE_KEY = 'manvis_live_feed_cache_v3';
-const ETAG_CACHE_KEY = 'manvis_feed_etag_v3';
+const FEED_CACHE_KEY = 'manvis_live_feed_cache_v4';
+const ETAG_CACHE_KEY = 'manvis_feed_etag_v4';
 const CACHE_TTL_MS = 60 * 1000; // 60 seconds
 
 interface CachedFeedPayload {
   timestamp: number;
+  isFallback?: boolean;
   dispatches: IntelNewsItem[];
   clusters: any[];
   hotspots: any[];
@@ -33,15 +34,25 @@ export function invalidateFeedCache(): void {
 }
 
 function formatRelativeTime(isoString?: string): string {
-  if (!isoString) return '12m ago';
-  const diffSec = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000);
-  if (isNaN(diffSec) || diffSec < 60) return 'Just now';
+  if (!isoString) return 'Offline Archive';
+  const ts = new Date(isoString).getTime();
+  if (isNaN(ts)) return 'Offline Archive';
+  const diffSec = Math.floor((Date.now() - ts) / 1000);
+  if (diffSec < 60) return 'Just now';
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHour = Math.floor(diffMin / 60);
   if (diffHour < 24) return `${diffHour}h ago`;
   const diffDay = Math.floor(diffHour / 24);
   return `${diffDay}d ago`;
+}
+
+function refreshDispatchTimestamps(items: IntelNewsItem[]): IntelNewsItem[] {
+  return items.map((item) =>
+    item.publishedAt
+      ? { ...item, timeAgo: formatRelativeTime(item.publishedAt) }
+      : item
+  );
 }
 
 /**
@@ -86,8 +97,8 @@ export function filterByTimeRange(items: IntelNewsItem[], timeRange: string = '7
  */
 async function fetchFeedPayload(): Promise<CachedFeedPayload> {
   const now = Date.now();
-  if (inMemoryPayload && now - inMemoryPayload.timestamp < CACHE_TTL_MS) {
-    return inMemoryPayload;
+  if (inMemoryPayload && !inMemoryPayload.isFallback && now - inMemoryPayload.timestamp < CACHE_TTL_MS) {
+    return { ...inMemoryPayload, dispatches: refreshDispatchTimestamps(inMemoryPayload.dispatches) };
   }
 
   if (inFlightPromise) {
@@ -95,52 +106,76 @@ async function fetchFeedPayload(): Promise<CachedFeedPayload> {
   }
 
   inFlightPromise = (async () => {
+    let staleCachedPayload: CachedFeedPayload | null = null;
+
     // Check localStorage cache
     try {
       const raw = localStorage.getItem(FEED_CACHE_KEY);
       if (raw) {
         const parsed: CachedFeedPayload = JSON.parse(raw);
-        if (now - parsed.timestamp < CACHE_TTL_MS && parsed.dispatches && parsed.dispatches.length > 0) {
-          inMemoryPayload = parsed;
-          return parsed;
+        if (parsed.dispatches && parsed.dispatches.length > 0 && !parsed.isFallback) {
+          staleCachedPayload = parsed;
+          if (now - parsed.timestamp < CACHE_TTL_MS) {
+            inMemoryPayload = parsed;
+            return { ...parsed, dispatches: refreshDispatchTimestamps(parsed.dispatches) };
+          }
         }
       }
     } catch (e) {}
 
+    const cachedBase = inMemoryPayload || staleCachedPayload;
     const headers: Record<string, string> = {
       'Accept': 'application/json'
     };
-    try {
-      const savedEtag = localStorage.getItem(ETAG_CACHE_KEY);
-      if (savedEtag) headers['If-None-Match'] = savedEtag;
-    } catch (e) {}
+    if (cachedBase && !cachedBase.isFallback) {
+      try {
+        const savedEtag = localStorage.getItem(ETAG_CACHE_KEY);
+        if (savedEtag) headers['If-None-Match'] = savedEtag;
+      } catch (e) {}
+    }
 
     try {
-      const res = await fetch('/api/feed?timeRange=30d', { headers });
+      let res = await fetch('/api/feed?timeRange=30d', { headers });
 
-      if (res.status === 304 && inMemoryPayload) {
-        inMemoryPayload.timestamp = now;
-        return inMemoryPayload;
+      if (res.status === 304) {
+        if (cachedBase) {
+          const refreshed: CachedFeedPayload = {
+            ...cachedBase,
+            timestamp: now,
+            dispatches: refreshDispatchTimestamps(cachedBase.dispatches)
+          };
+          inMemoryPayload = refreshed;
+          try {
+            localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(refreshed));
+          } catch (e) {}
+          return refreshed;
+        }
+        // Cache vanished before 304 arrived — re-fetch unconditionally without If-None-Match
+        res = await fetch('/api/feed?timeRange=30d', { headers: { Accept: 'application/json' } });
       }
 
       if (res.ok) {
+        const data = await res.json();
+        const isFallback = Boolean(data.isFallback || data.dataSource === 'fallback');
         const etag = res.headers.get('ETag');
-        if (etag) {
+        if (etag && !isFallback) {
           try { localStorage.setItem(ETAG_CACHE_KEY, etag); } catch (e) {}
         }
 
-        const data = await res.json();
         if (data.success && Array.isArray(data.dispatches) && data.dispatches.length > 0) {
           const payload: CachedFeedPayload = {
             timestamp: now,
-            dispatches: data.dispatches,
+            isFallback,
+            dispatches: refreshDispatchTimestamps(data.dispatches),
             clusters: data.clusters || [],
             hotspots: data.hotspots || []
           };
           inMemoryPayload = payload;
-          try {
-            localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(payload));
-          } catch (e) {}
+          if (!isFallback) {
+            try {
+              localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+          }
           return payload;
         }
       }
@@ -151,6 +186,7 @@ async function fetchFeedPayload(): Promise<CachedFeedPayload> {
     // Default Baseline Fallback
     const fallbackPayload: CachedFeedPayload = {
       timestamp: now,
+      isFallback: true,
       dispatches: BREAKING_INTEL_DISPATCHES,
       clusters: [],
       hotspots: []
