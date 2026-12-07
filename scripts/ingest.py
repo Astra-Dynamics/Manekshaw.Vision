@@ -48,13 +48,13 @@ SOURCES_FILE = os.path.join(BASE_DIR, 'config', 'sources.json')
 GAZETTEER_FILE = os.path.join(BASE_DIR, 'config', 'gazetteer.json')
 VIDEO_CATALOGUE_FILE = os.path.join(BASE_DIR, 'src', 'data', 'videoCatalogue.ts')
 
-SUPABASE_URL = os.environ.get('SUPABASE_URL') or os.environ.get('VITE_SUPABASE_URL') or 'https://fahbbsdgurtwmfjhtxkh.supabase.co'
-SUPABASE_SERVICE_ROLE_KEY = os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '')
-SUPABASE_ANON_KEY = os.environ.get('SUPABASE_ANON_KEY') or os.environ.get('VITE_SUPABASE_ANON_KEY') or ''
-SUPABASE_KEY = SUPABASE_SERVICE_ROLE_KEY or os.environ.get('SUPABASE_KEY') or SUPABASE_ANON_KEY or ''
+SUPABASE_URL = (os.environ.get('SUPABASE_URL') or os.environ.get('VITE_SUPABASE_URL') or 'https://fahbbsdgurtwmfjhtxkh.supabase.co').strip().rstrip('/')
+SUPABASE_SERVICE_ROLE_KEY = os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip()
+SUPABASE_ANON_KEY = (os.environ.get('SUPABASE_ANON_KEY') or os.environ.get('VITE_SUPABASE_ANON_KEY') or '').strip()
+SUPABASE_KEY = (SUPABASE_SERVICE_ROLE_KEY or os.environ.get('SUPABASE_KEY') or SUPABASE_ANON_KEY or '').strip()
 
-GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '').strip()
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 
 RETENTION_DAYS = 30
 USER_AGENT = 'ManekshawVision-OSINT-Ingest/1.0 (+https://www.manvis.tech)'
@@ -308,6 +308,72 @@ def classify_keyword(text: str) -> Tuple[str, str]:
 # ====================================================================
 # Pass 2: Batched LLM Classifier (Groq Primary -> Gemini Failover)
 # ====================================================================
+def _apply_llm_classifications(items: List[Dict[str, Any]], raw_ans: str) -> bool:
+    """Applies JSON classification array returned by an LLM onto items in-place."""
+    match = re.search(r'\[.*\]', raw_ans, re.DOTALL)
+    if not match:
+        return False
+    classifications = json.loads(match.group(0))
+    lookup = {c["id"]: c for c in classifications if isinstance(c, dict) and "id" in c}
+    for it in items:
+        if it["id"] in lookup:
+            ref = lookup[it["id"]]
+            if ref.get("summary"):
+                it["summary"] = str(ref["summary"])[:280]
+            if ref.get("category") in ('military', 'geopolitical', 'cyber', 'natural', 'economic'):
+                it["category"] = ref["category"]
+            if ref.get("severity") in ('critical', 'high', 'medium', 'low'):
+                it["severity"] = ref["severity"]
+    return bool(lookup)
+
+
+def _discover_groq_models() -> List[str]:
+    """Queries Groq /models and returns candidate chat model IDs, preferring fast open-weights models."""
+    preferred = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile']
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {GROQ_API_KEY}", "User-Agent": USER_AGENT}
+        )
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            ids = [
+                m.get('id', '') for m in data.get('data', [])
+                if m.get('active', True) and m.get('id')
+                and not any(skip in m.get('id', '').lower() for skip in ('whisper', 'tts', 'orpheus', 'guard', 'safeguard', 'embed'))
+            ]
+            ordered = [m for m in preferred if m in ids] + [m for m in ids if m not in preferred]
+            if ordered:
+                return ordered[:4]
+    except Exception:
+        pass
+    return preferred[:3]
+
+
+def _discover_gemini_models() -> List[str]:
+    """Queries Gemini v1beta/models and returns candidate Flash generateContent model IDs."""
+    preferred = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash']
+    try:
+        req = urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": GEMINI_API_KEY, "User-Agent": USER_AGENT}
+        )
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            names = []
+            for m in data.get('models', []):
+                methods = m.get('supportedGenerationMethods', [])
+                raw_name = m.get('name', '').replace('models/', '')
+                if 'generateContent' in methods and 'flash' in raw_name.lower() and 'embedding' not in raw_name.lower():
+                    names.append(raw_name)
+            ordered = [m for m in preferred if m in names] + [m for m in names if m not in preferred]
+            if ordered:
+                return ordered[:4]
+    except Exception:
+        pass
+    return preferred[:3]
+
+
 def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Refines summaries, category, and severity using Groq / Gemini with strict temperature: 0."""
     if not items or (not GROQ_API_KEY and not GEMINI_API_KEY):
@@ -336,68 +402,57 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     now_iso = datetime.now(timezone.utc).isoformat()
     today_date = datetime.now(timezone.utc).strftime('%Y-%m-%d')
 
-    # 1. Try Groq (Llama-3.3-70b Primary)
+    # 1. Try Groq Primary (active models discovered dynamically)
     if GROQ_API_KEY:
-        try:
-            req_data = json.dumps({
-                "model": "llama-3.3-70b-versatile",
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_content}
-                ],
-                "temperature": 0.0
-            }).encode('utf-8')
+        for groq_model in _discover_groq_models():
+            try:
+                req_data = json.dumps({
+                    "model": groq_model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_content}
+                    ],
+                    "temperature": 0.0
+                }).encode('utf-8')
 
-            req = urllib.request.Request(
-                "https://api.groq.com/openai/v1/chat/completions",
-                data=req_data,
-                headers={
-                    "Authorization": f"Bearer {GROQ_API_KEY}",
-                    "Content-Type": "application/json",
-                    "User-Agent": USER_AGENT
-                }
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                res_json = json.loads(resp.read().decode('utf-8'))
-                raw_ans = res_json['choices'][0]['message']['content']
+                req = urllib.request.Request(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    data=req_data,
+                    headers={
+                        "Authorization": f"Bearer {GROQ_API_KEY}",
+                        "Content-Type": "application/json",
+                        "User-Agent": USER_AGENT
+                    }
+                )
+                with urllib.request.urlopen(req, timeout=12) as resp:
+                    res_json = json.loads(resp.read().decode('utf-8'))
+                    raw_ans = res_json['choices'][0]['message']['content']
 
-                # Telemetry capture
-                usage = res_json.get('usage', {})
-                prompt_tok = usage.get('prompt_tokens', len(user_content) // 4)
-                comp_tok = usage.get('completion_tokens', 150)
-                tot_tok = usage.get('total_tokens', prompt_tok + comp_tok)
-                LLM_USAGE_TELEMETRY.append({
-                    "date": today_date,
-                    "provider": "groq",
-                    "model": "llama-3.3-70b-versatile",
-                    "request_count": 1,
-                    "token_count": tot_tok,
-                    "prompt_tokens": prompt_tok,
-                    "completion_tokens": comp_tok,
-                    "cost_estimate": 0.0,
-                    "last_called": now_iso,
-                    "timestamp": now_iso
-                })
+                    usage = res_json.get('usage', {})
+                    prompt_tok = usage.get('prompt_tokens', len(user_content) // 4)
+                    comp_tok = usage.get('completion_tokens', 150)
+                    tot_tok = usage.get('total_tokens', prompt_tok + comp_tok)
+                    LLM_USAGE_TELEMETRY.append({
+                        "date": today_date,
+                        "provider": "groq",
+                        "model": groq_model,
+                        "request_count": 1,
+                        "token_count": tot_tok,
+                        "prompt_tokens": prompt_tok,
+                        "completion_tokens": comp_tok,
+                        "cost_estimate": 0.0,
+                        "last_called": now_iso,
+                        "timestamp": now_iso
+                    })
 
-                # Parse JSON array response
-                match = re.search(r'\[.*\]', raw_ans, re.DOTALL)
-                if match:
-                    classifications = json.loads(match.group(0))
-                    lookup = {c["id"]: c for c in classifications if "id" in c}
-                    for it in items:
-                        if it["id"] in lookup:
-                            ref = lookup[it["id"]]
-                            if ref.get("summary"):
-                                it["summary"] = ref["summary"][:280]
-                            if ref.get("category"):
-                                it["category"] = ref["category"]
-                            if ref.get("severity"):
-                                it["severity"] = ref["severity"]
-                    return items
-        except Exception as e:
-            print(f"[WARN] Groq LLM pass failed, testing Gemini failover: {e}")
+                    if _apply_llm_classifications(items, raw_ans):
+                        return items
+            except urllib.error.HTTPError as e:
+                print(f"[WARN] Groq LLM pass ({groq_model}) HTTP {e.code}")
+            except Exception as e:
+                print(f"[WARN] Groq LLM pass ({groq_model}) failed: {e}")
 
-    # 2. Try Gemini Flash Failover (header-based API key avoids URL leakage)
+    # 2. Try Gemini Flash Failover (header-based API key + dynamic model discovery)
     if GEMINI_API_KEY:
         gemini_payload = json.dumps({
             "contents": [{
@@ -406,7 +461,7 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "generationConfig": {"temperature": 0.0}
         }).encode('utf-8')
 
-        for gemini_model in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'):
+        for gemini_model in _discover_gemini_models():
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{gemini_model}:generateContent"
                 req = urllib.request.Request(
@@ -418,11 +473,10 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                         "User-Agent": USER_AGENT
                     }
                 )
-                with urllib.request.urlopen(req, timeout=10) as resp:
+                with urllib.request.urlopen(req, timeout=12) as resp:
                     res_json = json.loads(resp.read().decode('utf-8'))
                     raw_ans = res_json['candidates'][0]['content']['parts'][0]['text']
 
-                    # Telemetry capture
                     usage_meta = res_json.get('usageMetadata', {})
                     prompt_tok = usage_meta.get('promptTokenCount', len(user_content) // 4)
                     comp_tok = usage_meta.get('candidatesTokenCount', 150)
@@ -440,19 +494,7 @@ def classify_batch_llm(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                         "timestamp": now_iso
                     })
 
-                    match = re.search(r'\[.*\]', raw_ans, re.DOTALL)
-                    if match:
-                        classifications = json.loads(match.group(0))
-                        lookup = {c["id"]: c for c in classifications if "id" in c}
-                        for it in items:
-                            if it["id"] in lookup:
-                                ref = lookup[it["id"]]
-                                if ref.get("summary"):
-                                    it["summary"] = ref["summary"][:280]
-                                if ref.get("category"):
-                                    it["category"] = ref["category"]
-                                if ref.get("severity"):
-                                    it["severity"] = ref["severity"]
+                    if _apply_llm_classifications(items, raw_ans):
                         return items
             except urllib.error.HTTPError as e:
                 print(f"[WARN] Gemini failover ({gemini_model}) HTTP {e.code}")
@@ -709,6 +751,13 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
     except Exception as e:
         print(f"[WARN] adsb.lol sensor fetch notice: {e}")
 
+    for art in sensor_articles:
+        art.setdefault("source_url", art["link"])
+        art.setdefault("url", art["link"])
+        art.setdefault("source_tier", art["tier"])
+        art.setdefault("created_at", now_iso)
+        art.setdefault("ingested_at", now_iso)
+
     return sensor_articles
 
 # ====================================================================
@@ -832,8 +881,11 @@ def upsert_supabase(table: str, records: List[Dict[str, Any]], on_conflict: Opti
 
     for start in range(0, len(records), batch_size):
         chunk = records[start:start + batch_size]
+        # PostgREST PGRST102 requires identical keys across all objects in a batch array
+        all_keys = sorted({k for row in chunk for k in row.keys()})
+        normalized_chunk = [{k: row.get(k) for k in all_keys} for row in chunk]
         try:
-            data = json.dumps(chunk).encode('utf-8')
+            data = json.dumps(normalized_chunk).encode('utf-8')
             req = urllib.request.Request(url, data=data, headers=headers, method='POST')
             with urllib.request.urlopen(req, timeout=15) as resp:
                 if resp.status not in (200, 201, 204):
