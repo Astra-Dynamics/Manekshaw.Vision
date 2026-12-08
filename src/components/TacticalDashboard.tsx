@@ -1633,7 +1633,7 @@ return (
             setMapZoom(newZoom);
           }
         }}
-        alerts={filteredNewsFeed}
+        alerts={filteredNewsFeed.length > 0 ? filteredNewsFeed : newsFeed}
         onSelectAlert={handleSelectAlert}
         onOpenAuthModal={() => handleOpenAuth('signin')}
         onNavigateLogin={() => handleNavigateLogin('signin')}
@@ -1747,6 +1747,7 @@ return (
               updateActiveTabIntelDesk({ isPlayerMinimized: !activeIntelDesk.isPlayerMinimized })
             }
             currentTheater={currentView}
+            timeRange={timeRange}
           />
         </div>
       )}
