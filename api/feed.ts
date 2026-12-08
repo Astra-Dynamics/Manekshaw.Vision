@@ -272,6 +272,225 @@ function buildSupabaseHeaders(key: string): Record<string, string> {
   return headers;
 }
 
+// ====================================================================
+// On-Demand Live Edge Sync (Covers GitHub Actions cron delays > 25m)
+// ====================================================================
+const EDGE_SYNC_COOLDOWN_MS = 10 * 60 * 1000;
+const STALE_FEED_THRESHOLD_MS = 25 * 60 * 1000;
+let lastEdgeSyncAt = 0;
+
+const EDGE_RSS_SOURCES = [
+  { name: 'BBC News World', domain: 'bbci.co.uk', tier: 2, url: 'https://feeds.bbci.co.uk/news/world/rss.xml', dedicated: false },
+  { name: 'Al Jazeera English News', domain: 'aljazeera.com', tier: 2, url: 'https://www.aljazeera.com/xml/rss/all.xml', dedicated: false },
+  { name: 'The Guardian World News', domain: 'theguardian.com', tier: 2, url: 'https://www.theguardian.com/world/rss', dedicated: false },
+  { name: 'France 24 International', domain: 'france24.com', tier: 2, url: 'https://www.france24.com/en/rss', dedicated: false },
+  { name: 'Defense News Global Warfare', domain: 'defensenews.com', tier: 3, url: 'https://www.defensenews.com/arc/outboundfeeds/rss/category/global/?outputType=xml', dedicated: true }
+];
+
+const EDGE_NOISE = ['food waste', 'cancer care', 'recipe', 'box office', 'horoscope', 'premier league', 'world cup', 'wordle', 'tennis', 'golf'];
+const EDGE_OSINT = ['strike', 'missile', 'drone', 'military', 'army', 'navy', 'war', 'conflict', 'ceasefire', 'nato', 'pentagon', 'idf', 'iran', 'ukraine', 'russia', 'taiwan', 'china', 'india', 'sanction', 'cyber', 'tanker', 'oil', 'nuclear weapon', 'border', 'troop', 'attack', 'threat', 'security'];
+
+function stripXmlText(raw: string): string {
+  return raw
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function classifyEdgeText(text: string): { category: IntelNewsItem['category']; severity: IntelNewsItem['severity'] } {
+  const lower = text.toLowerCase();
+  let severity: IntelNewsItem['severity'] = 'low';
+  if (/(airstrike|air strike|missile strike|missile attack|drone strike|bomb attack|ballistic missile|military attack|tanker attack|kills |killed in|cyberattack halts|nuclear weapon|nuclear strike)/.test(lower)) {
+    severity = 'critical';
+  } else if (/(cyberattack|cyber threat|ransomware|missile|artillery|warship|destroyer|sanctions|clash|sabotage|adiz|air defense)/.test(lower)) {
+    severity = 'high';
+  } else if (/(patrol|exercise|deployment|summit|warning|advisory|threat|escalat)/.test(lower)) {
+    severity = 'medium';
+  }
+
+  let category: IntelNewsItem['category'] = 'geopolitical';
+  if (/(cyber|ransomware|malware|hack|cisa)/.test(lower)) category = 'cyber';
+  else if (/(earthquake|tsunami|volcano|cyclone|typhoon)/.test(lower)) category = 'natural';
+  else if (/(oil|crude|tanker|tariff|sanction|lng|semiconductor)/.test(lower)) category = 'economic';
+  else if (/(army|navy|air force|missile|strike|military|warship|nato|idf|pla|drone)/.test(lower)) category = 'military';
+
+  return { category, severity };
+}
+
+async function fetchLiveEdgeSync(supabaseUrl: string, serviceRoleKey: string): Promise<IntelNewsItem[]> {
+  const now = Date.now();
+  if (now - lastEdgeSyncAt < EDGE_SYNC_COOLDOWN_MS) return [];
+  lastEdgeSyncAt = now;
+
+  const dbRows: Record<string, any>[] = [];
+  const items: IntelNewsItem[] = [];
+  const nowIso = new Date(now).toISOString();
+
+  const addRecord = (row: Record<string, any>, uiItem: IntelNewsItem) => {
+    dbRows.push(row);
+    items.push(uiItem);
+  };
+
+  await Promise.allSettled([
+    ...EDGE_RSS_SOURCES.map(async (src) => {
+      const res = await fetch(src.url, {
+        headers: { 'User-Agent': 'ManekshawVision-OSINT-Ingest/1.0 (+https://www.manvis.tech)', Accept: 'application/rss+xml, application/xml, text/xml' },
+        signal: AbortSignal.timeout(3500)
+      });
+      if (!res.ok) return;
+      const xml = await res.text();
+      const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
+      for (const blk of blocks.slice(0, 12)) {
+        const titleMatch = blk.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        const linkMatch = blk.match(/<link[^>]*href=["']([^"']+)["']|<link[^>]*>([\s\S]*?)<\/link>/i);
+        const descMatch = blk.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/i);
+        const dateMatch = blk.match(/<(?:pubDate|published|updated|dc:date)[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i);
+        const title = titleMatch ? stripXmlText(titleMatch[1]) : '';
+        const link = stripXmlText(linkMatch?.[1] || linkMatch?.[2] || '');
+        const summary = (descMatch ? stripXmlText(descMatch[1]) : title).slice(0, 280) || title;
+        const rawDate = dateMatch ? stripXmlText(dateMatch[1]) : '';
+        const ts = rawDate ? Date.parse(rawDate) : NaN;
+        if (!title || title.length < 8 || !link.startsWith('http') || link.includes('news.google.com') || isNaN(ts)) continue;
+        if (now - ts > 30 * 86400 * 1000) continue;
+
+        const combined = `${title} ${summary}`.toLowerCase();
+        if (EDGE_NOISE.some((t) => combined.includes(t))) continue;
+        if (!src.dedicated && !EDGE_OSINT.some((t) => combined.includes(t))) continue;
+
+        const pubIso = new Date(Math.min(ts, now)).toISOString();
+        const { category, severity } = classifyEdgeText(combined);
+        const id = `art_${createHash('sha256').update(link).digest('hex').slice(0, 16)}`;
+
+        addRecord(
+          {
+            id,
+            title,
+            summary,
+            source: src.name,
+            source_name: src.name,
+            source_url: link,
+            source_domain: src.domain,
+            tier: src.tier,
+            source_tier: src.tier,
+            state_funded: false,
+            published_at: pubIso,
+            category,
+            severity,
+            coordinates: [86.35, 25.06],
+            related_hotspot: null,
+            country_code: 'GLOBAL',
+            region: 'global',
+            link,
+            url: link,
+            cluster_id: null,
+            created_at: nowIso,
+            ingested_at: nowIso
+          },
+          {
+            id,
+            title,
+            summary,
+            source: src.name,
+            sourceName: src.name,
+            sourceUrl: link,
+            timeAgo: formatRelativeTime(pubIso),
+            publishedAt: pubIso,
+            category,
+            severity,
+            coordinates: [86.35, 25.06],
+            region: 'global',
+            countryCode: 'GLOBAL',
+            link
+          }
+        );
+      }
+    }),
+    (async () => {
+      const res = await fetch('https://api.adsb.lol/v2/mil', {
+        headers: { 'User-Agent': 'ManekshawVision-OSINT-Ingest/1.0 (+https://www.manvis.tech)', Accept: 'application/json' },
+        signal: AbortSignal.timeout(3500)
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const totalMil = Array.isArray(data?.ac) ? data.ac.length : 0;
+      if (totalMil > 0) {
+        const id = `art_adsb_${Math.floor(now / 900000)}`;
+        const title = `ADSB Military Telemetry: ${totalMil} Active Military Aircraft Airborne in Global Theaters`;
+        const summary = `Real-time ADS-B transponder telemetry recorded ${totalMil} airborne military assets including airborne tankers, ISR platforms, and tactical transports.`;
+        const severity: IntelNewsItem['severity'] = totalMil > 300 ? 'high' : 'medium';
+        addRecord(
+          {
+            id,
+            title,
+            summary,
+            source: 'adsb.lol Open Transponder Network',
+            source_name: 'ADSB.lol',
+            source_url: 'https://adsb.lol',
+            source_domain: 'adsb.lol',
+            tier: 2,
+            source_tier: 2,
+            state_funded: false,
+            published_at: nowIso,
+            category: 'military',
+            severity,
+            coordinates: [86.35, 25.06],
+            related_hotspot: null,
+            country_code: 'GLOBAL',
+            region: 'global',
+            link: 'https://adsb.lol',
+            url: 'https://adsb.lol',
+            cluster_id: null,
+            created_at: nowIso,
+            ingested_at: nowIso
+          },
+          {
+            id,
+            title,
+            summary,
+            source: 'ADSB.lol',
+            sourceName: 'ADSB.lol',
+            sourceUrl: 'https://adsb.lol',
+            timeAgo: 'Just now',
+            publishedAt: nowIso,
+            category: 'military',
+            severity,
+            coordinates: [86.35, 25.06],
+            region: 'global',
+            countryCode: 'GLOBAL',
+            link: 'https://adsb.lol'
+          }
+        );
+      }
+    })()
+  ]);
+
+  if (serviceRoleKey && dbRows.length > 0) {
+    try {
+      const writeHeaders: Record<string, string> = {
+        ...buildSupabaseHeaders(serviceRoleKey),
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates'
+      };
+      await fetch(`${supabaseUrl}/rest/v1/articles?on_conflict=id`, {
+        method: 'POST',
+        headers: writeHeaders,
+        body: JSON.stringify(dbRows.slice(0, 80)),
+        signal: AbortSignal.timeout(4000)
+      });
+    } catch (err) {
+      console.warn('[API/feed] Edge sync DB persist notice:', err);
+    }
+  }
+
+  return items;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Always set CORS & Caching headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -405,6 +624,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         }
       } catch (dbErr) {
         console.warn('[API/feed] Supabase PostgREST query notice:', dbErr);
+      }
+    }
+
+    // On-demand edge sync if Supabase has no articles in the last 25m (e.g. GitHub cron lag)
+    const newestPubMs = articles.reduce((maxTs, item) => {
+      const t = item.publishedAt ? new Date(item.publishedAt).getTime() : 0;
+      return !isNaN(t) && t > maxTs ? t : maxTs;
+    }, 0);
+
+    if ((!fetchedFromSupabase || Date.now() - newestPubMs > STALE_FEED_THRESHOLD_MS) && !hotspot) {
+      const freshEdge = await fetchLiveEdgeSync(
+        supabaseUrl,
+        process.env.SUPABASE_SERVICE_ROLE_KEY || ''
+      );
+      if (freshEdge.length > 0) {
+        const filteredEdge = freshEdge.filter((item) => {
+          if (item.publishedAt && new Date(item.publishedAt).getTime() < cutoffDate.getTime()) return false;
+          if (category && item.category !== category) return false;
+          if (region && item.region && item.region !== region) return false;
+          return true;
+        });
+        const existingIds = new Set(articles.map((a) => a.id));
+        const mergedNew = filteredEdge.filter((a) => !existingIds.has(a.id));
+        if (mergedNew.length > 0) {
+          articles = [...mergedNew, ...articles].sort((a, b) => {
+            const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+            const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+            return tb - ta;
+          });
+          fetchedFromSupabase = true;
+        }
       }
     }
 
