@@ -2,8 +2,8 @@ name: Headless Intel Ingestion Pipeline
 
 on:
   schedule:
-    # Run every 30 minutes (48 runs/day - writes strictly to Supabase with zero repo commits)
-    - cron: '*/30 * * * *'
+    # Run every 15 minutes (writes strictly to Supabase with zero repo commits)
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:

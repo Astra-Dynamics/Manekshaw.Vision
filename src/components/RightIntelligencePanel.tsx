@@ -122,6 +122,7 @@ interface RightIntelligencePanelProps {
   isPlayerMinimized?: boolean;
   onTogglePlayerMinimized?: () => void;
   currentTheater?: string;
+  timeRange?: string;
   theme?: ThemeMode;
 }
 
@@ -153,7 +154,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   onChangeActiveVideoChannelId,
   isPlayerMinimized: propsIsPlayerMinimized,
   onTogglePlayerMinimized,
-  currentTheater
+  currentTheater,
+  timeRange
 }) => {
   const isLight = theme === 'light';
   const [internalActiveTab, setInternalActiveTab] = useState<'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier'>('feed');
@@ -792,8 +794,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         {activeTab === 'feed' && (
           <div className={isLight ? "cq-bento-grid p-3 bg-[var(--bg-panel)]" : "cq-bento-grid"}>
             {filteredNews.length === 0 ? (
-              <div className="text-center py-16 text-xs text-[var(--text-muted)] font-mono">
-                No intelligence reports match query.
+              <div className="text-center py-16 px-4 text-xs text-[var(--text-muted)] font-mono">
+                {!searchQuery && selectedSeverity === 'all' && timeRange
+                  ? `No dispatches recorded in the last ${timeRange.toUpperCase()} window. Try switching to 6H, 24H, or 7D.`
+                  : 'No intelligence reports match query.'}
               </div>
             ) : (
               filteredNews.map((item) => (
