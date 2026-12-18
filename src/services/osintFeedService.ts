@@ -192,7 +192,10 @@ export async function fetchLiveUsgsQuakes(): Promise<IntelNewsItem[]> {
         coordinates: [lon, lat],
         countryCode: 'SEISMIC',
         region: 'global',
-        link: f.properties.url || 'https://earthquake.usgs.gov'
+        link: f.properties.url || 'https://earthquake.usgs.gov',
+        niches: ['emergencies'],
+        confidence: 'CONFIRMED',
+        originType: 'press'
       } as IntelNewsItem;
     });
   } catch (err) {
