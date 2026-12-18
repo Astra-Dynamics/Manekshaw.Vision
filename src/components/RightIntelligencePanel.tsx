@@ -207,9 +207,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   const [showMoreFacets, setShowMoreFacets] = useState(false);
   const [isNicheBarMinimized, setIsNicheBarMinimized] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('manvis_intel_niche_minimized_v1') === 'true';
+      return localStorage.getItem('manvis_intel_niche_minimized_v2') !== 'false';
     } catch {
-      return false;
+      return true;
     }
   });
 
@@ -221,7 +221,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
   useEffect(() => {
     try {
-      localStorage.setItem('manvis_intel_niche_minimized_v1', String(isNicheBarMinimized));
+      localStorage.setItem('manvis_intel_niche_minimized_v2', String(isNicheBarMinimized));
     } catch {}
   }, [isNicheBarMinimized]);
 
