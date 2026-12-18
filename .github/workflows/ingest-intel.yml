@@ -40,3 +40,4 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           python scripts/ingest.py
+          python scripts/ingest_trends.py

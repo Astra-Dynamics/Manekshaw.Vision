@@ -31,6 +31,11 @@ export interface IntelNewsItem {
   region?: string;
   countryCode?: string;
   link?: string;         // same as sourceUrl – kept for backwards compat
+  niches?: string[];
+  confidence?: 'CONFIRMED' | 'POSSIBILITY' | 'REPORTED';
+  trendVelocity?: number;
+  originType?: 'press' | 'indie' | 'community';
+  platformCount?: number;
 }
 
 export interface IntelHotspot {
@@ -522,36 +527,62 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let conflicts: ConflictZoneFeature[] = BASELINE_CONFLICTS;
     let fetchedFromSupabase = false;
 
+const RAW_MEDIA_HOST_RE = /(^|\.)(i\.redd\.it|v\.redd\.it|i\.imgur\.com|imgur\.com|4chan\.org|4channel\.org|4cdn\.org|redgifs\.com|streamable\.com|giphy\.com)$/i;
+const RAW_MEDIA_EXT_RE = /\.(mp4|webm|mov|avi|mkv|jpg|jpeg|png|gif|webp|bmp)(\?|#|$)/i;
+
+function sanitizeCanonicalUrl(rawLink: string): string | undefined {
+  if (!rawLink) return undefined;
+  const trimmed = rawLink.trim();
+  if (
+    !trimmed.startsWith('http') ||
+    trimmed.includes('news.google.com') ||
+    trimmed.includes('/search?q=') ||
+    trimmed.includes('/search?hl=')
+  ) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    if (RAW_MEDIA_HOST_RE.test(host) || RAW_MEDIA_EXT_RE.test(parsed.pathname)) {
+      return undefined;
+    }
+    return trimmed;
+  } catch {
+    return undefined;
+  }
+}
+
     // Direct Native fetch against Supabase PostgREST
     if (supabaseKey) {
       try {
-        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&order=published_at.desc&limit=450`;
+        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&order=published_at.desc&limit=350`;
         if (category) articlesUrl += `&category=eq.${encodeURIComponent(category)}`;
         if (hotspot) articlesUrl += `&related_hotspot=eq.${encodeURIComponent(hotspot)}`;
         if (region) articlesUrl += `&region=eq.${encodeURIComponent(region)}`;
 
         const clustersUrl = `${supabaseUrl}/rest/v1/clusters?order=last_updated.desc&limit=50`;
         const hotspotUrl = `${supabaseUrl}/rest/v1/hotspot_scores?order=updated_at.desc`;
+        let trendClustersUrl = `${supabaseUrl}/rest/v1/trend_clusters?last_updated_at=gte.${cutoffIso}&order=last_updated_at.desc&limit=60`;
+        if (category) trendClustersUrl += `&category=eq.${encodeURIComponent(category)}`;
+        if (hotspot) trendClustersUrl += `&related_hotspot=eq.${encodeURIComponent(hotspot)}`;
+        if (region) trendClustersUrl += `&region=eq.${encodeURIComponent(region)}`;
 
         const headers = buildSupabaseHeaders(supabaseKey);
 
-        const [artRes, clsRes, hsRes] = await Promise.allSettled([
+        const [artRes, clsRes, hsRes, tcRes] = await Promise.allSettled([
           fetch(articlesUrl, { headers }),
           fetch(clustersUrl, { headers }),
-          fetch(hotspotUrl, { headers })
+          fetch(hotspotUrl, { headers }),
+          fetch(trendClustersUrl, { headers })
         ]);
 
         if (artRes.status === 'fulfilled' && artRes.value.ok) {
           const raw = await artRes.value.json();
           if (Array.isArray(raw) && raw.length > 0) {
             articles = raw.map((a: any) => {
-              // Determine a clean canonical article URL – never return a Google/search URL
               const rawLink: string = a.link || a.url || a.source_url || '';
-              const isGoodUrl = rawLink
-                && !rawLink.includes('news.google.com')
-                && !rawLink.includes('/search?q=')
-                && !rawLink.includes('/search?hl=');
-              const canonicalUrl = isGoodUrl ? rawLink : undefined;
+              const canonicalUrl = sanitizeCanonicalUrl(rawLink);
               const publisherName: string = a.source_name || a.source_domain
                 || (() => {
                   try { return canonicalUrl ? new URL(canonicalUrl).hostname.replace(/^www\./, '') : (a.source || 'OSINT Wire'); }
@@ -574,10 +605,73 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                 relatedHotspot: a.related_hotspot || undefined,
                 region: a.region || undefined,
                 countryCode: a.country_code || undefined,
-                link: canonicalUrl   // same as sourceUrl for backward compat
+                link: canonicalUrl,
+                niches: Array.isArray(a.niches) && a.niches.length > 0 ? a.niches : undefined,
+                confidence: (a.confidence as IntelNewsItem['confidence']) || 'CONFIRMED',
+                trendVelocity: typeof a.trend_velocity === 'number' ? a.trend_velocity : Number(a.trend_velocity || 1),
+                originType: (a.origin_type as IntelNewsItem['originType']) || 'press',
               };
             });
             fetchedFromSupabase = true;
+          }
+        }
+
+        if (tcRes.status === 'fulfilled' && tcRes.value.ok) {
+          const rawTc = await tcRes.value.json();
+          if (Array.isArray(rawTc) && rawTc.length > 0) {
+            const artMap = new Map<string, IntelNewsItem>();
+            articles.forEach((a) => artMap.set(a.id, a));
+            const emergingItems: IntelNewsItem[] = [];
+
+            for (const tc of rawTc) {
+              const vel = Number(tc.velocity_multiplier || 1);
+              if (tc.corroborated_article_id && artMap.has(String(tc.corroborated_article_id))) {
+                const matched = artMap.get(String(tc.corroborated_article_id))!;
+                matched.trendVelocity = Math.max(matched.trendVelocity || 1, vel);
+                matched.platformCount = Math.max(matched.platformCount || 1, Number(tc.platform_count || 1));
+                continue;
+              }
+              if (tc.confidence === 'POSSIBILITY') {
+                const safeUrl = sanitizeCanonicalUrl(String(tc.canonical_url || ''));
+                if (!safeUrl) continue;
+                const pubIso = tc.last_updated_at || tc.first_seen_at || new Date().toISOString();
+                emergingItems.push({
+                  id: String(tc.id),
+                  title: tc.title,
+                  summary: tc.summary || tc.title,
+                  source: tc.source_name || 'Emerging Community Signal',
+                  sourceName: tc.source_name || 'Emerging Community Signal',
+                  sourceUrl: safeUrl,
+                  timeAgo: formatRelativeTime(pubIso),
+                  publishedAt: pubIso,
+                  category: tc.category || 'geopolitical',
+                  severity: tc.severity || 'medium',
+                  coordinates: Array.isArray(tc.coordinates) && tc.coordinates.length === 2
+                    ? [Number(tc.coordinates[0]), Number(tc.coordinates[1])]
+                    : [86.35, 25.06],
+                  relatedHotspot: tc.related_hotspot || undefined,
+                  region: tc.region || undefined,
+                  countryCode: tc.country_code || undefined,
+                  link: safeUrl,
+                  niches: Array.isArray(tc.niches) && tc.niches.length > 0 ? tc.niches : ['geopolitics'],
+                  confidence: 'POSSIBILITY',
+                  trendVelocity: vel,
+                  originType: (tc.origin_type as IntelNewsItem['originType']) || 'community',
+                  platformCount: Number(tc.platform_count || 2),
+                });
+              }
+            }
+
+            if (emergingItems.length > 0) {
+              articles = [...emergingItems, ...articles]
+                .sort((a, b) => {
+                  const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+                  const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+                  return tb - ta;
+                })
+                .slice(0, 360);
+              fetchedFromSupabase = true;
+            }
           }
         }
 

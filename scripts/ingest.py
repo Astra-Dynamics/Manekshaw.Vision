@@ -324,25 +324,133 @@ _SECURITY_OSINT_TERMS = (
     'non-proliferation', 'security council', 'physical protection', 'incident', 'emergency',
     'nuclear threat', 'nuclear plant', 'nuclear facility', 'reactor', 'radiation', 'uranium',
     'explosion', 'attack', 'coup', 'election', 'summit', 'treaty', 'geopolitic', 'intel',
-    'seismic', 'earthquake', 'tsunami', 'cyclone', 'typhoon', 'volcano'
+    'seismic', 'earthquake', 'tsunami', 'cyclone', 'typhoon', 'volcano',
+    # Multi-niche extensions: Indian News, Critical Cases, Emergencies, Social Issues, Tech
+    'india', 'delhi', 'mumbai', 'supreme court', 'high court', 'constitutional', 'uapa',
+    'nia', 'cbi', 'sedition', 'scandal', 'whistleblower', 'curfew', 'insurgency', 'naxal',
+    'flood', 'landslide', 'wildfire', 'blackout', 'power outage', 'derailment', 'disaster',
+    'gdacs', 'evacuat', 'protest', 'agitation', 'strike', 'bandh', 'internet shutdown',
+    'artificial intelligence', 'zero-day', 'malware', 'data breach', 'telecom', 'isro',
+    'spacecraft', 'quantum', 'chipmaker', 'cloud outage', 'parliament', 'lok sabha',
+    'bilateral', 'ambassador', 'diplomat'
 )
 
 _DEDICATED_DEFENSE_DOMAINS = {
     'defense.gov', 'breakingdefense.com', 'defenseone.com', 'news.usni.org',
     'warontherocks.com', 'bellingcat.com', 'thediplomat.com', 'krebsonsecurity.com',
-    'therecord.media', 'defensenews.com', 'twz.com', 'gcaptain.com', 'lowyinstitute.org'
+    'therecord.media', 'defensenews.com', 'twz.com', 'gcaptain.com', 'lowyinstitute.org',
+    'bleepingcomputer.com', 'gdacs.org', 'barandbench.com', 'medianama.com'
 }
+
+_RAW_MEDIA_EXTENSIONS = (
+    '.mp4', '.webm', '.mov', '.avi', '.mkv', '.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.bmp'
+)
+_RAW_MEDIA_HOSTS = (
+    'i.redd.it', 'v.redd.it', 'i.imgur.com', 'imgur.com', 'a.4cdn.org', 'i.4cdn.org',
+    '4chan.org', '4channel.org', 'redgifs.com', 'gfycat.com', 'streamable.com', 'tenor.com', 'giphy.com'
+)
+
+_NICHES_INDIA_RE = re.compile(
+    r'\b(india|indian|new delhi|delhi|mumbai|bengaluru|bangalore|chennai|kolkata|kashmir|jammu|ladakh|arunachal|manipur|assam|lac|loc|isro|drdo|pib|lok sabha|rajya sabha|supreme court|high court|rbi|sebi|rupee|modi|niti aayog|naxal|maoist|manipur)\b',
+    re.IGNORECASE,
+)
+_NICHES_INDIA_CRITICAL_RE = re.compile(
+    r'\b(supreme court|high court|constitutional bench|uapa|nia|cbi|sedition|scandal|whistleblower|riot|lynch|curfew|internet shutdown|section 144|encounter|insurgency|naxal|maoist|espionage|corruption|bribe|verdict|impeach|border clash|infiltration|bail plea|contempt|pmla|terror case)\b',
+    re.IGNORECASE,
+)
+_NICHES_EMERGENCY_RE = re.compile(
+    r'\b(earthquake|quake|tsunami|cyclone|typhoon|hurricane|flood|landslide|wildfire|volcano|eruption|blackout|power outage|grid failure|rail accident|derailment|plane crash|evacuat|disaster|red alert|gdacs|usgs|emergency|toxic leak|explosion|nws alert|severe weather)\b',
+    re.IGNORECASE,
+)
+_NICHES_SOCIAL_RE = re.compile(
+    r'\b(protest|strike|agitation|rally|demonstration|bandh|human rights|freedom of speech|censorship|student union|farmer|unemployment|inequality|welfare|caste|minority|public health|sanitation|housing crisis|labour law|civil society|shutdown|civic)\b',
+    re.IGNORECASE,
+)
+_NICHES_TECH_RE = re.compile(
+    r'\b(ai|artificial intelligence|llm|semiconductor|chip|cyber|ransomware|zero-day|malware|data breach|telecom|5g|6g|isro|satellite|rocket|quantum|open source|privacy bill|deepfake|linux|kernel|cloud outage|botnet|apt\d+|vulnerability|cve-\d+)\b',
+    re.IGNORECASE,
+)
+
+
+def is_raw_media_url(url: str) -> bool:
+    """Blocks direct image/video file URLs and raw-media imageboard/CDN hosts."""
+    if not url:
+        return False
+    low = url.strip().lower()
+    try:
+        parsed = urllib.parse.urlparse(low)
+        host = parsed.netloc.lstrip('www.')
+        path = parsed.path
+        if any(host == h or host.endswith('.' + h) for h in _RAW_MEDIA_HOSTS):
+            return True
+        if any(path.endswith(ext) for ext in _RAW_MEDIA_EXTENSIONS):
+            return True
+    except Exception:
+        return True
+    return False
+
+
+def classify_niches(
+    title: str,
+    summary: str,
+    source_meta: Optional[Dict[str, Any]] = None,
+    category: str = 'geopolitical',
+    severity: str = 'medium',
+    country_code: str = 'GLOBAL',
+    region: str = 'global',
+) -> List[str]:
+    """Maps an intel item into one or more of the 6 operational niches."""
+    text = f"{title} {summary} {(source_meta or {}).get('name', '')}"
+    niches: set = set()
+    defaults = (source_meta or {}).get('defaultNiches') or []
+    for d in defaults:
+        if d in ('geopolitics', 'india_news', 'india_critical', 'emergencies', 'social_issues', 'tech'):
+            niches.add(d)
+
+    is_india = (
+        country_code == 'IN'
+        or str(region).lower() == 'india'
+        or bool(_NICHES_INDIA_RE.search(text))
+    )
+    if is_india:
+        niches.add('india_news')
+        if _NICHES_INDIA_CRITICAL_RE.search(text) or severity == 'critical':
+            niches.add('india_critical')
+
+    if category == 'natural' or _NICHES_EMERGENCY_RE.search(text):
+        niches.add('emergencies')
+
+    if category == 'cyber' or _NICHES_TECH_RE.search(text):
+        niches.add('tech')
+
+    if _NICHES_SOCIAL_RE.search(text):
+        niches.add('social_issues')
+
+    if category in ('military', 'geopolitical', 'economic') and ('tech' not in niches or 'geopolitics' in defaults or not defaults):
+        niches.add('geopolitics')
+
+    if not niches:
+        niches.add('geopolitics')
+
+    return sorted(niches)
 
 
 def is_defense_osint_relevant(title: str, summary: str, source_meta: Dict[str, Any]) -> bool:
-    """Filters out civilian lifestyle, food-science, and medical articles unrelated to defense/OSINT."""
+    """Filters out civilian lifestyle, food-science, and medical articles unrelated to our 6 intelligence niches."""
     combined = f"{title} {summary}".lower()
     if any(noise in combined for noise in _OFFTOPIC_NOISE_TERMS):
         return False
     domain = (source_meta.get('domain') or '').lower()
     if domain in _DEDICATED_DEFENSE_DOMAINS:
         return True
-    return any(term in combined for term in _SECURITY_OSINT_TERMS)
+    if any(term in combined for term in _SECURITY_OSINT_TERMS):
+        return True
+    return bool(
+        _NICHES_INDIA_CRITICAL_RE.search(combined)
+        or _NICHES_EMERGENCY_RE.search(combined)
+        or _NICHES_SOCIAL_RE.search(combined)
+        or _NICHES_TECH_RE.search(combined)
+    )
 
 
 # ====================================================================
@@ -635,8 +743,8 @@ def parse_feed_xml(xml_content: bytes, source_meta: Dict[str, Any]) -> List[Dict
             if not link:
                 continue
 
-            # Validate article URL: strictly reject Google News wrappers, search pages, or empty paths
-            if not is_valid_article_url(link):
+            # Validate article URL: strictly reject Google News wrappers, search pages, raw media files, or empty paths
+            if not is_valid_article_url(link) or is_raw_media_url(link):
                 continue
 
             # Description / Summary
@@ -679,7 +787,9 @@ def parse_feed_xml(xml_content: bytes, source_meta: Dict[str, Any]) -> List[Dict
                 "source": source_meta.get("name", "OSINT Wire"),
                 "source_domain": source_meta.get("domain", ""),
                 "tier": source_meta.get("tier", 2),
-                "state_funded": source_meta.get("stateFunded", False)
+                "state_funded": source_meta.get("stateFunded", False),
+                "origin_type": source_meta.get("originType", "press"),
+                "default_niches": source_meta.get("defaultNiches", [])
             })
     except Exception:
         pass
@@ -862,6 +972,18 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
         art.setdefault("source_url", art["link"])
         art.setdefault("url", art["link"])
         art.setdefault("source_tier", art["tier"])
+        art.setdefault("origin_type", "press")
+        art.setdefault("confidence", "CONFIRMED")
+        art.setdefault("trend_velocity", 1.0)
+        art["niches"] = classify_niches(
+            art.get("title", ""),
+            art.get("summary", ""),
+            {"name": art.get("source", "")},
+            art.get("category", "natural"),
+            art.get("severity", "medium"),
+            art.get("country_code", "GLOBAL"),
+            art.get("region", "global"),
+        )
         art.setdefault("created_at", now_iso)
         art.setdefault("ingested_at", now_iso)
 
@@ -1172,10 +1294,22 @@ def run_pipeline():
                 "source_domain": it['source_domain'],
                 "tier": it['tier'],
                 "source_tier": it['tier'],
+                "origin_type": it.get('origin_type', 'press'),
+                "confidence": "CONFIRMED",
+                "trend_velocity": 1.0,
                 "state_funded": it['state_funded'],
                 "published_at": it['published_at'],
                 "category": cat,
                 "severity": sev,
+                "niches": classify_niches(
+                    it['title'],
+                    it['summary'],
+                    {"name": it['source'], "defaultNiches": it.get('default_niches', [])},
+                    cat,
+                    sev,
+                    country,
+                    region,
+                ),
                 "coordinates": coords,
                 "related_hotspot": hotspot,
                 "country_code": country,
