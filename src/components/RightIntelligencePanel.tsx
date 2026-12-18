@@ -33,6 +33,7 @@ import {
   ConflictZoneFeature,
   MapFeatureItem,
   IntelNewsItem,
+  IntelNiche,
   StrategicFeature,
   GpsJammingZone,
   AdizZoneFeature,
@@ -40,6 +41,13 @@ import {
   WorkspaceDrawerItem,
   ThemeMode
 } from '../types';
+import {
+  INTEL_NICHES,
+  DEFAULT_ACTIVE_NICHES,
+  SignalConfidenceFilter,
+  SignalOriginFilter,
+  resolveItemNiches
+} from '../config/niches';
 import { VIDEO_CATALOGUE, VideoCatalogueItem } from '../data/videoCatalogue';
 import { getYouTubeEmbedUrl, resolveLatestVideoFromRSS } from '../utils/youtubeResolver';
 import { classifySourceTier } from '../services/osintFeedService';
@@ -181,6 +189,43 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
   const [copiedCoords, setCopiedCoords] = useState(false);
 
+  // Multi-Select Niche & Signal Faceted Filter State (Persisted locally, defaults to Geopolitics/India/Critical/Emergencies)
+  const [selectedNiches, setSelectedNiches] = useState<IntelNiche[]>(() => {
+    try {
+      const saved = localStorage.getItem('manvis_intel_niche_prefs_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return DEFAULT_ACTIVE_NICHES;
+  });
+  const [confidenceFilter, setConfidenceFilter] = useState<SignalConfidenceFilter>('all');
+  const [originFilter, setOriginFilter] = useState<SignalOriginFilter>('all');
+  const [showMoreFacets, setShowMoreFacets] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('manvis_intel_niche_prefs_v1', JSON.stringify(selectedNiches));
+    } catch {}
+  }, [selectedNiches]);
+
+  const toggleNiche = (nicheId: IntelNiche) => {
+    setSelectedNiches((prev) =>
+      prev.includes(nicheId)
+        ? prev.length > 1
+          ? prev.filter((n) => n !== nicheId)
+          : prev
+        : [...prev, nicheId]
+    );
+  };
+
+  const resetNicheFilters = () => {
+    setSelectedNiches(DEFAULT_ACTIVE_NICHES);
+    setConfidenceFilter('all');
+    setOriginFilter('all');
+  };
+
   // Videos Tab Specific State
   const [internalSelectedVideoId, setInternalSelectedVideoId] = useState<string>('dw_news_live');
   const selectedVideoId = propsActiveVideoChannelId !== undefined ? propsActiveVideoChannelId : internalSelectedVideoId;
@@ -243,7 +288,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     }
   }, [selectedFeature]);
 
-  const filteredNews = useMemo(() => {
+  const baseFilteredNews = useMemo(() => {
     return news.filter((item) => {
       const matchQuery =
         item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -267,6 +312,43 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       return matchQuery && matchSev && matchTheater;
     });
   }, [news, searchQuery, selectedSeverity, currentTheater]);
+
+  const nicheCounts = useMemo(() => {
+    const counts: Record<IntelNiche, number> = {
+      geopolitics: 0,
+      india_news: 0,
+      india_critical: 0,
+      emergencies: 0,
+      social_issues: 0,
+      tech: 0
+    };
+    for (const item of baseFilteredNews) {
+      const itemNiches = resolveItemNiches(item);
+      for (const n of itemNiches) {
+        if (counts[n] !== undefined) counts[n] += 1;
+      }
+    }
+    return counts;
+  }, [baseFilteredNews]);
+
+  const filteredNews = useMemo(() => {
+    return baseFilteredNews.filter((item) => {
+      const itemNiches = resolveItemNiches(item);
+      const matchNiche =
+        selectedNiches.length === 0 || itemNiches.some((n) => selectedNiches.includes(n));
+
+      const itemConf = item.confidence || 'CONFIRMED';
+      const matchConf =
+        confidenceFilter === 'all' ||
+        (confidenceFilter === 'confirmed' && itemConf !== 'POSSIBILITY') ||
+        (confidenceFilter === 'possibility' && itemConf === 'POSSIBILITY');
+
+      const itemOrigin = item.originType || 'press';
+      const matchOrigin = originFilter === 'all' || itemOrigin === originFilter;
+
+      return matchNiche && matchConf && matchOrigin;
+    });
+  }, [baseFilteredNews, selectedNiches, confidenceFilter, originFilter]);
 
   const filteredVideos = useMemo(() => {
     const filtered = VIDEO_CATALOGUE.filter((item) => {
@@ -705,21 +787,43 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         </div>
 
         {activeTab !== 'videos' ? (
-          <select
-            value={selectedSeverity}
-            onChange={(e) => setSelectedSeverity(e.target.value)}
-            className={`bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer ${
-              isLight
-                ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
-                : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
-            }`}
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <option value="all">All Levels</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-          </select>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <select
+              value={selectedSeverity}
+              onChange={(e) => setSelectedSeverity(e.target.value)}
+              className={`bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer ${
+                isLight
+                  ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
+                  : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
+              }`}
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <option value="all">All Levels</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+            </select>
+            {activeTab === 'feed' && (
+              <button
+                type="button"
+                onClick={() => setShowMoreFacets((prev) => !prev)}
+                aria-expanded={showMoreFacets}
+                title="Toggle signal verification and origin filters"
+                className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] cursor-pointer transition-colors ${
+                  showMoreFacets || confidenceFilter !== 'all' || originFilter !== 'all'
+                    ? isLight
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)] font-sans font-semibold'
+                      : 'bg-sky-500/15 border-sky-500/40 text-sky-400 font-mono font-semibold'
+                    : isLight
+                      ? 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--text-secondary)] font-sans'
+                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] font-mono'
+                }`}
+              >
+                <SlidersHorizontal size={12} />
+                <span className="hidden sm:inline">Facets</span>
+              </button>
+            )}
+          </div>
         ) : (
           <select
             value={selectedVideoRegion}
@@ -739,6 +843,108 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           </select>
         )}
       </div>
+
+      {/* Row 2: Multi-Select Niche Facet Bar for Feed Tab */}
+      {activeTab === 'feed' && (
+        <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]">
+          <div className="flex flex-wrap items-center gap-1.5 px-3 py-2">
+            {INTEL_NICHES.map((niche) => {
+              const active = selectedNiches.includes(niche.id);
+              const count = nicheCounts[niche.id] || 0;
+              return (
+                <button
+                  key={niche.id}
+                  type="button"
+                  onClick={() => toggleNiche(niche.id)}
+                  aria-pressed={active}
+                  title={niche.description}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] transition-all cursor-pointer border ${
+                    active
+                      ? isLight
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-sans font-semibold shadow-2xs'
+                        : 'bg-sky-500/15 text-sky-300 border-sky-400/45 font-mono font-semibold'
+                      : isLight
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-slate-300 font-mono'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      active
+                        ? isLight
+                          ? 'bg-[var(--accent)]'
+                          : 'bg-sky-400'
+                        : 'bg-slate-500/40'
+                    }`}
+                  />
+                  <span>{niche.shortLabel}</span>
+                  <span className="opacity-70 text-[9.5px]">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {showMoreFacets && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2 pt-1 border-t border-[var(--border-subtle)]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono">Signal:</span>
+                {([
+                  { id: 'all', label: 'All Signals' },
+                  { id: 'confirmed', label: 'Confirmed' },
+                  { id: 'possibility', label: 'Emerging' },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setConfidenceFilter(opt.id)}
+                    className={`px-2 py-0.5 rounded text-[10px] cursor-pointer border transition-colors ${
+                      confidenceFilter === opt.id
+                        ? isLight
+                          ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-sans font-semibold'
+                          : 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-mono font-semibold'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] font-mono'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono">Origin:</span>
+                {([
+                  { id: 'all', label: 'All' },
+                  { id: 'press', label: 'Press' },
+                  { id: 'indie', label: 'Blogs' },
+                  { id: 'community', label: 'Trends' },
+                ] as const).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setOriginFilter(opt.id)}
+                    className={`px-2 py-0.5 rounded text-[10px] cursor-pointer border transition-colors ${
+                      originFilter === opt.id
+                        ? isLight
+                          ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-sans font-semibold'
+                          : 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-mono font-semibold'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] font-mono'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={resetNicheFilters}
+                  className="text-[10px] font-mono underline text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer ml-1"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Row 2: Country/Region Pills for Videos Tab */}
       {activeTab === 'videos' && (
@@ -945,6 +1151,38 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           </span>
                         );
                       })()}
+
+                      {item.confidence === 'POSSIBILITY' && (
+                        <span
+                          className={`px-1.5 py-0.5 uppercase tracking-wider ${
+                            isLight
+                              ? 'text-[10px] font-sans rounded-[6px] font-semibold'
+                              : 'text-[9.5px] font-mono rounded-[2px] font-bold'
+                          }`}
+                          style={{
+                            background: isLight ? 'var(--sev-high-bg)' : 'rgba(245, 158, 11, 0.14)',
+                            color: isLight ? 'var(--sev-high)' : '#fbbf24',
+                            border: `1px solid ${isLight ? 'var(--badge-border-high)' : 'rgba(245, 158, 11, 0.38)'}`
+                          }}
+                          title="Cross-source emerging trend signal not yet verified by Tier-1 wire press"
+                        >
+                          [EMERGING POSSIBILITY]
+                        </span>
+                      )}
+
+                      {typeof item.trendVelocity === 'number' && item.trendVelocity >= 1.5 && (
+                        <span
+                          className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 ${
+                            isLight
+                              ? 'rounded-[6px] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30 font-sans text-[10px] font-semibold'
+                              : 'rounded-[2px] bg-indigo-500/15 text-indigo-300 border border-indigo-400/35 font-mono text-[9px] font-bold'
+                          }`}
+                          title="Multi-platform signal velocity multiplier"
+                        >
+                          <Flame size={9} />
+                          <span>{item.trendVelocity.toFixed(1)}×</span>
+                        </span>
+                      )}
 
                       {item.countryCode && (
                         <span className={`px-1.5 py-0.5 ${isLight ? 'rounded-[6px] bg-[var(--bg-sunken)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans text-[10px]' : 'rounded-[2px] bg-slate-800 text-slate-300 border border-slate-700/60 font-mono text-[9px]'} font-semibold`}>

@@ -124,6 +124,17 @@ export interface IntelHotspot {
   recentIncidents?: string[];
 }
 
+export type IntelNiche =
+  | 'geopolitics'
+  | 'india_news'
+  | 'india_critical'
+  | 'emergencies'
+  | 'social_issues'
+  | 'tech';
+
+export type IntelConfidence = 'CONFIRMED' | 'POSSIBILITY' | 'REPORTED';
+export type IntelOriginType = 'press' | 'indie' | 'community';
+
 export interface IntelNewsItem {
   id: string;
   title: string;
@@ -140,6 +151,11 @@ export interface IntelNewsItem {
   link?: string;
   sourceUrl?: string;
   sourceName?: string;
+  niches?: IntelNiche[];
+  confidence?: IntelConfidence;
+  trendVelocity?: number;
+  originType?: IntelOriginType;
+  platformCount?: number;
 }
 
 export type TheaterView =
