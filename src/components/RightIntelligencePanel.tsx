@@ -17,6 +17,8 @@ import {
   PlaySquare,
   Minimize2,
   Maximize2,
+  Minus,
+  ChevronDown,
   GripVertical,
   PlusSquare,
   ArrowUpRight,
@@ -203,11 +205,28 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   const [confidenceFilter, setConfidenceFilter] = useState<SignalConfidenceFilter>('all');
   const [originFilter, setOriginFilter] = useState<SignalOriginFilter>('all');
   const [showMoreFacets, setShowMoreFacets] = useState(false);
+  const [isNicheBarMinimized, setIsNicheBarMinimized] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('manvis_intel_niche_minimized_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     try {
       localStorage.setItem('manvis_intel_niche_prefs_v1', JSON.stringify(selectedNiches));
     } catch {}
+  }, [selectedNiches]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('manvis_intel_niche_minimized_v1', String(isNicheBarMinimized));
+    } catch {}
+  }, [isNicheBarMinimized]);
+
+  const activeNicheLabels = useMemo(() => {
+    return INTEL_NICHES.filter((n) => selectedNiches.includes(n.id)).map((n) => n.shortLabel);
   }, [selectedNiches]);
 
   const toggleNiche = (nicheId: IntelNiche) => {
@@ -844,45 +863,115 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         )}
       </div>
 
-      {/* Row 2: Multi-Select Niche Facet Bar for Feed Tab */}
+      {/* Row 2: Multi-Select Niche Facet Bar for Feed Tab (Minimizable) */}
       {activeTab === 'feed' && (
-        <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]">
-          <div className="flex flex-wrap items-center gap-1.5 px-3 py-2">
-            {INTEL_NICHES.map((niche) => {
-              const active = selectedNiches.includes(niche.id);
-              const count = nicheCounts[niche.id] || 0;
-              return (
-                <button
-                  key={niche.id}
-                  type="button"
-                  onClick={() => toggleNiche(niche.id)}
-                  aria-pressed={active}
-                  title={niche.description}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] transition-all cursor-pointer border ${
-                    active
-                      ? isLight
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-sans font-semibold shadow-2xs'
-                        : 'bg-sky-500/15 text-sky-300 border-sky-400/45 font-mono font-semibold'
-                      : isLight
-                        ? 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-slate-300 font-mono'
+        <div
+          className={`shrink-0 border-b border-[var(--border-subtle)] transition-colors ${
+            isNicheBarMinimized ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-surface-subtle)]'
+          }`}
+        >
+          {isNicheBarMinimized ? (
+            <button
+              type="button"
+              onClick={() => setIsNicheBarMinimized(false)}
+              aria-expanded={false}
+              aria-label="Expand topic filters"
+              title="Click to expand topic filters"
+              className={`w-full px-3 py-1.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group ${
+                isLight ? 'hover:bg-[var(--bg-surface-subtle)]' : 'hover:bg-[var(--bg-surface-elevated)]'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isLight ? 'bg-[var(--accent)]' : 'bg-sky-400'
+                  }`}
+                />
+                <span
+                  className={`text-[10.5px] font-semibold shrink-0 ${
+                    isLight ? 'text-[var(--text-secondary)] font-sans' : 'text-[var(--text-secondary)] font-mono'
                   }`}
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      active
-                        ? isLight
-                          ? 'bg-[var(--accent)]'
-                          : 'bg-sky-400'
-                        : 'bg-slate-500/40'
-                    }`}
-                  />
-                  <span>{niche.shortLabel}</span>
-                  <span className="opacity-70 text-[9.5px]">({count})</span>
+                  Topics ({selectedNiches.length}/{INTEL_NICHES.length}):
+                </span>
+                <span className="text-[10.5px] text-[var(--text-muted)] truncate font-sans">
+                  {activeNicheLabels.join(', ')}
+                </span>
+              </div>
+              <span
+                className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
+                  isLight
+                    ? 'border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--accent-text)] font-sans'
+                    : 'border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:border-sky-500/40 group-hover:text-sky-300 font-mono'
+                }`}
+              >
+                <span>Show</span>
+                <ChevronDown size={11} />
+              </span>
+            </button>
+          ) : (
+            <div>
+              <div className="flex items-center justify-between px-3 pt-1.5 pb-0.5">
+                <span
+                  className={`text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] ${
+                    isLight ? 'font-sans font-semibold' : 'font-mono'
+                  }`}
+                >
+                  Topics • {selectedNiches.length}/{INTEL_NICHES.length} Active
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsNicheBarMinimized(true)}
+                  aria-expanded={true}
+                  aria-label="Minimize topic filters"
+                  title="Minimize topic filters"
+                  className={`inline-flex items-center justify-center w-6 h-5 rounded border transition-colors cursor-pointer ${
+                    isLight
+                      ? 'border-transparent hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      : 'border-transparent hover:border-[var(--border-medium)] hover:bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] hover:text-slate-200'
+                  }`}
+                >
+                  <Minus size={12} strokeWidth={2.25} />
                 </button>
-              );
-            })}
-          </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 px-3 pt-1 pb-2">
+                {INTEL_NICHES.map((niche) => {
+                  const active = selectedNiches.includes(niche.id);
+                  const count = nicheCounts[niche.id] || 0;
+                  return (
+                    <button
+                      key={niche.id}
+                      type="button"
+                      onClick={() => toggleNiche(niche.id)}
+                      aria-pressed={active}
+                      title={niche.description}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] transition-all cursor-pointer border ${
+                        active
+                          ? isLight
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-sans font-semibold shadow-2xs'
+                            : 'bg-sky-500/15 text-sky-300 border-sky-400/45 font-mono font-semibold'
+                          : isLight
+                            ? 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] hover:text-slate-300 font-mono'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          active
+                            ? isLight
+                              ? 'bg-[var(--accent)]'
+                              : 'bg-sky-400'
+                            : 'bg-slate-500/40'
+                        }`}
+                      />
+                      <span>{niche.shortLabel}</span>
+                      <span className="opacity-70 text-[9.5px]">({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {showMoreFacets && (
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2 pt-1 border-t border-[var(--border-subtle)]">
