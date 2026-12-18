@@ -717,8 +717,9 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                 t_epoch = props.get('time', time.time() * 1000) / 1000
                 pub_iso = datetime.fromtimestamp(t_epoch, tz=timezone.utc).isoformat()
 
+                usgs_key = str(props.get('code') or f.get('id') or place)
                 sensor_articles.append({
-                    "id": f"art_usgs_{props.get('code', hash_id(place))[:12]}",
+                    "id": f"art_usgs_{hash_id(usgs_key)[:12]}",
                     "title": title,
                     "summary": summary,
                     "source": "USGS NEIC Global Seismic Network",
@@ -757,8 +758,9 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                     c = geoms[-1].get('coordinates', [86.35, 25.06])
                     if isinstance(c, list) and len(c) >= 2 and isinstance(c[0], (int, float)):
                         coords = [c[0], c[1]]
+                eonet_key = str(ev.get('id') or title)
                 sensor_articles.append({
-                    "id": f"art_eonet_{ev.get('id', hash_id(title))[:12]}",
+                    "id": f"art_eonet_{hash_id(eonet_key)[:12]}",
                     "title": f"NASA EONET: {cat_title} — {title}",
                     "summary": f"NASA Earth Observatory Natural Event Tracker (EONET v3) recorded active environmental anomaly and planetary telemetry.",
                     "source": "NASA Earth Observatory (EONET v3)",
@@ -800,8 +802,9 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                             c = c[0]
                         if len(c) >= 2 and isinstance(c[0], (int, float)):
                             coords = [c[0], c[1]]
+                nws_key = str(f.get('id') or p.get('id') or headline)
                 sensor_articles.append({
-                    "id": f"art_nws_{p.get('id', hash_id(headline))[:12]}",
+                    "id": f"art_nws_{hash_id(nws_key)[:12]}",
                     "title": f"NOAA/NWS Alert: {headline}",
                     "summary": desc or "National Weather Service issued severe atmospheric warning bulletin.",
                     "source": "NOAA / National Weather Service",
@@ -983,8 +986,20 @@ def upsert_supabase(table: str, records: List[Dict[str, Any]], on_conflict: Opti
         prefer="resolution=merge-duplicates",
     )
 
-    for start in range(0, len(records), batch_size):
-        chunk = records[start:start + batch_size]
+    # Deduplicate by on_conflict key(s) so PostgreSQL never throws 21000
+    # ("ON CONFLICT DO UPDATE command cannot affect row a second time")
+    deduped_records = records
+    if on_conflict:
+        conflict_cols = [c.strip() for c in on_conflict.split(',') if c.strip()]
+        if conflict_cols:
+            seen_map: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
+            for row in records:
+                key_tuple = tuple(row.get(c) for c in conflict_cols)
+                seen_map[key_tuple] = row
+            deduped_records = list(seen_map.values())
+
+    for start in range(0, len(deduped_records), batch_size):
+        chunk = deduped_records[start:start + batch_size]
         # PostgREST PGRST102 requires identical keys across all objects in a batch array
         all_keys = sorted({k for row in chunk for k in row.keys()})
         normalized_chunk = [{k: row.get(k) for k in all_keys} for row in chunk]
