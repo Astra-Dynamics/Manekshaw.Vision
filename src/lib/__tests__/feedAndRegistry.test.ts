@@ -12,6 +12,18 @@ import {
   selectPrimaryByTier,
   type ClusterableItem,
 } from '../feedUtils';
+import {
+  persistIngestRecords,
+  mapPibMinistrySource,
+  type IngestRecordInput,
+  type SupabaseWriteClient,
+  type ArticleDbPayload,
+} from '../../../scripts/lib/supabaseWrite';
+import {
+  canonicalizePibUrl,
+  isMostlyLatinTitle,
+  parsePibPostedOn,
+} from '../../../scripts/ingest-feeds';
 
 describe('newsSources registry', () => {
   it('loads all 128 curated sources and validates schema', () => {
@@ -161,5 +173,129 @@ describe('Dedupe clustering & tier priority', () => {
       'bbc',
       'reuters',
     ]);
+  });
+});
+
+describe('PIB canonicalization, English filter & DB write path', () => {
+  it('canonicalizes PressReleaseIframePage to PressReleasePage and parses Posted On IST', () => {
+    expect(
+      canonicalizePibUrl('https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2351974')
+    ).toBe('https://pib.gov.in/PressReleasePage.aspx?PRID=2351974');
+
+    const iso = parsePibPostedOn('Posted On: 19 DEC 2026 8:51PM by PIB Delhi');
+    expect(iso).toBe('2026-12-19T15:21:00.000Z');
+  });
+
+  it('drops mostly non-Latin titles when English filter is active', () => {
+    expect(isMostlyLatinTitle('Raksha Rajya Mantri inaugurates job fair')).toBe(true);
+    expect(isMostlyLatinTitle('वैज्ञानिक प्रगति और नैतिक उत्तरदायित्व')).toBe(false);
+  });
+
+  it('maps PIB Defence releases to mod-in with viaPib=true', () => {
+    const mapped = mapPibMinistrySource('Ministry of Defence', 'Ex-Servicemen Job Fair');
+    expect(mapped.sourceId).toBe('mod-in');
+    expect(mapped.viaPib).toBe(true);
+  });
+
+  it('persists new inserts, preserves published_at on re-ingest, updates clusters, and prunes old rows', async () => {
+    const store = new Map<string, ArticleDbPayload>();
+    store.set('old-1', {
+      id: 'old-1',
+      title: 'Old item',
+      summary: 'Old summary',
+      source: 'BBC News',
+      source_name: 'BBC News',
+      source_domain: 'bbc.com',
+      source_id: 'bbc',
+      tier: 'media',
+      topics: ['geopolitics'],
+      state_affiliated: false,
+      via_pib: false,
+      also_reported_by: [],
+      link: 'https://bbc.com/old',
+      published_at: '2026-11-01T00:00:00.000Z',
+      first_seen_at: '2026-11-01T00:00:00.000Z',
+      category: 'geopolitical',
+      severity: 'low',
+      coordinates: [0, 0],
+      region: 'UK',
+      country_code: 'UK',
+      niches: ['geopolitics'],
+      confidence: 'CONFIRMED',
+      origin_type: 'press',
+    });
+
+    const mockClient: SupabaseWriteClient = {
+      async fetchExistingIds(ids) {
+        const map = new Map<string, { published_at: string; first_seen_at?: string }>();
+        for (const id of ids) {
+          const row = store.get(id);
+          if (row) map.set(id, { published_at: row.published_at, first_seen_at: row.first_seen_at });
+        }
+        return map;
+      },
+      async upsertBatch(rows) {
+        for (const row of rows) {
+          store.set(row.id, row);
+        }
+      },
+      async pruneOlderThan(cutoffIso) {
+        let deleted = 0;
+        for (const [id, row] of store.entries()) {
+          if (row.published_at < cutoffIso) {
+            store.delete(id);
+            deleted++;
+          }
+        }
+        return deleted;
+      },
+    };
+
+    const record: IngestRecordInput = {
+      id: 'pib-2351974',
+      canonicalUrl: 'https://pib.gov.in/PressReleasePage.aspx?PRID=2351974',
+      title: 'Raksha Rajya Mantri inaugurates job fair',
+      summary: 'Official defence release',
+      publishedAt: '2026-12-20T03:00:00.000Z',
+      sourceId: 'mod-in',
+      sourceName: 'Ministry of Defence (India)',
+      tier: 'official',
+      region: 'IN',
+      topics: ['defence'],
+      stateAffiliated: true,
+      viaPib: true,
+      alsoReportedBy: [],
+      category: 'military',
+      severity: 'low',
+      coordinates: [77.2, 28.6],
+      countryCode: 'IN',
+      niches: ['geopolitics', 'indian_news'],
+    };
+
+    // 1. First insert
+    const firstStats = await persistIngestRecords([record], mockClient, {
+      nowIso: '2026-12-20T03:00:00.000Z',
+      retentionDays: 14,
+    });
+    expect(firstStats).toEqual({ inserted: 1, updated: 0, skipped: 0, deleted: 1 });
+    expect(store.get('pib-2351974')?.published_at).toBe('2026-12-20T03:00:00.000Z');
+    expect(store.has('old-1')).toBe(false);
+
+    // 2. Re-ingest 2 hours later with new fetch-time publishedAt + cluster update:
+    //    published_at MUST remain 2026-12-20T03:00:00.000Z while also_reported_by updates
+    const updatedRecord: IngestRecordInput = {
+      ...record,
+      publishedAt: '2026-12-20T05:00:00.000Z',
+      alsoReportedBy: [
+        { sourceId: 'the-hindu', sourceName: 'The Hindu', tier: 'media', link: 'https://thehindu.com/1' },
+      ],
+    };
+    const secondStats = await persistIngestRecords([updatedRecord], mockClient, {
+      nowIso: '2026-12-20T05:00:00.000Z',
+      retentionDays: 14,
+    });
+    expect(secondStats).toEqual({ inserted: 0, updated: 1, skipped: 0, deleted: 0 });
+    expect(store.get('pib-2351974')?.published_at).toBe('2026-12-20T03:00:00.000Z');
+    expect(store.get('pib-2351974')?.also_reported_by.length).toBe(1);
   });
 });

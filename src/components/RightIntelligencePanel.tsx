@@ -1644,7 +1644,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             title={`Source: ${publisherName}`}
                           >
                             <OutletLogo source={publisherName} url={rawUrl} size={14} />
-                            <span className="truncate min-w-0">{brand.label}</span>
+                            <span className="truncate min-w-0">
+                              {brand.label}{item.viaPib ? ' · via PIB' : ''}
+                            </span>
                             <ExternalLink size={10} className="shrink-0" />
                           </a>
                         );

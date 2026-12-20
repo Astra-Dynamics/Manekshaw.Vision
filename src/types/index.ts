@@ -163,6 +163,7 @@ export interface IntelNewsItem {
   tier?: SourceTier;
   topics?: string[];
   stateAffiliated?: boolean;
+  viaPib?: boolean;
   alsoReportedBy?: AlsoReportedSource[];
 }
 
