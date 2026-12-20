@@ -1,0 +1,88 @@
+{
+  "bbc": [
+    "https://feeds.bbci.co.uk/news/world/rss.xml"
+  ],
+  "dw": [
+    "https://rss.dw.com/rdf/rss-en-all"
+  ],
+  "ndtv": [
+    "https://feeds.feedburner.com/ndtvnews-top-stories",
+    "https://feeds.ndtv.com/ndtvnews-top-stories"
+  ],
+  "bar-and-bench": [
+    "https://www.barandbench.com/feed"
+  ],
+  "the-print": [
+    "https://theprint.in/feed/"
+  ],
+  "hindustan-times": [
+    "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"
+  ],
+  "toi": [
+    "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms"
+  ],
+  "economic-times": [
+    "https://economictimes.indiatimes.com/rssfeedstopstories.cms"
+  ],
+  "mint": [
+    "https://www.livemint.com/rss/news"
+  ],
+  "business-standard": [
+    "https://www.business-standard.com/rss/home_page_top_stories.rss"
+  ],
+  "nyt": [
+    "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+  ],
+  "wapo": [
+    "https://feeds.washingtonpost.com/rss/world"
+  ],
+  "npr": [
+    "https://feeds.npr.org/1004/rss.xml"
+  ],
+  "economist": [
+    "https://www.economist.com/international/rss.xml"
+  ],
+  "politico": [
+    "https://rss.politico.com/politics-news.xml"
+  ],
+  "uk-gov": [
+    "https://www.gov.uk/government/organisations/ministry-of-defence.atom"
+  ],
+  "un-news": [
+    "https://news.un.org/feed/subscribe/en/news/all/rss.xml"
+  ],
+  "reliefweb": [
+    "https://reliefweb.int/updates/rss.xml"
+  ],
+  "iaea": [
+    "https://www.iaea.org/feeds/topnews"
+  ],
+  "dawn": [
+    "https://www.dawn.com/feeds/home"
+  ],
+  "times-of-israel": [
+    "https://www.timesofisrael.com/feed/"
+  ],
+  "arab-news": [
+    "https://www.arabnews.com/rss.xml"
+  ],
+  "war-on-the-rocks": [
+    "https://warontherocks.com/feed/"
+  ],
+  "brookings": [
+    "https://www.brookings.edu/feed/"
+  ],
+  "orf": [
+    "https://www.orfonline.org/feed"
+  ],
+  "us-dod": [
+    "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=20"
+  ],
+  "usgs": [
+    "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.atom",
+    "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_week.atom"
+  ],
+  "pib": [
+    "https://www.pib.gov.in/RssMain.aspx?ModId=6&lang=1&reg=3"
+  ]
+}
