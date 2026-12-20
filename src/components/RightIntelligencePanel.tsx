@@ -55,7 +55,7 @@ import { usePlayer } from '../context/PlayerContext';
 import { NowPlayingMiniBar } from './NowPlayingMiniBar';
 import { PersistentPlayerHost } from './PersistentPlayerHost';
 import { AdminRefreshButton } from './AdminRefreshButton';
-import { OutletLogo } from './OutletLogo';
+import { OutletLogo, resolveOutletBrand } from './OutletLogo';
 
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
@@ -1429,8 +1429,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       gap: '8px'
                     }}
                   >
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                      {/* Compact Outlet Logo Source Link (Saves footer space cleanly) */}
+                    <div className="flex items-center gap-1.5 min-w-0 max-w-[50%] overflow-hidden">
+                      {/* Outlet Logo + Brand Short Name + External Icon (Standard Box <= 50% Row Width) */}
                       {(() => {
                         const rawUrl = (item as any).link || (item as any).sourceUrl;
                         const isBadUrl = !rawUrl
@@ -1441,14 +1441,20 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           || new URL(rawUrl, 'https://x').pathname === '';
                         const publisherName = (item as any).sourceName || (item as any).source_name
                           || (() => { try { return rawUrl ? new URL(rawUrl).hostname.replace(/^www\./, '') : item.source; } catch { return item.source; } })();
+                        const brand = resolveOutletBrand(publisherName, rawUrl);
 
                         if (isBadUrl) {
                           return (
                             <span
-                              className="inline-flex items-center justify-center p-1 shrink-0"
+                              className={`inline-flex items-center gap-1.5 px-2 py-1 max-w-full overflow-hidden text-[10.5px] font-medium ${
+                                isLight
+                                  ? 'rounded-lg bg-transparent text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans'
+                                  : 'rounded-[2px] bg-transparent text-sky-400 border border-[var(--border-subtle)] font-mono'
+                              }`}
                               title={`Source: ${publisherName}`}
                             >
-                              <OutletLogo source={publisherName} size={15} />
+                              <OutletLogo source={publisherName} size={14} />
+                              <span className="truncate min-w-0">{brand.label}</span>
                             </span>
                           );
                         }
@@ -1460,15 +1466,16 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             aria-label={`Open article on ${publisherName}`}
-                            className={`inline-flex items-center gap-1 px-1.5 py-1 transition-colors shrink-0 ${
+                            className={`inline-flex items-center gap-1.5 px-2 py-1 transition-colors max-w-full overflow-hidden text-[10.5px] font-medium ${
                               isLight
-                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                                : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40'
+                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
+                                : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40 font-mono'
                             }`}
                             title={`Source: ${publisherName}`}
                           >
-                            <OutletLogo source={publisherName} url={rawUrl} size={15} />
-                            <ExternalLink size={10} />
+                            <OutletLogo source={publisherName} url={rawUrl} size={14} />
+                            <span className="truncate min-w-0">{brand.label}</span>
+                            <ExternalLink size={10} className="shrink-0" />
                           </a>
                         );
                       })()}
