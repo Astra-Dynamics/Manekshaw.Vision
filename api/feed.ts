@@ -1,6 +1,49 @@
 import { createHash } from 'crypto';
-import { sourceForUrl, type SourceTier } from '../src/lib/newsSources';
+import { createRequire } from 'module';
+import type { SourceTier } from '../src/lib/newsSources';
 import type { AlsoReportedSource } from '../src/lib/feedUtils';
+
+interface RegistrySourceEntry {
+  id: string;
+  name: string;
+  domains: string[];
+  tier: SourceTier;
+  topics: string[];
+  stateAffiliated: boolean;
+}
+
+const require = createRequire(import.meta.url);
+let REGISTRY_SOURCES: RegistrySourceEntry[] = [];
+try {
+  REGISTRY_SOURCES = require('../config/news-sources.json') as RegistrySourceEntry[];
+} catch {
+  REGISTRY_SOURCES = [];
+}
+
+function sourceForUrl(url: string): RegistrySourceEntry | undefined {
+  if (!url || typeof url !== 'string') return undefined;
+  let host: string;
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return undefined;
+    host = parsed.hostname.trim().toLowerCase().replace(/^www\./, '');
+  } catch {
+    return undefined;
+  }
+  if (!host) return undefined;
+  let bestMatch: { source: RegistrySourceEntry; domainLen: number } | undefined;
+  for (const src of REGISTRY_SOURCES) {
+    for (const rawDomain of src.domains || []) {
+      const domain = rawDomain.trim().toLowerCase().replace(/^www\./, '');
+      if (host === domain || host.endsWith(`.${domain}`)) {
+        if (!bestMatch || domain.length > bestMatch.domainLen) {
+          bestMatch = { source: src, domainLen: domain.length };
+        }
+      }
+    }
+  }
+  return bestMatch?.source;
+}
 
 // Standard Vercel Serverless Function request & response interfaces
 export interface VercelRequest {
