@@ -27,8 +27,17 @@ import {
   Anchor,
   Plane,
   Layers,
-  Compass
+  Compass,
+  ShieldAlert
 } from 'lucide-react';
+import { SourcesPanel, getTierBadgeClasses } from './SourcesPanel';
+import {
+  NEWS_SOURCES,
+  SOURCE_TIERS,
+  TIER_LABELS,
+  sourceForUrl,
+  type SourceTier,
+} from '../lib/newsSources';
 import {
   IntelHotspot,
   ConflictZoneFeature,
@@ -117,8 +126,8 @@ interface RightIntelligencePanelProps {
   onRefreshFeed?: () => void;
 
   // Isolated Per-Tab Desk State Props:
-  activeSubTab?: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier';
-  onChangeSubTab?: (subTab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier') => void;
+  activeSubTab?: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier';
+  onChangeSubTab?: (subTab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier') => void;
   searchQuery?: string;
   onChangeSearchQuery?: (q: string) => void;
   severityFilter?: 'ALL' | 'CRITICAL' | 'HIGH' | 'MEDIUM';
@@ -170,11 +179,11 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   timeRange
 }) => {
   const isLight = theme === 'light';
-  const [internalActiveTab, setInternalActiveTab] = useState<'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier'>('feed');
+  const [internalActiveTab, setInternalActiveTab] = useState<'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier'>('feed');
   const activeTab = propsActiveSubTab !== undefined ? propsActiveSubTab : internalActiveTab;
-  const setActiveTab = (tab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier') => {
+  const setActiveTab = (tab: 'feed' | 'videos' | 'hotspots' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier') => {
     setInternalActiveTab(tab);
-    if (onChangeSubTab) onChangeSubTab(tab);
+    if (onChangeSubTab) onChangeSubTab(tab as any);
   };
 
   const [internalSearchQuery, setInternalSearchQuery] = useState('');
@@ -206,6 +215,72 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   });
   const [confidenceFilter, setConfidenceFilter] = useState<SignalConfidenceFilter>('all');
   const [originFilter, setOriginFilter] = useState<SignalOriginFilter>('all');
+
+  // Session-only registry filters (default: all tiers except state-media)
+  const DEFAULT_TIERS: SourceTier[] = SOURCE_TIERS.filter((t) => t !== 'state-media');
+  const [selectedTiers, setSelectedTiers] = useState<SourceTier[]>(() => {
+    try {
+      const saved = sessionStorage.getItem('manvis_session_tiers_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return DEFAULT_TIERS;
+  });
+  const [selectedRegionFilter, setSelectedRegionFilter] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem('manvis_session_region_v1') || 'ALL';
+    } catch {
+      return 'ALL';
+    }
+  });
+  const [selectedTopicFilter, setSelectedTopicFilter] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem('manvis_session_topic_v1') || 'ALL';
+    } catch {
+      return 'ALL';
+    }
+  });
+  const [sourceSearchFilter, setSourceSearchFilter] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem('manvis_session_source_q_v1') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [expandedClusters, setExpandedClusters] = useState<Record<string, boolean>>({});
+  const [feedVisibleCount, setFeedVisibleCount] = useState<number>(30);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('manvis_session_tiers_v1', JSON.stringify(selectedTiers));
+    } catch {}
+  }, [selectedTiers]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('manvis_session_region_v1', selectedRegionFilter);
+    } catch {}
+  }, [selectedRegionFilter]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('manvis_session_topic_v1', selectedTopicFilter);
+    } catch {}
+  }, [selectedTopicFilter]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('manvis_session_source_q_v1', sourceSearchFilter);
+    } catch {}
+  }, [sourceSearchFilter]);
+
+  const toggleTierFilter = (tier: SourceTier) => {
+    setSelectedTiers((prev) =>
+      prev.includes(tier) ? prev.filter((t) => t !== tier) : [...prev, tier]
+    );
+  };
   const [isNicheBarMinimized, setIsNicheBarMinimized] = useState<boolean>(() => {
     try {
       return localStorage.getItem('manvis_intel_niche_minimized_v2') !== 'false';
@@ -240,6 +315,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     setSelectedNiches(DEFAULT_ACTIVE_NICHES);
     setConfidenceFilter('all');
     setOriginFilter('all');
+    setSelectedTiers(DEFAULT_TIERS);
+    setSelectedRegionFilter('ALL');
+    setSelectedTopicFilter('ALL');
+    setSourceSearchFilter('');
   };
 
   const {
@@ -356,7 +435,34 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     return counts;
   }, [baseFilteredNews]);
 
+  const availableRegions = useMemo(() => {
+    const set = new Set<string>(NEWS_SOURCES.map((s) => s.region));
+    return ['ALL', ...Array.from(set).sort()];
+  }, []);
+
+  const availableTopics = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of NEWS_SOURCES) {
+      for (const t of s.topics) set.add(t);
+    }
+    return ['ALL', ...Array.from(set).sort()];
+  }, []);
+
+  const resolveItemRegistry = (item: IntelNewsItem) => {
+    const rawUrl = item.link || item.sourceUrl || '';
+    const reg = rawUrl ? sourceForUrl(rawUrl) : undefined;
+    const tier: SourceTier = item.tier ?? reg?.tier ?? 'media';
+    const region = item.region ?? reg?.region ?? 'global';
+    const topics = item.topics ?? reg?.topics ?? [];
+    const stateAffiliated =
+      typeof item.stateAffiliated === 'boolean'
+        ? item.stateAffiliated
+        : reg?.stateAffiliated ?? false;
+    return { tier, region, topics, stateAffiliated };
+  };
+
   const filteredNews = useMemo(() => {
+    const srcQ = sourceSearchFilter.trim().toLowerCase();
     return baseFilteredNews.filter((item) => {
       const itemNiches = resolveItemNiches(item);
       const matchNiche =
@@ -374,9 +480,30 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         itemOrigin === originFilter ||
         (originFilter === 'community' && typeof item.trendVelocity === 'number' && item.trendVelocity >= 1.5);
 
-      return matchNiche && matchConf && matchOrigin;
+      const meta = resolveItemRegistry(item);
+      const matchTier = selectedTiers.includes(meta.tier);
+      const matchReg =
+        selectedRegionFilter === 'ALL' ||
+        meta.region.toLowerCase() === selectedRegionFilter.toLowerCase();
+      const matchTopic =
+        selectedTopicFilter === 'ALL' ||
+        meta.topics.some((t) => t.toLowerCase() === selectedTopicFilter.toLowerCase());
+      const matchSourceQ =
+        !srcQ ||
+        (item.sourceName || item.source || '').toLowerCase().includes(srcQ);
+
+      return matchNiche && matchConf && matchOrigin && matchTier && matchReg && matchTopic && matchSourceQ;
     });
-  }, [baseFilteredNews, selectedNiches, confidenceFilter, originFilter]);
+  }, [
+    baseFilteredNews,
+    selectedNiches,
+    confidenceFilter,
+    originFilter,
+    selectedTiers,
+    selectedRegionFilter,
+    selectedTopicFilter,
+    sourceSearchFilter,
+  ]);
 
   const filteredVideos = useMemo(() => {
     const filtered = VIDEO_CATALOGUE.filter((item) => {
@@ -707,12 +834,13 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     );
   };
 
-  const tabs: { id: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier'; label: string; count?: number }[] = [
+  const tabs: { id: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier'; label: string; count?: number }[] = [
     { id: 'feed', label: 'Feed', count: filteredNews.length },
     { id: 'videos', label: 'Videos', count: filteredVideos.length },
     { id: 'hotspots', label: 'Hotspots', count: filteredHotspots.length },
     { id: 'conflicts', label: 'Wars', count: filteredConflicts.length },
     { id: 'infra', label: 'Assets', count: filteredInfra.length },
+    { id: 'sources', label: 'Sources', count: NEWS_SOURCES.length },
     { id: 'dossier', label: 'Dossier' }
   ];
 
@@ -1041,6 +1169,63 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     </button>
                   ))}
                 </div>
+
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono mr-0.5">Tier:</span>
+                  {SOURCE_TIERS.map((tier) => {
+                    const active = selectedTiers.includes(tier);
+                    return (
+                      <button
+                        key={tier}
+                        type="button"
+                        onClick={() => toggleTierFilter(tier)}
+                        aria-pressed={active}
+                        className={`px-1.5 py-0.5 rounded text-[9.5px] cursor-pointer border transition-colors font-mono ${
+                          active
+                            ? getTierBadgeClasses(tier, isLight)
+                            : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)] opacity-60'
+                        }`}
+                      >
+                        {TIER_LABELS[tier]}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 pt-0.5">
+                  <select
+                    value={selectedRegionFilter}
+                    onChange={(e) => setSelectedRegionFilter(e.target.value)}
+                    aria-label="Filter by source region"
+                    className="px-1.5 py-1 rounded text-[10px] font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] outline-none"
+                  >
+                    {availableRegions.map((reg) => (
+                      <option key={reg} value={reg}>
+                        {reg === 'ALL' ? 'Region: All' : `Region: ${reg}`}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={selectedTopicFilter}
+                    onChange={(e) => setSelectedTopicFilter(e.target.value)}
+                    aria-label="Filter by source topic"
+                    className="px-1.5 py-1 rounded text-[10px] font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] outline-none"
+                  >
+                    {availableTopics.map((topic) => (
+                      <option key={topic} value={topic}>
+                        {topic === 'ALL' ? 'Topic: All' : topic}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={sourceSearchFilter}
+                    onChange={(e) => setSourceSearchFilter(e.target.value)}
+                    placeholder="Source..."
+                    aria-label="Filter by source name"
+                    className="px-1.5 py-1 rounded text-[10px] font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] outline-none"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -1212,7 +1397,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   : 'No intelligence reports match query.'}
               </div>
             ) : (
-              filteredNews.map((item) => (
+              filteredNews.slice(0, feedVisibleCount).map((item) => (
                 <div
                   key={item.id}
                   draggable="true"
@@ -1314,47 +1499,32 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       </span>
 
                       {(() => {
-                        const tier = classifySourceTier(item.source);
-                        const tierBg =
-                          tier === 'OFFICIAL MOD'
-                            ? 'rgba(245, 158, 11, 0.15)'
-                            : tier === 'OSINT SENSOR'
-                            ? 'rgba(16, 185, 129, 0.15)'
-                            : tier === 'STATE MEDIA - FLAGGED'
-                            ? 'rgba(239, 68, 68, 0.15)'
-                            : 'rgba(56, 189, 248, 0.12)';
-                        const tierColor =
-                          tier === 'OFFICIAL MOD'
-                            ? '#f59e0b'
-                            : tier === 'OSINT SENSOR'
-                            ? '#10b981'
-                            : tier === 'STATE MEDIA - FLAGGED'
-                            ? '#ef4444'
-                            : '#38bdf8';
-                        const tierBorder =
-                          tier === 'OFFICIAL MOD'
-                            ? 'rgba(245, 158, 11, 0.35)'
-                            : tier === 'OSINT SENSOR'
-                            ? 'rgba(16, 185, 129, 0.35)'
-                            : tier === 'STATE MEDIA - FLAGGED'
-                            ? 'rgba(239, 68, 68, 0.35)'
-                            : 'rgba(56, 189, 248, 0.3)';
-
+                        const meta = resolveItemRegistry(item);
                         return (
-                          <span
-                            className={`px-1.5 py-0.5 uppercase tracking-wider ${
-                              isLight
-                                ? 'text-[10px] font-sans rounded-[6px] font-semibold'
-                                : 'text-[9.5px] font-mono rounded-[2px] font-bold'
-                            }`}
-                            style={{
-                              background: tierBg,
-                              color: tierColor,
-                              border: `1px solid ${tierBorder}`
-                            }}
-                          >
-                            [{tier}]
-                          </span>
+                          <>
+                            <span
+                              className={`px-1.5 py-0.5 uppercase tracking-wider border ${
+                                isLight
+                                  ? 'text-[10px] font-sans rounded-[6px] font-semibold'
+                                  : 'text-[9.5px] font-mono rounded-[2px] font-bold'
+                              } ${getTierBadgeClasses(meta.tier, isLight)}`}
+                            >
+                              {TIER_LABELS[meta.tier]}
+                            </span>
+                            {meta.stateAffiliated && (
+                              <span
+                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 border ${
+                                  isLight
+                                    ? 'text-[10px] font-sans rounded-[6px] font-semibold bg-rose-50 text-rose-900 border-rose-300'
+                                    : 'text-[9.5px] font-mono rounded-[2px] font-bold bg-rose-500/15 text-rose-300 border-rose-500/40'
+                                }`}
+                                title="Published or controlled by a government; treat as an official position, not neutral reporting."
+                              >
+                                <ShieldAlert size={9} />
+                                State-affiliated
+                              </span>
+                            )}
+                          </>
                         );
                       })()}
 
@@ -1487,11 +1657,68 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       Dossier <ChevronRight size={11} />
                     </span>
                   </div>
+
+                  {item.alsoReportedBy && item.alsoReportedBy.length > 0 && (
+                    <div
+                      className="mt-2 pt-1.5 border-t border-[var(--border-subtle)] text-[10.5px] font-mono"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedClusters((prev) => ({
+                            ...prev,
+                            [item.id]: !prev[item.id],
+                          }))
+                        }
+                        aria-expanded={!!expandedClusters[item.id]}
+                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] underline cursor-pointer"
+                      >
+                        Also reported by {item.alsoReportedBy.length}{' '}
+                        {item.alsoReportedBy.length === 1 ? 'source' : 'sources'}
+                      </button>
+                      {expandedClusters[item.id] && (
+                        <ul className="mt-1.5 space-y-1 pl-2 border-l border-[var(--border-subtle)]">
+                          {item.alsoReportedBy.map((alt) => (
+                            <li key={alt.sourceId} className="flex items-center justify-between gap-2">
+                              <span className="truncate text-[var(--text-secondary)]">
+                                {alt.sourceName} ({TIER_LABELS[alt.tier] || alt.tier})
+                              </span>
+                              {alt.link && (
+                                <a
+                                  href={alt.link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-sky-500 hover:underline shrink-0"
+                                >
+                                  Open <ExternalLink size={10} />
+                                </a>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))
             )}
+            {filteredNews.length > feedVisibleCount && (
+              <div className="p-3 text-center">
+                <button
+                  type="button"
+                  onClick={() => setFeedVisibleCount((c) => c + 30)}
+                  className="px-3 py-1.5 rounded border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Load more ({filteredNews.length - feedVisibleCount} remaining)
+                </button>
+              </div>
+            )}
           </div>
         )}
+
+        {/* Sources Registry Tab */}
+        {activeTab === 'sources' && <SourcesPanel isLight={isLight} />}
 
         {/* 2. Tactical Video & Analyst Broadcast Terminal (Channels directory directly below placeholder/bar) */}
         {activeTab === 'videos' && (

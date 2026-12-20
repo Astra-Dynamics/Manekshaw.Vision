@@ -124,6 +124,9 @@ export interface IntelHotspot {
   recentIncidents?: string[];
 }
 
+import type { SourceTier } from '../lib/newsSources';
+import type { AlsoReportedSource } from '../lib/feedUtils';
+
 export type IntelNiche =
   | 'geopolitics'
   | 'india_news'
@@ -156,6 +159,11 @@ export interface IntelNewsItem {
   trendVelocity?: number;
   originType?: IntelOriginType;
   platformCount?: number;
+  sourceId?: string;
+  tier?: SourceTier;
+  topics?: string[];
+  stateAffiliated?: boolean;
+  alsoReportedBy?: AlsoReportedSource[];
 }
 
 export type TheaterView =
@@ -231,7 +239,7 @@ export interface WorkspaceTabIntelDeskState {
   isOpen: boolean;
   isMinimized: boolean;
   width?: number; // Resizable between 280 and 680
-  activeSubTab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier';
+  activeSubTab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier';
   searchQuery: string;
   severityFilter: 'ALL' | 'CRITICAL' | 'HIGH' | 'MEDIUM';
   videoCategoryFilter: string;
