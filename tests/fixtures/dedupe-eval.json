@@ -1,0 +1,1282 @@
+[
+  {
+    "id": "sr-01",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "NDTV same article ID with LIVE: prefix and site suffix",
+    "a": {
+      "sourceId": "ndtv",
+      "title": "Tamil Nadu Woman Gang-Raped At Home. 4, Including Minor, Arrested",
+      "summary": "Four men from the same locality allegedly broke into the house, assaulted the visitor and then sexually assaulted the woman.",
+      "link": "https://www.ndtv.com/india-news/tamil-nadu-shocker-4-including-minor-sexually-assault-woman-in-tirunelveli-12488571",
+      "publishedAt": "2026-12-20T01:56:30+00:00"
+    },
+    "b": {
+      "sourceId": "ndtv",
+      "title": "LIVE: Tamil Nadu Woman Gang-Raped At Home, Four Including Minor Arrested | NDTV",
+      "summary": "Four men from the same locality allegedly broke into the house, assaulted the visitor and then sexually assaulted the woman.",
+      "link": "https://www.ndtv.com/india-news/tirunelveli-woman-assaulted-four-arrested-12488571",
+      "publishedAt": "2026-12-20T03:10:00+00:00"
+    }
+  },
+  {
+    "id": "sr-02",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Hindustan Times same article ID with updated slug and headline",
+    "a": {
+      "sourceId": "hindustan-times",
+      "title": "Woman gang-raped at home in Tamil Nadu's Tirunelveli, all four accused arrested",
+      "summary": "DMK leader Udhayanidhi Stalin attacked chief minister Vijay over women's safety and cited several other recent crimes against women in the state.",
+      "link": "https://www.hindustantimes.com/india-news/woman-gang-raped-at-home-in-tamil-nadu-tirunelveli-all-four-accused-arrested-dmk-calls-vijay-dummy-cm-101797738693911.html",
+      "publishedAt": "2026-12-20T04:08:03+00:00"
+    },
+    "b": {
+      "sourceId": "hindustan-times",
+      "title": "Updated: Woman gang-raped at home in Tamil Nadu's Tirunelveli; DMK targets CM Vijay",
+      "summary": "DMK leader Udhayanidhi Stalin attacked chief minister Vijay over women's safety and cited several other recent crimes against women in the state.",
+      "link": "https://www.hindustantimes.com/india-news/tirunelveli-assault-dmk-targets-cm-vijay-101797738693911.html",
+      "publishedAt": "2026-12-20T05:00:00+00:00"
+    }
+  },
+  {
+    "id": "sr-03",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Times of India same articleshow ID",
+    "a": {
+      "sourceId": "toi",
+      "title": "BJP questions Vijay as Sri Lankan MP with alleged links to Easter bombing mastermind attends event with CM",
+      "summary": "BJP questions Vijay as Sri Lankan MP with alleged links to Easter bombing mastermind attends event with CM",
+      "link": "https://timesofindia.indiatimes.com/india/bjp-questions-vijay-as-sri-lankan-mp-with-alleged-links-to-easter-bombing-mastermind-attends-event-with-cm/articleshow/136888473.cms",
+      "publishedAt": "2026-12-20T03:00:23+00:00"
+    },
+    "b": {
+      "sourceId": "toi",
+      "title": "Watch: BJP questions Vijay over Sri Lankan MP attending event with CM - Times of India",
+      "summary": "BJP questions Vijay as Sri Lankan MP with alleged links to Easter bombing mastermind attends event with CM",
+      "link": "https://timesofindia.indiatimes.com/india/bjp-targets-vijay-over-sri-lankan-mp/articleshow/136888473.cms",
+      "publishedAt": "2026-12-20T04:00:00+00:00"
+    }
+  },
+  {
+    "id": "sr-04",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Economic Times same articleshow ID",
+    "a": {
+      "sourceId": "economic-times",
+      "title": "AI files FIR over alleged theft of aircraft parts",
+      "summary": "AI files FIR over alleged theft of aircraft parts",
+      "link": "https://economictimes.indiatimes.com/industry/transportation/airlines-/-aviation/air-india-files-police-complaint-over-alleged-theft-of-aircraft-parts-worth-rs-2-5-crore-fir-names-15-people-2-firms/articleshow/136879894.cms",
+      "publishedAt": "2026-12-19T15:08:17+00:00"
+    },
+    "b": {
+      "sourceId": "economic-times",
+      "title": "Air India files police complaint over alleged Rs 2.5 crore theft of aircraft parts",
+      "summary": "Air India files police complaint over alleged theft of aircraft parts worth Rs 2.5 crore.",
+      "link": "https://economictimes.indiatimes.com/industry/transportation/airlines-/-aviation/air-india-files-fir-aircraft-parts/articleshow/136879894.cms",
+      "publishedAt": "2026-12-19T16:15:00+00:00"
+    }
+  },
+  {
+    "id": "sr-05",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Indian Express same article ID",
+    "a": {
+      "sourceId": "indian-express",
+      "title": "Retired DSP’s son found dead at Bihar Congress MP Tariq Anwar’s Patna residence",
+      "summary": "Retired DSP’s son found dead at Bihar Congress MP Tariq Anwar’s Patna residence",
+      "link": "https://indianexpress.com/article/india/retired-police-officer-son-found-dead-at-congress-mp-tariq-anwar-guest-house-in-patna-bihar-11012886/",
+      "publishedAt": "2026-12-19T11:48:58+00:00"
+    },
+    "b": {
+      "sourceId": "indian-express",
+      "title": "Explained: Retired DSP's son found dead at MP Tariq Anwar's Patna guest house",
+      "summary": "Retired DSP’s son found dead at Bihar Congress MP Tariq Anwar’s Patna residence",
+      "link": "https://indianexpress.com/article/india/retired-dsp-son-dead-patna-11012886/",
+      "publishedAt": "2026-12-19T13:00:00+00:00"
+    }
+  },
+  {
+    "id": "sr-06",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "The Hindu same article ID",
+    "a": {
+      "sourceId": "the-hindu",
+      "title": "Cuban President vows ‘hell on Earth’ if attacked, after Trump comments",
+      "summary": "Miguel Diaz-Canel’s comments came amid speculation that the United States could take military action in Cuba, potentially by the end of the year",
+      "link": "https://www.thehindu.com/news/international/cuban-president-vows-hell-on-earth-if-attacked-after-trump-comments/article71837338.ece",
+      "publishedAt": "2026-12-20T01:38:59+00:00"
+    },
+    "b": {
+      "sourceId": "the-hindu",
+      "title": "Cuban President Miguel Diaz-Canel vows 'hell on Earth' if attacked after Trump comments - The Hindu",
+      "summary": "Miguel Diaz-Canel’s comments came amid speculation that the United States could take military action in Cuba, potentially by the end of the year",
+      "link": "https://www.thehindu.com/news/international/cuba-president-trump-warning/article71837338.ece",
+      "publishedAt": "2026-12-20T02:15:00+00:00"
+    }
+  },
+  {
+    "id": "sr-07",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Deccan Herald same article ID",
+    "a": {
+      "sourceId": "deccan-herald",
+      "title": "Netanyahu supporters clash with police during Tel Aviv rally against Eisenkot",
+      "summary": "Twenty-nine Israeli police officers were wounded in Tel Aviv as Netanyahu supporters protested against new PM Gadi Eisenkot.",
+      "link": "https://www.deccanherald.com/world/netanyahu-supporters-clash-with-police-during-tel-aviv-rally-3984512",
+      "publishedAt": "2026-12-19T23:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "deccan-herald",
+      "title": "LIVE UPDATES: Netanyahu supporters clash with police in Tel Aviv rally",
+      "summary": "Twenty-nine Israeli police officers were wounded in Tel Aviv as Netanyahu supporters protested against new PM Gadi Eisenkot.",
+      "link": "https://www.deccanherald.com/world/tel-aviv-rally-clashes-3984512",
+      "publishedAt": "2026-12-19T23:45:00+00:00"
+    }
+  },
+  {
+    "id": "sr-08",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "LiveLaw same article ID",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "Spouse Can Withdraw Consent To Mutual Divorce Despite Earlier Mediation Settlement: Delhi High Court",
+      "summary": "Spouse Can Withdraw Consent To Mutual Divorce Despite Earlier Mediation Settlement: Delhi High Court",
+      "link": "https://www.livelaw.in/high-court/delhi-high-court/spouse-can-withdraw-consent-to-mutual-divorce-despite-earlier-mediation-settlement-delhi-high-court-563315",
+      "publishedAt": "2026-12-19T06:30:34+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "Delhi High Court: Spouse Can Withdraw Consent To Mutual Divorce Despite Earlier Mediation Settlement",
+      "summary": "Spouse Can Withdraw Consent To Mutual Divorce Despite Earlier Mediation Settlement: Delhi High Court",
+      "link": "https://www.livelaw.in/high-court/delhi-high-court/mutual-divorce-consent-withdrawal-563315",
+      "publishedAt": "2026-12-19T07:30:00+00:00"
+    }
+  },
+  {
+    "id": "sr-09",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Scroll same article ID",
+    "a": {
+      "sourceId": "scroll",
+      "title": "Umar Khalid gets four-day interim bail in 2020 Delhi riots case",
+      "summary": "He had sought interim bail for two weeks, from December 22 to January 4, on the grounds of his mother’s heart surgery.",
+      "link": "https://scroll.in/latest/1097865/umar-khalid-gets-four-day-interim-bail-in-2020-delhi-riots-case",
+      "publishedAt": "2026-12-19T10:30:00+00:00"
+    },
+    "b": {
+      "sourceId": "scroll",
+      "title": "2020 Delhi riots case: Umar Khalid granted four-day interim bail | Scroll",
+      "summary": "He had sought interim bail for two weeks, from December 22 to January 4, on the grounds of his mother’s heart surgery.",
+      "link": "https://scroll.in/latest/1097865/delhi-riots-umar-khalid-interim-bail",
+      "publishedAt": "2026-12-19T11:15:00+00:00"
+    }
+  },
+  {
+    "id": "sr-10",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "ThePrint same article ID",
+    "a": {
+      "sourceId": "the-print",
+      "title": "Army divers join Asansol coal mine rescue operations a week after blast",
+      "summary": "Indian army divers have joined rescue operations at the flooded Asansol coal mine a week after a deadly explosion trapped miners underground.",
+      "link": "https://theprint.in/india/army-divers-join-asansol-coal-mine-rescue-operations/2891234/",
+      "publishedAt": "2026-12-20T04:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "the-print",
+      "title": "Asansol coal mine rescue: Army divers join operations a week after blast",
+      "summary": "Indian army divers have joined rescue operations at the flooded Asansol coal mine a week after a deadly explosion trapped miners underground.",
+      "link": "https://theprint.in/india/asansol-mine-rescue-army-divers/2891234/",
+      "publishedAt": "2026-12-20T05:00:00+00:00"
+    }
+  },
+  {
+    "id": "sr-11",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "PIB same PRID",
+    "a": {
+      "sourceId": "pib",
+      "title": "Raksha Mantri reviews coastal security preparedness in Western Naval Command",
+      "summary": "Raksha Mantri reviewed coastal security preparedness and maritime domain awareness with senior Indian Navy commanders.",
+      "link": "https://pib.gov.in/PressReleasePage.aspx?PRID=2351974",
+      "publishedAt": "2026-12-20T03:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "pib",
+      "title": "Updated: Raksha Mantri reviews coastal security preparedness at Western Naval Command | PIB",
+      "summary": "Raksha Mantri reviewed coastal security preparedness and maritime domain awareness with senior Indian Navy commanders.",
+      "link": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2351974&utm_source=rss",
+      "publishedAt": "2026-12-20T04:00:00+00:00"
+    }
+  },
+  {
+    "id": "sr-12",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "BBC same article ID",
+    "a": {
+      "sourceId": "bbc",
+      "title": "Anglo American copper mine in Chile ordered to suspend operations after spill",
+      "summary": "Chile's environmental watchdog has ordered the mine, east of the capital, to halt work for 10 days.",
+      "link": "https://www.bbc.co.uk/news/articles/cm8686eyen6vo?at_medium=RSS&at_campaign=rss",
+      "publishedAt": "2026-12-19T19:07:20+00:00"
+    },
+    "b": {
+      "sourceId": "bbc",
+      "title": "Chile orders Anglo American copper mine to suspend operations after spill - BBC News",
+      "summary": "Chile's environmental watchdog has ordered the mine, east of the capital, to halt work for 10 days.",
+      "link": "https://www.bbc.com/news/articles/cm8686eyen6vo",
+      "publishedAt": "2026-12-19T20:10:00+00:00"
+    }
+  },
+  {
+    "id": "sr-13",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "SCMP same article ID",
+    "a": {
+      "sourceId": "scmp",
+      "title": "US believes Russia was behind Serbia explosives factory blast, report says",
+      "summary": "US intelligence believes that Russia’s military spy agency, known as the GRU, was responsible for last weekend’s blast at an explosives factory in Serbia.",
+      "link": "https://www.scmp.com/news/world/europe/article/3378730/us-believes-russia-was-behind-serbia-explosives-factory-blast-report-says",
+      "publishedAt": "2026-12-19T20:19:05+00:00"
+    },
+    "b": {
+      "sourceId": "scmp",
+      "title": "US intelligence links Russia to Serbia explosives factory blast, report says",
+      "summary": "US intelligence believes that Russia’s military spy agency, known as the GRU, was responsible for last weekend’s blast at an explosives factory in Serbia.",
+      "link": "https://www.scmp.com/news/world/europe/article/3378730/us-links-russia-serbia-blast",
+      "publishedAt": "2026-12-19T21:19:05+00:00"
+    }
+  },
+  {
+    "id": "sr-14",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Arab News same article ID",
+    "a": {
+      "sourceId": "arab-news",
+      "title": "Jordan executes three men over deadly church attack, state media says",
+      "summary": "Jordan executed three men for a deadly church attack in October that killed nine people, marking a rare incident of violence against the Christian minority in the country.",
+      "link": "https://www.arabnews.com/middle-east/jordan-executes-three-men-over-deadly-church-attack-state-media-says-3017114",
+      "publishedAt": "2026-12-20T04:19:12+00:00"
+    },
+    "b": {
+      "sourceId": "arab-news",
+      "title": "BREAKING: Jordan executes three men over deadly church attack",
+      "summary": "Jordan executed three men for a deadly church attack in October that killed nine people, marking a rare incident of violence against the Christian minority in the country.",
+      "link": "https://www.arabnews.com/node/3017114",
+      "publishedAt": "2026-12-20T04:45:00+00:00"
+    }
+  },
+  {
+    "id": "sr-15",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "DW same article ID",
+    "a": {
+      "sourceId": "dw",
+      "title": "Lithuania: Parked Ryanair jet hit by cigarette-smuggling balloon",
+      "summary": "Local authorities said boxes of cigarettes carried by balloons that came from Belarus hit a parked plane at Kaunas airport. Ryanair said the plane was not damaged.",
+      "link": "https://www.dw.com/en/lithuania-parked-ryanair-jet-hit-by-cigarette-smuggling-balloon/a-80266622?maca=en-rss-en-all-1573-rdf",
+      "publishedAt": "2026-12-19T15:37:00+00:00"
+    },
+    "b": {
+      "sourceId": "dw",
+      "title": "Cigarette-smuggling balloon from Belarus hits parked Ryanair jet in Lithuania",
+      "summary": "Local authorities said boxes of cigarettes carried by balloons that came from Belarus hit a parked plane at Kaunas airport.",
+      "link": "https://www.dw.com/en/ryanair-jet-hit-balloon/a-80266622",
+      "publishedAt": "2026-12-19T16:40:00+00:00"
+    }
+  },
+  {
+    "id": "sr-16",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Mint same article ID",
+    "a": {
+      "sourceId": "mint",
+      "title": "RBI keeps repo rate unchanged amid inflation vigilance",
+      "summary": "The Reserve Bank of India monetary policy committee voted to hold the benchmark repo rate steady while monitoring food price pressures.",
+      "link": "https://www.livemint.com/economy/rbi-keeps-repo-rate-unchanged-11797740000123.html",
+      "publishedAt": "2026-12-20T05:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "mint",
+      "title": "LIVE: RBI holds repo rate steady amid inflation vigilance | Mint",
+      "summary": "The Reserve Bank of India monetary policy committee voted to hold the benchmark repo rate steady while monitoring food price pressures.",
+      "link": "https://www.livemint.com/economy/rbi-mpc-decision-11797740000123.html",
+      "publishedAt": "2026-12-20T05:30:00+00:00"
+    }
+  },
+  {
+    "id": "sr-17",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Business Standard same article ID",
+    "a": {
+      "sourceId": "business-standard",
+      "title": "Bank of Maharashtra sanctions Rs 92 crore loan for port expansion",
+      "summary": "State-owned lender Bank of Maharashtra approved a Rs 92 crore credit facility to finance port terminal capacity expansion.",
+      "link": "https://www.business-standard.com/finance/news/bank-of-maharashtra-sanctions-loan-126122000412_1.html",
+      "publishedAt": "2026-12-20T02:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "business-standard",
+      "title": "Updated: Bank of Maharashtra approves Rs 92 crore loan for port expansion",
+      "summary": "State-owned lender Bank of Maharashtra approved a Rs 92 crore credit facility to finance port terminal capacity expansion.",
+      "link": "https://www.business-standard.com/finance/news/bom-port-loan-126122000412_1.html",
+      "publishedAt": "2026-12-20T03:00:00+00:00"
+    }
+  },
+  {
+    "id": "sr-18",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "India Today same article ID",
+    "a": {
+      "sourceId": "india-today",
+      "title": "BSF rejects Pakistan claim of killing civilian, says intruder carried arms and drugs",
+      "summary": "The Border Security Force said the intruder shot along the Punjab border in Ferozepur was armed with a weapon and narcotics.",
+      "link": "https://www.indiatoday.in/india/story/bsf-rejects-pakistan-claim-intruder-punjab-border-2894561-2026-12-20",
+      "publishedAt": "2026-12-20T01:30:00+00:00"
+    },
+    "b": {
+      "sourceId": "india-today",
+      "title": "Watch: BSF rejects Pakistan's claim of killing civilian at Punjab border",
+      "summary": "The Border Security Force said the intruder shot along the Punjab border in Ferozepur was armed with a weapon and narcotics.",
+      "link": "https://www.indiatoday.in/india/story/bsf-punjab-intruder-response-2894561-2026-12-20",
+      "publishedAt": "2026-12-20T02:30:00+00:00"
+    }
+  },
+  {
+    "id": "sr-19",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Same-source collapse without IDs (Bar and Bench slug-only, high title overlap within 72h)",
+    "a": {
+      "sourceId": "bar-and-bench",
+      "title": "Delhi High Court holds spouse can withdraw consent to mutual divorce despite mediation settlement",
+      "summary": "The Delhi High Court ruled that a spouse retains the statutory right to withdraw consent before the second motion in a mutual divorce petition.",
+      "link": "https://www.barandbench.com/news/delhi-high-court-spouse-withdraw-consent-mutual-divorce",
+      "publishedAt": "2026-12-19T08:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "bar-and-bench",
+      "title": "Spouse can withdraw consent to mutual divorce despite mediation settlement: Delhi High Court",
+      "summary": "The Delhi High Court ruled that a spouse retains the statutory right to withdraw consent before the second motion in a mutual divorce petition.",
+      "link": "https://www.barandbench.com/news/litigation/spouse-withdraw-consent-mutual-divorce-delhi-hc",
+      "publishedAt": "2026-12-19T09:30:00+00:00"
+    }
+  },
+  {
+    "id": "sr-20",
+    "label": "same-source-retitled",
+    "expectedMerge": true,
+    "notes": "Same-source collapse by snippet SimHash <= 3 even with rewritten headline",
+    "a": {
+      "sourceId": "businessline",
+      "title": "Army divers join Asansol mine rescue, scant hope of survivors a week on",
+      "summary": "Indian army divers have joined the rescue operation for the trapped miners a week after a deadly explosion at a coal mine in Asansol. Waterlogging continues to hamper recovery efforts as teams pump out flooded shafts.",
+      "link": "https://www.thehindubusinessline.com/news/army-divers-join-asansol-mine-rescue-scant-hope-of-survivors-a-week-on/article71837418.ece",
+      "publishedAt": "2026-12-20T04:00:21+00:00"
+    },
+    "b": {
+      "sourceId": "businessline",
+      "title": "Asansol tragedy: Divers deployed in flooded shafts after explosion",
+      "summary": "Indian army divers have joined the rescue operation for the trapped miners a week after a deadly explosion at a coal mine in Asansol. Waterlogging continues to hamper recovery efforts as teams pump out flooded shafts.",
+      "link": "https://www.thehindubusinessline.com/news/asansol-tragedy-divers-deployed/article71837418.ece",
+      "publishedAt": "2026-12-20T05:10:00+00:00"
+    }
+  },
+  {
+    "id": "syn-01",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "arab-news",
+      "title": "Jordan executes three men over deadly church attack, state media says",
+      "summary": "Jordan executed three men for a deadly church attack in October that killed nine people, marking a rare incident of violence against the Christian minority in the country.",
+      "link": "https://www.arabnews.com/middle-east/jordan-executes-three-men-over-deadly-church-attack-state-media-says-3017114",
+      "publishedAt": "2026-12-20T04:19:12+00:00"
+    },
+    "b": {
+      "sourceId": "aljazeera",
+      "title": "Jordan to execute three men for deadly church attack, state media say",
+      "summary": "The men, two Jordanian brothers and their brother-in-law, were sentenced to death in November.",
+      "link": "https://www.aljazeera.com/news/2026/12/20/jordan-to-execute-three-men-for-deadly-church-attack-state-media-say",
+      "publishedAt": "2026-12-20T00:54:42+00:00"
+    }
+  },
+  {
+    "id": "syn-02",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "businessline",
+      "title": "Army divers join Asansol mine rescue, scant hope of survivors a week on",
+      "summary": "Waterlogging continues to hamper recovery efforts.",
+      "link": "https://www.thehindubusinessline.com/news/army-divers-join-asansol-mine-rescue-scant-hope-of-survivors-a-week-on/article71837418.ece",
+      "publishedAt": "2026-12-20T04:00:21+00:00"
+    },
+    "b": {
+      "sourceId": "arab-news",
+      "title": "Army divers join India coal mine rescue, scant hope of survivors a week on",
+      "summary": "Indian army divers have joined the rescue operation for the trapped miners a week after a deadly explosion at a coal mine.",
+      "link": "https://www.arabnews.com/world/army-divers-join-india-coal-mine-rescue-scant-hope-of-survivors-a-week-on-3017127",
+      "publishedAt": "2026-12-20T03:55:14+00:00"
+    }
+  },
+  {
+    "id": "syn-03",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "ndtv",
+      "title": "'Baseless Lies': Melania Trump Slams US Lawmaker Over Epstein Files Claims",
+      "summary": "On Thursday, both houses of Congress voted overwhelmingly to override President Donald Trump's veto of a bill that would have strengthened a law requiring the release of government records concerning Epstein.",
+      "link": "https://www.ndtv.com/world-news/baseless-lies-melania-trump-slams-us-lawmaker-over-epstein-files-claims-12489128",
+      "publishedAt": "2026-12-20T03:22:02+00:00"
+    },
+    "b": {
+      "sourceId": "dw",
+      "title": "Melania Trump accuses lawmaker of 'lies' about Epstein files",
+      "summary": "The US First Lady's rebuke comes days after Congress voted to override President Donald Trump's veto of legislation concerning the release of additional files related to the late sex offender Jeffrey Epstein.",
+      "link": "https://www.dw.com/en/melania-trump-accuses-lawmaker-of-lies-about-epstein-files/a-80267201",
+      "publishedAt": "2026-12-20T00:26:00+00:00"
+    }
+  },
+  {
+    "id": "syn-04",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "toi",
+      "title": "BJP questions Vijay as Sri Lankan MP with alleged links to Easter bombing mastermind attends event with CM",
+      "summary": "BJP questions Vijay as Sri Lankan MP with alleged links to Easter bombing mastermind attends event with CM",
+      "link": "https://timesofindia.indiatimes.com/india/bjp-questions-vijay-as-sri-lankan-mp-with-alleged-links-to-easter-bombing-mastermind-attends-event-with-cm/articleshow/136888473.cms",
+      "publishedAt": "2026-12-20T03:00:23+00:00"
+    },
+    "b": {
+      "sourceId": "hindustan-times",
+      "title": "'You owe an explanation': BJP slams Vijay as Sri Lanka MP with alleged Easter bombing links attends event with CM",
+      "summary": "Vinoj P Selvam raised questions about Hizbullah's presence at the event, asking whether the state intelligence machinery was aware of his alleged antecedents.",
+      "link": "https://www.hindustantimes.com/india-news/you-owe-an-explanation-bjp-slams-vijay-as-sri-lanka-mp-with-alleged-easter-bombing-links-attends-event-with-cm-101797731257494.html",
+      "publishedAt": "2026-12-20T02:05:27+00:00"
+    }
+  },
+  {
+    "id": "syn-05",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "the-hindu",
+      "title": "Cuban President vows ‘hell on Earth’ if attacked, after Trump comments",
+      "summary": "Miguel Diaz-Canel’s comments came amid speculation that the United States could take military action in Cuba, potentially by the end of the year",
+      "link": "https://www.thehindu.com/news/international/cuban-president-vows-hell-on-earth-if-attacked-after-trump-comments/article71837338.ece",
+      "publishedAt": "2026-12-20T01:38:59+00:00"
+    },
+    "b": {
+      "sourceId": "arab-news",
+      "title": "Cuba leader vows ‘hell on Earth’ if attacked, after Trump threat",
+      "summary": "HAVANA: President Miguel Diaz-Canel vowed Saturday that anyone who attacks Cuba would find “hell on Earth,” delivering a stark response to threats from his US counterpart Donald Trump.",
+      "link": "https://www.arabnews.com/world/cuba-leader-vows-hell-on-earth-if-attacked-after-trump-threat-3017118",
+      "publishedAt": "2026-12-19T21:41:05+00:00"
+    }
+  },
+  {
+    "id": "syn-06",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "middle-east-eye",
+      "title": "UAE president and Israeli prime minister discuss bilateral relations in phone call",
+      "summary": "UAE President Sheikh Mohamed bin Zayed Al Nahyan held his first reported phone call with Israeli Prime Minister Gadi Eisenkot.",
+      "link": "https://www.middleeasteye.net/live-blog/live-blog-update/uae-president-and-israeli-prime-minister-discuss-bilateral-relations",
+      "publishedAt": "2026-12-20T00:43:20+00:00"
+    },
+    "b": {
+      "sourceId": "arab-news",
+      "title": "UAE president, Israeli PM discuss ties in phone call",
+      "summary": "ABU DHABI: UAE President Sheikh Mohamed bin Zayed Al-Nahyan held his first phone call with Israeli Prime Minister Gadi Eisenkot since the latter took office.",
+      "link": "https://www.arabnews.com/middle-east/uae-president-israeli-pm-discuss-ties-in-phone-call-3017115",
+      "publishedAt": "2026-12-19T21:22:54+00:00"
+    }
+  },
+  {
+    "id": "syn-07",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "arab-news",
+      "title": "Twenty-nine police wounded as protests against new Israeli government turns violent",
+      "summary": "TEL AVIV: Twenty-nine Israeli police officers were wounded on Saturday, as protests by supporters of former prime minister Benjamin Netanyahu in Tel Aviv against his newly elected replacement Gadi Eisenkot turned violent.",
+      "link": "https://www.arabnews.com/middle-east/twenty-nine-police-wounded-as-protests-against-new-israeli-government-turns-violent-3017120",
+      "publishedAt": "2026-12-20T00:26:25+00:00"
+    },
+    "b": {
+      "sourceId": "guardian",
+      "title": "Twenty-nine police injured during Tel Aviv protests against new Israeli government",
+      "summary": "Gadi Eisenkot calls for calm as Netanyahu supporters throw rocks at officers and fire pyrotechnic devices.",
+      "link": "https://www.theguardian.com/world/2026/dec/19/six-police-injured-during-tel-aviv-protests-against-new-israeli-government",
+      "publishedAt": "2026-12-19T22:46:48+00:00"
+    }
+  },
+  {
+    "id": "syn-08",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "japan-times",
+      "title": "At least 29 police injured at protests against new Israeli government",
+      "summary": "At least 29 Israeli police officers were wounded on Saturday, the force said, as supporters of former prime minister Benjamin Netanyahu rallied in Tel Aviv.",
+      "link": "https://www.japantimes.co.jp/news/2026/12/20/world/politics/protests-new-israeli-government/",
+      "publishedAt": "2026-12-19T22:57:00+00:00"
+    },
+    "b": {
+      "sourceId": "guardian",
+      "title": "Twenty-nine police injured during Tel Aviv protests against new Israeli government",
+      "summary": "Gadi Eisenkot calls for calm as Netanyahu supporters throw rocks at officers and fire pyrotechnic devices.",
+      "link": "https://www.theguardian.com/world/2026/dec/19/six-police-injured-during-tel-aviv-protests-against-new-israeli-government",
+      "publishedAt": "2026-12-19T22:46:48+00:00"
+    }
+  },
+  {
+    "id": "syn-09",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "dw",
+      "title": "Chile suspends Anglo American copper mine after pollution spill",
+      "summary": "Chile has suspended operations at Anglo American's Los Bronces copper mine for 10 days after pollution spills contaminated a river near Santiago.",
+      "link": "https://www.dw.com/en/chile-suspends-anglo-american-copper-mine-after-pollution-spill/a-80267091",
+      "publishedAt": "2026-12-19T21:30:00+00:00"
+    },
+    "b": {
+      "sourceId": "bbc",
+      "title": "Anglo American copper mine in Chile ordered to suspend operations after spill",
+      "summary": "Chile's environmental watchdog has ordered the mine, east of the capital, to halt work for 10 days.",
+      "link": "https://www.bbc.co.uk/news/articles/cm8686eyen6vo",
+      "publishedAt": "2026-12-19T19:07:20+00:00"
+    }
+  },
+  {
+    "id": "syn-10",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "arab-news",
+      "title": "US believes Russia was behind Serbia explosives factory blast: NY Times",
+      "summary": "US intelligence suspects the Russian GRU was behind a deadly explosion at a Serbian factory, killing 16 and injuring over 1,800 people.",
+      "link": "https://www.arabnews.com/world/us-believes-russia-was-behind-serbia-explosives-factory-blast-ny-times-3017112",
+      "publishedAt": "2026-12-19T20:58:16+00:00"
+    },
+    "b": {
+      "sourceId": "scmp",
+      "title": "US believes Russia was behind Serbia explosives factory blast, report says",
+      "summary": "US intelligence believes that Russia’s military spy agency, known as the GRU, was responsible for last weekend’s blast at an explosives factory in Serbia.",
+      "link": "https://www.scmp.com/news/world/europe/article/3378730/us-believes-russia-was-behind-serbia-explosives-factory-blast-report-says",
+      "publishedAt": "2026-12-19T20:19:05+00:00"
+    }
+  },
+  {
+    "id": "syn-11",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "arab-news",
+      "title": "Cigarette-smuggling balloons strike parked Ryanair jet in Lithuania",
+      "summary": "VILNIUS: Balloons carrying 3,000 packs of contraband cigarettes struck the tail of a parked Ryanair airliner at Lithuania’s Kaunas airport.",
+      "link": "https://www.arabnews.com/world/cigarette-smuggling-balloons-strike-parked-ryanair-jet-in-lithuania-3017108",
+      "publishedAt": "2026-12-19T19:20:45+00:00"
+    },
+    "b": {
+      "sourceId": "dw",
+      "title": "Lithuania: Parked Ryanair jet hit by cigarette-smuggling balloon",
+      "summary": "Local authorities said boxes of cigarettes carried by balloons that came from Belarus hit a parked plane at Kaunas airport. Ryanair said the plane was not damaged.",
+      "link": "https://www.dw.com/en/lithuania-parked-ryanair-jet-hit-by-cigarette-smuggling-balloon/a-80266622",
+      "publishedAt": "2026-12-19T15:37:00+00:00"
+    }
+  },
+  {
+    "id": "syn-12",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "arab-news",
+      "title": "7 Russian soldiers die in fire at military hospital: state media",
+      "summary": "MOSCOW: Seven Russian soldiers died on Saturday in a fire at a military hospital in the city of Volgograd, an army spokesperson told state media.",
+      "link": "https://www.arabnews.com/world/7-russian-soldiers-die-in-fire-at-military-hospital-state-media-3017093",
+      "publishedAt": "2026-12-19T17:20:44+00:00"
+    },
+    "b": {
+      "sourceId": "moscow-times",
+      "title": "7 Russian Soldiers Killed in Fire at Volgograd Military Hospital",
+      "summary": "The facility is part of the Defense Ministry’s 413th Military Hospital, which has served as one of Russia’s key treatment and rehabilitation centers.",
+      "link": "https://www.themoscowtimes.com/2026/12/19/7-russian-soldiers-killed-in-fire-at-volgograd-military-hospital-a812575",
+      "publishedAt": "2026-12-19T13:54:15+00:00"
+    }
+  },
+  {
+    "id": "syn-13",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "businessline",
+      "title": "Air India files police complaint over alleged ₹2.5-crore theft of aircraft parts",
+      "summary": "The complaint names employees facing termination proceedings, contractual personnel and vendors, with the alleged diversion linked to Delhi airport stores.",
+      "link": "https://www.thehindubusinessline.com/economy/logistics/air-india-files-police-complaint-over-alleged-25-crore-theft-of-aircraft-parts/article71835511.ece",
+      "publishedAt": "2026-12-19T15:40:24+00:00"
+    },
+    "b": {
+      "sourceId": "economic-times",
+      "title": "Air India files police complaint over alleged theft of aircraft parts worth Rs 2.5 crore",
+      "summary": "The complaint names employees facing termination proceedings, contractual personnel and vendors, with the alleged diversion linked to Delhi airport stores.",
+      "link": "https://economictimes.indiatimes.com/industry/transportation/airlines-/-aviation/air-india-files-police-complaint-over-alleged-theft-of-aircraft-parts-worth-rs-2-5-crore-fir-names-15-people-2-firms/articleshow/136879894.cms",
+      "publishedAt": "2026-12-19T15:08:17+00:00"
+    }
+  },
+  {
+    "id": "syn-14",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "hindustan-times",
+      "title": "Retired cop's son found dead at guest house owned by Congress MP Tariq Anwar in Patna",
+      "summary": "A police team reached the premises late Friday evening and found a first-floor room locked from inside.",
+      "link": "https://www.hindustantimes.com/india-news/retired-dsps-son-found-dead-at-cong-mp-tariq-anwars-guest-house-in-patna-101797683369858.html",
+      "publishedAt": "2026-12-19T12:35:32+00:00"
+    },
+    "b": {
+      "sourceId": "indian-express",
+      "title": "Retired DSP’s son found dead at Bihar Congress MP Tariq Anwar’s Patna residence",
+      "summary": "Retired DSP’s son found dead at Bihar Congress MP Tariq Anwar’s Patna residence",
+      "link": "https://indianexpress.com/article/india/retired-police-officer-son-found-dead-at-congress-mp-tariq-anwar-guest-house-in-patna-bihar-11012886/",
+      "publishedAt": "2026-12-19T11:48:58+00:00"
+    }
+  },
+  {
+    "id": "syn-15",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "euronews",
+      "title": "Trump threatens to withdraw US troops from South Korea over trade and defence costs",
+      "summary": "South Korean officials played down the possibility of an imminent withdrawal after the US and South Korean presidents agreed to continue talks.",
+      "link": "https://www.euronews.com/2026/12/19/trump-threatens-to-withdraw-us-troops-from-south-korea-over-trade-and-defence-costs",
+      "publishedAt": "2026-12-19T11:00:30+00:00"
+    },
+    "b": {
+      "sourceId": "japan-times",
+      "title": "Trump threatens to pull U.S. troops from South Korea over trade deficit",
+      "summary": "Trump issued his ultimatum during a meeting with South Korean President Lee Jae Myung at his Mar-a-Lago club in Palm Beach, Florida, on Friday.",
+      "link": "https://www.japantimes.co.jp/news/2026/12/19/asia-pacific/politics/trump-us-troops-south-korea/",
+      "publishedAt": "2026-12-19T04:30:00+00:00"
+    }
+  },
+  {
+    "id": "syn-16",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "hindustan-times",
+      "title": "Woman gang-raped at home in Tamil Nadu's Tirunelveli, all four accused arrested",
+      "summary": "DMK leader Udhayanidhi Stalin attacked chief minister Vijay over women's safety and cited several other recent crimes against women in the state.",
+      "link": "https://www.hindustantimes.com/india-news/woman-gang-raped-at-home-in-tamil-nadu-tirunelveli-all-four-accused-arrested-dmk-calls-vijay-dummy-cm-101797738693911.html",
+      "publishedAt": "2026-12-20T04:08:03+00:00"
+    },
+    "b": {
+      "sourceId": "ndtv",
+      "title": "Tamil Nadu Woman Gang-Raped At Home. 4, Including Minor, Arrested",
+      "summary": "Four men from the same locality allegedly broke into the house, assaulted the visitor and then sexually assaulted the woman.",
+      "link": "https://www.ndtv.com/india-news/tamil-nadu-shocker-4-including-minor-sexually-assault-woman-in-tirunelveli-12488571",
+      "publishedAt": "2026-12-20T01:56:30+00:00"
+    }
+  },
+  {
+    "id": "syn-17",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "the-hindu",
+      "title": "US sanctions tanker fleet shipping Iranian crude through Black Sea",
+      "summary": "Washington imposed new sanctions on vessels accused of transporting Iranian oil through Black Sea shipping lanes in violation of existing restrictions.",
+      "link": "https://www.thehindu.com/news/international/us-sanctions-tanker-fleet-black-sea/article71836100.ece",
+      "publishedAt": "2026-12-19T18:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "ndtv",
+      "title": "US Sanctions Tanker Fleet Shipping Iranian Crude In Black Sea",
+      "summary": "Washington imposed new sanctions on vessels accused of transporting Iranian oil through Black Sea shipping lanes in violation of existing restrictions.",
+      "link": "https://www.ndtv.com/world-news/us-sanctions-tanker-fleet-black-sea-12488900",
+      "publishedAt": "2026-12-19T18:30:00+00:00"
+    }
+  },
+  {
+    "id": "syn-18",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "deccan-herald",
+      "title": "Bank of Maharashtra posts Rs 92 crore recovery from stressed corporate account",
+      "summary": "State-owned lender Bank of Maharashtra reported a Rs 92 crore cash recovery during the quarter from a stressed corporate borrower.",
+      "link": "https://www.deccanherald.com/business/bank-of-maharashtra-posts-rs-92-crore-recovery-3984100",
+      "publishedAt": "2026-12-19T14:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "businessline",
+      "title": "Bank of Maharashtra logs Rs 92-crore recovery from corporate account",
+      "summary": "State-owned lender Bank of Maharashtra reported a Rs 92 crore cash recovery during the quarter from a stressed corporate borrower.",
+      "link": "https://www.thehindubusinessline.com/money-and-banking/bank-of-maharashtra-logs-rs-92-crore-recovery/article71835200.ece",
+      "publishedAt": "2026-12-19T14:20:00+00:00"
+    }
+  },
+  {
+    "id": "syn-19",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "deccan-herald",
+      "title": "Netanyahu allies slam Eisenkot over West Bank security deployment",
+      "summary": "Supporters of former Israeli Prime Minister Benjamin Netanyahu criticized newly elected Prime Minister Gadi Eisenkot over troop deployments in the West Bank.",
+      "link": "https://www.deccanherald.com/world/netanyahu-allies-slam-eisenkot-west-bank-3984200",
+      "publishedAt": "2026-12-19T16:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "scmp",
+      "title": "Netanyahu allies criticise Israeli PM Eisenkot over West Bank security deployment",
+      "summary": "Supporters of former Israeli Prime Minister Benjamin Netanyahu criticized newly elected Prime Minister Gadi Eisenkot over troop deployments in the West Bank.",
+      "link": "https://www.scmp.com/news/world/middle-east/article/3378710/netanyahu-allies-criticise-eisenkot",
+      "publishedAt": "2026-12-19T16:30:00+00:00"
+    }
+  },
+  {
+    "id": "syn-20",
+    "label": "syndicated",
+    "expectedMerge": true,
+    "a": {
+      "sourceId": "mod-in",
+      "title": "Indian Navy commissions stealth frigate INS Tamal at Karwar naval base",
+      "summary": "The Indian Navy formally commissioned the stealth guided-missile frigate INS Tamal at Karwar naval base in the presence of senior defence officials.",
+      "link": "https://pib.gov.in/PressReleasePage.aspx?PRID=2351990",
+      "publishedAt": "2026-12-19T09:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "the-hindu",
+      "title": "Indian Navy commissions stealth frigate INS Tamal at Karwar naval base",
+      "summary": "The Indian Navy formally commissioned the stealth guided-missile frigate INS Tamal at Karwar naval base in the presence of senior defence officials.",
+      "link": "https://www.thehindu.com/news/national/indian-navy-commissions-ins-tamal-karwar/article71835010.ece",
+      "publishedAt": "2026-12-19T09:45:00+00:00"
+    }
+  },
+  {
+    "id": "hn-01",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Madras HC vs Gujarat HC monthly digest",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "LiveLaw Madras High Court Monthly Digest: November 2026 [Citations 522-566]",
+      "summary": "LiveLaw Madras High Court Monthly Digest: November 2026 [Citations 522-566]",
+      "link": "https://www.livelaw.in/high-court/madras-high-court/madras-high-court-monthly-digest-november-2026-563290",
+      "publishedAt": "2026-12-20T04:30:49+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "LiveLaw Gujarat High Court Monthly Digest: November 2026",
+      "summary": "LiveLaw Gujarat High Court Monthly Digest: November 2026",
+      "link": "https://www.livelaw.in/high-court/gujarat-high-court/livelaw-gujarat-high-court-monthly-digest-563294",
+      "publishedAt": "2026-12-19T10:30:32+00:00"
+    }
+  },
+  {
+    "id": "hn-02",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Madras HC vs Madhya Pradesh HC monthly digest",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "LiveLaw Madras High Court Monthly Digest: November 2026 [Citations 522-566]",
+      "summary": "LiveLaw Madras High Court Monthly Digest: November 2026 [Citations 522-566]",
+      "link": "https://www.livelaw.in/high-court/madras-high-court/madras-high-court-monthly-digest-november-2026-563290",
+      "publishedAt": "2026-12-20T04:30:49+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "LiveLaw Madhya Pradesh High Court Monthly Digest: November 2026",
+      "summary": "LiveLaw Madhya Pradesh High Court Monthly Digest: November 2026",
+      "link": "https://www.livelaw.in/high-court/madhya-pradesh-high-court/livelaw-madhya-pradesh-high-court-monthly-digest-november-2026-563292",
+      "publishedAt": "2026-12-19T08:30:48+00:00"
+    }
+  },
+  {
+    "id": "hn-03",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Gujarat HC vs Madhya Pradesh HC monthly digest",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "LiveLaw Gujarat High Court Monthly Digest: November 2026",
+      "summary": "LiveLaw Gujarat High Court Monthly Digest: November 2026",
+      "link": "https://www.livelaw.in/high-court/gujarat-high-court/livelaw-gujarat-high-court-monthly-digest-563294",
+      "publishedAt": "2026-12-19T10:30:32+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "LiveLaw Madhya Pradesh High Court Monthly Digest: November 2026",
+      "summary": "LiveLaw Madhya Pradesh High Court Monthly Digest: November 2026",
+      "link": "https://www.livelaw.in/high-court/madhya-pradesh-high-court/livelaw-madhya-pradesh-high-court-monthly-digest-november-2026-563292",
+      "publishedAt": "2026-12-19T08:30:48+00:00"
+    }
+  },
+  {
+    "id": "hn-04",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Two distinct USGS earthquakes 2 minutes apart at Southwest Indian Ridge",
+    "a": {
+      "sourceId": "usgs",
+      "title": "M 4.7 - Southwest Indian Ridge",
+      "summary": "Time 2026-12-20 04:03:16 UTC Location 31.170 S 58.518 E Depth 10.00 km",
+      "link": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7db",
+      "publishedAt": "2026-12-20T04:30:01.04+00:00"
+    },
+    "b": {
+      "sourceId": "usgs",
+      "title": "M 4.9 - Southwest Indian Ridge",
+      "summary": "Time 2026-12-20 04:01:03 UTC Location 31.247 S 58.495 E Depth 10.00 km",
+      "link": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7da",
+      "publishedAt": "2026-12-20T04:23:52.04+00:00"
+    }
+  },
+  {
+    "id": "hn-05",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Guardian best albums vs best movies of 2026",
+    "a": {
+      "sourceId": "guardian",
+      "title": "The 50 best albums of 2026",
+      "summary": "Our countdown reaches its conclusion with a gamechanging, hyperactive pop record that finally made a star out of its long-serving creator.",
+      "link": "https://www.theguardian.com/music/ng-interactive/2026/dec/07/50-best-albums-of-2026",
+      "publishedAt": "2026-12-18T13:59:43+00:00"
+    },
+    "b": {
+      "sourceId": "guardian",
+      "title": "The 50 best movies of 2026 in the US",
+      "summary": "From reality-redefining docs to awkward partner-swap comedies and everything in between – our critics choose the cinematic highlights released in 2026.",
+      "link": "https://www.theguardian.com/film/ng-interactive/2026/dec/07/50-best-movies-of-2026-in-the-us",
+      "publishedAt": "2026-12-18T11:59:44+00:00"
+    }
+  },
+  {
+    "id": "hn-06",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Scroll Umar Khalid 4-day interim bail vs Dec 16 SC declines interim bail",
+    "a": {
+      "sourceId": "scroll",
+      "title": "Umar Khalid gets four-day interim bail in 2020 Delhi riots case",
+      "summary": "He had sought interim bail for two weeks, from December 22 to January 4, on the grounds of his mother’s heart surgery.",
+      "link": "https://scroll.in/latest/1097865/umar-khalid-gets-four-day-interim-bail-in-2020-delhi-riots-case",
+      "publishedAt": "2026-12-19T10:30:00+00:00"
+    },
+    "b": {
+      "sourceId": "scroll",
+      "title": "2020 Delhi riots case: SC declines to consider interim bail for Umar Khalid, Sharjeel Imam",
+      "summary": "The bench said it will hear the activists’ regular bail petitions on January 8, 2027, while the larger questions related to the case will be considered later.",
+      "link": "https://scroll.in/latest/1097791/2020-delhi-riots-case-sc-declines-to-consider-interim-bail-for-umar-khalid-sharjeel-imam",
+      "publishedAt": "2026-12-16T10:12:40+00:00"
+    }
+  },
+  {
+    "id": "hn-07",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "UK Gov DSA 03.OME Part 1 vs Part 2",
+    "a": {
+      "sourceId": "uk-gov",
+      "title": "Guidance: DSA 03.OME Part 2: In-Service and Operational Safety Management of OME",
+      "summary": "Guidance on in-service and operational safety management of ordnance, munitions and explosives (OME).",
+      "link": "https://www.gov.uk/government/publications/dsa03-ome-part-2-in-service-and-operational-safety-management-of-ome",
+      "publishedAt": "2026-12-18T13:38:34+00:00"
+    },
+    "b": {
+      "sourceId": "uk-gov",
+      "title": "Guidance: DSA 03.OME Part 1: OME Acquisition",
+      "summary": "Guidance on the safe and environmentally sound acquisition of ordnance, munitions and explosives (OME) in Defence.",
+      "link": "https://www.gov.uk/government/publications/dsa03-ome-part-1-ome-acquisition",
+      "publishedAt": "2026-12-18T13:31:45+00:00"
+    }
+  },
+  {
+    "id": "hn-08",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "UK Gov DSA 03.OME Part 4 vs Part 1",
+    "a": {
+      "sourceId": "uk-gov",
+      "title": "Guidance: DSA 03.OME Part 4: Major Accident Control Regulations (MACR) Guidance Material",
+      "summary": "Guidance supporting compliance with Defence Safety Authority (DSA) 02.OME Part 4: Major Accident Control Regulations (MACR).",
+      "link": "https://www.gov.uk/government/publications/dsa03ome-part-4-major-accident-control-regulations-macr",
+      "publishedAt": "2026-12-18T13:56:55+00:00"
+    },
+    "b": {
+      "sourceId": "uk-gov",
+      "title": "Guidance: DSA 03.OME Part 1: OME Acquisition",
+      "summary": "Guidance on the safe and environmentally sound acquisition of ordnance, munitions and explosives (OME) in Defence.",
+      "link": "https://www.gov.uk/government/publications/dsa03-ome-part-1-ome-acquisition",
+      "publishedAt": "2026-12-18T13:31:45+00:00"
+    }
+  },
+  {
+    "id": "hn-09",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "SC judgment 1333 vs 1332",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "2026 LiveLaw (SC) 1333 | HINDUSTHAN NATIONAL GLASS AND INDUSTRIES LIMITED VERSUS M/S JEEL KANDLA SERVICE & ORS.",
+      "summary": "2026 LiveLaw (SC) 1333 | HINDUSTHAN NATIONAL GLASS AND INDUSTRIES LIMITED VERSUS M/S JEEL KANDLA SERVICE & ORS.",
+      "link": "https://www.livelaw.in/sc-judgments/2026-livelaw-sc-1333-hindusthan-national-glass-and-industries-limited-versus-ms-jeel-kandla-service-ors-563412",
+      "publishedAt": "2026-12-20T03:00:01+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "2026 LiveLaw (SC) 1332 | Pushpa Kosle & Ors. v Ajay Kosle",
+      "summary": "2026 LiveLaw (SC) 1332 | Pushpa Kosle & Ors. v Ajay Kosle",
+      "link": "https://www.livelaw.in/sc-judgments/2026-livelaw-sc-1332-pushpa-kosle-ors-v-ajay-kosle-563390",
+      "publishedAt": "2026-12-19T11:50:31+00:00"
+    }
+  },
+  {
+    "id": "hn-10",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "SC judgment 1331 vs 1330",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "2026 LiveLaw (SC) 1331 | Y. KANNEMMA VERSUS Y. LAKSHMI DEVI & ORS.",
+      "summary": "2026 LiveLaw (SC) 1331 | Y. KANNEMMA VERSUS Y. LAKSHMI DEVI & ORS.",
+      "link": "https://www.livelaw.in/sc-judgments/2026-livelaw-sc-1331-y-kannemma-versus-y-lakshmi-devi-ors-563362",
+      "publishedAt": "2026-12-19T06:57:30+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "2026 LiveLaw (SC) 1330 | Reliance Industries Limited v. Union of India and Ors.",
+      "summary": "2026 LiveLaw (SC) 1330 | Reliance Industries Limited v. Union of India and Ors.",
+      "link": "https://www.livelaw.in/sc-judgments/2026-livelaw-sc-1330-reliance-industries-limited-v-union-of-india-and-ors-563340",
+      "publishedAt": "2026-12-19T05:39:52+00:00"
+    }
+  },
+  {
+    "id": "hn-11",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Delhi HC two different mutual divorce rulings (consent withdrawal vs Rs 10 lakh contempt)",
+    "a": {
+      "sourceId": "livelaw",
+      "title": "Spouse Can Withdraw Consent To Mutual Divorce Despite Earlier Mediation Settlement: Delhi High Court",
+      "summary": "Spouse Can Withdraw Consent To Mutual Divorce Despite Earlier Mediation Settlement: Delhi High Court",
+      "link": "https://www.livelaw.in/high-court/delhi-high-court/spouse-can-withdraw-consent-to-mutual-divorce-despite-earlier-mediation-settlement-delhi-high-court-563315",
+      "publishedAt": "2026-12-19T06:30:34+00:00"
+    },
+    "b": {
+      "sourceId": "livelaw",
+      "title": "Delhi High Court Holds Wife Guilty Of Contempt For Not Returning ₹10 Lakh After Backing Out Of Mutual Divorce Settlement",
+      "summary": "Delhi High Court Holds Wife Guilty Of Contempt For Not Returning ₹10 Lakh After Backing Out Of Mutual Divorce Settlement",
+      "link": "https://www.livelaw.in/high-court/delhi-high-court/delhi-high-court-holds-wife-guilty-of-contempt-for-not-returning-10-lakh-after-backing-out-of-mutual-divorce-settlement-563314",
+      "publishedAt": "2026-12-19T05:01:22+00:00"
+    }
+  },
+  {
+    "id": "hn-12",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Guardian emergency kit vs cyber-attacks survey",
+    "a": {
+      "sourceId": "guardian",
+      "title": "From cyber-attacks to natural disasters, how to be prepared for any emergency",
+      "summary": "Governments around the world are advising citizens to put together an emergency kit.",
+      "link": "https://www.theguardian.com/society/2026/dec/19/how-to-be-prepared-for-any-emergency-cyber-attacks-natural-disasters",
+      "publishedAt": "2026-12-19T12:00:38+00:00"
+    },
+    "b": {
+      "sourceId": "guardian",
+      "title": "Cyber-attacks are on the rise: how are you adapting?",
+      "summary": "How do you feel about the wave of hacks on firms, countries and individuals? Are you changing your behaviour?",
+      "link": "https://www.theguardian.com/technology/2026/dec/15/cyber-attacks-are-on-the-rise-how-are-you-adapting",
+      "publishedAt": "2026-12-15T12:55:37+00:00"
+    }
+  },
+  {
+    "id": "hn-13",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Guardian Thomas Massie interview vs Guardian Editorial on Epstein",
+    "a": {
+      "sourceId": "guardian",
+      "title": "Thomas Massie on the Trump ‘mafia’, the Epstein files and the future of the Republican party",
+      "summary": "Trump’s most prominent Republican opponent leaves Congress in January after bruising fights over Pete Hegseth.",
+      "link": "https://www.theguardian.com/us-news/2026/dec/19/thomas-massie-republicans-epstein",
+      "publishedAt": "2026-12-19T11:00:34+00:00"
+    },
+    "b": {
+      "sourceId": "guardian",
+      "title": "The Guardian view on the Epstein files: a defeat for Trump – but more importantly, a victory for survivors | Editorial",
+      "summary": "The congressional vote to release the remaining documents has happened only thanks to the courage of women.",
+      "link": "https://www.theguardian.com/commentisfree/2026/dec/18/the-guardian-view-on-the-epstein-files-a-defeat-for-trump-but-more-importantly-a-victory-for-survivors",
+      "publishedAt": "2026-12-18T18:09:16+00:00"
+    }
+  },
+  {
+    "id": "hn-14",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different casualty count in same theater (12 vs 29)",
+    "a": {
+      "sourceId": "arab-news",
+      "title": "Twenty-nine police wounded as protests against new Israeli government turns violent",
+      "summary": "Twenty-nine Israeli police officers were wounded on Saturday in Tel Aviv protests.",
+      "link": "https://www.arabnews.com/middle-east/twenty-nine-police-wounded-as-protests-against-new-israeli-government-turns-violent-3017120",
+      "publishedAt": "2026-12-20T00:26:25+00:00"
+    },
+    "b": {
+      "sourceId": "arab-news",
+      "title": "Six police wounded as protests against new Israeli government begin in Jerusalem",
+      "summary": "Six Israeli police officers were wounded in Jerusalem protests.",
+      "link": "https://www.arabnews.com/middle-east/six-police-wounded-jerusalem-3017050",
+      "publishedAt": "2026-12-18T18:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-15",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different city/person in same topic (Ukraine drone strike Kyiv vs Odesa)",
+    "a": {
+      "sourceId": "kyiv-independent",
+      "title": "Russian drone strike damages power substation in Kyiv, injuring 4",
+      "summary": "Air defence intercepted 18 drones over Kyiv overnight while debris damaged an energy substation.",
+      "link": "https://kyivindependent.com/russian-drone-strike-kyiv-substation",
+      "publishedAt": "2026-12-19T06:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "kyiv-independent",
+      "title": "Russian drone strike damages port grain terminal in Odesa, injuring 7",
+      "summary": "Russian Shahed drones struck port infrastructure in Odesa overnight causing warehouse fires.",
+      "link": "https://kyivindependent.com/russian-drone-strike-odesa-port",
+      "publishedAt": "2026-12-19T07:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-16",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different countries in tariff story (Canada vs Mexico)",
+    "a": {
+      "sourceId": "bbc",
+      "title": "US imposes 25% steel tariff on Canada amid trade dispute",
+      "summary": "Washington announced new 25% tariffs on Canadian steel imports starting next month.",
+      "link": "https://www.bbc.co.uk/news/articles/canada-steel-tariff-01",
+      "publishedAt": "2026-12-19T10:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "dw",
+      "title": "US imposes 15% steel tariff on Mexico amid trade dispute",
+      "summary": "Washington announced new 15% tariffs on Mexican steel imports starting next month.",
+      "link": "https://www.dw.com/en/us-imposes-15-steel-tariff-on-mexico/a-80260001",
+      "publishedAt": "2026-12-19T11:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-17",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Same region, different incidents (BSF Punjab Ferozepur vs BSF Jammu)",
+    "a": {
+      "sourceId": "the-hindu",
+      "title": "BSF rejects Pakistan's claim of killing civilian, says intruder was armed with weapon, drugs",
+      "summary": "The India-Pakistan International Border Guarding Force killed the armed intruder along the front in Punjab's Ferozepur district.",
+      "link": "https://www.thehindu.com/news/national/bsf-rejects-pakistans-claim-of-killing-civilian-says-intruder-was-armed-with-weapon-drugs/article71836363.ece",
+      "publishedAt": "2026-12-20T01:19:25+00:00"
+    },
+    "b": {
+      "sourceId": "indian-express",
+      "title": "BSF seizes narcotics drone along Jammu border in Samba sector",
+      "summary": "Border Security Force personnel recovered 4 kg of heroin dropped by a drone in Samba.",
+      "link": "https://indianexpress.com/article/india/bsf-seizes-narcotics-drone-samba-11012500/",
+      "publishedAt": "2026-12-19T08:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-18",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different events involving Trump & Cuba vs Trump & South Korea",
+    "a": {
+      "sourceId": "the-hindu",
+      "title": "Cuban President vows ‘hell on Earth’ if attacked, after Trump comments",
+      "summary": "Miguel Diaz-Canel’s comments came amid speculation that the United States could take military action in Cuba.",
+      "link": "https://www.thehindu.com/news/international/cuban-president-vows-hell-on-earth-if-attacked-after-trump-comments/article71837338.ece",
+      "publishedAt": "2026-12-20T01:38:59+00:00"
+    },
+    "b": {
+      "sourceId": "euronews",
+      "title": "Trump threatens to withdraw US troops from South Korea over trade and defence costs",
+      "summary": "South Korean officials played down the possibility of an imminent withdrawal.",
+      "link": "https://www.euronews.com/2026/12/19/trump-threatens-to-withdraw-us-troops-from-south-korea-over-trade-and-defence-costs",
+      "publishedAt": "2026-12-19T11:00:30+00:00"
+    }
+  },
+  {
+    "id": "hn-19",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Same person Melania Trump Epstein vs Trump veto override vote",
+    "a": {
+      "sourceId": "ndtv",
+      "title": "'Baseless Lies': Melania Trump Slams US Lawmaker Over Epstein Files Claims",
+      "summary": "Melania Trump rebuked a US lawmaker over claims regarding the Epstein files.",
+      "link": "https://www.ndtv.com/world-news/baseless-lies-melania-trump-slams-us-lawmaker-over-epstein-files-claims-12489128",
+      "publishedAt": "2026-12-20T03:22:02+00:00"
+    },
+    "b": {
+      "sourceId": "bbc",
+      "title": "US Senate overrides Trump veto on Epstein records transparency bill",
+      "summary": "Lawmakers voted 82-14 to override the presidential veto on releasing federal investigative records.",
+      "link": "https://www.bbc.co.uk/news/articles/senate-overrides-veto-epstein",
+      "publishedAt": "2026-12-18T22:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-20",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Guardian two unrelated 'gift that changed me' columns",
+    "a": {
+      "sourceId": "guardian",
+      "title": "The gift that changed me: focaccia is now part of my personality – all because of a lovely leaving present",
+      "summary": "I’d only worked with my former colleagues for two years, but they sent me off in generous style, with a bakery class.",
+      "link": "https://www.theguardian.com/food/2026/dec/19/the-gift-that-changed-me-focaccia-is-now-part-of-my-personality-all-because-of-a-lovely-leaving-present",
+      "publishedAt": "2026-12-19T12:00:37+00:00"
+    },
+    "b": {
+      "sourceId": "guardian",
+      "title": "The gift that changed me: the 2-metre pole that showed my boyfriend cared",
+      "summary": "His presents were often so practical that at first I felt a bit underwhelmed.",
+      "link": "https://www.theguardian.com/lifeandstyle/2026/dec/17/the-gift-that-changed-me-the-2-metre-pole-that-showed-my-boyfriend-cared",
+      "publishedAt": "2026-12-17T12:22:27+00:00"
+    }
+  },
+  {
+    "id": "hn-21",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Same country & actor (Chhattisgarh Adivasi protesters vs Chhattisgarh Maoist encounter)",
+    "a": {
+      "sourceId": "scroll",
+      "title": "Chhattisgarh: 21 Adivasi protesters arrested for storming Assembly",
+      "summary": "Four cases were filed against demonstrators for vandalising the House on Tuesday.",
+      "link": "https://scroll.in/latest/1097852/chhattisgarh-21-adivasi-protesters-arrested-for-storming-assembly",
+      "publishedAt": "2026-12-19T06:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "the-hindu",
+      "title": "Chhattisgarh: 5 Maoists killed in Bijapur encounter with security forces",
+      "summary": "Security forces recovered automatic rifles following a gunfight in Bijapur district.",
+      "link": "https://www.thehindu.com/news/national/chhattisgarh-maoists-killed-bijapur/article71834000.ece",
+      "publishedAt": "2026-12-18T14:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-22",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Same source, > 72h apart (annual recurring report / follow-up a week later)",
+    "a": {
+      "sourceId": "the-hindu",
+      "title": "RBI intervenes in forex market to steady rupee near 85.40",
+      "summary": "State-run banks sold dollars on behalf of the central bank.",
+      "link": "https://www.thehindu.com/business/Economy/rbi-intervenes-forex-market-rupee-1/article71830001.ece",
+      "publishedAt": "2026-12-10T09:00:00+00:00"
+    },
+    "b": {
+      "sourceId": "the-hindu",
+      "title": "RBI intervenes in forex market to steady rupee near 85.40",
+      "summary": "State-run banks sold dollars on behalf of the central bank.",
+      "link": "https://www.thehindu.com/business/Economy/rbi-intervenes-forex-market-rupee-2/article71836999.ece",
+      "publishedAt": "2026-12-20T09:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-23",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different Russian hospital/factory fires (Volgograd military hospital vs Moscow restaurant fire)",
+    "a": {
+      "sourceId": "moscow-times",
+      "title": "7 Russian Soldiers Killed in Fire at Volgograd Military Hospital",
+      "summary": "Seven Russian soldiers died in a fire at the 413th Military Hospital in Volgograd.",
+      "link": "https://www.themoscowtimes.com/2026/12/19/7-russian-soldiers-killed-in-fire-at-volgograd-military-hospital-a812575",
+      "publishedAt": "2026-12-19T13:54:15+00:00"
+    },
+    "b": {
+      "sourceId": "tass",
+      "title": "Fire at Moscow restaurant extinguished",
+      "summary": "There were 138 people in the building, including 66 children, when the fire started.",
+      "link": "https://tass.com/emergencies/2238317",
+      "publishedAt": "2026-12-19T14:04:00+00:00"
+    }
+  },
+  {
+    "id": "hn-24",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different Air India stories (parts theft vs Boeing fleet order)",
+    "a": {
+      "sourceId": "businessline",
+      "title": "Air India files police complaint over alleged ₹2.5-crore theft of aircraft parts",
+      "summary": "The complaint names employees facing termination proceedings and vendors at Delhi airport stores.",
+      "link": "https://www.thehindubusinessline.com/economy/logistics/air-india-files-police-complaint-over-alleged-25-crore-theft-of-aircraft-parts/article71835511.ece",
+      "publishedAt": "2026-12-19T15:40:24+00:00"
+    },
+    "b": {
+      "sourceId": "economic-times",
+      "title": "Air India inducts 20th Boeing 787-9 aircraft into international fleet",
+      "summary": "The carrier expanded long-haul capacity to European and North American routes.",
+      "link": "https://economictimes.indiatimes.com/industry/transportation/airlines-/-aviation/air-india-inducts-20th-boeing/articleshow/136870001.cms",
+      "publishedAt": "2026-12-18T11:00:00+00:00"
+    }
+  },
+  {
+    "id": "hn-25",
+    "label": "hard-negative",
+    "expectedMerge": false,
+    "notes": "Different mines/incidents (Asansol coal mine explosion vs Chile copper mine spill)",
+    "a": {
+      "sourceId": "arab-news",
+      "title": "Army divers join India coal mine rescue, scant hope of survivors a week on",
+      "summary": "Indian army divers joined the rescue operation for trapped miners after a coal mine explosion in Asansol.",
+      "link": "https://www.arabnews.com/world/army-divers-join-india-coal-mine-rescue-scant-hope-of-survivors-a-week-on-3017127",
+      "publishedAt": "2026-12-20T03:55:14+00:00"
+    },
+    "b": {
+      "sourceId": "dw",
+      "title": "Chile suspends Anglo American copper mine after pollution spill",
+      "summary": "Chile has suspended operations at Anglo American's Los Bronces copper mine for 10 days.",
+      "link": "https://www.dw.com/en/chile-suspends-anglo-american-copper-mine-after-pollution-spill/a-80267091",
+      "publishedAt": "2026-12-19T21:30:00+00:00"
+    }
+  }
+]
