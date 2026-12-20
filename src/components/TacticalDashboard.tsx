@@ -279,11 +279,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       }, 300);
       return () => clearTimeout(timer);
     }
-    if (currentPath === '/dashboard') {
-      document.title = 'ManVis Dashboard';
-    } else if (currentPath === '/' || currentPath === '') {
-      document.title = 'Manekshaw.Vision';
-    }
+    document.title = 'Manekshaw.Vision';
   }, [currentPath]);
 
   const handleLaunchDashboard = () => {

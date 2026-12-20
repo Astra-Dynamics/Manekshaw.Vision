@@ -32,7 +32,7 @@ export const SITE_CONFIG: SiteConfig = {
   siteUrl: 'https://www.manvis.tech',
   name: 'Manekshaw.Vision',
   shortName: 'ManVis',
-  title: 'Manekshaw.Vision | Sovereign Defense Intelligence Dashboard',
+  title: 'Manekshaw.Vision',
   description:
     'Sovereign defense intelligence & real-time situational awareness by Team Astra Dynamics. Honoring Field Marshal Sam Manekshaw with live OSINT telemetry.',
   team: {

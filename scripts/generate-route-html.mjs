@@ -40,7 +40,7 @@ const routes = [
   {
     path: 'dashboard',
     dir: 'dashboard',
-    title: 'ManVis Dashboard',
+    title: 'Manekshaw.Vision',
     description: 'Full-bleed MapLibre tactical workstation featuring 16 switchable intelligence layers, multi-theater matrix, and live OSINT telemetry feeds.',
     h1: 'Sovereign Tactical Operations & Situational Workstation',
     robots: 'index, follow',
@@ -70,7 +70,7 @@ const routes = [
   {
     path: 'about',
     dir: 'about',
-    title: 'About Manekshaw.Vision | Team Astra Dynamics & OSINT',
+    title: 'Manekshaw.Vision',
     description: 'Manekshaw.Vision was architected and built by Team Astra Dynamics. Sovereign OSINT situational awareness and cartographic intelligence.',
     h1: 'About Manekshaw.Vision — Builders, Vision & Methodology',
     robots: 'index, follow',
@@ -115,7 +115,7 @@ const routes = [
   {
     path: 'privacy',
     dir: 'privacy',
-    title: 'Privacy Policy | Manekshaw.Vision Sovereign Intelligence',
+    title: 'Manekshaw.Vision',
     description: 'Privacy Policy for Manekshaw.Vision, operated by Astra Dynamics. Zero-tracker policy, operational security, and strict data sovereignty protections.',
     h1: 'Privacy Policy — Manekshaw.Vision Operational Security',
     robots: 'index, follow',
@@ -150,7 +150,7 @@ const routes = [
   {
     path: 'terms',
     dir: 'terms',
-    title: 'Terms of Service | Manekshaw.Vision Tactical Platform',
+    title: 'Manekshaw.Vision',
     description: 'Terms of Service for Manekshaw.Vision. Survey of India (SOI) boundary compliance, acceptable operational use, and proprietary licensing standards.',
     h1: 'Terms of Service — Manekshaw.Vision Operating Guidelines',
     robots: 'index, follow',
@@ -185,7 +185,7 @@ const routes = [
   {
     path: 'status',
     dir: 'status',
-    title: 'System Status & Feeds | Manekshaw.Vision Telemetry',
+    title: 'Manekshaw.Vision',
     description: 'Real-time health telemetry for Manekshaw.Vision data feeds: USGS seismic, NASA EONET, GDACS, conflict zones, and sovereign ingestion pipelines.',
     h1: 'System Diagnostics & Telemetry Feed Health Monitor',
     robots: 'index, follow',
@@ -216,7 +216,7 @@ const routes = [
   {
     path: 'login',
     dir: 'login',
-    title: 'Operator Login | Manekshaw.Vision Secure Access',
+    title: 'Manekshaw.Vision',
     description: 'Secure operator authentication portal for the Manekshaw.Vision defense situational awareness workstation.',
     h1: 'Operator Authentication & Workspace Access Portal',
     robots: 'noindex, follow',
@@ -231,7 +231,7 @@ const routes = [
   {
     path: 'signup',
     dir: 'signup',
-    title: 'Operator Registration | Manekshaw.Vision Access',
+    title: 'Manekshaw.Vision',
     description: 'Request operator credentials for the Manekshaw.Vision defense situational awareness workstation.',
     h1: 'Operator Registration & Clearance Portal',
     robots: 'noindex, follow',
@@ -337,7 +337,7 @@ const notFoundRoot = `<div id="root">
 
 let notFoundHtml = htmlBeforeRoot + notFoundRoot + htmlAfterRoot;
 notFoundHtml = notFoundHtml
-  .replace(/<title>[\s\S]*?<\/title>/i, '<title>404 - Sector Not Found | Manekshaw.Vision</title>')
+  .replace(/<title>[\s\S]*?<\/title>/i, '<title>Manekshaw.Vision</title>')
   .replace(/<meta name="description" content="[\s\S]*?" \/>/i, '<meta name="description" content="The requested sector or intelligence coordinate does not exist. Return to Manekshaw.Vision." />')
   .replace(/<meta name="robots" content="[\s\S]*?" \/>/i, '<meta name="robots" content="noindex, nofollow" />');
 
