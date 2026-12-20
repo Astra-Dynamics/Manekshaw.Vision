@@ -60,6 +60,15 @@
   "dawn": [
     "https://www.dawn.com/feeds/home"
   ],
+  "daily-star-bd": [
+    "https://www.thedailystar.net/frontpage/rss.xml"
+  ],
+  "kathmandu-post": [
+    "https://kathmandupost.com/rss"
+  ],
+  "jpost": [
+    "https://www.jpost.com/rss/rssfeedsfrontpage.aspx"
+  ],
   "times-of-israel": [
     "https://www.timesofisrael.com/feed/"
   ],

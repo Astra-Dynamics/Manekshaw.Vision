@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-20T03:30:59.958Z",
-  "runtimeMs": 24436,
-  "totalSources": 128,
-  "liveFeeds": 59,
-  "noFeedCount": 69,
+  "generatedAt": "2026-12-20T03:45:55.553Z",
+  "runtimeMs": 13309,
+  "totalSources": 129,
+  "liveFeeds": 62,
+  "noFeedCount": 67,
   "errorFeeds": 0,
-  "itemsFetched": 1501,
-  "clustersCount": 1493,
+  "itemsFetched": 1497,
+  "clustersCount": 1476,
   "sources": [
     {
       "sourceId": "aljazeera",
@@ -20,10 +20,10 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.aljazeera.com/xml/rss/all.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:35.889Z",
+      "lastSuccess": "2026-12-20T03:45:42.482Z",
       "lastError": null,
-      "itemsLast24h": 25,
-      "itemsFetchedThisRun": 25
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
     },
     {
       "sourceId": "ndtv",
@@ -37,7 +37,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://feeds.feedburner.com/ndtvnews-top-stories",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.147Z",
+      "lastSuccess": "2026-12-20T03:45:44.144Z",
       "lastError": null,
       "itemsLast24h": 20,
       "itemsFetchedThisRun": 20
@@ -54,7 +54,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.thehindu.com/feeder/default.rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:35.939Z",
+      "lastSuccess": "2026-12-20T03:45:42.614Z",
       "lastError": null,
       "itemsLast24h": 60,
       "itemsFetchedThisRun": 60
@@ -71,7 +71,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://feeds.bbci.co.uk/news/world/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:35.855Z",
+      "lastSuccess": "2026-12-20T03:45:42.628Z",
       "lastError": null,
       "itemsLast24h": 13,
       "itemsFetchedThisRun": 22
@@ -88,9 +88,9 @@
       "stateAffiliated": false,
       "feedUrl": "https://rss.dw.com/rdf/rss-en-all",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.546Z",
+      "lastSuccess": "2026-12-20T03:45:43.257Z",
       "lastError": null,
-      "itemsLast24h": 19,
+      "itemsLast24h": 20,
       "itemsFetchedThisRun": 88
     },
     {
@@ -104,7 +104,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.barandbench.com/stories.rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:35.868Z",
+      "lastSuccess": "2026-12-20T03:45:42.553Z",
       "lastError": null,
       "itemsLast24h": 1,
       "itemsFetchedThisRun": 1
@@ -123,7 +123,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.pib.gov.in/RssMain.aspx?ModId=6&lang=1&reg=3",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:59.485Z",
+      "lastSuccess": "2026-12-20T03:45:42.573Z",
       "lastError": null,
       "itemsLast24h": 20,
       "itemsFetchedThisRun": 20
@@ -140,7 +140,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -157,7 +157,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!doctype html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"robots\" content=\"noindex, nofollow\">",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -174,7 +174,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\" xml:base=\"https://mha.gov.in/\"> <channel> <title>Ministry of Home Affairs</title> <link>",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -258,7 +258,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Response exceeded 3145728 bytes cap",
+      "lastError": "parse-failed HTTP 200 [text/html]: <script nonce=\"1+WQSohpCNWXgz/ZlrDjjcJZJNhb4dF9Lh8HyMQlLtg=\" src=\"admin/assets/js/outerjs/hide_header_footer.js\"></script> <script nonce=\"1+WQSohpCNWXgz/ZlrDjjcJZJNhb4dF9Lh8HyMQlLtg=\" type=\"",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -290,7 +290,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\" xml:base=\"https://ndma.gov.in/hi\"> <channel> <title>NDMA</title> <link>https://ndma.gov.",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -306,7 +306,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"> <head> <script type=\"text/javascript\"> var _event_transid='1535319885'; </script> <title>Cert-In - Home Page</title> <style>",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -355,7 +355,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [image/jpeg]: ����\u0000\u0010JFIF\u0000\u0001\u0001\u0001\u0000`\u0000`\u0000\u0000��\u0000C\u0000\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0002\u0002\u0003\u0002\u0002\u0002\u0002\u0002\u0004\u0003\u0003\u0002\u0003\u0005\u0004\u0005\u0005\u0005\u0004\u0004\u0004\u0005\u0006\u0007\u0006\u0005\u0005\u0007\u0006\u0004\u0004\u0006 \u0006\u0007\b\b\b\b\b\u0005\u0006 \b \u0007\b\b\b��\u0000C\u0001\u0001\u0001\u0001\u0002\u0002\u0002\u0004\u0002\u0002\u0004\b\u0005\u0004\u0005\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b��\u0000\u0011\b\u0001�\u0002X\u0003\u0001\"\u0000\u0002\u0011\u0001\u0003\u0011\u0001��\u0000\u001f\u0000\u0000\u0001\u0005\u0001\u0001\u0001\u0001\u0001\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -371,7 +371,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "fetch failed",
+      "lastError": "This operation was aborted",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -386,7 +386,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.war.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=20",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:35.837Z",
+      "lastSuccess": "2026-12-20T03:45:42.543Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 20
@@ -404,7 +404,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -455,7 +455,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "This operation was aborted",
+      "lastError": "HTTP 404",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -471,10 +471,10 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.gov.uk/government/organisations/ministry-of-defence.atom",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.475Z",
+      "lastSuccess": "2026-12-20T03:45:43.268Z",
       "lastError": null,
       "itemsLast24h": 0,
-      "itemsFetchedThisRun": 20
+      "itemsFetchedThisRun": 0
     },
     {
       "sourceId": "eeas",
@@ -505,7 +505,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -569,7 +569,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -614,12 +614,12 @@
         "diplomacy"
       ],
       "stateAffiliated": true,
-      "feedUrl": null,
-      "status": "no-feed",
-      "lastSuccess": null,
-      "lastError": "fetch failed",
-      "itemsLast24h": 0,
-      "itemsFetchedThisRun": 0
+      "feedUrl": "https://mid.ru/ru/rss.php",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:45:43.473Z",
+      "lastError": null,
+      "itemsLast24h": 1,
+      "itemsFetchedThisRun": 10
     },
     {
       "sourceId": "iaea",
@@ -633,7 +633,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -648,7 +648,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.cisa.gov/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.020Z",
+      "lastSuccess": "2026-12-20T03:45:42.734Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 10
@@ -664,7 +664,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.atom",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.340Z",
+      "lastSuccess": "2026-12-20T03:45:43.114Z",
       "lastError": null,
       "itemsLast24h": 16,
       "itemsFetchedThisRun": 16
@@ -682,7 +682,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 406",
+      "lastError": "HTTP 406",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -698,7 +698,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\" xml:base=\"https://www.icrc.org/en\"> <channel> <title>International Committee of the Red Cros",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -801,9 +801,9 @@
       "stateAffiliated": false,
       "feedUrl": "https://indianexpress.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.135Z",
+      "lastSuccess": "2026-12-20T03:45:42.809Z",
       "lastError": null,
-      "itemsLast24h": 186,
+      "itemsLast24h": 185,
       "itemsFetchedThisRun": 200
     },
     {
@@ -818,9 +818,9 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.086Z",
+      "lastSuccess": "2026-12-20T03:45:42.829Z",
       "lastError": null,
-      "itemsLast24h": 72,
+      "itemsLast24h": 74,
       "itemsFetchedThisRun": 100
     },
     {
@@ -837,7 +837,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"><head><meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <title>Just a moment…</title> <style> body{margin:0;display:flex;justif",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -852,9 +852,9 @@
       "stateAffiliated": false,
       "feedUrl": "https://feeds.feedburner.com/ScrollinArticles.rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.135Z",
+      "lastSuccess": "2026-12-20T03:45:45.290Z",
       "lastError": null,
-      "itemsLast24h": 19,
+      "itemsLast24h": 23,
       "itemsFetchedThisRun": 100
     },
     {
@@ -868,7 +868,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.livemint.com/rss/news",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.232Z",
+      "lastSuccess": "2026-12-20T03:45:42.913Z",
       "lastError": null,
       "itemsLast24h": 24,
       "itemsFetchedThisRun": 35
@@ -886,7 +886,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -902,10 +902,10 @@
       "stateAffiliated": false,
       "feedUrl": "https://economictimes.indiatimes.com/rssfeedstopstories.cms",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.204Z",
+      "lastSuccess": "2026-12-20T03:45:42.895Z",
       "lastError": null,
-      "itemsLast24h": 44,
-      "itemsFetchedThisRun": 45
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
     },
     {
       "sourceId": "toi",
@@ -918,7 +918,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.241Z",
+      "lastSuccess": "2026-12-20T03:45:43.012Z",
       "lastError": null,
       "itemsLast24h": 20,
       "itemsFetchedThisRun": 20
@@ -951,10 +951,10 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.deccanherald.com/stories.rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.611Z",
+      "lastSuccess": "2026-12-20T03:45:43.070Z",
       "lastError": null,
-      "itemsLast24h": 24,
-      "itemsFetchedThisRun": 24
+      "itemsLast24h": 22,
+      "itemsFetchedThisRun": 22
     },
     {
       "sourceId": "businessline",
@@ -967,7 +967,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.thehindubusinessline.com/feeder/default.rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.328Z",
+      "lastSuccess": "2026-12-20T03:45:43.167Z",
       "lastError": null,
       "itemsLast24h": 60,
       "itemsFetchedThisRun": 60
@@ -985,7 +985,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\" dir=\"ltr\"><head><link rel=\"manifest\" href=\"https://www.indiatoday.in/manifest.json\"/><meta name=\"theme-color\" content=\"#C04A4A\"/><link rel=\"shortcut icon\" href=\"https://",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1002,7 +1002,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"UTF-8\" data-next-head=\"\"/><meta name=\"viewport\" content=\"width=device-width\" data-next-head=\"\"/><meta name=\"robots\" content=\"index,follow\" data-next",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1017,7 +1017,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.livelaw.in/google_feeds.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.309Z",
+      "lastSuccess": "2026-12-20T03:45:43.168Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1033,7 +1033,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.scobserver.in/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.313Z",
+      "lastSuccess": "2026-12-20T03:45:43.652Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1049,7 +1049,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.defensenews.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.452Z",
+      "lastSuccess": "2026-12-20T03:45:43.416Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1066,7 +1066,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://breakingdefense.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.406Z",
+      "lastSuccess": "2026-12-20T03:45:43.756Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1084,7 +1084,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.twz.com/feed",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.686Z",
+      "lastSuccess": "2026-12-20T03:45:43.523Z",
       "lastError": null,
       "itemsLast24h": 1,
       "itemsFetchedThisRun": 33
@@ -1101,7 +1101,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.navalnews.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.148Z",
+      "lastSuccess": "2026-12-20T03:45:44.897Z",
       "lastError": null,
       "itemsLast24h": 3,
       "itemsFetchedThisRun": 10
@@ -1136,7 +1136,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.airandspaceforces.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.509Z",
+      "lastSuccess": "2026-12-20T03:45:43.538Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1152,7 +1152,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.militarytimes.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.668Z",
+      "lastSuccess": "2026-12-20T03:45:43.641Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1169,7 +1169,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "HTTP 404",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <title>Stars and Stripes RSS Feeds</title> <script src=\"https:",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1184,7 +1184,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://ukdefencejournal.org.uk/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.458Z",
+      "lastSuccess": "2026-12-20T03:45:44.697Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1217,7 +1217,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://theaviationist.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.874Z",
+      "lastSuccess": "2026-12-20T03:45:43.817Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1233,7 +1233,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.livefistdefence.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.916Z",
+      "lastSuccess": "2026-12-20T03:45:44.925Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1249,7 +1249,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://indiandefencereview.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:36.970Z",
+      "lastSuccess": "2026-12-20T03:45:43.917Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1267,7 +1267,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html> <head> <base href=\"/\"/> <meta charset=\"utf-8\"/> <meta name=\"description\" content=\"FORCE - National Security and Aerospace Newsmagazine. Incisive reports on defence",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1283,7 +1283,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://bharatshakti.in/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.453Z",
+      "lastSuccess": "2026-12-20T03:45:44.065Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1301,7 +1301,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://idsa.in/feed",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.495Z",
+      "lastSuccess": "2026-12-20T03:45:44.252Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1320,7 +1320,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "HTTP 404",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta http-equiv=\"pragma\" content=\"no-cache\" /> <meta content=\"text/html; charset=UTF-8\" name=\"Content-Type\" /> <link r",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1337,7 +1337,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1353,7 +1353,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://gatewayhouse.in/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.819Z",
+      "lastSuccess": "2026-12-20T03:45:44.418Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1371,7 +1371,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html dir=\"ltr\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"preload\" href=\"/_next/static/media/043b82ab31bba5a",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1387,7 +1387,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.csis.org/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.534Z",
+      "lastSuccess": "2026-12-20T03:45:44.130Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1405,7 +1405,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "HTTP 404",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html data-dpl-id=\"c4f751cd811847f8104801a90332382702067f6c\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"prelo",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1439,7 +1439,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\" dir=\"ltr\" prefix=\"og: https://ogp.me/ns#\"> <head> <meta charset=\"utf-8\" /> <script type=\"text/plain\" id=\"cookies_matomo\" data-cookieconsent=\"matomo\">var _paq = _paq",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1456,7 +1456,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1472,7 +1472,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.atlanticcouncil.org/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.585Z",
+      "lastSuccess": "2026-12-20T03:45:44.229Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 100
@@ -1489,7 +1489,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.cfr.org/feed",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:39.455Z",
+      "lastSuccess": "2026-12-20T03:45:44.681Z",
       "lastError": null,
       "itemsLast24h": 1,
       "itemsFetchedThisRun": 24
@@ -1507,7 +1507,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en-US\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\"> <meta name='robots' content='index, fol",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1524,7 +1524,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1541,7 +1541,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1557,10 +1557,10 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.stimson.org/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.662Z",
+      "lastSuccess": "2026-12-20T03:45:44.329Z",
       "lastError": null,
       "itemsLast24h": 0,
-      "itemsFetchedThisRun": 11
+      "itemsFetchedThisRun": 0
     },
     {
       "sourceId": "lowy",
@@ -1573,7 +1573,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:37.773Z",
+      "lastSuccess": "2026-12-20T03:45:44.429Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1590,7 +1590,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.aspistrategist.org.au/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.366Z",
+      "lastSuccess": "2026-12-20T03:45:45.121Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1607,7 +1607,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.scmp.com/rss/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.017Z",
+      "lastSuccess": "2026-12-20T03:45:44.654Z",
       "lastError": null,
       "itemsLast24h": 50,
       "itemsFetchedThisRun": 50
@@ -1625,7 +1625,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "HTTP 404",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!doctype html><html lang=\"en\" ><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" /><meta name=\"HandheldFriendly\" content=\"true\" /><title>RSS Feeds - Nikk",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1641,7 +1641,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.japantimes.co.jp/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.594Z",
+      "lastSuccess": "2026-12-20T03:45:45.213Z",
       "lastError": null,
       "itemsLast24h": 24,
       "itemsFetchedThisRun": 30
@@ -1658,7 +1658,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.straitstimes.com/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.018Z",
+      "lastSuccess": "2026-12-20T03:45:44.716Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1676,7 +1676,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html class=\"is-loading-editions\" lang=\"en\" dir=\"ltr\" prefix=\"content: http://purl.org/rss/1.0/modules/content/ dc: http://purl.org/dc/terms/ foaf: http://xmlns.com/foaf/0.1/ og: h",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1692,7 +1692,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.koreaherald.com/rss/newsAll",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:39.731Z",
+      "lastSuccess": "2026-12-20T03:45:46.248Z",
       "lastError": null,
       "itemsLast24h": 22,
       "itemsFetchedThisRun": 50
@@ -1710,7 +1710,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "This operation was aborted",
+      "lastError": "fetch failed",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1727,7 +1727,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss version=\"2.0\" xml:base=\"https://www.thedailystar.net/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"> <channel> <title>The Daily Star - Journalism witho",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1744,7 +1744,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\" ><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"\" ><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta http-equiv=\"cache-control\" content=\"no-cache\" /><",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1761,7 +1761,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1777,7 +1777,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1793,7 +1793,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "HTTP 404",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"/><script async=\"\" id=\"ebx\" src=\"https://applets.ebxcdn.com/ebx.js\"></script",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1808,7 +1808,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.arabnews.com/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.111Z",
+      "lastSuccess": "2026-12-20T03:45:44.826Z",
       "lastError": null,
       "itemsLast24h": 50,
       "itemsFetchedThisRun": 50
@@ -1824,10 +1824,10 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.middleeasteye.net/rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.162Z",
+      "lastSuccess": "2026-12-20T03:45:44.787Z",
       "lastError": null,
-      "itemsLast24h": 0,
-      "itemsFetchedThisRun": 0
+      "itemsLast24h": 20,
+      "itemsFetchedThisRun": 20
     },
     {
       "sourceId": "kyiv-independent",
@@ -1841,7 +1841,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://kyivindependent.com/news-archive/rss/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:39.164Z",
+      "lastSuccess": "2026-12-20T03:45:45.622Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1857,7 +1857,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.themoscowtimes.com/rss/news",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.273Z",
+      "lastSuccess": "2026-12-20T03:45:44.904Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -1874,7 +1874,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.france24.com/en/rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.244Z",
+      "lastSuccess": "2026-12-20T03:45:45.034Z",
       "lastError": null,
       "itemsLast24h": 24,
       "itemsFetchedThisRun": 24
@@ -1891,7 +1891,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.theguardian.com/international/rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.345Z",
+      "lastSuccess": "2026-12-20T03:45:45.024Z",
       "lastError": null,
       "itemsLast24h": 69,
       "itemsFetchedThisRun": 108
@@ -1909,7 +1909,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1926,7 +1926,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -1942,7 +1942,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:40.385Z",
+      "lastSuccess": "2026-12-20T03:45:45.064Z",
       "lastError": null,
       "itemsLast24h": 12,
       "itemsFetchedThisRun": 56
@@ -1959,7 +1959,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://feeds.washingtonpost.com/rss/world",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:47.661Z",
+      "lastSuccess": "2026-12-20T03:45:54.848Z",
       "lastError": null,
       "itemsLast24h": 4,
       "itemsFetchedThisRun": 9
@@ -1976,7 +1976,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://rss.politico.com/politics-news.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.564Z",
+      "lastSuccess": "2026-12-20T03:45:45.141Z",
       "lastError": null,
       "itemsLast24h": 3,
       "itemsFetchedThisRun": 30
@@ -1992,7 +1992,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://feeds.npr.org/1004/rss.xml",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.633Z",
+      "lastSuccess": "2026-12-20T03:45:45.169Z",
       "lastError": null,
       "itemsLast24h": 2,
       "itemsFetchedThisRun": 10
@@ -2009,7 +2009,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.euronews.com/rss",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.629Z",
+      "lastSuccess": "2026-12-20T03:45:45.339Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -2026,7 +2026,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://thediplomat.com/feed",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.697Z",
+      "lastSuccess": "2026-12-20T03:45:45.214Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -2042,7 +2042,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://foreignpolicy.com/feed/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:39.163Z",
+      "lastSuccess": "2026-12-20T03:45:45.242Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -2060,7 +2060,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "Homepage HTTP 403",
+      "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -2075,7 +2075,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.bellingcat.com/feed",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:38.766Z",
+      "lastSuccess": "2026-12-20T03:45:46.817Z",
       "lastError": null,
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
@@ -2091,7 +2091,7 @@
       "stateAffiliated": false,
       "feedUrl": "https://www.rferl.org/api/",
       "status": "live",
-      "lastSuccess": "2026-12-20T03:30:39.209Z",
+      "lastSuccess": "2026-12-20T03:45:45.470Z",
       "lastError": null,
       "itemsLast24h": 6,
       "itemsFetchedThisRun": 20
@@ -2106,12 +2106,12 @@
         "defence"
       ],
       "stateAffiliated": true,
-      "feedUrl": null,
-      "status": "no-feed",
-      "lastSuccess": null,
-      "lastError": "HTTP 404",
-      "itemsLast24h": 0,
-      "itemsFetchedThisRun": 0
+      "feedUrl": "https://tass.com/rss/v2.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:45:46.022Z",
+      "lastError": null,
+      "itemsLast24h": 49,
+      "itemsFetchedThisRun": 49
     },
     {
       "sourceId": "xinhua",
@@ -2125,7 +2125,7 @@
       "feedUrl": null,
       "status": "no-feed",
       "lastSuccess": null,
-      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\"> <head> <meta http-equiv=\"Conten",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
     },
@@ -2145,6 +2145,23 @@
       "lastError": "HTTP 403",
       "itemsLast24h": 0,
       "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "jpost",
+      "name": "The Jerusalem Post",
+      "tier": "media",
+      "region": "IL",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.jpost.com/rss/rssfeedsfrontpage.aspx",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:45:45.681Z",
+      "lastError": null,
+      "itemsLast24h": 19,
+      "itemsFetchedThisRun": 20
     }
   ]
 }

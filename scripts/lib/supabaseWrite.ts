@@ -105,6 +105,42 @@ export function buildArticlePayload(
   return ArticleDbPayloadSchema.parse(payload);
 }
 
+export const EXISTENCE_CHUNK_SIZE = 100;
+export const UPSERT_BATCH_SIZE = 500;
+const MAX_TRANSIENT_RETRIES = 3;
+
+async function fetchWithTransientRetry(
+  url: string,
+  init: RequestInit,
+  opName: string
+): Promise<Response> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt++) {
+    try {
+      const res = await fetch(url, init);
+      if (res.ok) return res;
+
+      const isTransient = res.status === 429 || res.status >= 500;
+      const body = await res.text().catch(() => '');
+      if (!isTransient || attempt === MAX_TRANSIENT_RETRIES) {
+        throw new Error(`${opName} failed (${res.status}): ${body.slice(0, 200)}`);
+      }
+      const backoffMs = 400 * Math.pow(2, attempt);
+      await new Promise((r) => setTimeout(r, backoffMs));
+    } catch (err) {
+      lastErr = err;
+      const isHttpError =
+        err instanceof Error && err.message.startsWith(`${opName} failed (`);
+      if (isHttpError || attempt === MAX_TRANSIENT_RETRIES) {
+        throw err instanceof Error ? err : new Error(String(err));
+      }
+      const backoffMs = 400 * Math.pow(2, attempt);
+      await new Promise((r) => setTimeout(r, backoffMs));
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(`${opName} failed`);
+}
+
 export async function persistIngestRecords(
   records: IngestRecordInput[],
   client: SupabaseWriteClient | null,
@@ -122,9 +158,18 @@ export async function persistIngestRecords(
     return stats;
   }
 
-  const existingMap = await client.fetchExistingIds(records.map((r) => r.id));
-  const payloads: ArticleDbPayload[] = [];
+  const allIds = records.map((r) => r.id);
+  const existingMap = new Map<string, { published_at: string; first_seen_at?: string }>();
+  for (let i = 0; i < allIds.length; i += EXISTENCE_CHUNK_SIZE) {
+    const chunkMap = await client.fetchExistingIds(
+      allIds.slice(i, i + EXISTENCE_CHUNK_SIZE)
+    );
+    for (const [k, v] of chunkMap.entries()) {
+      existingMap.set(k, v);
+    }
+  }
 
+  const payloads: ArticleDbPayload[] = [];
   for (const r of records) {
     const existing = existingMap.get(r.id);
     if (existing) {
@@ -135,9 +180,8 @@ export async function persistIngestRecords(
     payloads.push(buildArticlePayload(r, nowIso, existing));
   }
 
-  const batchSize = 100;
-  for (let i = 0; i < payloads.length; i += batchSize) {
-    await client.upsertBatch(payloads.slice(i, i + batchSize));
+  for (let i = 0; i < payloads.length; i += UPSERT_BATCH_SIZE) {
+    await client.upsertBatch(payloads.slice(i, i + UPSERT_BATCH_SIZE));
   }
 
   const cutoffIso = new Date(
@@ -164,17 +208,12 @@ export function createRestSupabaseClient(
   return {
     async fetchExistingIds(ids: string[]) {
       const map = new Map<string, { published_at: string; first_seen_at?: string }>();
-      const chunkSize = 80;
-      for (let i = 0; i < ids.length; i += chunkSize) {
-        const chunk = ids.slice(i, i + chunkSize);
+      for (let i = 0; i < ids.length; i += EXISTENCE_CHUNK_SIZE) {
+        const chunk = ids.slice(i, i + EXISTENCE_CHUNK_SIZE);
         if (chunk.length === 0) continue;
         const inList = chunk.map((id) => `"${id.replace(/"/g, '')}"`).join(',');
         const url = `${baseUrl}/rest/v1/articles?select=id,published_at,first_seen_at&id=in.(${encodeURIComponent(inList)})`;
-        const res = await fetch(url, { headers });
-        if (!res.ok) {
-          const body = await res.text().catch(() => '');
-          throw new Error(`Supabase fetchExistingIds failed (${res.status}): ${body.slice(0, 200)}`);
-        }
+        const res = await fetchWithTransientRetry(url, { headers }, 'Supabase fetchExistingIds');
         const rows = (await res.json()) as Array<{
           id: string;
           published_at: string;
@@ -191,22 +230,25 @@ export function createRestSupabaseClient(
     },
 
     async upsertBatch(rows: ArticleDbPayload[]) {
-      const res = await fetch(`${baseUrl}/rest/v1/articles?on_conflict=id`, {
-        method: 'POST',
-        headers: {
-          ...headers,
-          Prefer: 'resolution=merge-duplicates,return=minimal',
-        },
-        body: JSON.stringify(rows),
-      });
-      if (!res.ok) {
-        const body = await res.text().catch(() => '');
-        throw new Error(`Supabase upsertBatch failed (${res.status}): ${body.slice(0, 200)}`);
+      for (let i = 0; i < rows.length; i += UPSERT_BATCH_SIZE) {
+        const slice = rows.slice(i, i + UPSERT_BATCH_SIZE);
+        await fetchWithTransientRetry(
+          `${baseUrl}/rest/v1/articles?on_conflict=id`,
+          {
+            method: 'POST',
+            headers: {
+              ...headers,
+              Prefer: 'resolution=merge-duplicates,return=minimal',
+            },
+            body: JSON.stringify(slice),
+          },
+          'Supabase upsertBatch'
+        );
       }
     },
 
     async pruneOlderThan(cutoffIso: string) {
-      const res = await fetch(
+      const res = await fetchWithTransientRetry(
         `${baseUrl}/rest/v1/articles?published_at=lt.${encodeURIComponent(cutoffIso)}`,
         {
           method: 'DELETE',
@@ -214,12 +256,9 @@ export function createRestSupabaseClient(
             ...headers,
             Prefer: 'return=representation',
           },
-        }
+        },
+        'Supabase pruneOlderThan'
       );
-      if (!res.ok) {
-        const body = await res.text().catch(() => '');
-        throw new Error(`Supabase pruneOlderThan failed (${res.status}): ${body.slice(0, 200)}`);
-      }
       const deletedRows = (await res.json().catch(() => [])) as unknown[];
       return Array.isArray(deletedRows) ? deletedRows.length : 0;
     },
