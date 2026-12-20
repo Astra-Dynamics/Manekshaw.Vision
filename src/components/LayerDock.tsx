@@ -448,10 +448,13 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
         {/* Single compact legend line */}
         <div
-          className={`text-[10px] leading-tight pt-0.5 ${isLight ? 'text-slate-600 font-sans' : 'text-slate-400 font-mono'}`}
+          className={`flex items-center gap-1.5 text-[10px] font-sans leading-tight pt-0.5 whitespace-nowrap ${
+            isLight ? 'text-slate-600' : 'text-slate-400'
+          }`}
           data-testid="layer-legend"
         >
-          ● live · date = static reference · Archive = historical
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+          <span>live · date = static reference · Archive = historical</span>
         </div>
       </div>
 
