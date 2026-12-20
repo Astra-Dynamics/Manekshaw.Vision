@@ -6,6 +6,7 @@ export interface ParsedFeedItem {
   link: string;
   summary: string;
   pubDate?: string;
+  guid?: string;
 }
 
 const xmlParser = new XMLParser({
@@ -96,8 +97,9 @@ export function parseFeedXml(xmlText: string, baseUrl: string): ParsedFeedItem[]
       const pubDate = extractText(
         rawItem.pubDate ?? rawItem['dc:date'] ?? rawItem.published ?? rawItem.updated
       );
+      const guid = extractText(rawItem.guid);
       if (title && link) {
-        results.push({ title, link, summary, pubDate: pubDate || undefined });
+        results.push({ title, link, summary, pubDate: pubDate || undefined, guid: guid || undefined });
       }
     }
     return results;
@@ -111,8 +113,9 @@ export function parseFeedXml(xmlText: string, baseUrl: string): ParsedFeedItem[]
       const link = resolveHttpUrl(extractText(rawItem.link), baseUrl);
       const summary = extractText(rawItem.description ?? rawItem['content:encoded']);
       const pubDate = extractText(rawItem['dc:date'] ?? rawItem.pubDate);
+      const guid = extractText(rawItem['@_rdf:about'] ?? rawItem.guid);
       if (title && link) {
-        results.push({ title, link, summary, pubDate: pubDate || undefined });
+        results.push({ title, link, summary, pubDate: pubDate || undefined, guid: guid || undefined });
       }
     }
     return results;
@@ -128,8 +131,9 @@ export function parseFeedXml(xmlText: string, baseUrl: string): ParsedFeedItem[]
       const pubDate = extractText(
         rawEntry.published ?? rawEntry.updated ?? rawEntry['dc:date']
       );
+      const guid = extractText(rawEntry.id);
       if (title && link) {
-        results.push({ title, link, summary, pubDate: pubDate || undefined });
+        results.push({ title, link, summary, pubDate: pubDate || undefined, guid: guid || undefined });
       }
     }
     return results;

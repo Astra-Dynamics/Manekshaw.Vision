@@ -1,4 +1,5 @@
-import { TIER_PRIORITY, type SourceTier } from './newsSources';
+import { NEWS_SOURCES, TIER_PRIORITY, type SourceTier } from './newsSources';
+import rawArticleIdPatterns from '../../config/article-id-patterns.json';
 
 const TRACKING_PARAM_PREFIXES = ['utm_'];
 const TRACKING_PARAM_EXACT = new Set([
@@ -262,6 +263,8 @@ export interface ClusterableItem {
   sourceId: string;
   sourceName: string;
   tier: SourceTier;
+  identityKey?: string | null;
+  snippetSimhash?: string | null;
 }
 
 export type ClusteredFeedItem<T extends ClusterableItem> = T & {
@@ -269,6 +272,341 @@ export type ClusteredFeedItem<T extends ClusterableItem> = T & {
 };
 
 const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
+const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000;
+
+interface ArticleIdPatternConfig {
+  regex: string | null;
+  flags?: string;
+  description?: string;
+}
+
+const ARTICLE_ID_PATTERNS: Record<string, ArticleIdPatternConfig> =
+  (rawArticleIdPatterns as { patterns?: Record<string, ArticleIdPatternConfig> })?.patterns ?? {};
+
+const SITE_SUFFIX_NAMES = Array.from(
+  new Set([
+    ...NEWS_SOURCES.map((s) => s.name),
+    'NDTV',
+    'Reuters',
+    'PTI',
+    'ANI',
+    'AFP',
+    'AP',
+    'The Hindu',
+    'Hindustan Times',
+    'HT',
+    'Times of India',
+    'TOI',
+    'Economic Times',
+    'ET',
+    'Indian Express',
+    'The Indian Express',
+    'BBC',
+    'BBC News',
+    'Al Jazeera',
+    'SCMP',
+    'Mint',
+    'Livemint',
+    'Deccan Herald',
+    'LiveLaw',
+    'Bar and Bench',
+    'Scroll',
+    'ThePrint',
+    'PIB',
+    'Business Standard',
+    'India Today',
+  ])
+)
+  .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .sort((a, b) => b.length - a.length);
+
+const SITE_SUFFIX_RE = new RegExp(
+  `\\s*(?:\\||-|–|—)\\s*(?:${SITE_SUFFIX_NAMES.join('|')})\\s*$`,
+  'i'
+);
+
+const LEADING_TAG_RE =
+  /^(?:live\s+updates?|live\s+blog|live|updated|update|watch|video|explained|breaking|exclusive|just\s+in|developing|opinion|analysis)\s*[:|\-–—]\s*/i;
+
+export function normalizeTitleForDedupe(rawTitle: string): string {
+  if (!rawTitle || typeof rawTitle !== 'string') return '';
+  let t = decodeHtmlEntities(rawTitle)
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\[[^\]]+\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Strip repeatable prefixes like "LIVE UPDATES: Watch: ..."
+  for (let i = 0; i < 3; i++) {
+    const next = t.replace(LEADING_TAG_RE, '').trim();
+    if (next === t) break;
+    t = next;
+  }
+
+  // Strip trailing site-name suffixes like " | NDTV", " - The Hindu"
+  t = t.replace(SITE_SUFFIX_RE, '').trim();
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+export function extractArticleId(
+  sourceId: string | undefined | null,
+  url: string
+): string | null {
+  if (!url || typeof url !== 'string') return null;
+  let host = '';
+  try {
+    host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+
+  const candidateKeys: string[] = [];
+  if (sourceId) candidateKeys.push(sourceId);
+  if (host === 'pib.gov.in' && !candidateKeys.includes('pib')) {
+    candidateKeys.push('pib');
+  }
+
+  for (const key of candidateKeys) {
+    const cfg = ARTICLE_ID_PATTERNS[key];
+    if (!cfg || !cfg.regex) continue;
+    try {
+      const re = new RegExp(cfg.regex, cfg.flags || '');
+      const m = url.match(re);
+      if (m) {
+        for (let i = 1; i < m.length; i++) {
+          if (m[i]) return m[i];
+        }
+      }
+    } catch {
+      // ignore invalid regex
+    }
+  }
+  return null;
+}
+
+export function isStableGuid(
+  guid: string | undefined | null,
+  title: string
+): boolean {
+  if (!guid || typeof guid !== 'string') return false;
+  const trimmed = guid.trim();
+  if (trimmed.length < 4) return false;
+  const normGuid = normalizeTitleForDedupe(trimmed).toLowerCase();
+  const normTitle = normalizeTitleForDedupe(title).toLowerCase();
+  if (normGuid && normTitle && normGuid === normTitle) return false;
+  if (/news\.google\.com|\/search\?(q|hl)=/i.test(trimmed)) return false;
+  return true;
+}
+
+export interface ItemIdentityResult {
+  identityKey: string;
+  id: string;
+  stableGuid: string | null;
+  articleId: string | null;
+}
+
+export function computeItemIdentity(opts: {
+  sourceId?: string | null;
+  canonicalUrl: string;
+  guid?: string | null;
+  title?: string;
+}): ItemIdentityResult {
+  const src = opts.sourceId || 'unknown';
+  const articleId = extractArticleId(src, opts.canonicalUrl);
+  const stableGuid = isStableGuid(opts.guid, opts.title || '')
+    ? opts.guid!.trim()
+    : null;
+
+  let identityKey: string;
+  if (stableGuid) {
+    // If guid is a URL that carries an article ID, prefer the source+articleId so slug/query tweaks match
+    if (/^https?:\/\//i.test(stableGuid)) {
+      const guidArtId = extractArticleId(src, stableGuid);
+      if (guidArtId) {
+        identityKey = `id:${src}:${guidArtId}`;
+      } else {
+        const canonGuid = canonicalizeUrl(stableGuid) || stableGuid;
+        identityKey = `guid:${src}:${canonGuid}`;
+      }
+    } else {
+      identityKey = `guid:${src}:${stableGuid}`;
+    }
+  } else if (articleId) {
+    identityKey = `id:${src}:${articleId}`;
+  } else {
+    identityKey = `url:${opts.canonicalUrl}`;
+  }
+
+  return {
+    identityKey,
+    id: hashCanonicalUrl(identityKey),
+    stableGuid,
+    articleId,
+  };
+}
+
+export function overlapCoefficient(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  const intersection = countSharedTokens(a, b);
+  return intersection / Math.min(a.size, b.size);
+}
+
+const NUMBER_WORDS: Record<string, string> = {
+  zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5',
+  six: '6', seven: '7', eight: '8', nine: '9', ten: '10',
+  eleven: '11', twelve: '12', thirteen: '13', fourteen: '14', fifteen: '15',
+  sixteen: '16', seventeen: '17', eighteen: '18', nineteen: '19', twenty: '20',
+  thirty: '30', forty: '40', fifty: '50', sixty: '60', seventy: '70',
+  eighty: '80', ninety: '90', hundred: '100',
+};
+
+function extractNormalizedNumbers(title: string): Set<string> {
+  const norm = normalizeTitleForDedupe(title).toLowerCase();
+  const nums = new Set<string>();
+  const digitMatches = norm.match(/\b\d+(?:\.\d+)?\b/g) || [];
+  for (const d of digitMatches) nums.add(d);
+  for (const word of norm.split(/\s+/)) {
+    const clean = word.replace(/[^a-z-]/g, '');
+    if (NUMBER_WORDS[clean]) {
+      nums.add(NUMBER_WORDS[clean]);
+    } else if (clean.includes('-')) {
+      const parts = clean.split('-');
+      if (parts.length === 2 && NUMBER_WORDS[parts[0]] && NUMBER_WORDS[parts[1]]) {
+        const val = Number(NUMBER_WORDS[parts[0]]) + Number(NUMBER_WORDS[parts[1]]);
+        if (Number.isFinite(val)) nums.add(String(val));
+      }
+    }
+  }
+  return nums;
+}
+
+export function titlesDifferInNumbersOrEntities(
+  titleA: string,
+  titleB: string
+): boolean {
+  const numsA = extractNormalizedNumbers(titleA);
+  const numsB = extractNormalizedNumbers(titleB);
+  if (numsA.size > 0 && numsB.size > 0) {
+    if (numsA.size !== numsB.size) return true;
+    for (const n of numsA) {
+      if (!numsB.has(n)) return true;
+    }
+  }
+
+  const normA = normalizeTitleForDedupe(titleA);
+  const normB = normalizeTitleForDedupe(titleB);
+  const entA = extractEntityTokens(normA);
+  const entB = extractEntityTokens(normB);
+  if (entA.size > 0 && entB.size > 0) {
+    const tokA = tokenizeTitle(normA);
+    const tokB = tokenizeTitle(normB);
+    const nonNumOnlyA = [...entA].filter((e) => !entB.has(e) && !tokB.has(e) && !/^\d/.test(e));
+    const nonNumOnlyB = [...entB].filter((e) => !entA.has(e) && !tokA.has(e) && !/^\d/.test(e));
+    if (nonNumOnlyA.length > 0 && nonNumOnlyB.length > 0) {
+      const shared = countSharedTokens(entA, entB);
+      if (shared === 0 || shared <= Math.min(entA.size, entB.size) - 1) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function fnv1a64(input: string): bigint {
+  let hash = 0xcbf29ce484222325n;
+  const prime = 0x100000001b3n;
+  const mask = 0xffffffffffffffffn;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= BigInt(input.charCodeAt(i));
+    hash = (hash * prime) & mask;
+  }
+  return hash;
+}
+
+export function computeSnippetSimHash(snippet: string): string | null {
+  if (!snippet || typeof snippet !== 'string') return null;
+  const clean = sanitizeSnippet(snippet, 280)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (clean.length < 60) return null;
+
+  const words = clean
+    .split(' ')
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+  if (words.length < 3) return null;
+
+  const v = new Int32Array(64);
+  for (let i = 0; i <= words.length - 3; i++) {
+    const shingle = `${words[i]} ${words[i + 1]} ${words[i + 2]}`;
+    const h = fnv1a64(shingle);
+    for (let bit = 0; bit < 64; bit++) {
+      if ((h >> BigInt(bit)) & 1n) {
+        v[bit] += 1;
+      } else {
+        v[bit] -= 1;
+      }
+    }
+  }
+
+  let simhash = 0n;
+  for (let bit = 0; bit < 64; bit++) {
+    if (v[bit] > 0) {
+      simhash |= 1n << BigInt(bit);
+    }
+  }
+  return simhash.toString(16).padStart(16, '0');
+}
+
+export function simhashHammingDistance(hexA: string, hexB: string): number {
+  if (!hexA || !hexB) return 64;
+  let xor = BigInt(`0x${hexA}`) ^ BigInt(`0x${hexB}`);
+  let dist = 0;
+  while (xor > 0n) {
+    dist += Number(xor & 1n);
+    xor >>= 1n;
+  }
+  return dist;
+}
+
+export function areSameSourceNearDuplicates(
+  a: { title: string; publishedAt: string; snippetSimhash?: string | null; identityKey?: string | null },
+  b: { title: string; publishedAt: string; snippetSimhash?: string | null; identityKey?: string | null },
+  windowMs: number = SEVENTY_TWO_HOURS_MS
+): boolean {
+  if (a.identityKey && b.identityKey && a.identityKey === b.identityKey) {
+    return true;
+  }
+  const ta = Date.parse(a.publishedAt) || 0;
+  const tb = Date.parse(b.publishedAt) || 0;
+  if (Math.abs(ta - tb) > windowMs) return false;
+
+  if (titlesDifferInNumbersOrEntities(a.title, b.title)) {
+    return false;
+  }
+
+  const tokA = tokenizeTitle(normalizeTitleForDedupe(a.title));
+  const tokB = tokenizeTitle(normalizeTitleForDedupe(b.title));
+  if (
+    tokA.size >= 3 &&
+    tokB.size >= 3 &&
+    overlapCoefficient(tokA, tokB) >= 0.75 &&
+    jaccardSimilarity(tokA, tokB) >= 0.55
+  ) {
+    return true;
+  }
+
+  if (a.snippetSimhash && b.snippetSimhash) {
+    if (simhashHammingDistance(a.snippetSimhash, b.snippetSimhash) <= 3) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export function selectPrimaryByTier<T extends ClusterableItem>(items: T[]): T {
   const sorted = [...items].sort((a, b) => {
@@ -287,26 +625,30 @@ export function clusterFeedItems<T extends ClusterableItem>(
   similarityThreshold = 0.58,
   minSharedEntities = 2
 ): ClusteredFeedItem<T>[] {
-  // 1. Exact canonical URL deduplication
-  const byCanonical = new Map<string, T>();
+  // 1. Exact identityKey & canonical URL deduplication
+  const byKey = new Map<string, T>();
   for (const item of items) {
-    const existing = byCanonical.get(item.canonicalUrl);
+    const key = item.identityKey || item.canonicalUrl || item.id;
+    const existing = byKey.get(key);
     if (!existing) {
-      byCanonical.set(item.canonicalUrl, item);
+      byKey.set(key, item);
     } else if (
       (TIER_PRIORITY[item.tier] ?? 0) > (TIER_PRIORITY[existing.tier] ?? 0)
     ) {
-      byCanonical.set(item.canonicalUrl, item);
+      byKey.set(key, item);
     }
   }
 
-  const deduped = Array.from(byCanonical.values());
-  const tokenized = deduped.map((item) => ({
-    item,
-    tokens: tokenizeTitle(item.title),
-    entities: extractEntityTokens(item.title),
-    ts: Date.parse(item.publishedAt) || 0,
-  }));
+  const deduped = Array.from(byKey.values());
+  const tokenized = deduped.map((item) => {
+    const normTitle = normalizeTitleForDedupe(item.title);
+    return {
+      item,
+      tokens: tokenizeTitle(normTitle),
+      entities: extractEntityTokens(normTitle),
+      ts: Date.parse(item.publishedAt) || 0,
+    };
+  });
 
   const clusters: Array<typeof tokenized> = [];
 
@@ -314,7 +656,19 @@ export function clusterFeedItems<T extends ClusterableItem>(
     let matchedCluster: typeof tokenized | null = null;
     for (const cluster of clusters) {
       const rep = cluster[0];
-      if (Math.abs(entry.ts - rep.ts) > FORTY_EIGHT_HOURS_MS) continue;
+      if (Math.abs(entry.ts - rep.ts) > SEVENTY_TWO_HOURS_MS) continue;
+      if (titlesDifferInNumbersOrEntities(entry.item.title, rep.item.title)) {
+        continue;
+      }
+
+      const isSameSource = entry.item.sourceId === rep.item.sourceId;
+      if (!isSameSource && entry.item.snippetSimhash && rep.item.snippetSimhash) {
+        if (simhashHammingDistance(entry.item.snippetSimhash, rep.item.snippetSimhash) <= 3) {
+          matchedCluster = cluster;
+          break;
+        }
+      }
+
       const sim = jaccardSimilarity(entry.tokens, rep.tokens);
       const sharedEntities = countSharedTokens(entry.entities, rep.entities);
       if (sim >= similarityThreshold && sharedEntities >= minSharedEntities) {
