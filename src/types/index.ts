@@ -1,18 +1,13 @@
 export type LayerKey =
   | 'iranAttacks'
   | 'hotspots'
-  | 'conflicts'
   | 'bases'
   | 'nuclear'
-  | 'military'
   | 'weather'
-  | 'canadaAlerts'
-  | 'outages'
   | 'natural'
   | 'waterways'
   | 'economic'
   | 'sanctions'
-  | 'gpsJamming'
   | 'adizZones'
   | 'fortifiedBorders';
 
