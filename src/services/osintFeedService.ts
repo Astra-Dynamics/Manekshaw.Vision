@@ -218,10 +218,11 @@ function formatTimeAgo(timestamp: number): string {
  * Master Aggregator: Pulls live USGS earthquakes, RSS feeds (if accessible),
  * and seamlessly merges them with the curated 40+ breaking OSINT corpus.
  */
-export async function getAggregatedOsintFeed(): Promise<IntelNewsItem[]> {
+export async function getAggregatedOsintFeed(timeRange: string = '7d'): Promise<IntelNewsItem[]> {
+  const cacheKey = `${OSINT_CACHE_KEY}_${timeRange}`;
   // Check sessionStorage cache
   try {
-    const cached = sessionStorage.getItem(OSINT_CACHE_KEY);
+    const cached = sessionStorage.getItem(cacheKey);
     if (cached) {
       const { data, timestamp } = JSON.parse(cached);
       if (Date.now() - timestamp < OSINT_CACHE_TTL && Array.isArray(data) && data.length > 0) {
@@ -234,7 +235,7 @@ export async function getAggregatedOsintFeed(): Promise<IntelNewsItem[]> {
   const quakes = await fetchLiveUsgsQuakes();
 
   // Combine live quakes + live feed dispatches
-  let liveDispatches = await getLiveIntelDispatches();
+  let liveDispatches = await getLiveIntelDispatches(timeRange);
   if (!liveDispatches || liveDispatches.length === 0) {
     liveDispatches = BREAKING_INTEL_DISPATCHES;
   }
@@ -263,7 +264,7 @@ export async function getAggregatedOsintFeed(): Promise<IntelNewsItem[]> {
   });
 
   try {
-    sessionStorage.setItem(OSINT_CACHE_KEY, JSON.stringify({ data: sorted, timestamp: Date.now() }));
+    sessionStorage.setItem(cacheKey, JSON.stringify({ data: sorted, timestamp: Date.now() }));
   } catch (e) {}
 
   return sorted;

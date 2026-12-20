@@ -25,6 +25,11 @@ import {
   type IngestRecordInput,
 } from './lib/supabaseWrite';
 import type { FeedLockEntry } from './discover-feeds';
+import {
+  normalizeFeedStatus,
+  summarizeFeedHealth,
+  type FeedStatus,
+} from '../src/lib/feedHealth';
 
 interface HttpCacheEntry {
   etag?: string;
@@ -59,7 +64,7 @@ export interface SourceHealthRecord {
   topics: string[];
   stateAffiliated: boolean;
   feedUrl: string | null;
-  status: 'live' | 'no-feed' | 'error';
+  status: FeedStatus;
   lastSuccess: string | null;
   lastError: string | null;
   itemsLast24h: number;
@@ -308,7 +313,7 @@ async function main() {
       topics: src.topics,
       stateAffiliated: src.stateAffiliated,
       feedUrl: lock?.feedUrl ?? null,
-      status: lock?.status === 'ok' ? 'live' : lock?.status === 'error' ? 'error' : 'no-feed',
+      status: normalizeFeedStatus(lock?.status, src.id, lock?.lastError || null),
       lastSuccess: null,
       lastError: lock?.lastError ?? null,
       itemsLast24h: 0,
@@ -345,7 +350,7 @@ async function main() {
 
       if (!res.ok) {
         failedOkFeeds++;
-        health.status = 'error';
+        health.status = normalizeFeedStatus('error', src.id, `HTTP ${res.status}`);
         health.lastError = `HTTP ${res.status}`;
         return;
       }
@@ -472,7 +477,7 @@ async function main() {
       health.itemsLast24h = count24h;
     } catch (err) {
       failedOkFeeds++;
-      health.status = 'error';
+      health.status = normalizeFeedStatus('error', src.id, err instanceof Error ? err.message : String(err));
       health.lastError = err instanceof Error ? err.message : String(err);
     }
   });
@@ -480,16 +485,18 @@ async function main() {
   const clustered = clusterFeedItems(allItems);
   const runtimeMs = Date.now() - started;
 
+  const healthList = Array.from(healthById.values());
+  const healthCounts = summarizeFeedHealth(healthList);
   const summary: IngestHealthSummary = {
     generatedAt: new Date().toISOString(),
     runtimeMs,
     totalSources: NEWS_SOURCES.length,
-    liveFeeds: Array.from(healthById.values()).filter((s) => s.status === 'live').length,
-    noFeedCount: Array.from(healthById.values()).filter((s) => s.status === 'no-feed').length,
-    errorFeeds: Array.from(healthById.values()).filter((s) => s.status === 'error').length,
+    liveFeeds: healthCounts.live,
+    noFeedCount: healthCounts.noFeed,
+    errorFeeds: healthCounts.failing,
     itemsFetched: allItems.length,
     clustersCount: clustered.length,
-    sources: Array.from(healthById.values()),
+    sources: healthList,
   };
 
   await fs.mkdir(path.dirname(cachePath), { recursive: true });

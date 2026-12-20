@@ -18,8 +18,10 @@ import {
   LAYER_REGISTRY,
   computeLayerFreshness,
   formatAgeLabel,
+  formatPopoverDateLabel,
   type LayerRuntimeState
 } from '../lib/layerRegistry';
+import { normalizeFeedStatus, summarizeFeedHealth } from '../lib/feedHealth';
 import { fetchLiveEarthquakes } from '../services/earthquakes';
 import { fetchNasaEonetEvents } from '../services/nasaEonet';
 import { fetchWeatherAlerts } from '../services/weatherAlerts';
@@ -61,9 +63,11 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
   const [ingestHealth, setIngestHealth] = useState<{
     generatedAt?: string;
     totalSources?: number;
-    okCount?: number;
-    failCount?: number;
-    sources?: Array<{ id: string; name: string; status: string; itemCount?: number; error?: string }>;
+    live: number;
+    noFeed: number;
+    failing: number;
+    headerSummary: string;
+    sources?: Array<{ id?: string; sourceId?: string; name: string; status: string; itemCount?: number; lastError?: string | null }>;
   } | null>(null);
 
   const fetchDiagnostics = async () => {
@@ -104,21 +108,22 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
       if (healthRes && healthRes.ok) {
         const hJson = await healthRes.json();
         const sourcesList = Array.isArray(hJson.sources) ? hJson.sources : [];
-        const okCount = hJson.okCount ?? sourcesList.filter((s: any) => s.status === 'ok').length;
-        const failCount = hJson.failCount ?? sourcesList.filter((s: any) => s.status !== 'ok').length;
+        const summary = summarizeFeedHealth(sourcesList);
         setIngestHealth({
           generatedAt: hJson.generatedAt,
-          totalSources: hJson.totalSources ?? sourcesList.length,
-          okCount,
-          failCount,
+          totalSources: hJson.totalSources ?? summary.total,
+          live: summary.live,
+          noFeed: summary.noFeed,
+          failing: summary.failing,
+          headerSummary: summary.headerSummary,
           sources: sourcesList
         });
       }
 
-      const pickLatest = (arr: Array<{ timestamp?: string; updated_at?: string }>) => {
+      const pickLatest = (arr: Array<{ timestamp?: string; updated_at?: string; updatedAt?: string }>) => {
         let max = 0;
         for (const it of arr) {
-          const raw = it.timestamp || it.updated_at;
+          const raw = it.timestamp || it.updated_at || it.updatedAt;
           if (!raw) continue;
           const t = Date.parse(raw);
           if (!Number.isNaN(t) && t > max) max = t;
@@ -129,15 +134,21 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
       const naturalLatest = pickLatest([...eqItems, ...eonetItems]);
       const weatherLatest = pickLatest(weatherItems);
       let hotspotsLatest: string | null = null;
+      let hotspotsFailed = false;
       try {
-        const hsRes = await fetch('/api/feed?timeRange=7d');
+        const hsRes = await fetch('/api/feed?range=7d');
         if (hsRes.ok) {
           const hsJson = await hsRes.json();
+          hotspotsFailed = Boolean(hsJson.hotspotsFetchFailed || hsJson.isFallback);
           if (Array.isArray(hsJson.hotspots)) {
             hotspotsLatest = pickLatest(hsJson.hotspots);
           }
+        } else {
+          hotspotsFailed = true;
         }
-      } catch {}
+      } catch {
+        hotspotsFailed = true;
+      }
 
       const computed: Record<string, LayerRuntimeState> = {};
       for (const entry of LAYER_REGISTRY) {
@@ -154,7 +165,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
         } else if (entry.id === 'hotspots') {
           computed[entry.id] = computeLayerFreshness(entry, {
             lastUpdated: hotspotsLatest,
-            fetchFailed: !hotspotsLatest
+            fetchFailed: hotspotsFailed
           });
         } else {
           computed[entry.id] = computeLayerFreshness(entry, {});
@@ -520,18 +531,20 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
 
                   return (
                     <tr key={entry.id} className="hover:bg-white/[0.02]">
-                      <td className="py-2 px-2 font-semibold">{entry.name}</td>
+                      <td className="py-2 px-2 font-semibold">{entry.fullName || entry.name}</td>
                       <td className="py-2 px-2 font-mono text-[10px] text-slate-400">{entry.kind}</td>
                       <td className="py-2 px-2">
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${badgeCls}`}>
                           {rt.status === 'FRESH' ? 'LIVE' : rt.status === 'STATIC' ? 'STATIC REFERENCE' : rt.status}
                         </span>
                       </td>
-                      <td className="py-2 px-2 font-mono text-[11px]">
-                        {entry.asOfDate ? `as of ${entry.asOfDate}` : formatAgeLabel(rt.ageMinutes)}
+                      <td className="py-2 px-2 font-mono text-[11px] tabular-nums">
+                        {entry.asOfDate
+                          ? `${entry.asOfBasis === 'file-edit' ? 'edited' : 'as of'} ${entry.asOfDate}`
+                          : formatAgeLabel(rt.ageMinutes)}
                       </td>
                       <td className="py-2 px-2">
-                        {entry.sourceUrl ? (
+                        {entry.provenance === 'upstream' && entry.sourceUrl ? (
                           <a
                             href={entry.sourceUrl}
                             target="_blank"
@@ -542,7 +555,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
                             <ExternalLink size={10} />
                           </a>
                         ) : (
-                          entry.provider
+                          <span>{entry.provider}</span>
                         )}
                       </td>
                       <td className="py-2 px-2 text-slate-400">{entry.refreshCadence}</td>
@@ -560,7 +573,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
                 <Database size={16} className="text-emerald-400" />
-                OSINT Registry Feed Health ({ingestHealth.okCount}/{ingestHealth.totalSources} OK)
+                OSINT Registry Feed Health ({ingestHealth.headerSummary})
               </h2>
               {ingestHealth.generatedAt && (
                 <span className="text-[11px] font-mono text-slate-400">
@@ -569,23 +582,26 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
-              {(ingestHealth.sources || []).slice(0, 60).map((src) => (
-                <div
-                  key={src.id}
-                  className={`p-2 rounded border text-[11px] flex items-center justify-between gap-2 ${isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}
-                >
-                  <span className="truncate font-medium">{src.name || src.id}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] uppercase shrink-0 ${
-                      src.status === 'ok'
-                        ? 'bg-emerald-500/15 text-emerald-400'
-                        : 'bg-rose-500/15 text-rose-400'
-                    }`}
+              {(ingestHealth.sources || []).slice(0, 60).map((src, idx) => {
+                const norm = normalizeFeedStatus(src.status, src.sourceId ?? src.id, src.lastError);
+                const statusCls =
+                  norm === 'live'
+                    ? 'bg-emerald-500/15 text-emerald-400'
+                    : norm === 'no-feed'
+                    ? 'bg-slate-700/40 text-slate-300'
+                    : 'bg-rose-500/15 text-rose-400';
+                return (
+                  <div
+                    key={src.sourceId || src.id || idx}
+                    className={`p-2 rounded border text-[11px] flex items-center justify-between gap-2 ${isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}
                   >
-                    {src.status}
-                  </span>
-                </div>
-              ))}
+                    <span className="truncate font-medium">{src.name || src.sourceId || src.id}</span>
+                    <span className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] uppercase shrink-0 ${statusCls}`}>
+                      {norm}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}

@@ -15,21 +15,34 @@ export type LayerKind = z.infer<typeof LayerKindSchema>;
 export const LayerCategorySchema = z.enum(['kinetic', 'military', 'infra', 'geo']);
 export type LayerCategory = z.infer<typeof LayerCategorySchema>;
 
+export const LayerProvenanceSchema = z.enum(['upstream', 'curated']);
+export type LayerProvenance = z.infer<typeof LayerProvenanceSchema>;
+
+export const AsOfBasisSchema = z.enum(['data', 'file-edit']);
+export type AsOfBasis = z.infer<typeof AsOfBasisSchema>;
+
+export const CURATED_DISCLAIMER =
+  'Hand-curated by Team Astra Dynamics from public information. Individual records are not independently verified.';
+
 export const LayerRegistryEntrySchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
+    shortName: z.string().min(1).max(20),
+    fullName: z.string().min(1).optional(),
     shortLabel: z.string().min(1),
     icon: z.string().min(1),
     color: z.string().min(1),
     category: LayerCategorySchema,
     kind: LayerKindSchema,
+    provenance: LayerProvenanceSchema.default('curated'),
     provider: z.string().min(1),
     sourceUrl: z.string().min(1).optional(),
     licence: z.string().min(1),
     refreshCadence: z.string().min(1),
     expectedMaxAgeMinutes: z.number().positive().optional(),
     asOfDate: z.string().min(4).optional(),
+    asOfBasis: AsOfBasisSchema.optional(),
     dataTimestampField: z.string().min(1),
     defaultEnabled: z.boolean().default(true),
     notes: z.string().min(1),
@@ -60,10 +73,17 @@ export const LayerRegistryEntrySchema = z
           path: ['asOfDate'],
         });
       }
-      if (!entry.sourceUrl) {
+      if (!entry.asOfBasis) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `Layer "${entry.id}" (${entry.kind}) must define sourceUrl`,
+          message: `Layer "${entry.id}" (${entry.kind}) must define asOfBasis ("data" or "file-edit")`,
+          path: ['asOfBasis'],
+        });
+      }
+      if (entry.provenance === 'upstream' && !entry.sourceUrl) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Layer "${entry.id}" with upstream provenance must define sourceUrl`,
           path: ['sourceUrl'],
         });
       }
@@ -182,11 +202,44 @@ export function computeLayerFreshness(
 }
 
 export function formatAgeLabel(ageMinutes: number | null): string {
-  if (ageMinutes === null) return 'unavailable';
-  if (ageMinutes < 1) return 'just now';
-  if (ageMinutes < 60) return `${ageMinutes}m ago`;
+  if (ageMinutes === null) return 'offline';
+  if (ageMinutes < 1) return '0m';
+  if (ageMinutes < 60) return `${ageMinutes}m`;
   const hours = Math.floor(ageMinutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours}h`;
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return `${days}d`;
+}
+
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function formatCompactMonthYear(isoDate?: string | null): string {
+  if (!isoDate) return 'Static';
+  const m = isoDate.match(/^(\d{4})-(\d{2})/);
+  if (!m) return isoDate;
+  const monthIdx = Number(m[2]) - 1;
+  const abbr = MONTH_ABBR[monthIdx] || m[2];
+  return `${abbr} ${m[1]}`;
+}
+
+export function formatPopoverDateLabel(entry: LayerRegistryEntry, lastUpdated?: string | null): {
+  label: string;
+  value: string;
+} {
+  if (entry.kind === 'static-sourced' || entry.kind === 'archive') {
+    if (entry.asOfBasis === 'file-edit') {
+      return {
+        label: 'Compiled/last edited',
+        value: entry.asOfDate || 'Unknown',
+      };
+    }
+    return {
+      label: 'Data as of',
+      value: entry.asOfDate || 'Unknown',
+    };
+  }
+  return {
+    label: 'Last update',
+    value: lastUpdated ? lastUpdated.replace('T', ' ').slice(0, 16) + ' UTC' : 'Offline',
+  };
 }
