@@ -55,7 +55,7 @@ import { usePlayer } from '../context/PlayerContext';
 import { NowPlayingMiniBar } from './NowPlayingMiniBar';
 import { PersistentPlayerHost } from './PersistentPlayerHost';
 import { AdminRefreshButton } from './AdminRefreshButton';
-import { OutletLogo } from './OutletLogo';
+import { OutletLogo, resolveOutletBrand } from './OutletLogo';
 
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
@@ -1429,8 +1429,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       gap: '8px'
                     }}
                   >
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                      {/* Compact Outlet Logo Source Link (Saves footer space cleanly) */}
+                    <div className="flex items-center gap-1.5 min-w-0 max-w-[50%] overflow-hidden">
+                      {/* Branded Masthead Source Pill (Logo + TypeThin Brand Name + External Icon <= 50% row width) */}
                       {(() => {
                         const rawUrl = (item as any).link || (item as any).sourceUrl;
                         const isBadUrl = !rawUrl
@@ -1441,14 +1441,26 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           || new URL(rawUrl, 'https://x').pathname === '';
                         const publisherName = (item as any).sourceName || (item as any).source_name
                           || (() => { try { return rawUrl ? new URL(rawUrl).hostname.replace(/^www\./, '') : item.source; } catch { return item.source; } })();
+                        const brand = resolveOutletBrand(publisherName, rawUrl);
+
+                        const pillStyle: React.CSSProperties = {
+                          backgroundColor: brand.bg,
+                          color: brand.text,
+                          borderColor: brand.border,
+                          fontFamily: '"TypeThin", var(--font-sans)',
+                          fontWeight: 300,
+                          letterSpacing: '0.02em'
+                        };
 
                         if (isBadUrl) {
                           return (
                             <span
-                              className="inline-flex items-center justify-center p-1 shrink-0"
+                              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] border max-w-full overflow-hidden text-[11px] leading-tight"
+                              style={pillStyle}
                               title={`Source: ${publisherName}`}
                             >
-                              <OutletLogo source={publisherName} size={15} />
+                              <OutletLogo source={publisherName} size={13} />
+                              <span className="truncate min-w-0">{brand.label}</span>
                             </span>
                           );
                         }
@@ -1460,15 +1472,13 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             aria-label={`Open article on ${publisherName}`}
-                            className={`inline-flex items-center gap-1 px-1.5 py-1 transition-colors shrink-0 ${
-                              isLight
-                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                                : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40'
-                            }`}
+                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] border max-w-full overflow-hidden text-[11px] leading-tight hover:opacity-90 transition-opacity"
+                            style={pillStyle}
                             title={`Source: ${publisherName}`}
                           >
-                            <OutletLogo source={publisherName} url={rawUrl} size={15} />
-                            <ExternalLink size={10} />
+                            <OutletLogo source={publisherName} url={rawUrl} size={13} />
+                            <span className="truncate min-w-0">{brand.label}</span>
+                            <ExternalLink size={10} className="shrink-0 opacity-90" />
                           </a>
                         );
                       })()}
