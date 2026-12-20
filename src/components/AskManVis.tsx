@@ -14,6 +14,7 @@ import { supabase } from '../services/supabaseClient';
 import { ThemeMode } from '../types';
 
 export const ASK_MANVIS_LABEL = 'Ask ManVis';
+export const ASK_MANVIS_LOGO = '/ask-manvis-logo.png';
 
 type ViewState = 'open' | 'minimized' | 'hidden';
 type DockEdge = 'right' | 'left' | 'top' | 'bottom';
@@ -583,13 +584,18 @@ export const AskManVis: React.FC<AskManVisProps> = ({
             }}
             aria-label={ASK_MANVIS_LABEL}
             title={`${ASK_MANVIS_LABEL} (Ctrl+J)`}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none ${
+            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none overflow-hidden ${
               isLight
-                ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--accent-text)] hover:border-[var(--accent)] focus-visible:ring-[var(--focus-ring)] shadow-md'
-                : 'bg-[#0B101B]/95 border-sky-500/45 text-sky-400 hover:border-sky-400 hover:text-sky-300 focus-visible:ring-sky-400 shadow-[0_6px_20px_rgba(0,0,0,0.55)]'
+                ? 'bg-[#eae6dc] border-[var(--border-strong)] hover:border-[var(--accent)] focus-visible:ring-[var(--focus-ring)] shadow-md'
+                : 'bg-[#eae6dc] border-sky-400/60 hover:border-sky-300 focus-visible:ring-sky-400 shadow-[0_6px_20px_rgba(0,0,0,0.55)]'
             }`}
           >
-            <Radar size={18} />
+            <img
+              src={ASK_MANVIS_LOGO}
+              alt=""
+              draggable={false}
+              className="w-8 h-8 object-contain select-none pointer-events-none"
+            />
             {hasUnread && (
               <span
                 aria-label="Unread reply"
@@ -674,10 +680,18 @@ export const AskManVis: React.FC<AskManVisProps> = ({
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles
-              size={14}
-              className={isLight ? 'text-[var(--accent-text)] shrink-0' : 'text-sky-400 shrink-0'}
-            />
+            <span
+              className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 overflow-hidden bg-[#eae6dc] ${
+                isLight ? 'border-[var(--border-strong)]' : 'border-sky-400/45'
+              }`}
+            >
+              <img
+                src={ASK_MANVIS_LOGO}
+                alt=""
+                draggable={false}
+                className="w-5 h-5 object-contain select-none pointer-events-none"
+              />
+            </span>
             <div className="min-w-0">
               <div className="text-xs font-mono font-bold tracking-wider uppercase truncate">
                 {ASK_MANVIS_LABEL}
