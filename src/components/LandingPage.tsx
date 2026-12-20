@@ -1082,12 +1082,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-4 border-t border-white/[0.04] text-[11px] text-[#475569]">
-            <p className="text-center sm:text-left">
-              Manekshaw.Vision aggregates open-source information from public sources. It is not operational intelligence and must not be used for operational decisions. Data may be delayed, incomplete or wrong.
-            </p>
-            <p className="text-center sm:text-right shrink-0">
-              Indian boundary demarcations strictly adhere to official Survey of India (SOI) statutory standards.
+          <div className="pt-4 border-t border-white/[0.04] text-[11px] text-[#475569]">
+            <p className="text-center sm:text-left leading-relaxed">
+              Manekshaw.Vision aggregates open-source information from public sources. It is not operational intelligence and must not be used for operational decisions. Data may be delayed, incomplete or wrong. Indian boundary demarcations strictly adhere to official Survey of India (SOI) statutory standards.
             </p>
           </div>
         </div>
