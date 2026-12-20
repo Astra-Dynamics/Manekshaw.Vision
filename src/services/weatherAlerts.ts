@@ -54,49 +54,9 @@ export async function fetchWeatherAlerts(): Promise<MapFeatureItem[]> {
       };
     });
 
-    if (nwsItems.length > 0) {
-      return nwsItems;
-    }
-    throw new Error('Empty features');
+    return nwsItems;
   } catch (error) {
-    console.warn('[Weather] NWS query fallback to global severe meteorological systems', error);
-    return [
-      {
-        id: 'storm_typhoon_pacific',
-        layer: 'weather',
-        name: 'Super Typhoon Vortex - Philippine Sea',
-        coordinates: [131.2, 18.5],
-        category: 'Category 4 Super Typhoon',
-        status: 'Central Pressure 925 hPa',
-        severity: 'critical',
-        timestamp: new Date().toISOString(),
-        description: 'Sustained winds 135 knots with gusts to 165 knots. Tracking west-northwest toward Luzon Strait; significant wave heights exceeding 11 meters.',
-        source: 'Joint Typhoon Warning Center (JTWC)'
-      },
-      {
-        id: 'storm_bomb_cyclone_atlantic',
-        layer: 'weather',
-        name: 'North Atlantic Bomb Cyclone (Storm Éowyn)',
-        coordinates: [-22.5, 54.0],
-        category: 'Explosive Cyclogenesis (942 hPa)',
-        status: 'Severe Maritime Storm Warning',
-        severity: 'high',
-        timestamp: new Date().toISOString(),
-        description: 'Rapid barometric drop of 32 hPa in 24 hours generating hurricane-force wind gusts across transatlantic container shipping routes.',
-        source: 'UK Met Office / NOAA Ocean Prediction Center'
-      },
-      {
-        id: 'storm_bay_of_bengal',
-        layer: 'weather',
-        name: 'Severe Cyclonic Storm (Bay of Bengal)',
-        coordinates: [88.5, 17.2],
-        category: 'Tropical Cyclone Advisory',
-        status: 'Coastal Surge Warning',
-        severity: 'high',
-        timestamp: new Date().toISOString(),
-        description: 'Deep depression intensifying over west-central Bay of Bengal; storm surge warnings in effect for Odisha and coastal Andhra Pradesh.',
-        source: 'India Meteorological Department (IMD)'
-      }
-    ];
+    console.warn('[Weather] NWS query failed:', error);
+    return [];
   }
 }

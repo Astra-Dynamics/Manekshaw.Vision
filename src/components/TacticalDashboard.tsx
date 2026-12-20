@@ -37,21 +37,22 @@ import {
   createDefaultRightDrawerState
 } from '../types';
 
-// Curated Datasets
+// Curated & Reference Datasets (Static-Sourced & Archive)
 import { INTEL_HOTSPOTS } from '../data/hotspots';
-import { CONFLICT_ZONES } from '../data/conflicts';
 import { MILITARY_BASES } from '../data/militaryBases';
 import { NUCLEAR_SITES } from '../data/nuclearSites';
 import { STRATEGIC_WATERWAYS } from '../data/waterways';
 import { SANCTIONS_REGIMES } from '../data/sanctions';
 import { ECONOMIC_CENTERS } from '../data/economic';
-import { INFRASTRUCTURE_OUTAGES } from '../data/outages';
-import { CANADA_ALERTS } from '../data/canadaAlerts';
 import { IRAN_ATTACKS } from '../data/iranAttacks';
-import { MILITARY_ASSETS } from '../data/militaryAssets';
-import { GPS_JAMMING_POINTS, GPS_JAMMING_ZONES } from '../data/gpsJamming';
 import { ADIZ_ZONES } from '../data/adizZones';
 import { FORTIFIED_BORDERS } from '../data/fortifiedBorders';
+import {
+  LAYER_REGISTRY,
+  LAYER_REGISTRY_MAP,
+  computeLayerFreshness,
+  type LayerRuntimeState
+} from '../lib/layerRegistry';
 
 // Real-Time Live Data Feeds
 import { fetchLiveEarthquakes } from '../services/earthquakes';
@@ -65,27 +66,12 @@ export interface TacticalDashboardProps {
   onNavigateLogin?: (mode?: 'signin' | 'signup') => void;
 }
 
-const ALL_LAYER_KEYS: LayerKey[] = [
-  'iranAttacks',
-  'hotspots',
-  'conflicts',
-  'bases',
-  'nuclear',
-  'military',
-  'weather',
-  'canadaAlerts',
-  'outages',
-  'natural',
-  'waterways',
-  'economic',
-  'sanctions',
-  'gpsJamming',
-  'adizZones',
-  'fortifiedBorders'
-];
+const ALL_LAYER_KEYS: LayerKey[] = LAYER_REGISTRY.map((entry) => entry.id as LayerKey);
 
-// Bitmask encoding: 16 layers fit into 16 bits -> 4 hex characters
-const DEFAULT_LAYER_MASK = (1 << ALL_LAYER_KEYS.length) - 1; // 65535 (0xffff)
+// Bitmask encoding: active layers fit into bitmask -> hex characters
+const DEFAULT_LAYER_MASK = ALL_LAYER_KEYS.reduce((mask, key, idx) => {
+  return LAYER_REGISTRY_MAP[key]?.defaultEnabled ? mask | (1 << idx) : mask;
+}, 0);
 
 export const encodeLayersToHex = (layers: Record<LayerKey, boolean>): string => {
   let mask = 0;
@@ -112,7 +98,7 @@ export const DEFAULT_MAP_ZOOM = 3.5;
 
 export const createBrandNewDefaultWorkspace = (view: TheaterView = 'global') => {
   const defaultLayers = ALL_LAYER_KEYS.reduce((acc, k) => {
-    acc[k] = true;
+    acc[k] = LAYER_REGISTRY_MAP[k]?.defaultEnabled ?? true;
     return acc;
   }, {} as Record<LayerKey, boolean>);
 
@@ -224,7 +210,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     }
     const obj = {} as Record<LayerKey, boolean>;
     ALL_LAYER_KEYS.forEach((k) => {
-      obj[k] = true;
+      obj[k] = LAYER_REGISTRY_MAP[k]?.defaultEnabled ?? true;
     });
     return obj;
   }, [initialLayersHex, initialLegacyLayers]);
@@ -1217,6 +1203,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [liveEarthquakes, setLiveEarthquakes] = useState<MapFeatureItem[]>([]);
   const [liveEonet, setLiveEonet] = useState<MapFeatureItem[]>([]);
   const [liveWeather, setLiveWeather] = useState<MapFeatureItem[]>([]);
+  const [liveFetchFailed, setLiveFetchFailed] = useState<{ natural?: boolean; weather?: boolean; hotspots?: boolean }>({});
   const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>([]);
   const [liveHotspots, setLiveHotspots] = useState<IntelHotspot[]>(INTEL_HOTSPOTS);
 
@@ -1229,17 +1216,26 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   useEffect(() => {
     let mounted = true;
 
-    fetchLiveEarthquakes().then((eq) => {
-      if (mounted) setLiveEarthquakes(eq);
-    });
+    Promise.all([fetchLiveEarthquakes(), fetchNasaEonetEvents()])
+      .then(([eq, ev]) => {
+        if (!mounted) return;
+        setLiveEarthquakes(eq);
+        setLiveEonet(ev);
+        setLiveFetchFailed((prev) => ({ ...prev, natural: eq.length === 0 && ev.length === 0 }));
+      })
+      .catch(() => {
+        if (mounted) setLiveFetchFailed((prev) => ({ ...prev, natural: true }));
+      });
 
-    fetchNasaEonetEvents().then((ev) => {
-      if (mounted) setLiveEonet(ev);
-    });
-
-    fetchWeatherAlerts().then((w) => {
-      if (mounted) setLiveWeather(w);
-    });
+    fetchWeatherAlerts()
+      .then((w) => {
+        if (!mounted) return;
+        setLiveWeather(w);
+        setLiveFetchFailed((prev) => ({ ...prev, weather: w.length === 0 }));
+      })
+      .catch(() => {
+        if (mounted) setLiveFetchFailed((prev) => ({ ...prev, weather: true }));
+      });
 
     // Initial Live OSINT Feed & Hotspots fetch
     getAggregatedOsintFeed().then((feed) => {
@@ -1367,13 +1363,9 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       ...IRAN_ATTACKS,
       ...MILITARY_BASES,
       ...NUCLEAR_SITES,
-      ...MILITARY_ASSETS,
-      ...GPS_JAMMING_POINTS,
       ...STRATEGIC_WATERWAYS,
       ...SANCTIONS_REGIMES,
       ...ECONOMIC_CENTERS,
-      ...INFRASTRUCTURE_OUTAGES,
-      ...CANADA_ALERTS,
       ...liveEarthquakes,
       ...liveEonet,
       ...liveWeather
@@ -1396,26 +1388,63 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
 
   // Counts per layer
   const layerCounts = useMemo((): Record<LayerKey, number> => {
-    const res: Record<LayerKey, number> = {
+    return {
       iranAttacks: IRAN_ATTACKS.length,
-      hotspots: INTEL_HOTSPOTS.length,
-      conflicts: CONFLICT_ZONES.length,
+      hotspots: liveHotspots.length,
       bases: MILITARY_BASES.length,
       nuclear: NUCLEAR_SITES.length,
-      military: MILITARY_ASSETS.length,
       weather: liveWeather.length,
-      canadaAlerts: CANADA_ALERTS.length,
-      outages: INFRASTRUCTURE_OUTAGES.length,
       natural: liveEarthquakes.length + liveEonet.length,
       waterways: STRATEGIC_WATERWAYS.length,
       economic: ECONOMIC_CENTERS.length,
       sanctions: SANCTIONS_REGIMES.length,
-      gpsJamming: GPS_JAMMING_ZONES.length + GPS_JAMMING_POINTS.length,
       adizZones: ADIZ_ZONES.length,
       fortifiedBorders: FORTIFIED_BORDERS.length
     };
-    return res;
-  }, [liveWeather, liveEarthquakes, liveEonet]);
+  }, [liveHotspots.length, liveWeather.length, liveEarthquakes.length, liveEonet.length]);
+
+  const layerRuntimeStates = useMemo((): Record<LayerKey, LayerRuntimeState> => {
+    const pickLatest = (timestamps: Array<string | undefined>): string | null => {
+      let maxTs = 0;
+      for (const raw of timestamps) {
+        if (!raw) continue;
+        const t = Date.parse(raw);
+        if (!Number.isNaN(t) && t > maxTs) maxTs = t;
+      }
+      return maxTs > 0 ? new Date(maxTs).toISOString() : null;
+    };
+
+    const naturalLatest = pickLatest([
+      ...liveEarthquakes.map((e) => e.timestamp),
+      ...liveEonet.map((e) => e.timestamp)
+    ]);
+    const weatherLatest = pickLatest(liveWeather.map((w) => w.timestamp));
+    const hotspotsLatest = pickLatest(liveHotspots.map((h) => (h as any).updatedAt));
+
+    const map = {} as Record<LayerKey, LayerRuntimeState>;
+    for (const entry of LAYER_REGISTRY) {
+      const id = entry.id as LayerKey;
+      if (id === 'natural') {
+        map[id] = computeLayerFreshness(entry, {
+          lastUpdated: naturalLatest,
+          fetchFailed: liveFetchFailed.natural
+        });
+      } else if (id === 'weather') {
+        map[id] = computeLayerFreshness(entry, {
+          lastUpdated: weatherLatest,
+          fetchFailed: liveFetchFailed.weather
+        });
+      } else if (id === 'hotspots') {
+        map[id] = computeLayerFreshness(entry, {
+          lastUpdated: hotspotsLatest,
+          fetchFailed: !hotspotsLatest
+        });
+      } else {
+        map[id] = computeLayerFreshness(entry, {});
+      }
+    }
+    return map;
+  }, [liveEarthquakes, liveEonet, liveWeather, liveHotspots, liveFetchFailed]);
 
   // Theater Views Presets (Continental Matrix with Asia on top + Antarctica)
   const handleSelectView = (view: TheaterView) => {
@@ -1530,7 +1559,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     // Also create a feature dossier
     setSelectedFeature({
       id: alert.id,
-      layer: 'military',
+      layer: 'hotspots',
       name: alert.title,
       coordinates: alert.coordinates || [0, 0],
       category: alert.category,
@@ -1592,7 +1621,7 @@ return (
             zoom={mapZoom}
             activeLayers={activeLayers}
             hotspots={liveHotspots}
-            conflicts={CONFLICT_ZONES}
+            conflicts={[]}
             features={allFeatures}
             theme={theme}
             onSelectFeature={handleSelectFeature}
@@ -1661,6 +1690,11 @@ return (
           onToggleLayer={handleToggleLayer}
           onSetAllLayers={handleSetAllLayers}
           counts={layerCounts}
+          runtimeStates={layerRuntimeStates}
+          onOpenDataStatus={() => {
+            window.history.pushState({}, '', '/status');
+            setCurrentPath('/status');
+          }}
           theme={theme}
         />
       )}
@@ -1719,7 +1753,7 @@ return (
             onClose={() => setIsRightPanelOpen(false)}
             theme={theme}
             hotspots={liveHotspots}
-            conflicts={CONFLICT_ZONES}
+            conflicts={[]}
             features={allFeatures}
             news={filteredNewsFeed}
             selectedFeature={selectedFeature}

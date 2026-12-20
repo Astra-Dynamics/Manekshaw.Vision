@@ -29,8 +29,10 @@ import {
   Layers,
   Compass
 } from 'lucide-react';
+import { LAYER_REGISTRY_MAP } from '../lib/layerRegistry';
 import {
   IntelHotspot,
+  LayerKey,
   ConflictZoneFeature,
   MapFeatureItem,
   IntelNewsItem,
@@ -1252,11 +1254,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   }}
                   onClick={() => {
                     if (item.coordinates) {
-                      const mappedLayer =
+                      const mappedLayer: LayerKey =
                         item.category === 'natural' ? 'natural' :
-                        item.category === 'economic' ? 'economic' :
-                        item.category === 'cyber' ? 'outages' :
-                        item.category === 'geopolitical' ? 'hotspots' : 'military';
+                        item.category === 'economic' ? 'economic' : 'hotspots';
                       onSelectFeature({
                         id: item.id,
                         layer: mappedLayer,
@@ -2317,6 +2317,44 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       {formatHumanLabel(selectedFeature.category)}
                     </p>
                   )}
+
+                  {(() => {
+                    const layerKey =
+                      'layer' in selectedFeature
+                        ? selectedFeature.layer
+                        : isAdiz
+                        ? 'adizZones'
+                        : isFortified
+                        ? 'fortifiedBorders'
+                        : isHotspot
+                        ? 'hotspots'
+                        : undefined;
+                    const reg = layerKey ? LAYER_REGISTRY_MAP[layerKey] : undefined;
+                    if (!reg) return null;
+                    const eventDate =
+                      ('details' in selectedFeature && selectedFeature.details?.date) ||
+                      ('timestamp' in selectedFeature && selectedFeature.timestamp) ||
+                      reg.asOfDate;
+                    return (
+                      <div className="pt-1.5 mt-1 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[var(--text-muted)]">
+                        <span>
+                          {reg.kind === 'archive' ? 'ARCHIVE' : reg.kind === 'static-sourced' ? 'STATIC REFERENCE' : reg.kind.toUpperCase()}
+                          {eventDate ? ` • ${String(eventDate)}` : ''}
+                        </span>
+                        {reg.sourceUrl && (
+                          <a
+                            href={reg.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 underline hover:text-sky-400"
+                          >
+                            <span>{reg.provider}</span>
+                            <ExternalLink size={9} />
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Location & Coordinates Action Bar */}

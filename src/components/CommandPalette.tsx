@@ -17,7 +17,6 @@ import {
 import { TheaterView, ThemeMode, LayerKey } from '../types';
 import { COUNTRY_INTEL_DATABASE, CountryIntelDetails } from '../data/countryIntel';
 import { INTEL_HOTSPOTS } from '../data/hotspots';
-import { CONFLICT_ZONES } from '../data/conflicts';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -120,21 +119,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             const centerLat = (c.bounds[1] + c.bounds[3]) / 2;
             onCenterMap([centerLon, centerLat], 4.5);
           }
-          onClose();
-        }
-      });
-    });
-
-    // Conflict Zones
-    CONFLICT_ZONES.forEach((cf) => {
-      list.push({
-        id: `conflict_${cf.id}`,
-        title: cf.name,
-        subtitle: `Frontline Conflict • ${cf.parties.join(' vs ')}`,
-        category: 'Conflict',
-        icon: <span className="text-sm">⚔️</span>,
-        action: () => {
-          onCenterMap(cf.center, 6.0);
           onClose();
         }
       });

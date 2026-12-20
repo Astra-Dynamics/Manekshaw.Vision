@@ -183,7 +183,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
                     if (item.coordinates) {
                       onSelectFeature({
                         id: item.id,
-                        layer: 'military',
+                        layer: 'hotspots',
                         name: item.title,
                         coordinates: item.coordinates,
                         category: item.category,

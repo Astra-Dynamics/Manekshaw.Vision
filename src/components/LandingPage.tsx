@@ -1076,7 +1076,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>•</span>
               <a href="/terms" className="text-slate-400 hover:text-sky-400 transition-colors">Terms</a>
               <span>•</span>
-              <a href="/status" className="text-slate-400 hover:text-sky-400 transition-colors">Status</a>
+              <a href="/status" className="text-slate-400 hover:text-sky-400 transition-colors">Data Status</a>
               <span>•</span>
               <a href="https://github.com/Astra-Dynamics/Manekshaw.Vision" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-sky-400 transition-colors">GitHub</a>
             </div>
@@ -1084,7 +1084,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-4 border-t border-white/[0.04] text-[11px] text-[#475569]">
             <p className="text-center sm:text-left">
-              Independent, open-source OSINT project. Not affiliated with any government or military body. Not for operational use.
+              Manekshaw.Vision aggregates open-source information from public sources. It is not operational intelligence and must not be used for operational decisions. Data may be delayed, incomplete or wrong.
             </p>
             <p className="text-center sm:text-right shrink-0">
               Indian boundary demarcations strictly adhere to official Survey of India (SOI) statutory standards.

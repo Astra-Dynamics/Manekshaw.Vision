@@ -49,47 +49,7 @@ export async function fetchLiveEarthquakes(): Promise<MapFeatureItem[]> {
       };
     });
   } catch (error) {
-    console.warn('[Earthquakes] USGS fetch failed, providing fallback baseline seismic data', error);
-    return [
-      {
-        id: 'eq_fallback_1',
-        layer: 'natural',
-        name: 'M6.8 Earthquake - Offshore Honshu, Japan',
-        coordinates: [142.5, 38.3],
-        category: 'Seismic Subduction Event',
-        status: 'Reviewed',
-        severity: 'critical',
-        timestamp: new Date().toISOString(),
-        description: 'Strong undersea earthquake along Japan Trench; minor wave anomalies recorded by JMA coastal gauges.',
-        details: { magnitude: '6.8', depth: '35 km' },
-        source: 'USGS / JMA'
-      },
-      {
-        id: 'eq_fallback_2',
-        layer: 'natural',
-        name: 'M5.9 Earthquake - Southern Greece (Peloponnese)',
-        coordinates: [21.8, 37.1],
-        category: 'Hellenic Arc Seismic Shock',
-        status: 'Reviewed',
-        severity: 'high',
-        timestamp: new Date().toISOString(),
-        description: 'Moderate earthquake felt across Athens, Crete, and southern Aegean islands.',
-        details: { magnitude: '5.9', depth: '22 km' },
-        source: 'USGS / EMSC'
-      },
-      {
-        id: 'eq_fallback_3',
-        layer: 'natural',
-        name: 'M6.2 Earthquake - Mindoro, Philippines',
-        coordinates: [120.9, 13.5],
-        category: 'Manila Trench Activity',
-        status: 'Reviewed',
-        severity: 'high',
-        timestamp: new Date().toISOString(),
-        description: 'Subduction zone tremor felt across Metro Manila and Batangas province.',
-        details: { magnitude: '6.2', depth: '52 km' },
-        source: 'USGS / PHIVOLCS'
-      }
-    ];
+    console.warn('[Earthquakes] USGS fetch failed:', error);
+    return [];
   }
 }

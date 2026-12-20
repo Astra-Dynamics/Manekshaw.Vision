@@ -1,7 +1,6 @@
 import { IntelNewsItem, IntelHotspot, ConflictZoneFeature } from '../types';
 import { BREAKING_INTEL_DISPATCHES } from './newsService';
 import { INTEL_HOTSPOTS } from '../data/hotspots';
-import { CONFLICT_ZONES } from '../data/conflicts';
 
 const FEED_CACHE_KEY = 'manvis_live_feed_cache_v4';
 const ETAG_CACHE_KEY = 'manvis_feed_etag_v4';
@@ -232,7 +231,8 @@ export async function getLiveHotspots(): Promise<IntelHotspot[]> {
       escalationScore: dynamic.escalation_score ?? base.escalationScore,
       escalationTrend: dynamic.escalation_trend ?? base.escalationTrend,
       escalationDelta: dynamic.escalation_delta ?? base.escalationDelta,
-      telemetry: dynamic.telemetry ? { ...base.telemetry, ...dynamic.telemetry } : base.telemetry
+      telemetry: dynamic.telemetry ? { ...base.telemetry, ...dynamic.telemetry } : base.telemetry,
+      updatedAt: dynamic.updated_at || (base as any).updatedAt
     };
   });
 }
@@ -241,5 +241,5 @@ export async function getLiveHotspots(): Promise<IntelHotspot[]> {
  * Returns live conflict zones.
  */
 export async function getLiveConflictZones(): Promise<ConflictZoneFeature[]> {
-  return CONFLICT_ZONES;
+  return [];
 }
