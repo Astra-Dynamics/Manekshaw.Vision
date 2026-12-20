@@ -56,6 +56,7 @@ import { NowPlayingMiniBar } from './NowPlayingMiniBar';
 import { PersistentPlayerHost } from './PersistentPlayerHost';
 import { AdminRefreshButton } from './AdminRefreshButton';
 import { OutletLogo, resolveOutletBrand } from './OutletLogo';
+import { formatHumanLabel } from '../utils/labelFormatter';
 
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
@@ -306,12 +307,23 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     }
   };
 
+  const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+
   // Switch to dossier tab automatically when an item is selected
   useEffect(() => {
     if (selectedFeature) {
       setActiveTab('dossier');
     }
   }, [selectedFeature]);
+
+  // Center active tab in scrollable tab bar when activeTab changes
+  useEffect(() => {
+    tabRefs.current[activeTab]?.scrollIntoView({
+      inline: 'center',
+      block: 'nearest',
+      behavior: 'smooth'
+    });
+  }, [activeTab]);
 
   const baseFilteredNews = useMemo(() => {
     return news.filter((item) => {
@@ -718,7 +730,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
   return (
     <aside
-      className="w-full h-full flex flex-col select-none transition-colors cq-panel"
+      className="w-full h-full flex flex-col select-none transition-colors cq-panel overflow-x-hidden min-w-0"
       style={{
         background: 'var(--bg-surface)',
         color: 'var(--text-primary)'
@@ -765,14 +777,23 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           background: 'var(--bg-surface-subtle)'
         }}
       >
-        <div className="flex items-center gap-0.5 bg-[var(--bg-surface-elevated)] rounded p-0.5 border border-[var(--border-subtle)] font-sans text-[11.5px]">
+        <div
+          className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1 snap-x bg-[var(--bg-surface-elevated)] rounded p-0.5 border border-[var(--border-subtle)] font-sans text-[11.5px]"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 18px), transparent 100%)',
+            maskImage: 'linear-gradient(to right, black calc(100% - 18px), transparent 100%)'
+          }}
+        >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[tab.id] = el;
+                }}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 rounded-[2px] text-center transition-all relative font-medium ${
+                className={`shrink-0 snap-start px-3 py-1.5 whitespace-nowrap rounded-[2px] text-center transition-all relative font-medium ${
                   isActive
                     ? 'font-semibold shadow-xs'
                     : 'hover:bg-[var(--bg-surface-hover)]'
@@ -793,14 +814,12 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       ? '1px solid rgba(198, 97, 63, 0.3)'
                       : '1px solid rgba(14, 165, 233, 0.4)'
                     : '1px solid transparent',
-                  padding: '4px 6px',
-                  fontSize: '11.5px',
-                  whiteSpace: 'nowrap'
+                  fontSize: '11.5px'
                 }}
               >
                 <span>{tab.label}</span>
                 {tab.id === 'dossier' && selectedFeature && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1 right-1 shadow-[0_0_6px_#10b981]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5 shadow-[0_0_6px_#10b981]" />
                 )}
               </button>
             );
@@ -810,14 +829,14 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
       {/* 3. Sleek Search and Filter Bar */}
       <div
-        className="flex items-center gap-2"
+        className="flex flex-wrap items-center gap-2"
         style={{
           padding: '10px 18px',
           borderBottom: '1px solid var(--border-subtle)',
           background: 'var(--bg-surface-subtle)'
         }}
       >
-        <div className={`flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-elevated)] border transition-colors shadow-2xs ${
+        <div className={`flex-1 min-w-[230px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-elevated)] border transition-colors shadow-2xs ${
           isLight
             ? 'border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]'
             : 'border-[var(--border-subtle)] focus-within:border-sky-500'
@@ -828,13 +847,13 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
             placeholder={activeTab === 'videos' ? "Search 75+ channels, countries, analysts..." : "Search intel reports, assets..."}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent text-xs placeholder:text-[var(--text-muted)] focus:outline-none font-sans"
+            className="w-full min-w-0 bg-transparent text-xs placeholder:text-[var(--text-muted)] focus:outline-none font-sans"
             style={{ color: 'var(--text-primary)' }}
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="text-slate-500 hover:text-slate-300 p-0.5 cursor-pointer"
+              className="text-slate-500 hover:text-slate-300 p-0.5 cursor-pointer shrink-0"
               title="Clear search"
             >
               <X size={12} />
@@ -846,7 +865,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           <select
             value={selectedSeverity}
             onChange={(e) => setSelectedSeverity(e.target.value)}
-            className={`bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer shrink-0 ${
+            className={`w-[110px] shrink-0 bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer ${
               isLight
                 ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
                 : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
@@ -862,12 +881,12 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           <select
             value={selectedVideoRegion}
             onChange={(e) => setSelectedVideoRegion(e.target.value)}
-            className={`bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none shrink-0 cursor-pointer ${
+            className={`w-[110px] shrink-0 bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer ${
               isLight
                 ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
                 : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
             }`}
-            style={{ width: '135px', color: 'var(--text-secondary)' }}
+            style={{ color: 'var(--text-secondary)' }}
           >
             {VIDEO_REGION_GROUPS.map((g) => (
               <option key={g.id} value={g.id}>
@@ -1310,7 +1329,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                               : 'none'
                         }}
                       >
-                        {item.category} • {item.severity}
+                        {formatHumanLabel(item.category)} • {item.severity}
                       </span>
 
                       {(() => {
@@ -1632,52 +1651,51 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       background: 'var(--bg-surface-elevated)'
                     }}
                   >
-                    {/* Header Row */}
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                        <span
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1"
-                          title="Drag to Workspace Drawer"
-                        >
-                          <GripVertical size={13} />
-                        </span>
-                        <Flame size={14} className="text-orange-500 shrink-0 animate-pulse" />
-                        <span
-                          className={`text-[13.5px] font-semibold group-hover:text-orange-400 truncate ${isLight ? 'font-serif text-[14px]' : 'font-sans'}`}
-                          style={{ color: 'var(--text-primary)' }}
-                          title={hs.name}
-                        >
-                          {hs.name}
-                        </span>
-                        {hs.countryCode && (
-                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] font-bold shrink-0 ${isLight ? 'bg-stone-200 text-stone-700 border border-stone-300' : 'bg-slate-800 text-slate-300 border border-slate-700/60'}`}>
-                            {hs.countryCode}
-                          </span>
-                        )}
-                      </div>
+                    {/* Header Row 1: Icon + Full Name */}
+                    <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
+                      <span
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
+                        title="Drag to Workspace Drawer"
+                      >
+                        <GripVertical size={13} />
+                      </span>
+                      <Flame size={14} className="text-orange-500 shrink-0 animate-pulse mt-0.5" />
+                      <span
+                        className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-orange-400 ${isLight ? 'font-serif' : 'font-sans'}`}
+                        style={{ color: 'var(--text-primary)' }}
+                        title={hs.name}
+                      >
+                        {hs.name}
+                      </span>
+                    </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {hs.escalationDelta && (
-                          <span
-                            className="text-[10px] font-mono font-bold"
-                            style={{ color: deltaColor }}
-                            title="24h Escalation Delta"
-                          >
-                            {hs.escalationDelta}
-                          </span>
-                        )}
-                        <span
-                          className="text-[9.5px] font-mono px-2 py-0.5 rounded-[2px] font-bold uppercase tracking-[0.05em]"
-                          style={{
-                            background: scoreBg,
-                            color: scoreColor,
-                            border: `1px solid ${scoreColor}40`,
-                            textShadow: score >= 75 ? `0 0 6px ${scoreColor}40` : 'none'
-                          }}
-                        >
-                          {score >= 85 ? 'CRITICAL' : score >= 70 ? 'ACUTE' : 'WATCH'} {score}/100
+                    {/* Header Row 2: Badges on own row */}
+                    <div className="pl-5 flex flex-wrap items-center gap-1.5 mb-2">
+                      {hs.countryCode && (
+                        <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] font-bold shrink-0 ${isLight ? 'bg-stone-200 text-stone-700 border border-stone-300' : 'bg-slate-800 text-slate-300 border border-slate-700/60'}`}>
+                          {hs.countryCode}
                         </span>
-                      </div>
+                      )}
+                      {hs.escalationDelta && (
+                        <span
+                          className="text-[10px] font-mono font-bold"
+                          style={{ color: deltaColor }}
+                          title="24h Escalation Delta"
+                        >
+                          {hs.escalationDelta}
+                        </span>
+                      )}
+                      <span
+                        className="inline-flex max-w-full items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-[2px] font-bold uppercase tracking-wide whitespace-normal break-words"
+                        style={{
+                          background: scoreBg,
+                          color: scoreColor,
+                          border: `1px solid ${scoreColor}40`,
+                          textShadow: score >= 75 ? `0 0 6px ${scoreColor}40` : 'none'
+                        }}
+                      >
+                        {score >= 85 ? 'CRITICAL' : score >= 70 ? 'ACUTE' : 'WATCH'} {score}/100
+                      </span>
                     </div>
 
                     {/* Segmented Escalation Index Bar */}
@@ -1704,22 +1722,22 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     {hs.telemetry && (
                       <div className="grid grid-cols-2 gap-1.5 mb-2.5">
                         {hs.telemetry.airActivity && (
-                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] truncate text-[var(--text-secondary)]">
+                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] break-words min-w-0 line-clamp-2 text-[var(--text-secondary)]">
                             <span className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'} font-bold`}>AIR:</span> {hs.telemetry.airActivity}
                           </div>
                         )}
                         {hs.telemetry.navalDensity && (
-                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] truncate text-[var(--text-secondary)]">
+                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] break-words min-w-0 line-clamp-2 text-[var(--text-secondary)]">
                             <span className={`${isLight ? 'text-indigo-600' : 'text-indigo-400'} font-bold`}>NAVAL:</span> {hs.telemetry.navalDensity}
                           </div>
                         )}
                         {hs.telemetry.gnssJamming && (
-                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] truncate text-[var(--text-secondary)]">
+                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] break-words min-w-0 line-clamp-2 text-[var(--text-secondary)]">
                             <span className={`${isLight ? 'text-amber-600' : 'text-amber-500'} font-bold`}>EW/GNSS:</span> {hs.telemetry.gnssJamming}
                           </div>
                         )}
                         {hs.telemetry.adizIncursions && (
-                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] truncate text-[var(--text-secondary)]">
+                          <div className="text-[9.5px] font-mono px-2 py-1 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] break-words min-w-0 line-clamp-2 text-[var(--text-secondary)]">
                             <span className={`${isLight ? 'text-rose-600' : 'text-rose-500'} font-bold`}>ADIZ:</span> {hs.telemetry.adizIncursions}
                           </div>
                         )}
@@ -1747,13 +1765,13 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
                     {/* Bottom Quick Action Strip */}
                     <div
-                      className="pt-2 text-[11px] font-mono flex items-center justify-between"
+                      className="pt-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2"
                       style={{
                         borderTop: '1px solid var(--border-subtle)',
                         color: 'var(--text-muted)'
                       }}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -1854,23 +1872,23 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     background: 'var(--bg-surface-elevated)'
                   }}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                      <span
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1"
-                        title="Drag to Workspace Drawer"
-                      >
-                        <GripVertical size={13} />
-                      </span>
-                      <span
-                        className={`text-[13px] font-semibold group-hover:text-rose-400 truncate ${isLight ? 'font-serif text-[14px]' : 'font-sans'}`}
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        {c.name}
-                      </span>
-                    </div>
+                  <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                     <span
-                      className="text-[9.5px] font-mono px-2 py-0.5 rounded-[2px] uppercase font-bold tracking-[0.05em] shrink-0"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
+                      title="Drag to Workspace Drawer"
+                    >
+                      <GripVertical size={13} />
+                    </span>
+                    <span
+                      className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-rose-400 ${isLight ? 'font-serif' : 'font-sans'}`}
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {c.name}
+                    </span>
+                  </div>
+                  <div className="pl-5 flex flex-wrap items-center gap-1.5 mb-2">
+                    <span
+                      className="inline-flex max-w-full items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-[2px] uppercase font-bold tracking-wide whitespace-normal break-words"
                       style={{
                         background: 'var(--badge-bg-critical)',
                         color: 'var(--badge-text-critical)',
@@ -1902,19 +1920,19 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         color: '#d97706'
                       }}
                     >
-                      <span className="font-bold">Casualty Est:</span> {c.casualties}
+                      <span className="font-bold">{formatHumanLabel('Casualty Est')}:</span> {c.casualties}
                     </div>
                   )}
 
                   {/* Quick Action Strip */}
                   <div
-                    className="pt-2 text-[11px] font-mono flex items-center justify-between"
+                    className="pt-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2"
                     style={{
                       borderTop: '1px solid var(--border-subtle)',
                       color: 'var(--text-muted)'
                     }}
                   >
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -1974,10 +1992,12 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           <div className="flex flex-col min-h-full">
             {/* Category Filter Pills Strip */}
             <div
-              className="sticky top-0 z-10 p-2 border-b flex items-center gap-1 overflow-x-auto scrollbar-none"
+              className="sticky top-0 z-10 p-2 border-b flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar snap-x"
               style={{
                 background: 'var(--bg-surface-subtle)',
-                borderColor: 'var(--border-subtle)'
+                borderColor: 'var(--border-subtle)',
+                WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 18px), transparent 100%)',
+                maskImage: 'linear-gradient(to right, black calc(100% - 18px), transparent 100%)'
               }}
             >
               {[
@@ -1992,7 +2012,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   <button
                     key={cat.id}
                     onClick={() => setSelectedAssetCategory(cat.id)}
-                    className="px-2 py-1 rounded-[3px] text-[10px] font-mono font-semibold transition-all shrink-0 cursor-pointer"
+                    className="px-2 py-1 rounded-[3px] text-[10px] font-mono font-semibold transition-all shrink-0 snap-start whitespace-nowrap cursor-pointer"
                     style={{
                       background: isActive ? (isLight ? 'var(--accent-soft)' : 'rgba(14, 165, 233, 0.2)') : (isLight ? 'var(--surface)' : 'var(--bg-surface)'),
                       color: isActive ? (isLight ? 'var(--accent-text)' : '#38bdf8') : 'var(--text-secondary)',
@@ -2052,90 +2072,117 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         background: 'var(--bg-surface-elevated)'
                       }}
                     >
-                      {/* Top Header Row */}
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                          <span
-                            className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1"
-                            title="Drag to Workspace Drawer"
-                          >
-                            <GripVertical size={13} />
-                          </span>
-                          {isNaval ? (
-                            <Anchor size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0`} />
-                          ) : isAir ? (
-                            <Plane size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-cyan-400'} shrink-0`} />
-                          ) : isNuclear ? (
-                            <Activity size={13} className="text-rose-400 shrink-0" />
-                          ) : isSpace ? (
-                            <Target size={13} className="text-amber-400 shrink-0" />
-                          ) : (
-                            <Shield size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0`} />
-                          )}
-                          <span
-                            className={`text-[13px] font-semibold truncate ${isLight ? 'font-serif text-[14px] group-hover:text-[var(--accent-text)]' : 'font-sans group-hover:text-sky-400'}`}
-                            style={{ color: 'var(--text-primary)' }}
-                            title={f.name}
-                          >
-                            {f.name}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {f.operatorCode && (
-                            <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] font-bold ${isLight ? 'bg-stone-200 text-stone-700 border border-stone-300' : 'bg-slate-800 text-sky-400 border border-slate-700'}`}>
-                              {f.operatorCode}
-                            </span>
-                          )}
-                          <span
-                            className="text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] font-semibold uppercase tracking-wider"
-                            style={{
-                              background: 'rgba(16, 185, 129, 0.12)',
-                              color: '#10b981',
-                              border: '1px solid rgba(16, 185, 129, 0.3)'
-                            }}
-                          >
-                            ● {f.status || 'Active'}
-                          </span>
-                        </div>
+                      {/* Top Header Row 1: Icon + Full Name */}
+                      <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
+                        <span
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
+                          title="Drag to Workspace Drawer"
+                        >
+                          <GripVertical size={13} />
+                        </span>
+                        {isNaval ? (
+                          <Anchor size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0 mt-1`} />
+                        ) : isAir ? (
+                          <Plane size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-cyan-400'} shrink-0 mt-1`} />
+                        ) : isNuclear ? (
+                          <Activity size={13} className="text-rose-400 shrink-0 mt-1" />
+                        ) : isSpace ? (
+                          <Target size={13} className="text-amber-400 shrink-0 mt-1" />
+                        ) : (
+                          <Shield size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0 mt-1`} />
+                        )}
+                        <span
+                          className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words ${isLight ? 'font-serif group-hover:text-[var(--accent-text)]' : 'font-sans group-hover:text-sky-400'}`}
+                          style={{ color: 'var(--text-primary)' }}
+                          title={f.name}
+                        >
+                          {f.name}
+                        </span>
                       </div>
 
-                      {/* Classification Subtitle */}
-                      <div className={`text-[10px] font-mono mb-1.5 font-semibold truncate ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'}`}>
-                        {f.assetCategory || f.category}
+                      {/* Row 2: Status & Operator Badges aligned with name */}
+                      <div className="pl-5 flex flex-wrap items-center gap-1.5 mb-1.5">
+                        {f.operatorCode && (
+                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] font-bold ${isLight ? 'bg-stone-200 text-stone-700 border border-stone-300' : 'bg-slate-800 text-sky-400 border border-slate-700'}`}>
+                            {f.operatorCode}
+                          </span>
+                        )}
+                        {(() => {
+                          const rawStatus = f.status || 'Active';
+                          const statusLower = rawStatus.toLowerCase();
+                          const isDestroyed = /destroy|damag|struck|hit|critical/.test(statusLower);
+                          const isDegraded = /degrad|disrupt|jam|alert|limited/.test(statusLower);
+                          const badgeStyle = isLight
+                            ? {
+                                background: 'rgba(16, 185, 129, 0.12)',
+                                color: '#10b981',
+                                border: '1px solid rgba(16, 185, 129, 0.3)'
+                              }
+                            : isDestroyed
+                            ? {
+                                background: 'var(--badge-bg-critical)',
+                                color: 'var(--badge-text-critical)',
+                                border: '1px solid var(--badge-border-critical)'
+                              }
+                            : isDegraded
+                            ? {
+                                background: 'var(--badge-bg-high)',
+                                color: 'var(--badge-text-high)',
+                                border: '1px solid var(--badge-border-high)'
+                              }
+                            : {
+                                background: 'rgba(148, 163, 184, 0.12)',
+                                color: 'var(--text-secondary)',
+                                border: '1px solid var(--border-subtle)'
+                              };
+                          return (
+                            <span
+                              className="inline-flex max-w-full items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-[2px] font-semibold uppercase tracking-wide whitespace-normal break-words"
+                              style={badgeStyle}
+                            >
+                              ● {rawStatus}
+                            </span>
+                          );
+                        })()}
+                      </div>
+
+                      {/* Row 3: Classification Subtitle */}
+                      <div className={`text-[10px] font-mono mb-1.5 font-semibold break-words ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'}`}>
+                        {formatHumanLabel(f.assetCategory || f.category)}
                       </div>
 
                       {/* Description */}
                       <p
-                        className="text-[12px] leading-[1.5] font-sans mb-2"
+                        className="text-[12px] leading-[1.5] font-sans mb-2 break-words"
                         style={{ color: 'var(--text-secondary)' }}
                       >
                         {f.description}
                       </p>
 
-                      {/* Hardware Specifications Pills (if details present) */}
+                      {/* Hardware Specifications Lines (if details present) */}
                       {f.details && (
-                        <div className="flex flex-wrap gap-1 mb-2">
-                          {Object.entries(f.details).slice(0, 3).map(([key, val]) => (
-                            <span
+                        <div className="space-y-0.5 mb-2">
+                          {Object.entries(f.details).slice(0, 4).map(([key, val]) => (
+                            <div
                               key={key}
-                              className="text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)] truncate max-w-[280px]"
+                              className="text-[11px] font-sans text-[var(--text-secondary)] max-w-full break-words whitespace-normal leading-[1.4]"
                             >
-                              <strong className="text-[var(--text-secondary)]">{key}:</strong> {String(val)}
-                            </span>
+                              <span className="text-[var(--text-muted)] font-medium">{formatHumanLabel(key)}:</span>{' '}
+                              <span className="text-[var(--text-primary)]">{String(val)}</span>
+                            </div>
                           ))}
                         </div>
                       )}
 
                       {/* Bottom Quick Action Strip */}
                       <div
-                        className="pt-2 text-[11px] font-mono flex items-center justify-between"
+                        className="pt-2 text-[11px] font-mono flex flex-wrap items-center justify-between gap-2"
                         style={{
                           borderTop: '1px solid var(--border-subtle)',
                           color: 'var(--text-muted)'
                         }}
                       >
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -2251,8 +2298,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     {isStandardFeature && (
                       <span className={`text-[10px] font-mono px-2 py-0.5 rounded-[2px] uppercase font-bold ${isLight ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30' : 'bg-sky-500/15 text-sky-500 border border-sky-500/30'}`}>
                         {/^(art_|news_|base_|quake_)/.test(selectedFeature.id)
-                          ? `${(selectedFeature as MapFeatureItem).category || 'OSINT'} Dispatch`
-                          : `${(selectedFeature as MapFeatureItem).layer} Layer`}
+                          ? `${formatHumanLabel((selectedFeature as MapFeatureItem).category || 'OSINT')} Dispatch`
+                          : `${formatHumanLabel((selectedFeature as MapFeatureItem).layer)} Layer`}
                       </span>
                     )}
                     {'severity' in selectedFeature && selectedFeature.severity && (
@@ -2270,35 +2317,35 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   </div>
 
                   <h1
-                    className={`text-base font-bold tracking-tight leading-snug ${isLight ? 'font-serif text-[17px]' : 'font-sans'}`}
+                    className={`text-lg font-bold tracking-tight leading-snug break-words min-w-0 ${isLight ? 'font-serif' : 'font-sans'}`}
                     style={{ color: 'var(--text-primary)' }}
                   >
                     {selectedFeature.name}
                   </h1>
 
                   {'category' in selectedFeature && selectedFeature.category && (
-                    <p className={`text-xs font-mono ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'}`}>
-                      {selectedFeature.category}
+                    <p className={`text-xs font-mono break-words min-w-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'}`}>
+                      {formatHumanLabel(selectedFeature.category)}
                     </p>
                   )}
                 </div>
 
                 {/* Location & Coordinates Action Bar */}
                 <div
-                  className="p-3 rounded-[2px] border flex items-center justify-between text-xs font-mono"
+                  className="p-3 rounded-[2px] border flex items-center justify-between gap-2 text-xs font-mono"
                   style={{
                     background: 'var(--bg-surface-elevated)',
                     borderColor: 'var(--border-subtle)'
                   }}
                 >
-                  <div className="flex items-center gap-1.5" style={{ color: 'var(--text-primary)' }}>
-                    <MapPin size={13} className={isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'} />
-                    <span>
+                  <div className="flex items-center gap-1.5 min-w-0 flex-1" style={{ color: 'var(--text-primary)' }}>
+                    <MapPin size={13} className={`shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'}`} />
+                    <span className="min-w-0 break-all">
                       {featureCoords[1].toFixed(4)}°N, {featureCoords[0].toFixed(4)}°E
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={handleCopyCoords}
                       className="p-1.5 rounded-[2px] hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
@@ -2321,7 +2368,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     SITUATION BRIEFING
                   </h3>
                   <p
-                    className="text-xs leading-relaxed p-3 rounded-[2px] border font-sans"
+                    className="text-xs leading-relaxed p-3 rounded-md border font-sans break-words"
                     style={{
                       background: 'var(--bg-surface-elevated)',
                       borderColor: 'var(--border-subtle)',
@@ -2350,14 +2397,14 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         return (
                           <div
                             key={key}
-                            className={`flex items-center justify-between p-2.5 ${
+                            className={`grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 items-start p-2.5 ${
                               idx !== 0 ? 'border-t border-[var(--border-subtle)]' : ''
                             }`}
                           >
-                            <span style={{ color: 'var(--text-muted)' }} className="capitalize">
-                              {key.replace(/([A-Z])/g, ' $1')}
+                            <span style={{ color: 'var(--text-muted)' }} className="font-sans">
+                              {formatHumanLabel(key)}
                             </span>
-                            <span style={{ color: 'var(--text-primary)' }} className="font-semibold text-right max-w-[60%] truncate">
+                            <span style={{ color: 'var(--text-primary)' }} className="font-sans font-semibold text-right break-words min-w-0">
                               {String(val)}
                             </span>
                           </div>
