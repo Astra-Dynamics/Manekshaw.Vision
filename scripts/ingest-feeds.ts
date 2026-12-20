@@ -142,10 +142,10 @@ function classifySeverity(text: string): 'critical' | 'high' | 'medium' | 'low' 
 function classifyCategory(
   text: string,
   sourceTopics: string[]
-): 'military' | 'geopolitical' | 'cyber' | 'economic' | 'disaster' {
+): 'military' | 'geopolitical' | 'cyber' | 'economic' | 'natural' {
   const lower = text.toLowerCase();
   if (/cyber|ransomware|malware|ddos|hack|breach|zero-day|apt/.test(lower)) return 'cyber';
-  if (/earthquake|cyclone|flood|tsunami|wildfire|eruption|disaster/.test(lower)) return 'disaster';
+  if (/earthquake|cyclone|flood|tsunami|wildfire|eruption|disaster/.test(lower)) return 'natural';
   if (/tariff|sanction|oil|shipping|strait|supply chain|inflation|gdp|trade/.test(lower)) return 'economic';
   if (/army|navy|air force|missile|drone|radar|frigate|submarine|defence|defense|troops|artillery|mod\b/.test(lower)) {
     return 'military';
