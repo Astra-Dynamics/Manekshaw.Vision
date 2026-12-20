@@ -1,4 +1,6 @@
 import { createHash } from 'crypto';
+import { sourceForUrl, type SourceTier } from '../src/lib/newsSources';
+import type { AlsoReportedSource } from '../src/lib/feedUtils';
 
 // Standard Vercel Serverless Function request & response interfaces
 export interface VercelRequest {
@@ -36,6 +38,11 @@ export interface IntelNewsItem {
   trendVelocity?: number;
   originType?: 'press' | 'indie' | 'community';
   platformCount?: number;
+  sourceId?: string;
+  tier?: SourceTier;
+  topics?: string[];
+  stateAffiliated?: boolean;
+  alsoReportedBy?: AlsoReportedSource[];
 }
 
 export interface IntelHotspot {
@@ -583,7 +590,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
             articles = raw.map((a: any) => {
               const rawLink: string = a.link || a.url || a.source_url || '';
               const canonicalUrl = sanitizeCanonicalUrl(rawLink);
-              const publisherName: string = a.source_name || a.source_domain
+              const registryMatch = canonicalUrl ? sourceForUrl(canonicalUrl) : undefined;
+              const publisherName: string = a.source_name || registryMatch?.name || a.source_domain
                 || (() => {
                   try { return canonicalUrl ? new URL(canonicalUrl).hostname.replace(/^www\./, '') : (a.source || 'OSINT Wire'); }
                   catch { return a.source || 'OSINT Wire'; }
@@ -595,6 +603,11 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 source: publisherName,
                 sourceName: publisherName,
                 sourceUrl: canonicalUrl,
+                sourceId: a.source_id || registryMatch?.id,
+                tier: a.tier || registryMatch?.tier,
+                topics: Array.isArray(a.topics) && a.topics.length > 0 ? a.topics : registryMatch?.topics,
+                stateAffiliated: typeof a.state_affiliated === 'boolean' ? a.state_affiliated : registryMatch?.stateAffiliated,
+                alsoReportedBy: Array.isArray(a.also_reported_by) ? a.also_reported_by : undefined,
                 timeAgo: formatRelativeTime(a.published_at),
                 publishedAt: a.published_at,
                 category: a.category || 'geopolitical',
