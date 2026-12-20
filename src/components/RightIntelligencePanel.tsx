@@ -55,6 +55,7 @@ import { usePlayer } from '../context/PlayerContext';
 import { NowPlayingMiniBar } from './NowPlayingMiniBar';
 import { PersistentPlayerHost } from './PersistentPlayerHost';
 import { AdminRefreshButton } from './AdminRefreshButton';
+import { OutletLogo } from './OutletLogo';
 
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
@@ -1257,7 +1258,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         severity: item.severity,
                         description: item.summary,
                         source: item.source,
-                        link: (item as any).link
+                        link: (item as any).link || (item as any).sourceUrl
                       });
                     }
                   }}
@@ -1429,28 +1430,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     }}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                      <span
-                        className={`truncate text-[10.5px] cursor-pointer hover:underline transition-colors ${
-                          isLight ? 'hover:text-[var(--accent-text)]' : 'hover:text-sky-400'
-                        }`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const rawUrl = (item as any).link || (item as any).sourceUrl;
-                          if (rawUrl && !rawUrl.includes('news.google.com') && !rawUrl.includes('/search?')) {
-                            window.open(rawUrl, '_blank', 'noopener,noreferrer');
-                          }
-                        }}
-                        style={{
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                          minWidth: 0
-                        }}
-                        title={`Source: ${item.source}`}
-                      >
-                        {item.source}
-                      </span>
-
                       {item.coordinates && (
                         <button
                           onClick={(e) => {
@@ -1469,7 +1448,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                               category: item.category,
                               severity: item.severity,
                               description: item.summary,
-                              source: item.source
+                              source: item.source,
+                              link: (item as any).link || (item as any).sourceUrl
                             });
                           }}
                           className={`inline-flex items-center gap-1 px-2 py-1 transition-colors shrink-0 ${
@@ -1483,33 +1463,44 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           <span>{item.coordinates[1].toFixed(1)}°, {item.coordinates[0].toFixed(1)}°</span>
                         </button>
                       )}
-                      {/* "To Source" – only renders when a real article URL is available; never builds a search fallback */}
+                      {/* Compact Outlet Logo Source Link (Saves footer space cleanly) */}
                       {(() => {
                         const rawUrl = (item as any).link || (item as any).sourceUrl;
-                        // Reject Google News wrappers, search pages, and blank/homepage-only URLs
                         const isBadUrl = !rawUrl
                           || rawUrl.includes('news.google.com')
                           || rawUrl.includes('/search?q=')
                           || rawUrl.includes('/search?hl=')
                           || new URL(rawUrl, 'https://x').pathname === '/'
                           || new URL(rawUrl, 'https://x').pathname === '';
-                        if (isBadUrl) return null;
                         const publisherName = (item as any).sourceName || (item as any).source_name
-                          || (() => { try { return new URL(rawUrl).hostname.replace(/^www\./, ''); } catch { return item.source; } })();
+                          || (() => { try { return rawUrl ? new URL(rawUrl).hostname.replace(/^www\./, '') : item.source; } catch { return item.source; } })();
+
+                        if (isBadUrl) {
+                          return (
+                            <span
+                              className="inline-flex items-center justify-center p-1 shrink-0"
+                              title={`Source: ${publisherName}`}
+                            >
+                              <OutletLogo source={publisherName} size={15} />
+                            </span>
+                          );
+                        }
+
                         return (
                           <a
                             href={rawUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className={`inline-flex items-center gap-1 px-2 py-1 transition-colors shadow-2xs shrink-0 text-[10px] ${
+                            aria-label={`Open article on ${publisherName}`}
+                            className={`inline-flex items-center gap-1 px-1.5 py-1 transition-colors shrink-0 ${
                               isLight
-                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
-                                : 'rounded-[2px] bg-[var(--bg-surface)] hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40'
+                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                                : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40'
                             }`}
                             title={`Source: ${publisherName}`}
                           >
-                            <span>{publisherName}</span>
+                            <OutletLogo source={publisherName} url={rawUrl} size={15} />
                             <ExternalLink size={10} />
                           </a>
                         );
@@ -2617,21 +2608,26 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 {/* Attribution / External Source */}
                 {'source' in selectedFeature && selectedFeature.source && (
                   <div
-                    className="pt-2 flex items-center justify-between text-[11px] font-mono"
+                    className="pt-2 flex items-center justify-between gap-3 text-[11px] font-mono"
                     style={{
                       borderTop: '1px solid var(--border-subtle)',
                       color: 'var(--text-muted)'
                     }}
                   >
-                    <span>SOURCE: {selectedFeature.source}</span>
+                    <span className="truncate min-w-0 flex-1" title={selectedFeature.source}>
+                      SOURCE: {selectedFeature.source}
+                    </span>
                     {'link' in selectedFeature && selectedFeature.link && (
                       <a
                         href={selectedFeature.link}
                         target="_blank"
-                        rel="noreferrer"
-                        className={`flex items-center gap-1 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'} hover:underline`}
+                        rel="noopener noreferrer"
+                        className={`inline-flex items-center gap-1.5 shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'} hover:underline`}
+                        title={`To Source: ${selectedFeature.source}`}
                       >
-                        External Briefing <ExternalLink size={12} />
+                        <OutletLogo source={selectedFeature.source} url={selectedFeature.link} size={14} />
+                        <span>To Source</span>
+                        <ExternalLink size={12} />
                       </a>
                     )}
                   </div>
