@@ -11,10 +11,6 @@ export const UNIFIED_LAYER_COLORS: Record<LayerKey, CategoryHuePair> = {
     light: '#C0392B',
     dark: '#f43f5e'
   },
-  conflicts: {
-    light: '#B42318',
-    dark: '#f43f5e'
-  },
   hotspots: {
     light: '#D9730D',
     dark: '#fb7185'
@@ -33,27 +29,15 @@ export const UNIFIED_LAYER_COLORS: Record<LayerKey, CategoryHuePair> = {
     light: '#B7791F',
     dark: '#f59e0b'
   },
-  military: {
-    light: '#3B7A6B',
-    dark: '#06b6d4'
-  },
   adizZones: {
     light: '#5B5BA6',
     dark: '#0ea5e9'
-  },
-  gpsJamming: {
-    light: '#0E7490',
-    dark: '#22d3ee'
   },
 
   // Infrastructure & Environment
   waterways: {
     light: '#1F7A5C',
     dark: '#10b981'
-  },
-  outages: {
-    light: '#6B5CA5',
-    dark: '#818cf8'
   },
   weather: {
     light: '#5E7C99',
@@ -72,10 +56,6 @@ export const UNIFIED_LAYER_COLORS: Record<LayerKey, CategoryHuePair> = {
   sanctions: {
     light: '#A04F78',
     dark: '#c084fc'
-  },
-  canadaAlerts: {
-    light: '#C6613F',
-    dark: '#f472b6'
   }
 };
 

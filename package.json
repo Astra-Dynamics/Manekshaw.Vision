@@ -7,7 +7,7 @@
     "dev": "vite",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "tsc && vite build && node scripts/generate-route-html.mjs",
+    "build": "tsx scripts/validate-layers.ts && tsc && vite build && node scripts/generate-route-html.mjs",
     "preview": "vite preview",
     "eval:dedupe": "tsx scripts/eval-dedupe.ts"
   },
