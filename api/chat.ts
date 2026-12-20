@@ -292,11 +292,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .map((m: any) => ({ role: m.role, content: m.content.trim().slice(0, MAX_MESSAGE_CHARS) }))
     : [];
 
-  const activeRoute = typeof body.route === 'string' ? body.route.slice(0, 60) : '/';
+  const activeRoute = typeof body.route === 'string' ? body.route.slice(0, 60) : '/dashboard';
+  const screenContext =
+    body.context && typeof body.context === 'object' ? body.context : null;
 
   if (!geminiKey && !groqKey) {
     return res.status(503).json({
-      error: 'ManVis Assistant AI key is not configured on the server yet (GEMINI_API_KEY).',
+      error: 'Ask ManVis AI key is not configured on the server yet (GEMINI_API_KEY).',
     });
   }
 
@@ -306,17 +308,50 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     supabaseServiceKey || token
   );
 
+  const screenContextLines: string[] = [];
+  if (screenContext) {
+    if (screenContext.timeRange) {
+      screenContextLines.push(`- Time Range: ${String(screenContext.timeRange).slice(0, 20)}`);
+    }
+    if (Array.isArray(screenContext.activeLayers) && screenContext.activeLayers.length > 0) {
+      screenContextLines.push(
+        `- Active Layers (${screenContext.activeLayers.length}): ${screenContext.activeLayers
+          .slice(0, 16)
+          .map((l: unknown) => String(l))
+          .join(', ')}`
+      );
+    }
+    if (typeof screenContext.visibleFeedCount === 'number') {
+      screenContextLines.push(`- Visible Feed Items: ${screenContext.visibleFeedCount}`);
+    }
+    if (screenContext.selectedFeature && typeof screenContext.selectedFeature === 'object') {
+      const sf = screenContext.selectedFeature;
+      screenContextLines.push(
+        `- Selected Entity on Screen: ${String(sf.name || 'Unknown')} (${String(
+          sf.category || sf.layer || 'intel'
+        )}, severity: ${String(sf.severity || 'n/a')}) — ${String(sf.description || '').slice(0, 320)}`
+      );
+    }
+    if (Array.isArray(screenContext.topHeadlines) && screenContext.topHeadlines.length > 0) {
+      screenContextLines.push(
+        `- Top Visible Headlines:\n  * ${screenContext.topHeadlines
+          .slice(0, 5)
+          .map((h: unknown) => String(h).slice(0, 160))
+          .join('\n  * ')}`
+      );
+    }
+  }
+
   const systemPrompt = [
-    'You are ManVis Assistant, the official support and intelligence assistant for Manekshaw.Vision (manvis.tech) by Team Astra Dynamics.',
-    'STRICT SCOPE: You ONLY answer questions about:',
-    '1) ManVis Updates (latest dispatches, active hotspots, and platform status from the live context below).',
-    '2) ManVis Queries (how features, Tactical Layers, Intel Desk tabs, coordinates, shortcuts, sources, or SOI boundaries work).',
-    '3) ManVis Support (account login/signup, workspace saving, theme toggle, troubleshooting feed/map issues).',
-    'REFUSAL RULE: If the user asks about ANYTHING unrelated to Manekshaw.Vision (general coding, math, essays, recipes, or general world chat not tied to ManVis), politely refuse in 1-2 sentences and invite them to ask about ManVis updates, queries, or support.',
-    'ACCURACY RULE: Never invent dispatches, scores, URLs, or features not present in the context below. Be concise, direct, and helpful.',
-    `CURRENT USER ROUTE: ${activeRoute}`,
+    'You are Ask ManVis, the operator’s personal AI intelligence assistant inside Manekshaw.Vision (manvis.tech) by Team Astra Dynamics.',
+    'PURPOSE: Help the signed-in operator analyze what is on screen, get concise briefings, query live OSINT dispatches/hotspots/layers, and understand Manekshaw.Vision.',
+    'SCOPE: Answer questions about OSINT intel, geopolitics, defense dispatches, hotspots, strategic assets, active layers, and Manekshaw.Vision features. Politely decline unrelated off-topic requests (general coding, recipes, trivia) in 1-2 sentences.',
+    'STYLE: Crisp, analytical, tactical briefing style. Cite sources/timestamps when present in the live snapshot or screen context. Never invent facts, scores, or dispatches.',
+    `CURRENT ROUTE: ${activeRoute}`,
     '',
     MANVIS_KNOWLEDGE,
+    '',
+    screenContextLines.length > 0 ? `ON-SCREEN CONTEXT:\n${screenContextLines.join('\n')}` : '',
     '',
     liveContext ? `LIVE PLATFORM SNAPSHOT:\n${liveContext}` : '',
   ]
