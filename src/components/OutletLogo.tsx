@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface OutletLogoProps {
   source?: string;
@@ -121,23 +121,36 @@ export const OutletLogo: React.FC<OutletLogoProps> = ({
   size = 15,
   className = ''
 }) => {
-  const { label, bg, text, border } = resolveOutletBrand(source, url);
-  const displayName = source?.trim() || label;
+  const [failed, setFailed] = useState(false);
+  const { domain } = resolveOutletBrand(source, url);
+
+  if (!domain || failed) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center font-mono font-bold text-[9px] leading-none tracking-tighter shrink-0 ${className}`}
+        style={{ width: size, height: size }}
+        title={source}
+        aria-label={source}
+      >
+        {getMonogram(source)}
+      </span>
+    );
+  }
+
+  const iconSrc = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
 
   return (
-    <span
-      className={`inline-flex items-center justify-center font-mono font-bold text-[9px] leading-none tracking-tighter rounded-[3px] border shrink-0 select-none ${className}`}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: bg,
-        color: text,
-        borderColor: border,
-      }}
-      title={displayName}
-      aria-label={displayName}
-    >
-      {getMonogram(displayName)}
-    </span>
+    <img
+      src={iconSrc}
+      alt={source}
+      title={source}
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+      className={`object-contain bg-transparent rounded-[3px] shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+    />
   );
 };

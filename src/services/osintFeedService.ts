@@ -19,7 +19,43 @@ export interface OsintFeedSource {
   tier: 'OFFICIAL MOD' | 'TIER-1 WIRE' | 'OSINT SENSOR' | 'STATE MEDIA - FLAGGED' | 'OSINT WIRE';
 }
 
-export const OSINT_FEED_SOURCES: OsintFeedSource[] = [];
+export const OSINT_FEED_SOURCES: OsintFeedSource[] = [
+  {
+    id: 'kinetic_global',
+    name: 'Global Defense & Kinetic Wire',
+    url: 'https://news.google.com/rss/search?q=(CENTCOM+OR+NATO+OR+Pentagon+OR+"missile+strike"+OR+"air+defense"+OR+artillery)+when:1d&hl=en-US&gl=US&ceid=US:en',
+    region: 'global',
+    tier: 'TIER-1 WIRE'
+  },
+  {
+    id: 'india_south_asia',
+    name: 'India & South Asia Defense (SOI/LAC/IOR)',
+    url: 'https://news.google.com/rss/search?q=("Indian+Army"+OR+"Indian+Navy"+OR+DRDO+OR+LAC+OR+Ladakh+OR+"Indian+Ocean")+when:2d&hl=en-IN&gl=IN&ceid=IN:en',
+    region: 'india',
+    tier: 'OFFICIAL MOD'
+  },
+  {
+    id: 'middle_east',
+    name: 'Middle East & Red Sea Corridor',
+    url: 'https://news.google.com/rss/search?q=(IDF+OR+IRGC+OR+Houthi+OR+"Red+Sea"+OR+"Strait+of+Hormuz"+OR+Gaza+OR+Lebanon)+when:1d&hl=en-US&gl=US&ceid=US:en',
+    region: 'middle-east',
+    tier: 'TIER-1 WIRE'
+  },
+  {
+    id: 'indo_pacific',
+    name: 'Indo-Pacific & Taiwan Strait',
+    url: 'https://news.google.com/rss/search?q=(PLA+OR+"Taiwan+Strait"+OR+"South+China+Sea"+OR+ADIZ+OR+Philippines+OR+JMSDF)+when:1d&hl=en-US&gl=US&ceid=US:en',
+    region: 'indo-pacific',
+    tier: 'TIER-1 WIRE'
+  },
+  {
+    id: 'eastern_europe',
+    name: 'Eastern Europe & Black Sea Frontline',
+    url: 'https://news.google.com/rss/search?q=(Ukraine+OR+Donbas+OR+Black+Sea+OR+Kharkiv+OR+Crimea+OR+Russian+MoD)+when:1d&hl=en-US&gl=US&ceid=US:en',
+    region: 'europe',
+    tier: 'TIER-1 WIRE'
+  }
+];
 
 // Coordinate dictionary for automated entity extraction
 const GEOLOCATION_MAP: Array<{ keywords: string[]; coords: [number, number]; countryCode: string; region: string }> = [
