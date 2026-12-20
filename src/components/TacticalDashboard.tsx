@@ -11,6 +11,7 @@ import { PlayerProvider } from '../context/PlayerContext';
 
 // Code-split / Lazy-loaded modal & heavy components
 const MapComponent = React.lazy(() => import('./MapComponent').then(m => ({ default: m.MapComponent })));
+const AskManVis = React.lazy(() => import('./AskManVis').then(m => ({ default: m.AskManVis })));
 const CountryBriefModal = React.lazy(() => import('./CountryBriefModal').then(m => ({ default: m.CountryBriefModal })));
 const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette })));
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
@@ -859,6 +860,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
 
   const [historyToast, setHistoryToast] = useState<string | null>(null);
   const toastTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const mapOverlayRef = useRef<HTMLDivElement | null>(null);
 
   const showHistoryToast = useCallback((msg: string) => {
     setHistoryToast(msg);
@@ -1678,6 +1680,66 @@ return (
         </React.Suspense>
       </div>
 
+      {/* 1.5 Map-Area Overlay for Ask ManVis (bounded below header and left of Intelligence Desk) */}
+      {(() => {
+        const drawerPx = activeRightDrawer.isOpen
+          ? activeRightDrawer.isMinimized
+            ? 36
+            : activeRightDrawer.isWholePage
+            ? typeof window !== 'undefined'
+              ? window.innerWidth
+              : 1200
+            : activeRightDrawer.width
+          : 0;
+        const deskPx = isRightPanelOpen && !activeRightDrawer.isWholePage ? deskWidth : 0;
+        const rightOccupiedPx = Math.min(
+          typeof window !== 'undefined' ? window.innerWidth : 1200,
+          drawerPx + deskPx
+        );
+        const activeLayerKeys = Object.entries(activeLayers)
+          .filter(([, on]) => Boolean(on))
+          .map(([k]) => k);
+        const selectedForAsk = selectedFeature
+          ? {
+              name: selectedFeature.name,
+              category: 'category' in selectedFeature ? selectedFeature.category : undefined,
+              layer: 'layer' in selectedFeature ? selectedFeature.layer : undefined,
+              severity: 'severity' in selectedFeature ? selectedFeature.severity : undefined,
+              description: selectedFeature.description,
+            }
+          : null;
+        return (
+          <div
+            ref={mapOverlayRef}
+            className="absolute pointer-events-none z-[25]"
+            style={{
+              top: '76px',
+              left: 0,
+              right: `${rightOccupiedPx}px`,
+              bottom: 0,
+              transition: isDraggingAnyResizer
+                ? 'none'
+                : 'right 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+          >
+            <React.Suspense fallback={null}>
+              <AskManVis
+                theme={theme}
+                containerRef={mapOverlayRef}
+                screenContext={{
+                  selectedFeature: selectedForAsk,
+                  activeLayers: activeLayerKeys,
+                  timeRange,
+                  visibleFeedCount: filteredNewsFeed.length,
+                  topHeadlines: filteredNewsFeed.slice(0, 5).map((n) => n.title),
+                }}
+                onOpenAuthModal={() => handleOpenAuth('signin')}
+              />
+            </React.Suspense>
+          </div>
+        );
+      })()}
+
       {/* 2. Top Telemetry HUD Bar (Single-line 44px bar, floating z-30) */}
       <Header
         currentView={currentView}
@@ -1779,7 +1841,7 @@ return (
               }`}
             />
             <div
-              className={`absolute top-1/2 -translate-y-1/2 w-3.5 h-8 rounded-full flex items-center justify-center transition-all ${
+              className={`absolute top-1/2 -translate-y-1/2 -left-3.5 w-3.5 h-8 rounded-l-md rounded-r-none border-r-0 flex items-center justify-center transition-all ${
                 isDraggingAnyResizer
                   ? 'bg-sky-500 text-slate-950 shadow-[0_0_12px_#38BDF8]'
                   : theme === 'light'
