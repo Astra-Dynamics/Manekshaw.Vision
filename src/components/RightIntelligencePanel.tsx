@@ -1181,27 +1181,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               </a>
             </div>
           </div>
-
-          {/* Slim Minimized Strip (Matches Preferred Default View) */}
-          {isPlayerMinimized && (
-            <div
-              onClick={handleExpandPlayer}
-              className={`mt-2 w-full h-8 px-2.5 rounded-[3px] border flex items-center justify-between text-xs font-mono cursor-pointer transition-colors ${
-                isLight
-                  ? 'bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] shadow-sm'
-                  : 'bg-[#05080F] border-sky-500/30 text-white hover:border-sky-400'
-              }`}
-              title="Click to expand player and start broadcast"
-            >
-              <div className="flex items-center gap-2 truncate">
-                <Play size={10} className={`${isLight ? 'text-[var(--accent-text)] fill-[var(--accent-text)]' : 'text-sky-400 fill-sky-400'} shrink-0`} />
-                <span className={`text-[11px] truncate font-medium ${isLight ? 'text-[var(--text-primary)]' : 'text-white'}`}>{activeVideo.title}</span>
-              </div>
-              <span className={`text-[9.5px] font-mono font-bold shrink-0 ml-2 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'}`}>
-                MONITOR ACTIVE ↗
-              </span>
-            </div>
-          )}
         </div>
       )}
 
