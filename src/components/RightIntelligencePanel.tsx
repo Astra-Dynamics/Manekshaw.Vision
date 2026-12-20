@@ -17,7 +17,6 @@ import {
   Minimize2,
   Maximize2,
   Minus,
-  ChevronDown,
   GripVertical,
   PlusSquare,
   ArrowUpRight,
@@ -222,10 +221,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       localStorage.setItem('manvis_intel_niche_minimized_v2', String(isNicheBarMinimized));
     } catch {}
   }, [isNicheBarMinimized]);
-
-  const activeNicheLabels = useMemo(() => {
-    return INTEL_NICHES.filter((n) => selectedNiches.includes(n.id)).map((n) => n.shortLabel);
-  }, [selectedNiches]);
 
   const toggleNiche = (nicheId: IntelNiche) => {
     setSelectedNiches((prev) =>
@@ -855,39 +850,26 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               onClick={() => setIsNicheBarMinimized(false)}
               aria-expanded={false}
               aria-label="Expand topics and facets filters"
-              title="Click to expand topics and facets"
-              className={`w-full px-3 py-1.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group ${
+              title="Maximize topics and facets"
+              className={`w-full px-3 py-1 flex items-center justify-between text-left transition-colors cursor-pointer group ${
                 isLight ? 'hover:bg-[var(--bg-surface-subtle)]' : 'hover:bg-[var(--bg-surface-elevated)]'
               }`}
             >
-              <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    isLight ? 'bg-[var(--accent)]' : 'bg-sky-400'
-                  }`}
-                />
-                <span
-                  className={`text-[10.5px] font-semibold shrink-0 ${
-                    isLight ? 'text-[var(--text-secondary)] font-sans' : 'text-[var(--text-secondary)] font-mono'
-                  }`}
-                >
-                  Topics ({selectedNiches.length}/{INTEL_NICHES.length}):
-                </span>
-                <span className="text-[10.5px] text-[var(--text-muted)] truncate font-sans">
-                  {activeNicheLabels.join(', ')}
-                  {confidenceFilter !== 'all' ? ` • ${confidenceFilter === 'possibility' ? 'Emerging' : 'Confirmed'}` : ''}
-                  {originFilter !== 'all' ? ` • ${originFilter === 'community' ? 'Trends' : originFilter === 'indie' ? 'Blogs' : 'Press'}` : ''}
-                </span>
-              </div>
               <span
-                className={`shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] border transition-colors ${
-                  isLight
-                    ? 'border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--accent-text)] font-sans'
-                    : 'border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:border-sky-500/40 group-hover:text-sky-300 font-mono'
+                className={`text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] ${
+                  isLight ? 'font-sans font-semibold' : 'font-mono'
                 }`}
               >
-                <span>Show</span>
-                <ChevronDown size={11} />
+                Topics • {selectedNiches.length}/{INTEL_NICHES.length} Active
+              </span>
+              <span
+                className={`inline-flex items-center justify-center w-6 h-5 rounded border transition-colors ${
+                  isLight
+                    ? 'border-transparent group-hover:border-[var(--border-strong)] group-hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'
+                    : 'border-transparent group-hover:border-[var(--border-medium)] group-hover:bg-[var(--bg-surface-elevated)] text-[var(--text-muted)] group-hover:text-slate-200'
+                }`}
+              >
+                <Maximize2 size={11} strokeWidth={2.25} />
               </span>
             </button>
           ) : (
