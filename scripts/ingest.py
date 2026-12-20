@@ -309,7 +309,8 @@ _OFFTOPIC_NOISE_TERMS = (
     'celebrity', 'box office', 'film festival', 'fashion week', 'horoscope', 'premier league',
     'world cup', 'wordle', 'crossword', 'cooking show', 'art exhibition', 'book review',
     'subway attack', 'distracted motorist', 'cruise control', 'ticket prices', 'budget airlines',
-    'population may take a dive', 'golf', 'tennis', 'marathon'
+    'population may take a dive', 'golf', 'tennis', 'marathon', 'cricket', 'ipl ', 'copd',
+    'clinical trial', 'home oxygen', 'football', 'basketball', 'movie review'
 )
 
 _SECURITY_OSINT_TERMS = (

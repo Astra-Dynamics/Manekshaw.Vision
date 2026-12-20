@@ -620,8 +620,12 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
           const rawTc = await tcRes.value.json();
           if (Array.isArray(rawTc) && rawTc.length > 0) {
             const artMap = new Map<string, IntelNewsItem>();
-            articles.forEach((a) => artMap.set(a.id, a));
-            const emergingItems: IntelNewsItem[] = [];
+            const seenUrls = new Set<string>();
+            articles.forEach((a) => {
+              artMap.set(a.id, a);
+              if (a.sourceUrl) seenUrls.add(a.sourceUrl);
+            });
+            const trendItems: IntelNewsItem[] = [];
 
             for (const tc of rawTc) {
               const vel = Number(tc.velocity_multiplier || 1);
@@ -629,18 +633,22 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 const matched = artMap.get(String(tc.corroborated_article_id))!;
                 matched.trendVelocity = Math.max(matched.trendVelocity || 1, vel);
                 matched.platformCount = Math.max(matched.platformCount || 1, Number(tc.platform_count || 1));
-                continue;
               }
-              if (tc.confidence === 'POSSIBILITY') {
+
+              const shouldSurfaceCluster =
+                tc.confidence === 'POSSIBILITY' || tc.origin_type === 'community';
+
+              if (shouldSurfaceCluster) {
                 const safeUrl = sanitizeCanonicalUrl(String(tc.canonical_url || ''));
-                if (!safeUrl) continue;
+                if (!safeUrl || seenUrls.has(safeUrl)) continue;
+                seenUrls.add(safeUrl);
                 const pubIso = tc.last_updated_at || tc.first_seen_at || new Date().toISOString();
-                emergingItems.push({
+                trendItems.push({
                   id: String(tc.id),
                   title: tc.title,
                   summary: tc.summary || tc.title,
-                  source: tc.source_name || 'Emerging Community Signal',
-                  sourceName: tc.source_name || 'Emerging Community Signal',
+                  source: tc.source_name || 'Community Trend Signal',
+                  sourceName: tc.source_name || 'Community Trend Signal',
                   sourceUrl: safeUrl,
                   timeAgo: formatRelativeTime(pubIso),
                   publishedAt: pubIso,
@@ -654,16 +662,16 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                   countryCode: tc.country_code || undefined,
                   link: safeUrl,
                   niches: Array.isArray(tc.niches) && tc.niches.length > 0 ? tc.niches : ['geopolitics'],
-                  confidence: 'POSSIBILITY',
+                  confidence: tc.confidence === 'CONFIRMED' ? 'CONFIRMED' : 'POSSIBILITY',
                   trendVelocity: vel,
                   originType: (tc.origin_type as IntelNewsItem['originType']) || 'community',
-                  platformCount: Number(tc.platform_count || 2),
+                  platformCount: Number(tc.platform_count || 1),
                 });
               }
             }
 
-            if (emergingItems.length > 0) {
-              articles = [...emergingItems, ...articles]
+            if (trendItems.length > 0) {
+              articles = [...trendItems, ...articles]
                 .sort((a, b) => {
                   const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
                   const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;

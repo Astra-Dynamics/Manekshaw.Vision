@@ -10,7 +10,6 @@ import {
   Copy,
   CheckCircle,
   Crosshair,
-  SlidersHorizontal,
   ChevronLeft,
   Tv,
   Play,
@@ -204,7 +203,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   });
   const [confidenceFilter, setConfidenceFilter] = useState<SignalConfidenceFilter>('all');
   const [originFilter, setOriginFilter] = useState<SignalOriginFilter>('all');
-  const [showMoreFacets, setShowMoreFacets] = useState(false);
   const [isNicheBarMinimized, setIsNicheBarMinimized] = useState<boolean>(() => {
     try {
       return localStorage.getItem('manvis_intel_niche_minimized_v2') !== 'false';
@@ -363,7 +361,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         (confidenceFilter === 'possibility' && itemConf === 'POSSIBILITY');
 
       const itemOrigin = item.originType || 'press';
-      const matchOrigin = originFilter === 'all' || itemOrigin === originFilter;
+      const matchOrigin =
+        originFilter === 'all' ||
+        itemOrigin === originFilter ||
+        (originFilter === 'community' && typeof item.trendVelocity === 'number' && item.trendVelocity >= 1.5);
 
       return matchNiche && matchConf && matchOrigin;
     });
@@ -806,43 +807,21 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         </div>
 
         {activeTab !== 'videos' ? (
-          <div className="flex items-center gap-1.5 shrink-0">
-            <select
-              value={selectedSeverity}
-              onChange={(e) => setSelectedSeverity(e.target.value)}
-              className={`bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer ${
-                isLight
-                  ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
-                  : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
-              }`}
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              <option value="all">All Levels</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-            </select>
-            {activeTab === 'feed' && (
-              <button
-                type="button"
-                onClick={() => setShowMoreFacets((prev) => !prev)}
-                aria-expanded={showMoreFacets}
-                title="Toggle signal verification and origin filters"
-                className={`flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[11px] cursor-pointer transition-colors ${
-                  showMoreFacets || confidenceFilter !== 'all' || originFilter !== 'all'
-                    ? isLight
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)] font-sans font-semibold'
-                      : 'bg-sky-500/15 border-sky-500/40 text-sky-400 font-mono font-semibold'
-                    : isLight
-                      ? 'bg-[var(--bg-surface-elevated)] border-[var(--border-strong)] text-[var(--text-secondary)] font-sans'
-                      : 'bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] font-mono'
-                }`}
-              >
-                <SlidersHorizontal size={12} />
-                <span className="hidden sm:inline">Facets</span>
-              </button>
-            )}
-          </div>
+          <select
+            value={selectedSeverity}
+            onChange={(e) => setSelectedSeverity(e.target.value)}
+            className={`bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer shrink-0 ${
+              isLight
+                ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
+                : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
+            }`}
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <option value="all">All Levels</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+          </select>
         ) : (
           <select
             value={selectedVideoRegion}
@@ -863,7 +842,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         )}
       </div>
 
-      {/* Row 2: Multi-Select Niche Facet Bar for Feed Tab (Minimizable) */}
+      {/* Row 2: Unified Topics + Facets Filter Layer (Minimizable, Default Minimized) */}
       {activeTab === 'feed' && (
         <div
           className={`shrink-0 border-b border-[var(--border-subtle)] transition-colors ${
@@ -875,8 +854,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               type="button"
               onClick={() => setIsNicheBarMinimized(false)}
               aria-expanded={false}
-              aria-label="Expand topic filters"
-              title="Click to expand topic filters"
+              aria-label="Expand topics and facets filters"
+              title="Click to expand topics and facets"
               className={`w-full px-3 py-1.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group ${
                 isLight ? 'hover:bg-[var(--bg-surface-subtle)]' : 'hover:bg-[var(--bg-surface-elevated)]'
               }`}
@@ -896,6 +875,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 </span>
                 <span className="text-[10.5px] text-[var(--text-muted)] truncate font-sans">
                   {activeNicheLabels.join(', ')}
+                  {confidenceFilter !== 'all' ? ` • ${confidenceFilter === 'possibility' ? 'Emerging' : 'Confirmed'}` : ''}
+                  {originFilter !== 'all' ? ` • ${originFilter === 'community' ? 'Trends' : originFilter === 'indie' ? 'Blogs' : 'Press'}` : ''}
                 </span>
               </div>
               <span
@@ -923,8 +904,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   type="button"
                   onClick={() => setIsNicheBarMinimized(true)}
                   aria-expanded={true}
-                  aria-label="Minimize topic filters"
-                  title="Minimize topic filters"
+                  aria-label="Minimize topics and facets filters"
+                  title="Minimize topics and facets"
                   className={`inline-flex items-center justify-center w-6 h-5 rounded border transition-colors cursor-pointer ${
                     isLight
                       ? 'border-transparent hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -970,65 +951,73 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   );
                 })}
               </div>
-            </div>
-          )}
 
-          {showMoreFacets && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2 pt-1 border-t border-[var(--border-subtle)]">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono">Signal:</span>
-                {([
-                  { id: 'all', label: 'All Signals' },
-                  { id: 'confirmed', label: 'Confirmed' },
-                  { id: 'possibility', label: 'Emerging' },
-                ] as const).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setConfidenceFilter(opt.id)}
-                    className={`px-2 py-0.5 rounded text-[10px] cursor-pointer border transition-colors ${
-                      confidenceFilter === opt.id
-                        ? isLight
-                          ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-sans font-semibold'
-                          : 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-mono font-semibold'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] font-mono'
+              <div className="px-3 pt-1.5 pb-2 border-t border-[var(--border-subtle)] space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] ${
+                      isLight ? 'font-sans font-semibold' : 'font-mono'
                     }`}
                   >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono">Origin:</span>
-                {([
-                  { id: 'all', label: 'All' },
-                  { id: 'press', label: 'Press' },
-                  { id: 'indie', label: 'Blogs' },
-                  { id: 'community', label: 'Trends' },
-                ] as const).map((opt) => (
+                    Facets
+                  </span>
                   <button
-                    key={opt.id}
                     type="button"
-                    onClick={() => setOriginFilter(opt.id)}
-                    className={`px-2 py-0.5 rounded text-[10px] cursor-pointer border transition-colors ${
-                      originFilter === opt.id
-                        ? isLight
-                          ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-sans font-semibold'
-                          : 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-mono font-semibold'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] font-mono'
-                    }`}
+                    onClick={resetNicheFilters}
+                    className="text-[10px] font-mono underline text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                   >
-                    {opt.label}
+                    Reset
                   </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={resetNicheFilters}
-                  className="text-[10px] font-mono underline text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer ml-1"
-                >
-                  Reset
-                </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono">Signal:</span>
+                  {([
+                    { id: 'all', label: 'All Signals' },
+                    { id: 'confirmed', label: 'Confirmed' },
+                    { id: 'possibility', label: 'Emerging' },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setConfidenceFilter(opt.id)}
+                      className={`px-2 py-0.5 rounded text-[10px] cursor-pointer border transition-colors ${
+                        confidenceFilter === opt.id
+                          ? isLight
+                            ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-sans font-semibold'
+                            : 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-mono font-semibold'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] font-mono'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[9.5px] uppercase tracking-wider text-[var(--text-muted)] font-mono">Origin:</span>
+                  {([
+                    { id: 'all', label: 'All' },
+                    { id: 'press', label: 'Press' },
+                    { id: 'indie', label: 'Blogs' },
+                    { id: 'community', label: 'Trends' },
+                  ] as const).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setOriginFilter(opt.id)}
+                      className={`px-2 py-0.5 rounded text-[10px] cursor-pointer border transition-colors ${
+                        originFilter === opt.id
+                          ? isLight
+                            ? 'bg-[var(--accent)] text-white border-[var(--accent)] font-sans font-semibold'
+                            : 'bg-sky-500/20 text-sky-300 border-sky-400/50 font-mono font-semibold'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] font-mono'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
