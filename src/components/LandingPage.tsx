@@ -510,7 +510,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* 4. THEATER INTELLIGENCE EXPLORER (WorldMonitor Style) */}
+      {/* 4. THEATER INTELLIGENCE EXPLORER */}
       <section id="theaters" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08]">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
           <div
@@ -619,7 +619,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           ))}
       </section>
 
-      {/* 5. CAPABILITIES GRID (WorldMonitor Feature Set) */}
+      {/* 5. CAPABILITIES GRID */}
       <section id="capabilities" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08]">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
           <div
@@ -960,7 +960,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* 9. INTERACTIVE FAQ ACCORDION (WorldMonitor Style) */}
+      {/* 9. INTERACTIVE FAQ ACCORDION */}
       <section id="faq" className="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-white/[0.08]">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
           <div
