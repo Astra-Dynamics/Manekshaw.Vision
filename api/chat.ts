@@ -156,33 +156,41 @@ async function callGeminiFlash(
     { role: 'user', parts: [{ text: userMessage }] },
   ];
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: {
-          temperature: 0.15,
-          maxOutputTokens: 380,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
-      signal: AbortSignal.timeout(12000),
-    }
-  );
+  const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  let lastErr = 'Gemini request failed';
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`Gemini error (${res.status}): ${errText.slice(0, 180)}`);
+  for (const model of models) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: {
+            temperature: 0.15,
+            maxOutputTokens: 380,
+          },
+        }),
+        signal: AbortSignal.timeout(12000),
+      }
+    );
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
+      if (res.status === 404) continue;
+      throw new Error(lastErr);
+    }
+
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!text) throw new Error('Empty Gemini response');
+    return text;
   }
 
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  if (!text) throw new Error('Empty Gemini response');
-  return text;
+  throw new Error(lastErr);
 }
 
 async function callGroqFallback(
