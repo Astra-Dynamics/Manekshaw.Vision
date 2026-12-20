@@ -1,6 +1,23 @@
 import { z } from 'zod';
-import { getSourceById, type SourceTier } from '../../src/lib/newsSources';
-import type { AlsoReportedSource } from '../../src/lib/feedUtils';
+import { getSourceById, TIER_PRIORITY, type SourceTier } from '../../src/lib/newsSources';
+import {
+  areSameSourceNearDuplicates,
+  countSharedTokens,
+  extractEntityTokens,
+  jaccardSimilarity,
+  normalizeTitleForDedupe,
+  simhashHammingDistance,
+  titlesDifferInNumbersOrEntities,
+  tokenizeTitle,
+  type AlsoReportedSource,
+} from '../../src/lib/feedUtils';
+
+export const TitleHistoryEntrySchema = z.object({
+  title: z.string(),
+  seenAt: z.string(),
+});
+
+export type TitleHistoryEntry = z.infer<typeof TitleHistoryEntrySchema>;
 
 export const ArticleDbPayloadSchema = z.object({
   id: z.string().min(1),
@@ -25,6 +42,12 @@ export const ArticleDbPayloadSchema = z.object({
   link: z.string().url(),
   published_at: z.string().min(1),
   first_seen_at: z.string().min(1),
+  updated_at: z.string().optional(),
+  identity_key: z.string().nullable().optional(),
+  guid: z.string().nullable().optional(),
+  snippet_simhash: z.string().nullable().optional(),
+  title_history: z.array(TitleHistoryEntrySchema).max(5).optional(),
+  merged_into: z.string().nullable().optional(),
   category: z.string().min(1),
   severity: z.string().min(1),
   coordinates: z.tuple([z.number(), z.number()]),
@@ -51,6 +74,9 @@ export interface IngestRecordInput {
   stateAffiliated: boolean;
   viaPib: boolean;
   alsoReportedBy: AlsoReportedSource[];
+  identityKey?: string | null;
+  guid?: string | null;
+  snippetSimhash?: string | null;
   category: string;
   severity: string;
   coordinates: [number, number];
@@ -58,8 +84,25 @@ export interface IngestRecordInput {
   niches: string[];
 }
 
+export interface ExistingArticleMeta {
+  id?: string;
+  title?: string;
+  published_at: string;
+  first_seen_at?: string;
+  identity_key?: string | null;
+  title_history?: TitleHistoryEntry[];
+  also_reported_by?: AlsoReportedSource[];
+  source_id?: string | null;
+  source_name?: string | null;
+  tier?: string | null;
+  link?: string | null;
+  snippet_simhash?: string | null;
+}
+
 export interface SupabaseWriteClient {
-  fetchExistingIds(ids: string[]): Promise<Map<string, { published_at: string; first_seen_at?: string }>>;
+  fetchExistingIds(ids: string[]): Promise<Map<string, ExistingArticleMeta>>;
+  fetchExistingByIdentityKeys?(keys: string[]): Promise<Map<string, ExistingArticleMeta>>;
+  fetchRecentArticles?(windowHours: number): Promise<ExistingArticleMeta[]>;
   upsertBatch(rows: ArticleDbPayload[]): Promise<void>;
   pruneOlderThan(cutoffIso: string): Promise<number>;
 }
@@ -71,13 +114,51 @@ export interface WriteStats {
   deleted: number;
 }
 
+export function buildTitleHistory(
+  existingTitle: string | undefined,
+  existingHistory: TitleHistoryEntry[] | undefined,
+  newTitle: string,
+  nowIso: string
+): TitleHistoryEntry[] {
+  const history: TitleHistoryEntry[] = Array.isArray(existingHistory)
+    ? [...existingHistory]
+    : [];
+  if (
+    existingTitle &&
+    existingTitle.trim() &&
+    existingTitle.trim() !== newTitle.trim() &&
+    !history.some((h) => h.title === existingTitle.trim())
+  ) {
+    history.unshift({ title: existingTitle.trim(), seenAt: nowIso });
+  }
+  return history.slice(0, 5);
+}
+
 export function buildArticlePayload(
   r: IngestRecordInput,
   nowIso: string,
-  existing?: { published_at: string; first_seen_at?: string }
+  existing?: ExistingArticleMeta,
+  mergedInto: string | null = null
 ): ArticleDbPayload {
+  const titleHistory = buildTitleHistory(
+    existing?.title,
+    existing?.title_history,
+    r.title,
+    nowIso
+  );
+  const mergedAlsoReported: AlsoReportedSource[] = [...(r.alsoReportedBy || [])];
+  if (Array.isArray(existing?.also_reported_by)) {
+    const seen = new Set(mergedAlsoReported.map((a) => a.sourceId));
+    for (const alt of existing.also_reported_by) {
+      if (!seen.has(alt.sourceId) && alt.sourceId !== r.sourceId) {
+        seen.add(alt.sourceId);
+        mergedAlsoReported.push(alt);
+      }
+    }
+  }
+
   const payload: ArticleDbPayload = {
-    id: r.id,
+    id: existing?.id || r.id,
     title: r.title,
     summary: r.summary,
     source: r.sourceName,
@@ -88,11 +169,17 @@ export function buildArticlePayload(
     topics: r.topics,
     state_affiliated: r.stateAffiliated,
     via_pib: r.viaPib,
-    also_reported_by: r.alsoReportedBy,
+    also_reported_by: mergedAlsoReported,
     link: r.canonicalUrl,
     // Never overwrite published_at or first_seen_at on re-ingest
     published_at: existing?.published_at || r.publishedAt,
     first_seen_at: existing?.first_seen_at || nowIso,
+    updated_at: nowIso,
+    identity_key: r.identityKey ?? existing?.identity_key ?? null,
+    guid: r.guid ?? null,
+    snippet_simhash: r.snippetSimhash ?? null,
+    title_history: titleHistory,
+    merged_into: mergedInto,
     category: r.category,
     severity: r.severity,
     coordinates: r.coordinates,
@@ -159,27 +246,212 @@ export async function persistIngestRecords(
   }
 
   const allIds = records.map((r) => r.id);
-  const existingMap = new Map<string, { published_at: string; first_seen_at?: string }>();
+  const existingMap = new Map<string, ExistingArticleMeta>();
   for (let i = 0; i < allIds.length; i += EXISTENCE_CHUNK_SIZE) {
     const chunkMap = await client.fetchExistingIds(
       allIds.slice(i, i + EXISTENCE_CHUNK_SIZE)
     );
     for (const [k, v] of chunkMap.entries()) {
-      existingMap.set(k, v);
+      existingMap.set(k, { ...v, id: v.id || k });
     }
   }
 
-  const payloads: ArticleDbPayload[] = [];
+  const byIdentityKey = new Map<string, ExistingArticleMeta>();
+  if (client.fetchExistingByIdentityKeys) {
+    const keys = records
+      .map((r) => r.identityKey)
+      .filter((k): k is string => Boolean(k));
+    for (let i = 0; i < keys.length; i += EXISTENCE_CHUNK_SIZE) {
+      const keyMap = await client.fetchExistingByIdentityKeys(
+        keys.slice(i, i + EXISTENCE_CHUNK_SIZE)
+      );
+      for (const [k, v] of keyMap.entries()) {
+        byIdentityKey.set(k, v);
+      }
+    }
+  }
+
+  const recentArticles = client.fetchRecentArticles
+    ? await client.fetchRecentArticles(72)
+    : [];
+  const recentBySource = new Map<string, ExistingArticleMeta[]>();
+  for (const row of recentArticles) {
+    if (!row.source_id) continue;
+    const list = recentBySource.get(row.source_id) || [];
+    list.push(row);
+    recentBySource.set(row.source_id, list);
+  }
+
+  // Collapse same-source near-duplicates within this batch (keep newest title, oldest first_seen_at)
+  // Indexed by identityKey, title tokens, and 16-bit SimHash chunks to avoid O(N^2) scans on large batches.
+  interface SourceBatchIndex {
+    byIdentity: Map<string, IngestRecordInput>;
+    byToken: Map<string, IngestRecordInput[]>;
+    bySimhashChunk: Map<string, IngestRecordInput[]>;
+  }
+  const batchIndexBySource = new Map<string, SourceBatchIndex>();
+  const collapsedRecords: IngestRecordInput[] = [];
+
   for (const r of records) {
-    const existing = existingMap.get(r.id);
+    let idx = batchIndexBySource.get(r.sourceId);
+    if (!idx) {
+      idx = {
+        byIdentity: new Map(),
+        byToken: new Map(),
+        bySimhashChunk: new Map(),
+      };
+      batchIndexBySource.set(r.sourceId, idx);
+    }
+
+    const candidates = new Set<IngestRecordInput>();
+    if (r.identityKey) {
+      const idMatch = idx.byIdentity.get(r.identityKey);
+      if (idMatch) candidates.add(idMatch);
+    }
+
+    const tok = tokenizeTitle(normalizeTitleForDedupe(r.title));
+    if (tok.size >= 3) {
+      const counts = new Map<IngestRecordInput, number>();
+      for (const t of tok) {
+        const list = idx.byToken.get(t);
+        if (!list) continue;
+        for (const item of list) {
+          const c = (counts.get(item) || 0) + 1;
+          counts.set(item, c);
+          if (c >= 3) candidates.add(item);
+        }
+      }
+    }
+
+    if (r.snippetSimhash && r.snippetSimhash.length === 16) {
+      for (let off = 0; off < 16; off += 4) {
+        const chunk = `${off}:${r.snippetSimhash.slice(off, off + 4)}`;
+        const list = idx.bySimhashChunk.get(chunk);
+        if (!list) continue;
+        for (const item of list) candidates.add(item);
+      }
+    }
+
+    let matchedPrev: IngestRecordInput | undefined;
+    for (const prev of candidates) {
+      if (
+        areSameSourceNearDuplicates(
+          {
+            title: prev.title,
+            publishedAt: prev.publishedAt,
+            snippetSimhash: prev.snippetSimhash,
+            identityKey: prev.identityKey,
+          },
+          {
+            title: r.title,
+            publishedAt: r.publishedAt,
+            snippetSimhash: r.snippetSimhash,
+            identityKey: r.identityKey,
+          }
+        )
+      ) {
+        matchedPrev = prev;
+        break;
+      }
+    }
+
+    if (matchedPrev) {
+      const prevTs = Date.parse(matchedPrev.publishedAt) || 0;
+      const curTs = Date.parse(r.publishedAt) || 0;
+      if (curTs > prevTs) {
+        matchedPrev.title = r.title;
+        matchedPrev.summary = r.summary;
+        matchedPrev.snippetSimhash = r.snippetSimhash ?? matchedPrev.snippetSimhash;
+      }
+      stats.skipped++;
+    } else {
+      if (r.identityKey) idx.byIdentity.set(r.identityKey, r);
+      for (const t of tok) {
+        const list = idx.byToken.get(t) || [];
+        list.push(r);
+        idx.byToken.set(t, list);
+      }
+      if (r.snippetSimhash && r.snippetSimhash.length === 16) {
+        for (let off = 0; off < 16; off += 4) {
+          const chunk = `${off}:${r.snippetSimhash.slice(off, off + 4)}`;
+          const list = idx.bySimhashChunk.get(chunk) || [];
+          list.push(r);
+          idx.bySimhashChunk.set(chunk, list);
+        }
+      }
+      collapsedRecords.push(r);
+    }
+  }
+
+  const payloadsById = new Map<string, ArticleDbPayload>();
+  for (const r of collapsedRecords) {
+    let existing =
+      existingMap.get(r.id) ||
+      (r.identityKey ? byIdentityKey.get(r.identityKey) : undefined);
+
+    // Same-source 72h near-duplicate lookup against DB
+    if (!existing) {
+      const candidates = recentBySource.get(r.sourceId) || [];
+      existing = candidates.find((c) =>
+        areSameSourceNearDuplicates(
+          {
+            title: c.title || '',
+            publishedAt: c.published_at,
+            snippetSimhash: c.snippet_simhash,
+            identityKey: c.identity_key,
+          },
+          {
+            title: r.title,
+            publishedAt: r.publishedAt,
+            snippetSimhash: r.snippetSimhash,
+            identityKey: r.identityKey,
+          }
+        )
+      );
+    }
+
+    // Cross-run clustering against last 72h DB items from other sources
+    let mergedInto: string | null = null;
+    if (!existing && recentArticles.length > 0) {
+      const normR = normalizeTitleForDedupe(r.title);
+      const tokR = tokenizeTitle(normR);
+      const entR = extractEntityTokens(normR);
+      const rTs = Date.parse(r.publishedAt) || 0;
+
+      for (const dbRow of recentArticles) {
+        if (!dbRow.id || !dbRow.source_id || dbRow.source_id === r.sourceId) continue;
+        const dbTs = Date.parse(dbRow.published_at) || 0;
+        if (Math.abs(rTs - dbTs) > 72 * 60 * 60 * 1000) continue;
+        if (titlesDifferInNumbersOrEntities(r.title, dbRow.title || '')) continue;
+
+        const simhashMatch =
+          Boolean(r.snippetSimhash && dbRow.snippet_simhash) &&
+          simhashHammingDistance(r.snippetSimhash!, dbRow.snippet_simhash!) <= 3;
+
+        const normDb = normalizeTitleForDedupe(dbRow.title || '');
+        const titleSim = jaccardSimilarity(tokR, tokenizeTitle(normDb));
+        const sharedEnt = countSharedTokens(entR, extractEntityTokens(normDb));
+
+        if (simhashMatch || (titleSim >= 0.58 && sharedEnt >= 2)) {
+          const dbTier = (dbRow.tier as SourceTier) || 'media';
+          if ((TIER_PRIORITY[dbTier] ?? 0) >= (TIER_PRIORITY[r.tier] ?? 0)) {
+            mergedInto = dbRow.id;
+          }
+          break;
+        }
+      }
+    }
+
     if (existing) {
       stats.updated++;
     } else {
       stats.inserted++;
     }
-    payloads.push(buildArticlePayload(r, nowIso, existing));
+    const built = buildArticlePayload(r, nowIso, existing, mergedInto);
+    payloadsById.set(built.id, built);
   }
 
+  const payloads = Array.from(payloadsById.values());
   for (let i = 0; i < payloads.length; i += UPSERT_BATCH_SIZE) {
     await client.upsertBatch(payloads.slice(i, i + UPSERT_BATCH_SIZE));
   }
@@ -207,26 +479,44 @@ export function createRestSupabaseClient(
 
   return {
     async fetchExistingIds(ids: string[]) {
-      const map = new Map<string, { published_at: string; first_seen_at?: string }>();
+      const map = new Map<string, ExistingArticleMeta>();
       for (let i = 0; i < ids.length; i += EXISTENCE_CHUNK_SIZE) {
         const chunk = ids.slice(i, i + EXISTENCE_CHUNK_SIZE);
         if (chunk.length === 0) continue;
         const inList = chunk.map((id) => `"${id.replace(/"/g, '')}"`).join(',');
-        const url = `${baseUrl}/rest/v1/articles?select=id,published_at,first_seen_at&id=in.(${encodeURIComponent(inList)})`;
+        const url = `${baseUrl}/rest/v1/articles?select=id,title,published_at,first_seen_at,identity_key,title_history,also_reported_by&id=in.(${encodeURIComponent(inList)})`;
         const res = await fetchWithTransientRetry(url, { headers }, 'Supabase fetchExistingIds');
-        const rows = (await res.json()) as Array<{
-          id: string;
-          published_at: string;
-          first_seen_at?: string;
-        }>;
+        const rows = (await res.json()) as Array<ExistingArticleMeta & { id: string }>;
         for (const row of rows) {
-          map.set(String(row.id), {
-            published_at: row.published_at,
-            first_seen_at: row.first_seen_at,
-          });
+          map.set(String(row.id), row);
         }
       }
       return map;
+    },
+
+    async fetchExistingByIdentityKeys(keys: string[]) {
+      const map = new Map<string, ExistingArticleMeta>();
+      for (let i = 0; i < keys.length; i += EXISTENCE_CHUNK_SIZE) {
+        const chunk = keys.slice(i, i + EXISTENCE_CHUNK_SIZE);
+        if (chunk.length === 0) continue;
+        const inList = chunk.map((k) => `"${k.replace(/"/g, '')}"`).join(',');
+        const url = `${baseUrl}/rest/v1/articles?select=id,title,published_at,first_seen_at,identity_key,title_history,also_reported_by&merged_into=is.null&identity_key=in.(${encodeURIComponent(inList)})`;
+        const res = await fetchWithTransientRetry(url, { headers }, 'Supabase fetchExistingByIdentityKeys');
+        const rows = (await res.json()) as Array<ExistingArticleMeta & { id: string }>;
+        for (const row of rows) {
+          if (row.identity_key) {
+            map.set(row.identity_key, row);
+          }
+        }
+      }
+      return map;
+    },
+
+    async fetchRecentArticles(windowHours: number) {
+      const cutoffIso = new Date(Date.now() - windowHours * 60 * 60 * 1000).toISOString();
+      const url = `${baseUrl}/rest/v1/articles?select=id,title,published_at,first_seen_at,identity_key,title_history,also_reported_by,source_id,source_name,tier,link,snippet_simhash&merged_into=is.null&published_at=gte.${encodeURIComponent(cutoffIso)}&order=published_at.desc&limit=1000`;
+      const res = await fetchWithTransientRetry(url, { headers }, 'Supabase fetchRecentArticles');
+      return (await res.json()) as ExistingArticleMeta[];
     },
 
     async upsertBatch(rows: ArticleDbPayload[]) {

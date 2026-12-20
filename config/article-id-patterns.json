@@ -1,0 +1,91 @@
+{
+  "patterns": {
+    "ndtv": {
+      "regex": "-(\\d{6,})(?:[/?#]|$)",
+      "description": "NDTV trailing numeric article ID"
+    },
+    "hindustan-times": {
+      "regex": "-(\\d{12,})\\.html(?:[?#]|$)",
+      "description": "Hindustan Times trailing numeric ID before .html"
+    },
+    "toi": {
+      "regex": "/articleshow/(\\d+)\\.cms",
+      "description": "Times of India articleshow numeric ID"
+    },
+    "economic-times": {
+      "regex": "/articleshow/(\\d+)\\.cms",
+      "description": "Economic Times articleshow numeric ID"
+    },
+    "indian-express": {
+      "regex": "-(\\d{6,})/?(?:[?#]|$)",
+      "description": "Indian Express trailing numeric ID"
+    },
+    "the-hindu": {
+      "regex": "/article(\\d+)\\.ece",
+      "description": "The Hindu article<id>.ece"
+    },
+    "businessline": {
+      "regex": "/article(\\d+)\\.ece",
+      "description": "The Hindu BusinessLine article<id>.ece"
+    },
+    "mint": {
+      "regex": "-(\\d{12,})\\.html(?:[?#]|$)",
+      "description": "Livemint trailing numeric ID before .html"
+    },
+    "business-standard": {
+      "regex": "(\\d{10,})(?:_\\d+)?\\.html(?:[?#]|$)",
+      "description": "Business Standard numeric ID before .html"
+    },
+    "india-today": {
+      "regex": "(?:-(\\d{5,})-\\d{4}-\\d{2}-\\d{2}|/story/[^/]+/(\\d+)\\.html)",
+      "description": "India Today numeric story ID"
+    },
+    "deccan-herald": {
+      "regex": "-(\\d{6,})(?:[/?#]|$)",
+      "description": "Deccan Herald trailing numeric ID"
+    },
+    "livelaw": {
+      "regex": "-(\\d{5,})(?:[/?#]|$)",
+      "description": "LiveLaw trailing numeric ID"
+    },
+    "bar-and-bench": {
+      "regex": null,
+      "description": "Slug-only URLs with no numeric/alphanumeric article ID"
+    },
+    "scroll": {
+      "regex": "/(?:article|video|latest|reel|pulse)/(\\d+)(?:/|[?#]|$)",
+      "description": "Scroll.in numeric article ID"
+    },
+    "the-print": {
+      "regex": "/(\\d{6,})/?(?:[?#]|$)",
+      "description": "ThePrint numeric post ID"
+    },
+    "pib": {
+      "regex": "[?&]PRID=(\\d+)",
+      "flags": "i",
+      "description": "Press Information Bureau PRID query parameter"
+    },
+    "bbc": {
+      "regex": "/articles/([a-z0-9]{8,})",
+      "flags": "i",
+      "description": "BBC alphanumeric article ID"
+    },
+    "scmp": {
+      "regex": "/article/(\\d+)(?:/|[?#]|$)",
+      "description": "South China Morning Post numeric article ID"
+    },
+    "arab-news": {
+      "regex": "(?:/node/(\\d+)|-(\\d{6,})(?:[/?#]|$))",
+      "description": "Arab News node/article numeric ID"
+    },
+    "dw": {
+      "regex": "/a-(\\d+)(?:[/?#]|$)",
+      "description": "Deutsche Welle a-<id>"
+    },
+    "usgs": {
+      "regex": "/eventpage/([a-z0-9]+)",
+      "flags": "i",
+      "description": "USGS earthquake event ID"
+    }
+  }
+}

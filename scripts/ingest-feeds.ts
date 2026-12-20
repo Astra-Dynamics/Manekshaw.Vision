@@ -9,8 +9,9 @@ import {
 import {
   canonicalizeUrl,
   clusterFeedItems,
+  computeItemIdentity,
+  computeSnippetSimHash,
   decodeHtmlEntities,
-  hashCanonicalUrl,
   normalizePublishedDate,
   sanitizeSnippet,
   type AlsoReportedSource,
@@ -430,9 +431,19 @@ async function main() {
         const summary = sanitizeSnippet(raw.summary || title, 280) || title;
         const combined = `${title} ${summary}`;
         const geo = resolveGeo(combined, src.region, gazetteer);
+        const identity = computeItemIdentity({
+          sourceId: effectiveSourceId,
+          canonicalUrl,
+          guid: raw.guid,
+          title,
+        });
+        const snippetSimhash = computeSnippetSimHash(summary);
 
         allItems.push({
-          id: hashCanonicalUrl(canonicalUrl),
+          id: identity.id,
+          identityKey: identity.identityKey,
+          guid: identity.stableGuid,
+          snippetSimhash,
           canonicalUrl,
           title,
           summary,

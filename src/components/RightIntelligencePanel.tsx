@@ -369,7 +369,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   }, [baseFilteredNews]);
 
   const filteredNews = useMemo(() => {
-    return baseFilteredNews.filter((item) => {
+    const filtered = baseFilteredNews.filter((item) => {
       const itemNiches = resolveItemNiches(item);
       const matchNiche =
         selectedNiches.length === 0 || itemNiches.some((n) => selectedNiches.includes(n));
@@ -387,6 +387,16 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         (originFilter === 'community' && typeof item.trendVelocity === 'number' && item.trendVelocity >= 1.5);
 
       return matchNiche && matchConf && matchOrigin;
+    });
+
+    // UI safety net: never render the same canonical URL twice in a page of results
+    const seenUrls = new Set<string>();
+    return filtered.filter((item) => {
+      const rawUrl = (item.sourceUrl || item.link || '').trim().toLowerCase().replace(/#.*$/, '');
+      if (!rawUrl) return true;
+      if (seenUrls.has(rawUrl)) return false;
+      seenUrls.add(rawUrl);
+      return true;
     });
   }, [baseFilteredNews, selectedNiches, confidenceFilter, originFilter]);
 

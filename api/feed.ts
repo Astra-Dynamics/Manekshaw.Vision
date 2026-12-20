@@ -547,6 +547,147 @@ async function fetchLiveEdgeSync(supabaseUrl: string, serviceRoleKey: string): P
   return items;
 }
 
+const FEED_STOP_WORDS = new Set([
+  'the','a','an','and','or','of','to','in','on','at','for','with','by','from','as',
+  'is','are','was','were','be','that','this','it','its','over','after','amid','says','say',
+]);
+
+function normalizeTitleReadTime(raw: string): string {
+  if (!raw) return '';
+  let t = raw
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\[[^\]]+\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  for (let i = 0; i < 3; i++) {
+    const next = t.replace(/^(?:live\s+updates?|live\s+blog|live|updated|update|watch|video|explained|breaking|exclusive|just\s+in|developing|opinion|analysis)\s*[:|\-–—]\s*/i, '').trim();
+    if (next === t) break;
+    t = next;
+  }
+  t = t.replace(/\s*(?:\||-|–|—)\s*(?:NDTV|Reuters|PTI|ANI|AFP|AP|The Hindu|Hindustan Times|HT|Times of India|TOI|Economic Times|ET|Indian Express|The Indian Express|BBC|BBC News|Al Jazeera|SCMP|Mint|Livemint|Deccan Herald|LiveLaw|Bar and Bench|Scroll|ThePrint|PIB|Business Standard|India Today)\s*$/i, '').trim();
+  return t;
+}
+
+function titleTokensReadTime(title: string): Set<string> {
+  return new Set(
+    normalizeTitleReadTime(title)
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 2 && !FEED_STOP_WORDS.has(w))
+  );
+}
+
+function entityTokensReadTime(title: string): Set<string> {
+  const words = normalizeTitleReadTime(title).split(/[\s,;:()[\]"'“”‘’/]+/).filter(Boolean);
+  const out = new Set<string>();
+  for (const w of words) {
+    const clean = w.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9-]+$/g, '');
+    if (clean.length < 2) continue;
+    const lower = clean.toLowerCase();
+    if (FEED_STOP_WORDS.has(lower)) continue;
+    if (/\d/.test(clean) || /^[A-Z0-9-]{2,}$/.test(clean) || /^[A-Z][a-zA-Z0-9-]{1,}$/.test(clean)) {
+      out.add(lower);
+    }
+  }
+  return out;
+}
+
+function numbersDifferReadTime(a: string, b: string): boolean {
+  const na = new Set((normalizeTitleReadTime(a).toLowerCase().match(/\b\d+(?:\.\d+)?\b/g) || []));
+  const nb = new Set((normalizeTitleReadTime(b).toLowerCase().match(/\b\d+(?:\.\d+)?\b/g) || []));
+  if (na.size > 0 && nb.size > 0) {
+    if (na.size !== nb.size) return true;
+    for (const n of na) if (!nb.has(n)) return true;
+  }
+  const ea = entityTokensReadTime(a);
+  const eb = entityTokensReadTime(b);
+  if (ea.size > 0 && eb.size > 0) {
+    const onlyA = [...ea].filter((e) => !eb.has(e) && !/^\d/.test(e));
+    const onlyB = [...eb].filter((e) => !ea.has(e) && !/^\d/.test(e));
+    if (onlyA.length > 0 && onlyB.length > 0) return true;
+  }
+  return false;
+}
+
+const READ_TIER_PRIORITY: Record<string, number> = {
+  official: 7, wire: 6, specialist: 5, media: 4, analysis: 3, 'think-tank': 2, 'state-media': 1,
+};
+
+export function dedupeFeedPage<T extends IntelNewsItem & { identityKey?: string | null }>(items: T[]): T[] {
+  const seenIdentity = new Set<string>();
+  const seenUrls = new Set<string>();
+  const kept: Array<{ item: T; tokens: Set<string>; entities: Set<string>; ts: number }> = [];
+
+  for (const item of items) {
+    const urlKey = (item.sourceUrl || item.link || '').trim().toLowerCase().replace(/#.*$/, '');
+    const idKey = item.identityKey ? String(item.identityKey) : '';
+    if (idKey && seenIdentity.has(idKey)) continue;
+    if (urlKey && seenUrls.has(urlKey)) continue;
+
+    const tokens = titleTokensReadTime(item.title);
+    const entities = entityTokensReadTime(item.title);
+    const ts = item.publishedAt ? Date.parse(item.publishedAt) || 0 : 0;
+
+    let duplicateOf: (typeof kept)[number] | null = null;
+    for (const prev of kept) {
+      if (ts && prev.ts && Math.abs(ts - prev.ts) > 72 * 3600 * 1000) continue;
+      if (numbersDifferReadTime(item.title, prev.item.title)) continue;
+
+      let inter = 0;
+      for (const t of tokens) if (prev.tokens.has(t)) inter++;
+      const minSize = Math.min(tokens.size, prev.tokens.size);
+      const unionSize = tokens.size + prev.tokens.size - inter;
+      const overlap = minSize > 0 ? inter / minSize : 0;
+      const jaccard = unionSize > 0 ? inter / unionSize : 0;
+      let sharedEnt = 0;
+      for (const e of entities) if (prev.entities.has(e)) sharedEnt++;
+
+      const sameSource =
+        (item.sourceId && prev.item.sourceId && item.sourceId === prev.item.sourceId) ||
+        (item.sourceName && prev.item.sourceName && item.sourceName === prev.item.sourceName);
+
+      if ((sameSource && overlap >= 0.75) || (!sameSource && jaccard >= 0.58 && sharedEnt >= 2)) {
+        duplicateOf = prev;
+        break;
+      }
+    }
+
+    if (duplicateOf) {
+      const pTier = READ_TIER_PRIORITY[duplicateOf.item.tier || 'media'] ?? 4;
+      const cTier = READ_TIER_PRIORITY[item.tier || 'media'] ?? 4;
+      if (
+        item.sourceId &&
+        item.sourceId !== duplicateOf.item.sourceId &&
+        (item.sourceUrl || item.link)
+      ) {
+        const list = duplicateOf.item.alsoReportedBy ? [...duplicateOf.item.alsoReportedBy] : [];
+        if (!list.some((a) => a.sourceId === item.sourceId)) {
+          list.push({
+            sourceId: item.sourceId,
+            sourceName: item.sourceName || item.source,
+            tier: item.tier || 'media',
+            link: item.sourceUrl || item.link || '',
+          });
+          duplicateOf.item.alsoReportedBy = list;
+        }
+      }
+      if (cTier > pTier && item.sourceId && duplicateOf.item.sourceId !== item.sourceId) {
+        // Keep existing primary position in sorted feed, only upgrade metadata if needed
+      }
+      continue;
+    }
+
+    if (idKey) seenIdentity.add(idKey);
+    if (urlKey) seenUrls.add(urlKey);
+    kept.push({ item, tokens, entities, ts });
+  }
+
+  return kept.map((k) => k.item);
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Always set CORS & Caching headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -607,7 +748,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     // Direct Native fetch against Supabase PostgREST
     if (supabaseKey) {
       try {
-        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&order=published_at.desc&limit=350`;
+        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&merged_into=is.null&order=published_at.desc&limit=350`;
         if (category) articlesUrl += `&category=eq.${encodeURIComponent(category)}`;
         if (hotspot) articlesUrl += `&related_hotspot=eq.${encodeURIComponent(hotspot)}`;
         if (region) articlesUrl += `&region=eq.${encodeURIComponent(region)}`;
@@ -621,12 +762,23 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
 
         const headers = buildSupabaseHeaders(supabaseKey);
 
-        const [artRes, clsRes, hsRes, tcRes] = await Promise.allSettled([
+        const [artResInitial, clsRes, hsRes, tcRes] = await Promise.allSettled([
           fetch(articlesUrl, { headers }),
           fetch(clustersUrl, { headers }),
           fetch(hotspotUrl, { headers }),
           fetch(trendClustersUrl, { headers })
         ]);
+
+        let artRes = artResInitial;
+        if (
+          artRes.status === 'fulfilled' &&
+          !artRes.value.ok &&
+          artRes.value.status === 400 &&
+          articlesUrl.includes('&merged_into=is.null')
+        ) {
+          const fallbackRes = await fetch(articlesUrl.replace('&merged_into=is.null', ''), { headers });
+          artRes = { status: 'fulfilled', value: fallbackRes };
+        }
 
         if (artRes.status === 'fulfilled' && artRes.value.ok) {
           const raw = await artRes.value.json();
@@ -642,6 +794,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 })();
               return {
                 id: String(a.id || Math.random().toString(36).slice(2)),
+                identityKey: a.identity_key || undefined,
                 title: a.title,
                 summary: a.summary || a.title,
                 source: publisherName,
@@ -851,6 +1004,9 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
         ];
       }
     }
+
+    // Read-time safety net: at most one row per cluster, identityKey, canonical URL, or near-duplicate title
+    articles = dedupeFeedPage(articles as Array<IntelNewsItem & { identityKey?: string | null }>);
 
     // Compute hotspot scores map
     const hotspotScores: Record<string, { score: number; delta: number; count: number }> = {};
