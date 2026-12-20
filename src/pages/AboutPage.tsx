@@ -24,7 +24,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 }) => {
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'About & Methodology | Manekshaw.Vision';
+    document.title = 'Manekshaw.Vision';
   }, []);
 
   const sources = [

@@ -11,7 +11,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   onNavigateDashboard
 }) => {
   useEffect(() => {
-    document.title = '404 - Sector Not Found | Manekshaw.Vision';
+    document.title = 'Manekshaw.Vision';
     // Ensure search engines do not index 404 pages
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
