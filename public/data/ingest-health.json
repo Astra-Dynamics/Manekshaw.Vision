@@ -1,0 +1,2150 @@
+{
+  "generatedAt": "2026-12-20T03:16:14.288Z",
+  "runtimeMs": 3602,
+  "totalSources": 128,
+  "liveFeeds": 42,
+  "noFeedCount": 86,
+  "errorFeeds": 0,
+  "itemsFetched": 430,
+  "clustersCount": 415,
+  "sources": [
+    {
+      "sourceId": "aljazeera",
+      "name": "Al Jazeera",
+      "tier": "media",
+      "region": "QA",
+      "topics": [
+        "geopolitics",
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.aljazeera.com/xml/rss/all.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:10.901Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ndtv",
+      "name": "NDTV",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "the-hindu",
+      "name": "The Hindu",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.thehindu.com/feeder/default.rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:10.988Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "bbc",
+      "name": "BBC News",
+      "tier": "media",
+      "region": "UK",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "dw",
+      "name": "Deutsche Welle",
+      "tier": "media",
+      "region": "DE",
+      "topics": [
+        "geopolitics",
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "bar-and-bench",
+      "name": "Bar & Bench",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "law"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "pib",
+      "name": "Press Information Bureau",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "government",
+        "defence",
+        "diplomacy",
+        "economy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=2&Regid=3&reg=48",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:10.984Z",
+      "lastError": null,
+      "itemsLast24h": 20,
+      "itemsFetchedThisRun": 20
+    },
+    {
+      "sourceId": "mod-in",
+      "name": "Ministry of Defence (India)",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "mea",
+      "name": "Ministry of External Affairs",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "diplomacy",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "mha",
+      "name": "Ministry of Home Affairs",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "security",
+        "disaster"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "drdo",
+      "name": "DRDO",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "technology"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "isro",
+      "name": "ISRO",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "space",
+        "technology"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND isro.gov.in",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "indian-army",
+      "name": "Indian Army",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "fetch failed",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "indian-navy",
+      "name": "Indian Navy",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "maritime"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "This operation was aborted",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "iaf",
+      "name": "Indian Air Force",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "aviation"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Response exceeded 3145728 bytes cap",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "pmo",
+      "name": "Prime Minister's Office (India)",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "government"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "fetch failed",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ndma",
+      "name": "NDMA",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "disaster"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "cert-in",
+      "name": "CERT-In",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "cyber"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "imd",
+      "name": "India Meteorological Department",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "disaster",
+        "weather"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "This operation was aborted",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ncs",
+      "name": "National Center for Seismology",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "disaster"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "fetch failed",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "air-news",
+      "name": "All India Radio News",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "dd-news",
+      "name": "DD News",
+      "tier": "official",
+      "region": "IN",
+      "topics": [
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "fetch failed",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "us-dod",
+      "name": "US Department of Defense / War",
+      "tier": "official",
+      "region": "US",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "us-state",
+      "name": "US Department of State",
+      "tier": "official",
+      "region": "US",
+      "topics": [
+        "diplomacy",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "white-house",
+      "name": "The White House",
+      "tier": "official",
+      "region": "US",
+      "topics": [
+        "government",
+        "diplomacy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "nato",
+      "name": "NATO",
+      "tier": "official",
+      "region": "EU",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "un-news",
+      "name": "UN News",
+      "tier": "official",
+      "region": "INTL",
+      "topics": [
+        "geopolitics",
+        "humanitarian"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "uk-gov",
+      "name": "UK Government (MoD / FCDO)",
+      "tier": "official",
+      "region": "UK",
+      "topics": [
+        "defence",
+        "diplomacy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "eeas",
+      "name": "EU External Action Service",
+      "tier": "official",
+      "region": "EU",
+      "topics": [
+        "diplomacy",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "au-defence",
+      "name": "Australian Department of Defence",
+      "tier": "official",
+      "region": "AU",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "jp-mod",
+      "name": "Japan Ministry of Defense",
+      "tier": "official",
+      "region": "JP",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND mod.go.jp",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "jp-mofa",
+      "name": "Japan Ministry of Foreign Affairs",
+      "tier": "official",
+      "region": "JP",
+      "topics": [
+        "diplomacy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND mofa.go.jp",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "idf",
+      "name": "Israel Defense Forces",
+      "tier": "official",
+      "region": "IL",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND idf.il",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ispr",
+      "name": "ISPR (Pakistan military media wing)",
+      "tier": "official",
+      "region": "PK",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "cn-mfa",
+      "name": "China Ministry of Foreign Affairs",
+      "tier": "official",
+      "region": "CN",
+      "topics": [
+        "diplomacy"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND mfa.gov.cn",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "cn-mod",
+      "name": "China Ministry of National Defense",
+      "tier": "official",
+      "region": "CN",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "fetch failed",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ru-mid",
+      "name": "Russia Ministry of Foreign Affairs",
+      "tier": "official",
+      "region": "RU",
+      "topics": [
+        "diplomacy"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "fetch failed",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "iaea",
+      "name": "IAEA",
+      "tier": "official",
+      "region": "INTL",
+      "topics": [
+        "nuclear"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "cisa",
+      "name": "CISA (US)",
+      "tier": "official",
+      "region": "US",
+      "topics": [
+        "cyber"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.cisa.gov/rss.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.039Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 10
+    },
+    {
+      "sourceId": "usgs",
+      "name": "USGS Earthquakes",
+      "tier": "official",
+      "region": "US",
+      "topics": [
+        "disaster"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND usgs.gov",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "reliefweb",
+      "name": "ReliefWeb (UN OCHA)",
+      "tier": "official",
+      "region": "INTL",
+      "topics": [
+        "humanitarian",
+        "disaster"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 406",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "icrc",
+      "name": "ICRC",
+      "tier": "official",
+      "region": "INTL",
+      "topics": [
+        "humanitarian"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "reuters",
+      "name": "Reuters",
+      "tier": "wire",
+      "region": "INTL",
+      "topics": [
+        "general",
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 401",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ap",
+      "name": "Associated Press",
+      "tier": "wire",
+      "region": "US",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "afp",
+      "name": "AFP",
+      "tier": "wire",
+      "region": "FR",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "getaddrinfo ENOTFOUND afp.com",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "pti",
+      "name": "Press Trust of India",
+      "tier": "wire",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ani",
+      "name": "ANI",
+      "tier": "wire",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "indian-express",
+      "name": "The Indian Express",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://indianexpress.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:10.918Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "hindustan-times",
+      "name": "Hindustan Times",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "the-print",
+      "name": "ThePrint",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "geopolitics",
+        "government"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "scroll",
+      "name": "Scroll.in",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://feeds.feedburner.com/ScrollinArticles.rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:13.338Z",
+      "lastError": null,
+      "itemsLast24h": 20,
+      "itemsFetchedThisRun": 100
+    },
+    {
+      "sourceId": "mint",
+      "name": "Mint",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "economy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "business-standard",
+      "name": "Business Standard",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "economy",
+        "government"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "economic-times",
+      "name": "The Economic Times",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "economy",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "toi",
+      "name": "The Times of India",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "tribune",
+      "name": "The Tribune",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "deccan-herald",
+      "name": "Deccan Herald",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.deccanherald.com/stories.rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:10.920Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "businessline",
+      "name": "The Hindu BusinessLine",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "economy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.thehindubusinessline.com/feeder/default.rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.152Z",
+      "lastError": null,
+      "itemsLast24h": 60,
+      "itemsFetchedThisRun": 60
+    },
+    {
+      "sourceId": "india-today",
+      "name": "India Today",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "wion",
+      "name": "WION",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "livelaw",
+      "name": "LiveLaw",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "law"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.livelaw.in/google_feeds.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.119Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "sc-observer",
+      "name": "Supreme Court Observer",
+      "tier": "media",
+      "region": "IN",
+      "topics": [
+        "law"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.scobserver.in/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.659Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "defense-news",
+      "name": "Defense News",
+      "tier": "specialist",
+      "region": "US",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.defensenews.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.154Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "breaking-defense",
+      "name": "Breaking Defense",
+      "tier": "specialist",
+      "region": "US",
+      "topics": [
+        "defence",
+        "technology"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://breakingdefense.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.633Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "twz",
+      "name": "The War Zone",
+      "tier": "specialist",
+      "region": "US",
+      "topics": [
+        "defence",
+        "aviation",
+        "maritime"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.twz.com/feed",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.201Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "naval-news",
+      "name": "Naval News",
+      "tier": "specialist",
+      "region": "INTL",
+      "topics": [
+        "defence",
+        "maritime"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.navalnews.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.694Z",
+      "lastError": null,
+      "itemsLast24h": 3,
+      "itemsFetchedThisRun": 10
+    },
+    {
+      "sourceId": "janes",
+      "name": "Janes",
+      "tier": "specialist",
+      "region": "UK",
+      "topics": [
+        "defence",
+        "security"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "air-space-forces",
+      "name": "Air & Space Forces Magazine",
+      "tier": "specialist",
+      "region": "US",
+      "topics": [
+        "defence",
+        "aviation",
+        "space"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.airandspaceforces.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.273Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "military-times",
+      "name": "Military Times",
+      "tier": "specialist",
+      "region": "US",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.militarytimes.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.278Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "stars-stripes",
+      "name": "Stars and Stripes",
+      "tier": "specialist",
+      "region": "US",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "uk-defence-journal",
+      "name": "UK Defence Journal",
+      "tier": "specialist",
+      "region": "UK",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://ukdefencejournal.org.uk/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.458Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "defence-connect",
+      "name": "Defence Connect",
+      "tier": "specialist",
+      "region": "AU",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "aviationist",
+      "name": "The Aviationist",
+      "tier": "specialist",
+      "region": "INTL",
+      "topics": [
+        "aviation",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://theaviationist.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.476Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "livefist",
+      "name": "Livefist",
+      "tier": "specialist",
+      "region": "IN",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.livefistdefence.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.478Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "indian-defence-review",
+      "name": "Indian Defence Review",
+      "tier": "specialist",
+      "region": "IN",
+      "topics": [
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://indiandefencereview.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.786Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "force",
+      "name": "FORCE Magazine",
+      "tier": "specialist",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "security"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "bharat-shakti",
+      "name": "Bharat Shakti",
+      "tier": "specialist",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://bharatshakti.in/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.104Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "mp-idsa",
+      "name": "MP-IDSA",
+      "tier": "think-tank",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "geopolitics",
+        "security"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://idsa.in/feed",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:13.030Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "orf",
+      "name": "Observer Research Foundation",
+      "tier": "think-tank",
+      "region": "IN",
+      "topics": [
+        "geopolitics",
+        "security",
+        "economy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "vif",
+      "name": "Vivekananda International Foundation",
+      "tier": "think-tank",
+      "region": "IN",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "gateway-house",
+      "name": "Gateway House",
+      "tier": "think-tank",
+      "region": "IN",
+      "topics": [
+        "geopolitics",
+        "diplomacy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://gatewayhouse.in/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.162Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "carnegie-india",
+      "name": "Carnegie India",
+      "tier": "think-tank",
+      "region": "IN",
+      "topics": [
+        "geopolitics",
+        "technology"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "csis",
+      "name": "CSIS",
+      "tier": "think-tank",
+      "region": "US",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.csis.org/rss.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.839Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "rusi",
+      "name": "RUSI",
+      "tier": "think-tank",
+      "region": "UK",
+      "topics": [
+        "defence",
+        "security"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "iiss",
+      "name": "IISS",
+      "tier": "think-tank",
+      "region": "UK",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "sipri",
+      "name": "SIPRI",
+      "tier": "think-tank",
+      "region": "SE",
+      "topics": [
+        "defence",
+        "nuclear"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "isw",
+      "name": "Institute for the Study of War",
+      "tier": "think-tank",
+      "region": "US",
+      "topics": [
+        "defence",
+        "osint"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "atlantic-council",
+      "name": "Atlantic Council",
+      "tier": "think-tank",
+      "region": "US",
+      "topics": [
+        "geopolitics",
+        "cyber"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.atlanticcouncil.org/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:11.978Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 100
+    },
+    {
+      "sourceId": "cfr",
+      "name": "Council on Foreign Relations",
+      "tier": "think-tank",
+      "region": "US",
+      "topics": [
+        "geopolitics",
+        "diplomacy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.cfr.org/feed",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.899Z",
+      "lastError": null,
+      "itemsLast24h": 1,
+      "itemsFetchedThisRun": 24
+    },
+    {
+      "sourceId": "brookings",
+      "name": "Brookings",
+      "tier": "think-tank",
+      "region": "US",
+      "topics": [
+        "geopolitics",
+        "economy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "chatham-house",
+      "name": "Chatham House",
+      "tier": "think-tank",
+      "region": "UK",
+      "topics": [
+        "geopolitics",
+        "diplomacy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "crisis-group",
+      "name": "International Crisis Group",
+      "tier": "think-tank",
+      "region": "INTL",
+      "topics": [
+        "geopolitics",
+        "humanitarian"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "stimson",
+      "name": "Stimson Center",
+      "tier": "think-tank",
+      "region": "US",
+      "topics": [
+        "security",
+        "nuclear"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.stimson.org/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.287Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 12
+    },
+    {
+      "sourceId": "lowy",
+      "name": "Lowy Institute",
+      "tier": "think-tank",
+      "region": "AU",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.362Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "aspi-strategist",
+      "name": "The Strategist (ASPI)",
+      "tier": "think-tank",
+      "region": "AU",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.aspistrategist.org.au/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.562Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "scmp",
+      "name": "South China Morning Post",
+      "tier": "media",
+      "region": "HK",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.scmp.com/rss/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.522Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "nikkei-asia",
+      "name": "Nikkei Asia",
+      "tier": "media",
+      "region": "JP",
+      "topics": [
+        "economy",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "japan-times",
+      "name": "The Japan Times",
+      "tier": "media",
+      "region": "JP",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "straits-times",
+      "name": "The Straits Times",
+      "tier": "media",
+      "region": "SG",
+      "topics": [
+        "geopolitics",
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.straitstimes.com/rss.xml",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.504Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "cna",
+      "name": "CNA",
+      "tier": "media",
+      "region": "SG",
+      "topics": [
+        "geopolitics",
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "korea-herald",
+      "name": "The Korea Herald",
+      "tier": "media",
+      "region": "KR",
+      "topics": [
+        "general",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.koreaherald.com/rss/newsAll",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:14.216Z",
+      "lastError": null,
+      "itemsLast24h": 22,
+      "itemsFetchedThisRun": 50
+    },
+    {
+      "sourceId": "dawn",
+      "name": "Dawn",
+      "tier": "media",
+      "region": "PK",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "This operation was aborted",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "daily-star-bd",
+      "name": "The Daily Star (Bangladesh)",
+      "tier": "media",
+      "region": "BD",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "kathmandu-post",
+      "name": "The Kathmandu Post",
+      "tier": "media",
+      "region": "NP",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "No valid RSS/Atom items with title, link, and date",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "times-of-israel",
+      "name": "The Times of Israel",
+      "tier": "media",
+      "region": "IL",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "haaretz",
+      "name": "Haaretz",
+      "tier": "media",
+      "region": "IL",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "the-national",
+      "name": "The National",
+      "tier": "media",
+      "region": "AE",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "arab-news",
+      "name": "Arab News",
+      "tier": "media",
+      "region": "SA",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "middle-east-eye",
+      "name": "Middle East Eye",
+      "tier": "media",
+      "region": "ME",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.middleeasteye.net/rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.538Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "kyiv-independent",
+      "name": "The Kyiv Independent",
+      "tier": "media",
+      "region": "UA",
+      "topics": [
+        "defence",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://kyivindependent.com/news-archive/rss/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:13.662Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "moscow-times",
+      "name": "The Moscow Times",
+      "tier": "media",
+      "region": "RU",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.themoscowtimes.com/rss/news",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.656Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "france24",
+      "name": "France 24",
+      "tier": "media",
+      "region": "FR",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.france24.com/en/rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.645Z",
+      "lastError": null,
+      "itemsLast24h": 24,
+      "itemsFetchedThisRun": 24
+    },
+    {
+      "sourceId": "guardian",
+      "name": "The Guardian",
+      "tier": "media",
+      "region": "UK",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.theguardian.com/international/rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.696Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "ft",
+      "name": "Financial Times",
+      "tier": "media",
+      "region": "UK",
+      "topics": [
+        "economy",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "economist",
+      "name": "The Economist",
+      "tier": "media",
+      "region": "UK",
+      "topics": [
+        "geopolitics",
+        "economy"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "nyt",
+      "name": "The New York Times",
+      "tier": "media",
+      "region": "US",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "wapo",
+      "name": "The Washington Post",
+      "tier": "media",
+      "region": "US",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "This operation was aborted",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "politico",
+      "name": "Politico",
+      "tier": "media",
+      "region": "US",
+      "topics": [
+        "government",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "npr",
+      "name": "NPR",
+      "tier": "media",
+      "region": "US",
+      "topics": [
+        "general"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "This operation was aborted",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "euronews",
+      "name": "Euronews",
+      "tier": "media",
+      "region": "EU",
+      "topics": [
+        "general",
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.euronews.com/rss",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.711Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "the-diplomat",
+      "name": "The Diplomat",
+      "tier": "analysis",
+      "region": "INTL",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://thediplomat.com/feed",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.763Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "foreign-policy",
+      "name": "Foreign Policy",
+      "tier": "analysis",
+      "region": "US",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://foreignpolicy.com/feed/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.764Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "war-on-the-rocks",
+      "name": "War on the Rocks",
+      "tier": "analysis",
+      "region": "US",
+      "topics": [
+        "defence",
+        "security"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "Homepage HTTP 403",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "bellingcat",
+      "name": "Bellingcat",
+      "tier": "analysis",
+      "region": "INTL",
+      "topics": [
+        "osint"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.bellingcat.com/feed",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.828Z",
+      "lastError": null,
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "rferl",
+      "name": "Radio Free Europe/Radio Liberty",
+      "tier": "media",
+      "region": "INTL",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": false,
+      "feedUrl": "https://www.rferl.org/api/",
+      "status": "live",
+      "lastSuccess": "2026-12-20T03:16:12.887Z",
+      "lastError": null,
+      "itemsLast24h": 6,
+      "itemsFetchedThisRun": 20
+    },
+    {
+      "sourceId": "tass",
+      "name": "TASS",
+      "tier": "state-media",
+      "region": "RU",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "xinhua",
+      "name": "Xinhua",
+      "tier": "state-media",
+      "region": "CN",
+      "topics": [
+        "geopolitics"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    },
+    {
+      "sourceId": "global-times",
+      "name": "Global Times",
+      "tier": "state-media",
+      "region": "CN",
+      "topics": [
+        "geopolitics",
+        "defence"
+      ],
+      "stateAffiliated": true,
+      "feedUrl": null,
+      "status": "no-feed",
+      "lastSuccess": null,
+      "lastError": "HTTP 404",
+      "itemsLast24h": 0,
+      "itemsFetchedThisRun": 0
+    }
+  ]
+}
