@@ -18,7 +18,8 @@ import {
   Check,
   Bookmark,
   LayoutGrid,
-  MoreHorizontal
+  MoreHorizontal,
+  MessageSquare
 } from 'lucide-react';
 import { TheaterView, ThemeMode, IntelNewsItem } from '../types';
 import { UserNav } from './UserNav';
@@ -949,6 +950,16 @@ export const Header: React.FC<HeaderProps> = ({
           active={isRightPanelOpen}
           onClick={onToggleRightPanel}
           title={isRightPanelOpen ? 'Collapse Intelligence Desk' : 'Open Intelligence Desk'}
+        />
+
+        {/* 9.5 ManVis Assistant Quick Link */}
+        <HoverExpandButton
+          theme={theme}
+          className="hidden sm:inline-flex"
+          icon={<MessageSquare size={13} className={theme === 'light' ? 'text-[var(--text-secondary)]' : 'text-sky-400'} />}
+          label="ManVis Help"
+          onClick={() => window.dispatchEvent(new CustomEvent('manvis-toggle-assistant'))}
+          title="ManVis Assistant (Updates, Queries & Support)"
         />
 
         {/* 10. Mobile Overflow Button & Accessible Touch Drawer (< 640px) */}
