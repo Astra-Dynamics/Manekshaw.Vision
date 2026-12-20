@@ -1430,7 +1430,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     }}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 max-w-[50%] overflow-hidden">
-                      {/* Branded Masthead Source Pill (Logo + TypeThin Brand Name + External Icon <= 50% row width) */}
+                      {/* Outlet Logo + Brand Short Name + External Icon (Standard Box <= 50% Row Width) */}
                       {(() => {
                         const rawUrl = (item as any).link || (item as any).sourceUrl;
                         const isBadUrl = !rawUrl
@@ -1443,23 +1443,17 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           || (() => { try { return rawUrl ? new URL(rawUrl).hostname.replace(/^www\./, '') : item.source; } catch { return item.source; } })();
                         const brand = resolveOutletBrand(publisherName, rawUrl);
 
-                        const pillStyle: React.CSSProperties = {
-                          backgroundColor: brand.bg,
-                          color: brand.text,
-                          borderColor: brand.border,
-                          fontFamily: '"TypeThin", var(--font-sans)',
-                          fontWeight: 300,
-                          letterSpacing: '0.02em'
-                        };
-
                         if (isBadUrl) {
                           return (
                             <span
-                              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] border max-w-full overflow-hidden text-[11px] leading-tight"
-                              style={pillStyle}
+                              className={`inline-flex items-center gap-1.5 px-2 py-1 max-w-full overflow-hidden text-[10.5px] font-medium ${
+                                isLight
+                                  ? 'rounded-lg bg-transparent text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans'
+                                  : 'rounded-[2px] bg-[var(--bg-surface)] text-sky-400 border border-[var(--border-subtle)] font-mono'
+                              }`}
                               title={`Source: ${publisherName}`}
                             >
-                              <OutletLogo source={publisherName} size={13} />
+                              <OutletLogo source={publisherName} size={14} />
                               <span className="truncate min-w-0">{brand.label}</span>
                             </span>
                           );
@@ -1472,13 +1466,16 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
                             aria-label={`Open article on ${publisherName}`}
-                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] border max-w-full overflow-hidden text-[11px] leading-tight hover:opacity-90 transition-opacity"
-                            style={pillStyle}
+                            className={`inline-flex items-center gap-1.5 px-2 py-1 transition-colors max-w-full overflow-hidden text-[10.5px] font-medium ${
+                              isLight
+                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
+                                : 'rounded-[2px] bg-[var(--bg-surface)] hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40 font-mono'
+                            }`}
                             title={`Source: ${publisherName}`}
                           >
-                            <OutletLogo source={publisherName} url={rawUrl} size={13} />
+                            <OutletLogo source={publisherName} url={rawUrl} size={14} />
                             <span className="truncate min-w-0">{brand.label}</span>
-                            <ExternalLink size={10} className="shrink-0 opacity-90" />
+                            <ExternalLink size={10} className="shrink-0" />
                           </a>
                         );
                       })()}
