@@ -1,0 +1,2015 @@
+[
+  {
+    "id": "aljazeera",
+    "name": "Al Jazeera",
+    "domains": [
+      "aljazeera.com"
+    ],
+    "homepage": "https://aljazeera.com",
+    "tier": "media",
+    "region": "QA",
+    "topics": [
+      "geopolitics",
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": true
+  },
+  {
+    "id": "ndtv",
+    "name": "NDTV",
+    "domains": [
+      "ndtv.com"
+    ],
+    "homepage": "https://ndtv.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": true
+  },
+  {
+    "id": "the-hindu",
+    "name": "The Hindu",
+    "domains": [
+      "thehindu.com"
+    ],
+    "homepage": "https://thehindu.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": true
+  },
+  {
+    "id": "bbc",
+    "name": "BBC News",
+    "domains": [
+      "bbc.com",
+      "bbc.co.uk"
+    ],
+    "homepage": "https://bbc.com",
+    "tier": "media",
+    "region": "UK",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": true
+  },
+  {
+    "id": "dw",
+    "name": "Deutsche Welle",
+    "domains": [
+      "dw.com"
+    ],
+    "homepage": "https://dw.com",
+    "tier": "media",
+    "region": "DE",
+    "topics": [
+      "geopolitics",
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": true
+  },
+  {
+    "id": "bar-and-bench",
+    "name": "Bar & Bench",
+    "domains": [
+      "barandbench.com"
+    ],
+    "homepage": "https://barandbench.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "law"
+    ],
+    "stateAffiliated": false,
+    "existing": true
+  },
+  {
+    "id": "pib",
+    "name": "Press Information Bureau",
+    "domains": [
+      "pib.gov.in"
+    ],
+    "homepage": "https://pib.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "government",
+      "defence",
+      "diplomacy",
+      "economy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "mod-in",
+    "name": "Ministry of Defence (India)",
+    "domains": [
+      "mod.gov.in"
+    ],
+    "homepage": "https://mod.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "mea",
+    "name": "Ministry of External Affairs",
+    "domains": [
+      "mea.gov.in"
+    ],
+    "homepage": "https://mea.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "diplomacy",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "mha",
+    "name": "Ministry of Home Affairs",
+    "domains": [
+      "mha.gov.in"
+    ],
+    "homepage": "https://mha.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "security",
+      "disaster"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "drdo",
+    "name": "DRDO",
+    "domains": [
+      "drdo.gov.in"
+    ],
+    "homepage": "https://drdo.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "technology"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "isro",
+    "name": "ISRO",
+    "domains": [
+      "isro.gov.in"
+    ],
+    "homepage": "https://isro.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "space",
+      "technology"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "indian-army",
+    "name": "Indian Army",
+    "domains": [
+      "indianarmy.nic.in"
+    ],
+    "homepage": "https://indianarmy.nic.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "indian-navy",
+    "name": "Indian Navy",
+    "domains": [
+      "indiannavy.nic.in"
+    ],
+    "homepage": "https://indiannavy.nic.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "maritime"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "iaf",
+    "name": "Indian Air Force",
+    "domains": [
+      "indianairforce.nic.in"
+    ],
+    "homepage": "https://indianairforce.nic.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "aviation"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "pmo",
+    "name": "Prime Minister's Office (India)",
+    "domains": [
+      "pmindia.gov.in"
+    ],
+    "homepage": "https://pmindia.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "government"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "ndma",
+    "name": "NDMA",
+    "domains": [
+      "ndma.gov.in"
+    ],
+    "homepage": "https://ndma.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "disaster"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "cert-in",
+    "name": "CERT-In",
+    "domains": [
+      "cert-in.org.in"
+    ],
+    "homepage": "https://cert-in.org.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "cyber"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "imd",
+    "name": "India Meteorological Department",
+    "domains": [
+      "imd.gov.in"
+    ],
+    "homepage": "https://imd.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "disaster",
+      "weather"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "ncs",
+    "name": "National Center for Seismology",
+    "domains": [
+      "seismo.gov.in"
+    ],
+    "homepage": "https://seismo.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "disaster"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "air-news",
+    "name": "All India Radio News",
+    "domains": [
+      "newsonair.gov.in"
+    ],
+    "homepage": "https://newsonair.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "dd-news",
+    "name": "DD News",
+    "domains": [
+      "ddnews.gov.in"
+    ],
+    "homepage": "https://ddnews.gov.in",
+    "tier": "official",
+    "region": "IN",
+    "topics": [
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "us-dod",
+    "name": "US Department of Defense / War",
+    "domains": [
+      "war.gov",
+      "defense.gov"
+    ],
+    "homepage": "https://war.gov",
+    "tier": "official",
+    "region": "US",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "us-state",
+    "name": "US Department of State",
+    "domains": [
+      "state.gov"
+    ],
+    "homepage": "https://state.gov",
+    "tier": "official",
+    "region": "US",
+    "topics": [
+      "diplomacy",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "white-house",
+    "name": "The White House",
+    "domains": [
+      "whitehouse.gov"
+    ],
+    "homepage": "https://whitehouse.gov",
+    "tier": "official",
+    "region": "US",
+    "topics": [
+      "government",
+      "diplomacy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "nato",
+    "name": "NATO",
+    "domains": [
+      "nato.int"
+    ],
+    "homepage": "https://nato.int",
+    "tier": "official",
+    "region": "EU",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "un-news",
+    "name": "UN News",
+    "domains": [
+      "news.un.org"
+    ],
+    "homepage": "https://news.un.org",
+    "tier": "official",
+    "region": "INTL",
+    "topics": [
+      "geopolitics",
+      "humanitarian"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "uk-gov",
+    "name": "UK Government (MoD / FCDO)",
+    "domains": [
+      "gov.uk"
+    ],
+    "homepage": "https://gov.uk",
+    "tier": "official",
+    "region": "UK",
+    "topics": [
+      "defence",
+      "diplomacy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "eeas",
+    "name": "EU External Action Service",
+    "domains": [
+      "eeas.europa.eu"
+    ],
+    "homepage": "https://eeas.europa.eu",
+    "tier": "official",
+    "region": "EU",
+    "topics": [
+      "diplomacy",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "au-defence",
+    "name": "Australian Department of Defence",
+    "domains": [
+      "defence.gov.au"
+    ],
+    "homepage": "https://defence.gov.au",
+    "tier": "official",
+    "region": "AU",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "jp-mod",
+    "name": "Japan Ministry of Defense",
+    "domains": [
+      "mod.go.jp"
+    ],
+    "homepage": "https://mod.go.jp",
+    "tier": "official",
+    "region": "JP",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "jp-mofa",
+    "name": "Japan Ministry of Foreign Affairs",
+    "domains": [
+      "mofa.go.jp"
+    ],
+    "homepage": "https://mofa.go.jp",
+    "tier": "official",
+    "region": "JP",
+    "topics": [
+      "diplomacy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "idf",
+    "name": "Israel Defense Forces",
+    "domains": [
+      "idf.il"
+    ],
+    "homepage": "https://idf.il",
+    "tier": "official",
+    "region": "IL",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "ispr",
+    "name": "ISPR (Pakistan military media wing)",
+    "domains": [
+      "ispr.gov.pk"
+    ],
+    "homepage": "https://ispr.gov.pk",
+    "tier": "official",
+    "region": "PK",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": true,
+    "existing": false,
+    "note": "Military media wing; treat as an official position, not neutral reporting."
+  },
+  {
+    "id": "cn-mfa",
+    "name": "China Ministry of Foreign Affairs",
+    "domains": [
+      "mfa.gov.cn"
+    ],
+    "homepage": "https://mfa.gov.cn",
+    "tier": "official",
+    "region": "CN",
+    "topics": [
+      "diplomacy"
+    ],
+    "stateAffiliated": true,
+    "existing": false
+  },
+  {
+    "id": "cn-mod",
+    "name": "China Ministry of National Defense",
+    "domains": [
+      "eng.mod.gov.cn"
+    ],
+    "homepage": "https://eng.mod.gov.cn",
+    "tier": "official",
+    "region": "CN",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": true,
+    "existing": false
+  },
+  {
+    "id": "ru-mid",
+    "name": "Russia Ministry of Foreign Affairs",
+    "domains": [
+      "mid.ru"
+    ],
+    "homepage": "https://mid.ru",
+    "tier": "official",
+    "region": "RU",
+    "topics": [
+      "diplomacy"
+    ],
+    "stateAffiliated": true,
+    "existing": false
+  },
+  {
+    "id": "iaea",
+    "name": "IAEA",
+    "domains": [
+      "iaea.org"
+    ],
+    "homepage": "https://iaea.org",
+    "tier": "official",
+    "region": "INTL",
+    "topics": [
+      "nuclear"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "cisa",
+    "name": "CISA (US)",
+    "domains": [
+      "cisa.gov"
+    ],
+    "homepage": "https://cisa.gov",
+    "tier": "official",
+    "region": "US",
+    "topics": [
+      "cyber"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "usgs",
+    "name": "USGS Earthquakes",
+    "domains": [
+      "usgs.gov"
+    ],
+    "homepage": "https://usgs.gov",
+    "tier": "official",
+    "region": "US",
+    "topics": [
+      "disaster"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "reliefweb",
+    "name": "ReliefWeb (UN OCHA)",
+    "domains": [
+      "reliefweb.int"
+    ],
+    "homepage": "https://reliefweb.int",
+    "tier": "official",
+    "region": "INTL",
+    "topics": [
+      "humanitarian",
+      "disaster"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "icrc",
+    "name": "ICRC",
+    "domains": [
+      "icrc.org"
+    ],
+    "homepage": "https://icrc.org",
+    "tier": "official",
+    "region": "INTL",
+    "topics": [
+      "humanitarian"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "reuters",
+    "name": "Reuters",
+    "domains": [
+      "reuters.com"
+    ],
+    "homepage": "https://reuters.com",
+    "tier": "wire",
+    "region": "INTL",
+    "topics": [
+      "general",
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "ap",
+    "name": "Associated Press",
+    "domains": [
+      "apnews.com"
+    ],
+    "homepage": "https://apnews.com",
+    "tier": "wire",
+    "region": "US",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "afp",
+    "name": "AFP",
+    "domains": [
+      "afp.com"
+    ],
+    "homepage": "https://afp.com",
+    "tier": "wire",
+    "region": "FR",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "pti",
+    "name": "Press Trust of India",
+    "domains": [
+      "ptinews.com"
+    ],
+    "homepage": "https://ptinews.com",
+    "tier": "wire",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "ani",
+    "name": "ANI",
+    "domains": [
+      "aninews.in"
+    ],
+    "homepage": "https://aninews.in",
+    "tier": "wire",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "indian-express",
+    "name": "The Indian Express",
+    "domains": [
+      "indianexpress.com"
+    ],
+    "homepage": "https://indianexpress.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "hindustan-times",
+    "name": "Hindustan Times",
+    "domains": [
+      "hindustantimes.com"
+    ],
+    "homepage": "https://hindustantimes.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "the-print",
+    "name": "ThePrint",
+    "domains": [
+      "theprint.in"
+    ],
+    "homepage": "https://theprint.in",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "geopolitics",
+      "government"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "scroll",
+    "name": "Scroll.in",
+    "domains": [
+      "scroll.in"
+    ],
+    "homepage": "https://scroll.in",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "mint",
+    "name": "Mint",
+    "domains": [
+      "livemint.com"
+    ],
+    "homepage": "https://livemint.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "economy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "business-standard",
+    "name": "Business Standard",
+    "domains": [
+      "business-standard.com"
+    ],
+    "homepage": "https://business-standard.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "economy",
+      "government"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "economic-times",
+    "name": "The Economic Times",
+    "domains": [
+      "economictimes.indiatimes.com"
+    ],
+    "homepage": "https://economictimes.indiatimes.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "economy",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "toi",
+    "name": "The Times of India",
+    "domains": [
+      "timesofindia.indiatimes.com"
+    ],
+    "homepage": "https://timesofindia.indiatimes.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "tribune",
+    "name": "The Tribune",
+    "domains": [
+      "tribuneindia.com"
+    ],
+    "homepage": "https://tribuneindia.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "deccan-herald",
+    "name": "Deccan Herald",
+    "domains": [
+      "deccanherald.com"
+    ],
+    "homepage": "https://deccanherald.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "businessline",
+    "name": "The Hindu BusinessLine",
+    "domains": [
+      "thehindubusinessline.com"
+    ],
+    "homepage": "https://thehindubusinessline.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "economy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "india-today",
+    "name": "India Today",
+    "domains": [
+      "indiatoday.in"
+    ],
+    "homepage": "https://indiatoday.in",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "wion",
+    "name": "WION",
+    "domains": [
+      "wionews.com"
+    ],
+    "homepage": "https://wionews.com",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "livelaw",
+    "name": "LiveLaw",
+    "domains": [
+      "livelaw.in"
+    ],
+    "homepage": "https://livelaw.in",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "law"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "sc-observer",
+    "name": "Supreme Court Observer",
+    "domains": [
+      "scobserver.in"
+    ],
+    "homepage": "https://scobserver.in",
+    "tier": "media",
+    "region": "IN",
+    "topics": [
+      "law"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "defense-news",
+    "name": "Defense News",
+    "domains": [
+      "defensenews.com"
+    ],
+    "homepage": "https://defensenews.com",
+    "tier": "specialist",
+    "region": "US",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "breaking-defense",
+    "name": "Breaking Defense",
+    "domains": [
+      "breakingdefense.com"
+    ],
+    "homepage": "https://breakingdefense.com",
+    "tier": "specialist",
+    "region": "US",
+    "topics": [
+      "defence",
+      "technology"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "twz",
+    "name": "The War Zone",
+    "domains": [
+      "twz.com"
+    ],
+    "homepage": "https://twz.com",
+    "tier": "specialist",
+    "region": "US",
+    "topics": [
+      "defence",
+      "aviation",
+      "maritime"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "naval-news",
+    "name": "Naval News",
+    "domains": [
+      "navalnews.com"
+    ],
+    "homepage": "https://navalnews.com",
+    "tier": "specialist",
+    "region": "INTL",
+    "topics": [
+      "defence",
+      "maritime"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "janes",
+    "name": "Janes",
+    "domains": [
+      "janes.com"
+    ],
+    "homepage": "https://janes.com",
+    "tier": "specialist",
+    "region": "UK",
+    "topics": [
+      "defence",
+      "security"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "air-space-forces",
+    "name": "Air & Space Forces Magazine",
+    "domains": [
+      "airandspaceforces.com"
+    ],
+    "homepage": "https://airandspaceforces.com",
+    "tier": "specialist",
+    "region": "US",
+    "topics": [
+      "defence",
+      "aviation",
+      "space"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "military-times",
+    "name": "Military Times",
+    "domains": [
+      "militarytimes.com"
+    ],
+    "homepage": "https://militarytimes.com",
+    "tier": "specialist",
+    "region": "US",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "stars-stripes",
+    "name": "Stars and Stripes",
+    "domains": [
+      "stripes.com"
+    ],
+    "homepage": "https://stripes.com",
+    "tier": "specialist",
+    "region": "US",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "uk-defence-journal",
+    "name": "UK Defence Journal",
+    "domains": [
+      "ukdefencejournal.org.uk"
+    ],
+    "homepage": "https://ukdefencejournal.org.uk",
+    "tier": "specialist",
+    "region": "UK",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "defence-connect",
+    "name": "Defence Connect",
+    "domains": [
+      "defenceconnect.com.au"
+    ],
+    "homepage": "https://defenceconnect.com.au",
+    "tier": "specialist",
+    "region": "AU",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "aviationist",
+    "name": "The Aviationist",
+    "domains": [
+      "theaviationist.com"
+    ],
+    "homepage": "https://theaviationist.com",
+    "tier": "specialist",
+    "region": "INTL",
+    "topics": [
+      "aviation",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "livefist",
+    "name": "Livefist",
+    "domains": [
+      "livefistdefence.com"
+    ],
+    "homepage": "https://livefistdefence.com",
+    "tier": "specialist",
+    "region": "IN",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "indian-defence-review",
+    "name": "Indian Defence Review",
+    "domains": [
+      "indiandefencereview.com"
+    ],
+    "homepage": "https://indiandefencereview.com",
+    "tier": "specialist",
+    "region": "IN",
+    "topics": [
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "force",
+    "name": "FORCE Magazine",
+    "domains": [
+      "forceindia.net"
+    ],
+    "homepage": "https://forceindia.net",
+    "tier": "specialist",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "security"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "bharat-shakti",
+    "name": "Bharat Shakti",
+    "domains": [
+      "bharatshakti.in"
+    ],
+    "homepage": "https://bharatshakti.in",
+    "tier": "specialist",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "mp-idsa",
+    "name": "MP-IDSA",
+    "domains": [
+      "idsa.in"
+    ],
+    "homepage": "https://idsa.in",
+    "tier": "think-tank",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "geopolitics",
+      "security"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "orf",
+    "name": "Observer Research Foundation",
+    "domains": [
+      "orfonline.org"
+    ],
+    "homepage": "https://orfonline.org",
+    "tier": "think-tank",
+    "region": "IN",
+    "topics": [
+      "geopolitics",
+      "security",
+      "economy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "vif",
+    "name": "Vivekananda International Foundation",
+    "domains": [
+      "vifindia.org"
+    ],
+    "homepage": "https://vifindia.org",
+    "tier": "think-tank",
+    "region": "IN",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "gateway-house",
+    "name": "Gateway House",
+    "domains": [
+      "gatewayhouse.in"
+    ],
+    "homepage": "https://gatewayhouse.in",
+    "tier": "think-tank",
+    "region": "IN",
+    "topics": [
+      "geopolitics",
+      "diplomacy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "carnegie-india",
+    "name": "Carnegie India",
+    "domains": [
+      "carnegieindia.org"
+    ],
+    "homepage": "https://carnegieindia.org",
+    "tier": "think-tank",
+    "region": "IN",
+    "topics": [
+      "geopolitics",
+      "technology"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "csis",
+    "name": "CSIS",
+    "domains": [
+      "csis.org"
+    ],
+    "homepage": "https://csis.org",
+    "tier": "think-tank",
+    "region": "US",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "rusi",
+    "name": "RUSI",
+    "domains": [
+      "rusi.org"
+    ],
+    "homepage": "https://rusi.org",
+    "tier": "think-tank",
+    "region": "UK",
+    "topics": [
+      "defence",
+      "security"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "iiss",
+    "name": "IISS",
+    "domains": [
+      "iiss.org"
+    ],
+    "homepage": "https://iiss.org",
+    "tier": "think-tank",
+    "region": "UK",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "sipri",
+    "name": "SIPRI",
+    "domains": [
+      "sipri.org"
+    ],
+    "homepage": "https://sipri.org",
+    "tier": "think-tank",
+    "region": "SE",
+    "topics": [
+      "defence",
+      "nuclear"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "isw",
+    "name": "Institute for the Study of War",
+    "domains": [
+      "understandingwar.org"
+    ],
+    "homepage": "https://understandingwar.org",
+    "tier": "think-tank",
+    "region": "US",
+    "topics": [
+      "defence",
+      "osint"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "atlantic-council",
+    "name": "Atlantic Council",
+    "domains": [
+      "atlanticcouncil.org"
+    ],
+    "homepage": "https://atlanticcouncil.org",
+    "tier": "think-tank",
+    "region": "US",
+    "topics": [
+      "geopolitics",
+      "cyber"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "cfr",
+    "name": "Council on Foreign Relations",
+    "domains": [
+      "cfr.org"
+    ],
+    "homepage": "https://cfr.org",
+    "tier": "think-tank",
+    "region": "US",
+    "topics": [
+      "geopolitics",
+      "diplomacy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "brookings",
+    "name": "Brookings",
+    "domains": [
+      "brookings.edu"
+    ],
+    "homepage": "https://brookings.edu",
+    "tier": "think-tank",
+    "region": "US",
+    "topics": [
+      "geopolitics",
+      "economy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "chatham-house",
+    "name": "Chatham House",
+    "domains": [
+      "chathamhouse.org"
+    ],
+    "homepage": "https://chathamhouse.org",
+    "tier": "think-tank",
+    "region": "UK",
+    "topics": [
+      "geopolitics",
+      "diplomacy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "crisis-group",
+    "name": "International Crisis Group",
+    "domains": [
+      "crisisgroup.org"
+    ],
+    "homepage": "https://crisisgroup.org",
+    "tier": "think-tank",
+    "region": "INTL",
+    "topics": [
+      "geopolitics",
+      "humanitarian"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "stimson",
+    "name": "Stimson Center",
+    "domains": [
+      "stimson.org"
+    ],
+    "homepage": "https://stimson.org",
+    "tier": "think-tank",
+    "region": "US",
+    "topics": [
+      "security",
+      "nuclear"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "lowy",
+    "name": "Lowy Institute",
+    "domains": [
+      "lowyinstitute.org"
+    ],
+    "homepage": "https://lowyinstitute.org",
+    "tier": "think-tank",
+    "region": "AU",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "aspi-strategist",
+    "name": "The Strategist (ASPI)",
+    "domains": [
+      "aspistrategist.org.au"
+    ],
+    "homepage": "https://aspistrategist.org.au",
+    "tier": "think-tank",
+    "region": "AU",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "scmp",
+    "name": "South China Morning Post",
+    "domains": [
+      "scmp.com"
+    ],
+    "homepage": "https://scmp.com",
+    "tier": "media",
+    "region": "HK",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "nikkei-asia",
+    "name": "Nikkei Asia",
+    "domains": [
+      "asia.nikkei.com"
+    ],
+    "homepage": "https://asia.nikkei.com",
+    "tier": "media",
+    "region": "JP",
+    "topics": [
+      "economy",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "japan-times",
+    "name": "The Japan Times",
+    "domains": [
+      "japantimes.co.jp"
+    ],
+    "homepage": "https://japantimes.co.jp",
+    "tier": "media",
+    "region": "JP",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "straits-times",
+    "name": "The Straits Times",
+    "domains": [
+      "straitstimes.com"
+    ],
+    "homepage": "https://straitstimes.com",
+    "tier": "media",
+    "region": "SG",
+    "topics": [
+      "geopolitics",
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "cna",
+    "name": "CNA",
+    "domains": [
+      "channelnewsasia.com"
+    ],
+    "homepage": "https://channelnewsasia.com",
+    "tier": "media",
+    "region": "SG",
+    "topics": [
+      "geopolitics",
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "korea-herald",
+    "name": "The Korea Herald",
+    "domains": [
+      "koreaherald.com"
+    ],
+    "homepage": "https://koreaherald.com",
+    "tier": "media",
+    "region": "KR",
+    "topics": [
+      "general",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "dawn",
+    "name": "Dawn",
+    "domains": [
+      "dawn.com"
+    ],
+    "homepage": "https://dawn.com",
+    "tier": "media",
+    "region": "PK",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "daily-star-bd",
+    "name": "The Daily Star (Bangladesh)",
+    "domains": [
+      "thedailystar.net"
+    ],
+    "homepage": "https://thedailystar.net",
+    "tier": "media",
+    "region": "BD",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "kathmandu-post",
+    "name": "The Kathmandu Post",
+    "domains": [
+      "kathmandupost.com"
+    ],
+    "homepage": "https://kathmandupost.com",
+    "tier": "media",
+    "region": "NP",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "times-of-israel",
+    "name": "The Times of Israel",
+    "domains": [
+      "timesofisrael.com"
+    ],
+    "homepage": "https://timesofisrael.com",
+    "tier": "media",
+    "region": "IL",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "haaretz",
+    "name": "Haaretz",
+    "domains": [
+      "haaretz.com"
+    ],
+    "homepage": "https://haaretz.com",
+    "tier": "media",
+    "region": "IL",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "the-national",
+    "name": "The National",
+    "domains": [
+      "thenationalnews.com"
+    ],
+    "homepage": "https://thenationalnews.com",
+    "tier": "media",
+    "region": "AE",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "arab-news",
+    "name": "Arab News",
+    "domains": [
+      "arabnews.com"
+    ],
+    "homepage": "https://arabnews.com",
+    "tier": "media",
+    "region": "SA",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "middle-east-eye",
+    "name": "Middle East Eye",
+    "domains": [
+      "middleeasteye.net"
+    ],
+    "homepage": "https://middleeasteye.net",
+    "tier": "media",
+    "region": "ME",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "kyiv-independent",
+    "name": "The Kyiv Independent",
+    "domains": [
+      "kyivindependent.com"
+    ],
+    "homepage": "https://kyivindependent.com",
+    "tier": "media",
+    "region": "UA",
+    "topics": [
+      "defence",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "moscow-times",
+    "name": "The Moscow Times",
+    "domains": [
+      "themoscowtimes.com"
+    ],
+    "homepage": "https://themoscowtimes.com",
+    "tier": "media",
+    "region": "RU",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "france24",
+    "name": "France 24",
+    "domains": [
+      "france24.com"
+    ],
+    "homepage": "https://france24.com",
+    "tier": "media",
+    "region": "FR",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "guardian",
+    "name": "The Guardian",
+    "domains": [
+      "theguardian.com"
+    ],
+    "homepage": "https://theguardian.com",
+    "tier": "media",
+    "region": "UK",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "ft",
+    "name": "Financial Times",
+    "domains": [
+      "ft.com"
+    ],
+    "homepage": "https://ft.com",
+    "tier": "media",
+    "region": "UK",
+    "topics": [
+      "economy",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "economist",
+    "name": "The Economist",
+    "domains": [
+      "economist.com"
+    ],
+    "homepage": "https://economist.com",
+    "tier": "media",
+    "region": "UK",
+    "topics": [
+      "geopolitics",
+      "economy"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "nyt",
+    "name": "The New York Times",
+    "domains": [
+      "nytimes.com"
+    ],
+    "homepage": "https://nytimes.com",
+    "tier": "media",
+    "region": "US",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "wapo",
+    "name": "The Washington Post",
+    "domains": [
+      "washingtonpost.com"
+    ],
+    "homepage": "https://washingtonpost.com",
+    "tier": "media",
+    "region": "US",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "politico",
+    "name": "Politico",
+    "domains": [
+      "politico.com"
+    ],
+    "homepage": "https://politico.com",
+    "tier": "media",
+    "region": "US",
+    "topics": [
+      "government",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "npr",
+    "name": "NPR",
+    "domains": [
+      "npr.org"
+    ],
+    "homepage": "https://npr.org",
+    "tier": "media",
+    "region": "US",
+    "topics": [
+      "general"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "euronews",
+    "name": "Euronews",
+    "domains": [
+      "euronews.com"
+    ],
+    "homepage": "https://euronews.com",
+    "tier": "media",
+    "region": "EU",
+    "topics": [
+      "general",
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "the-diplomat",
+    "name": "The Diplomat",
+    "domains": [
+      "thediplomat.com"
+    ],
+    "homepage": "https://thediplomat.com",
+    "tier": "analysis",
+    "region": "INTL",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "foreign-policy",
+    "name": "Foreign Policy",
+    "domains": [
+      "foreignpolicy.com"
+    ],
+    "homepage": "https://foreignpolicy.com",
+    "tier": "analysis",
+    "region": "US",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "war-on-the-rocks",
+    "name": "War on the Rocks",
+    "domains": [
+      "warontherocks.com"
+    ],
+    "homepage": "https://warontherocks.com",
+    "tier": "analysis",
+    "region": "US",
+    "topics": [
+      "defence",
+      "security"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "bellingcat",
+    "name": "Bellingcat",
+    "domains": [
+      "bellingcat.com"
+    ],
+    "homepage": "https://bellingcat.com",
+    "tier": "analysis",
+    "region": "INTL",
+    "topics": [
+      "osint"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "rferl",
+    "name": "Radio Free Europe/Radio Liberty",
+    "domains": [
+      "rferl.org"
+    ],
+    "homepage": "https://rferl.org",
+    "tier": "media",
+    "region": "INTL",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": false,
+    "existing": false
+  },
+  {
+    "id": "tass",
+    "name": "TASS",
+    "domains": [
+      "tass.com"
+    ],
+    "homepage": "https://tass.com",
+    "tier": "state-media",
+    "region": "RU",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": true,
+    "existing": false
+  },
+  {
+    "id": "xinhua",
+    "name": "Xinhua",
+    "domains": [
+      "english.news.cn"
+    ],
+    "homepage": "https://english.news.cn",
+    "tier": "state-media",
+    "region": "CN",
+    "topics": [
+      "geopolitics"
+    ],
+    "stateAffiliated": true,
+    "existing": false
+  },
+  {
+    "id": "global-times",
+    "name": "Global Times",
+    "domains": [
+      "globaltimes.cn"
+    ],
+    "homepage": "https://globaltimes.cn",
+    "tier": "state-media",
+    "region": "CN",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": true,
+    "existing": false
+  }
+]
