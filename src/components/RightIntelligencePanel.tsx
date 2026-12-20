@@ -49,8 +49,8 @@ import {
   resolveItemNiches
 } from '../config/niches';
 import { VIDEO_CATALOGUE, VideoCatalogueItem } from '../data/videoCatalogue';
-import { getYouTubeEmbedUrl, resolveLatestVideoFromRSS } from '../utils/youtubeResolver';
 import { classifySourceTier } from '../services/osintFeedService';
+import { usePlayer } from '../context/PlayerContext';
 import { NowPlayingMiniBar } from './NowPlayingMiniBar';
 import { PersistentPlayerHost } from './PersistentPlayerHost';
 import { AdminRefreshButton } from './AdminRefreshButton';
@@ -128,6 +128,7 @@ interface RightIntelligencePanelProps {
   activeVideoChannelId?: string;
   onChangeActiveVideoChannelId?: (id: string) => void;
   isPlayerMinimized?: boolean;
+  onChangePlayerMinimized?: (minimized: boolean) => void;
   onTogglePlayerMinimized?: () => void;
   currentTheater?: string;
   timeRange?: string;
@@ -161,6 +162,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   activeVideoChannelId: propsActiveVideoChannelId,
   onChangeActiveVideoChannelId,
   isPlayerMinimized: propsIsPlayerMinimized,
+  onChangePlayerMinimized,
   onTogglePlayerMinimized,
   currentTheater,
   timeRange
@@ -238,6 +240,13 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     setOriginFilter('all');
   };
 
+  const {
+    activeStream,
+    isPlaying,
+    playStream,
+    stopStream,
+  } = usePlayer();
+
   // Videos Tab Specific State
   const [internalSelectedVideoId, setInternalSelectedVideoId] = useState<string>('dw_news_live');
   const selectedVideoId = propsActiveVideoChannelId !== undefined ? propsActiveVideoChannelId : internalSelectedVideoId;
@@ -246,12 +255,16 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     if (onChangeActiveVideoChannelId) onChangeActiveVideoChannelId(id);
   };
 
-  const [internalIsPlayerMinimized, setInternalIsPlayerMinimized] = useState<boolean>(false);
+  const [internalIsPlayerMinimized, setInternalIsPlayerMinimized] = useState<boolean>(true);
   const isPlayerMinimized = propsIsPlayerMinimized !== undefined ? propsIsPlayerMinimized : internalIsPlayerMinimized;
   const setIsPlayerMinimized = (val: boolean | ((prev: boolean) => boolean)) => {
     const nextVal = typeof val === 'function' ? val(isPlayerMinimized) : val;
     setInternalIsPlayerMinimized(nextVal);
-    if (onTogglePlayerMinimized) onTogglePlayerMinimized();
+    if (onChangePlayerMinimized) {
+      onChangePlayerMinimized(nextVal);
+    } else if (onTogglePlayerMinimized && nextVal !== isPlayerMinimized) {
+      onTogglePlayerMinimized();
+    }
   };
 
   const [internalSelectedVideoRegion, setInternalSelectedVideoRegion] = useState<string>('ALL');
@@ -282,7 +295,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     if (onChangeVideoCategoryFilter) onChangeVideoCategoryFilter(cat);
   };
 
-  const [videoPlayerMode, setVideoPlayerMode] = useState<'embed' | 'briefing'>('embed');
+  const [embedStreamType, setEmbedStreamType] = useState<'auto' | 'playlist'>('auto');
 
   const handleDragStartItem = (e: React.DragEvent, drawerItem: WorkspaceDrawerItem) => {
     const tokenType = drawerItem.type === 'video' ? '▶ VID' : drawerItem.type === 'hotspot' ? '🔥 HOT' : '📄 INTEL';
@@ -417,17 +430,45 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     );
   }, [filteredVideos, selectedVideoId]);
 
-  const [resolvedVideoId, setResolvedVideoId] = useState<string | null>(null);
-  const [embedStreamType, setEmbedStreamType] = useState<'auto' | 'playlist'>('auto');
+  const startChannelPlayback = (item: VideoCatalogueItem, mode: 'auto' | 'playlist' = embedStreamType) => {
+    playStream({
+      id: item.id,
+      title: item.title,
+      channel: item.channel,
+      channelId: item.channelId,
+      uploadsPlaylistId: item.uploadsPlaylistId,
+      videoId: item.youtubeId,
+      externalUrl: item.externalUrl,
+      isLive: item.isLive,
+      mode
+    });
+  };
 
-  useEffect(() => {
-    setResolvedVideoId(null);
-    if (activeVideo && activeVideo.channelId) {
-      resolveLatestVideoFromRSS(activeVideo.channelId).then((vid) => {
-        if (vid) setResolvedVideoId(vid);
-      });
+  const handleSelectVideo = (item: VideoCatalogueItem) => {
+    setSelectedVideoId(item.id);
+    setIsPlayerMinimized(false);
+    startChannelPlayback(item, embedStreamType);
+  };
+
+  const handleExpandPlayer = () => {
+    setIsPlayerMinimized(false);
+    if (!isPlaying || !activeStream || activeStream.id !== activeVideo.id) {
+      startChannelPlayback(activeVideo, embedStreamType);
     }
-  }, [activeVideo?.id, activeVideo?.channelId]);
+  };
+
+  const handleMinimizePlayer = () => {
+    setIsPlayerMinimized(true);
+    stopStream();
+  };
+
+  // Ensure a 24/7 broadcast automatically starts whenever player deck is expanded
+  useEffect(() => {
+    if (activeTab === 'videos' && !isPlayerMinimized && (!isPlaying || !activeStream)) {
+      startChannelPlayback(activeVideo, embedStreamType);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, isPlayerMinimized]);
 
   const [selectedAssetCategory, setSelectedAssetCategory] = useState<string>('ALL');
 
@@ -551,7 +592,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
             });
           }
         }}
-        onClick={() => setSelectedVideoId(item.id)}
+        onClick={() => handleSelectVideo(item)}
         className={`group cursor-pointer transition-colors relative ${
           isLight ? 'hover:bg-slate-100/70' : 'hover:bg-white/[0.04]'
         }`}
@@ -1040,11 +1081,155 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         </div>
       )}
 
-      {/* PERSISTENT PLAYER HOST – sits outside all tab panels; CSS-only visibility toggle preserves the iframe */}
+      {/* VIDEOS BROADCAST HEADER & UNIFIED PLACEHOLDER – sits outside tab panels so stream survives tab switches when expanded */}
+      {activeTab === 'videos' && (
+        <div
+          className="shrink-0 border-b border-[var(--border-subtle)]"
+          style={{
+            background: 'var(--bg-surface-elevated)',
+            padding: '8px 14px'
+          }}
+        >
+          {/* Compact Stream Navigation Strip */}
+          <div
+            className={`text-xs font-mono rounded-[4px] ${
+              isLight
+                ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
+                : 'bg-black/40 border border-white/[0.08]'
+            }`}
+            style={{
+              padding: '6px 10px',
+              minHeight: '32px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              boxSizing: 'border-box'
+            }}
+          >
+            <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+              <span
+                className={`px-1.5 py-0.5 rounded-[2px] text-[9.5px] font-bold shrink-0 ${
+                  activeVideo.isSpecialAnalyst
+                    ? (isLight ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-amber-500/20 text-amber-400 border border-amber-500/35')
+                    : activeVideo.isLive
+                    ? (isLight ? 'bg-rose-100 text-rose-700 border border-rose-300 animate-pulse' : 'bg-rose-500/20 text-rose-400 border border-rose-500/35 animate-pulse')
+                    : (isLight ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30' : 'bg-sky-500/20 text-sky-400 border border-sky-500/35')
+                }`}
+              >
+                {activeVideo.category}
+              </span>
+              <span className="font-semibold text-[11px] truncate text-[var(--text-primary)]">
+                {activeVideo.channel}
+              </span>
+              <span className={`text-[10px] font-bold shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400/80'}`}>
+                [{activeVideo.countryCode}]
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Stream vs Uploads Playlist Switcher (No duplicate Card mode) */}
+              <div className={`flex items-center rounded-[2px] p-0.5 ${
+                isLight ? 'bg-white border border-[#CBD5E1]' : 'bg-black/30 border border-white/10'
+              }`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmbedStreamType('auto');
+                    setIsPlayerMinimized(false);
+                    startChannelPlayback(activeVideo, 'auto');
+                  }}
+                  className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
+                    embedStreamType === 'auto' && !isPlayerMinimized
+                      ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
+                      : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
+                  }`}
+                  title="Direct Live / Latest Video Stream"
+                >
+                  Stream
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmbedStreamType('playlist');
+                    setIsPlayerMinimized(false);
+                    startChannelPlayback(activeVideo, 'playlist');
+                  }}
+                  className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
+                    embedStreamType === 'playlist' && !isPlayerMinimized
+                      ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
+                      : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
+                  }`}
+                  title="Channel Uploads Queue (UU Playlist)"
+                >
+                  Playlist
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => (isPlayerMinimized ? handleExpandPlayer() : handleMinimizePlayer())}
+                className={`text-[10px] font-mono transition-colors flex items-center gap-1 cursor-pointer select-none ${
+                  isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'text-[var(--text-muted)] hover:text-sky-400'
+                }`}
+                title={isPlayerMinimized ? 'Expand Player & Start Broadcast' : 'Minimize Player & Stop Audio/Video'}
+              >
+                {isPlayerMinimized ? (
+                  <>
+                    <Maximize2 size={11} />
+                    <span className="hidden sm:inline">[ Expand + ]</span>
+                  </>
+                ) : (
+                  <>
+                    <Minimize2 size={11} />
+                    <span className="hidden sm:inline">[ Minimize – ]</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={activeVideo.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`text-[10px] font-mono font-bold flex items-center gap-0.5 group ${
+                  isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'text-sky-400 hover:text-sky-300'
+                }`}
+                title="Open on Source Platform"
+              >
+                <span>Open Source</span>
+                <ExternalLink size={10} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </a>
+            </div>
+          </div>
+
+          {/* Slim Minimized Strip (Matches Preferred Default View) */}
+          {isPlayerMinimized && (
+            <div
+              onClick={handleExpandPlayer}
+              className={`mt-2 w-full h-8 px-2.5 rounded-[3px] border flex items-center justify-between text-xs font-mono cursor-pointer transition-colors ${
+                isLight
+                  ? 'bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] shadow-sm'
+                  : 'bg-[#05080F] border-sky-500/30 text-white hover:border-sky-400'
+              }`}
+              title="Click to expand player and start broadcast"
+            >
+              <div className="flex items-center gap-2 truncate">
+                <Play size={10} className={`${isLight ? 'text-[var(--accent-text)] fill-[var(--accent-text)]' : 'text-sky-400 fill-sky-400'} shrink-0`} />
+                <span className={`text-[11px] truncate font-medium ${isLight ? 'text-[var(--text-primary)]' : 'text-white'}`}>{activeVideo.title}</span>
+              </div>
+              <span className={`text-[9.5px] font-mono font-bold shrink-0 ml-2 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'}`}>
+                MONITOR ACTIVE ↗
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* PERSISTENT PLAYER HOST – single unified placeholder directly above channels (CSS-only hide when switching tabs while expanded) */}
       <div
         className={
           activeTab === 'videos' && !isPlayerMinimized
-            ? 'px-3.5 pt-2 shrink-0 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-subtle)]'
+            ? 'px-3.5 py-2 shrink-0 bg-[var(--bg-surface-elevated)] border-b border-[var(--border-subtle)]'
             : 'fixed -top-[9999px] -left-[9999px] w-[1px] h-[1px] opacity-0 pointer-events-none'
         }
       >
@@ -1410,261 +1595,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           </div>
         )}
 
-        {/* 2. Tactical Video & Analyst Broadcast Terminal */}
+        {/* 2. Tactical Video & Analyst Broadcast Terminal (Channels directory directly below placeholder/bar) */}
         {activeTab === 'videos' && (
           <div className="flex flex-col min-h-full">
-            {/* 1. Pinned Active Player Deck */}
-            <div
-              className="sticky top-0 z-20 shrink-0 border-b border-[var(--border-subtle)] shadow-md"
-              style={{
-                background: 'var(--bg-surface-elevated)',
-                padding: '10px 14px'
-              }}
-            >
-              {/* Player Top Navigation Strip */}
-              <div
-                className={`mb-2 text-xs font-mono rounded-[4px] ${
-                  isLight
-                    ? 'bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]'
-                    : 'bg-black/40 border border-white/[0.08]'
-                }`}
-                style={{
-                  padding: '8px 12px',
-                  minHeight: '34px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  boxSizing: 'border-box'
-                }}
-              >
-                <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                  <span
-                    className={`px-1.5 py-0.5 rounded-[2px] text-[9.5px] font-bold shrink-0 ${
-                      activeVideo.isSpecialAnalyst
-                        ? (isLight ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-amber-500/20 text-amber-400 border border-amber-500/35')
-                        : activeVideo.isLive
-                        ? (isLight ? 'bg-rose-100 text-rose-700 border border-rose-300 animate-pulse' : 'bg-rose-500/20 text-rose-400 border border-rose-500/35 animate-pulse')
-                        : (isLight ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30' : 'bg-sky-500/20 text-sky-400 border border-sky-500/35')
-                    }`}
-                  >
-                    {activeVideo.category}
-                  </span>
-                  <span className="font-semibold text-[11.5px] truncate text-[var(--text-primary)]">
-                    {activeVideo.channel}
-                  </span>
-                  <span className={`text-[10px] font-bold shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400/80'}`}>
-                    [{activeVideo.countryCode}]
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  {/* Mode Switcher */}
-                  <div className={`flex items-center rounded-[2px] p-0.5 ${
-                    isLight ? 'bg-white border border-[#CBD5E1]' : 'bg-black/30 border border-white/10'
-                  }`}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVideoPlayerMode('embed');
-                        setEmbedStreamType('auto');
-                        setIsPlayerMinimized(false);
-                      }}
-                      className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
-                        videoPlayerMode === 'embed' && embedStreamType === 'auto' && !isPlayerMinimized
-                          ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
-                          : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
-                      }`}
-                      title="Direct Latest Video Stream"
-                    >
-                      Stream
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVideoPlayerMode('embed');
-                        setEmbedStreamType('playlist');
-                        setIsPlayerMinimized(false);
-                      }}
-                      className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
-                        videoPlayerMode === 'embed' && embedStreamType === 'playlist' && !isPlayerMinimized
-                          ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
-                          : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
-                      }`}
-                      title="Channel Uploads Queue (UU Playlist)"
-                    >
-                      Playlist
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVideoPlayerMode('briefing');
-                        setIsPlayerMinimized(false);
-                      }}
-                      className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
-                        videoPlayerMode === 'briefing' && !isPlayerMinimized
-                          ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
-                          : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
-                      }`}
-                      title="Tactical Briefing Card View"
-                    >
-                      Card
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsPlayerMinimized(!isPlayerMinimized)}
-                    className={`text-[10px] font-mono transition-colors flex items-center gap-1 cursor-pointer select-none ${
-                      isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'text-[var(--text-muted)] hover:text-sky-400'
-                    }`}
-                    title={isPlayerMinimized ? 'Expand Video Frame' : 'Collapse Video Frame to 32px bar'}
-                  >
-                    {isPlayerMinimized ? (
-                      <>
-                        <Maximize2 size={11} />
-                        <span className="hidden sm:inline">[ Expand + ]</span>
-                      </>
-                    ) : (
-                      <>
-                        <Minimize2 size={11} />
-                        <span className="hidden sm:inline">[ Minimize – ]</span>
-                      </>
-                    )}
-                  </button>
-
-                  <a
-                    href={activeVideo.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`text-[10px] font-mono font-bold flex items-center gap-0.5 group ${
-                      isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'text-sky-400 hover:text-sky-300'
-                    }`}
-                    title="Open on Source Platform"
-                  >
-                    <span>Open Source</span>
-                    <ExternalLink size={10} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Player 16:9 Frame OR Tactical Briefing Card OR Minimized 32px Status Strip */}
-              {!isPlayerMinimized ? (
-                videoPlayerMode === 'embed' ? (
-                  <div>
-                    <div
-                      className="relative aspect-video w-full overflow-hidden rounded-[4px] shadow-lg"
-                      style={{
-                        background: '#05080F',
-                        border: '1px solid rgba(56, 189, 248, 0.3)'
-                      }}
-                    >
-                      <iframe
-                        key={`${activeVideo.id}_${embedStreamType}_${resolvedVideoId || activeVideo.youtubeId}`}
-                        src={getYouTubeEmbedUrl({
-                          youtubeId: resolvedVideoId || activeVideo.youtubeId,
-                          channelId: activeVideo.channelId,
-                          uploadsPlaylistId: activeVideo.uploadsPlaylistId,
-                          isLive: activeVideo.isLive,
-                          mode: embedStreamType === 'playlist' ? 'playlist' : 'video'
-                        })}
-                        title={activeVideo.title}
-                        className="w-full h-full border-0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                      />
-                    </div>
-
-                    {/* Helpful Fallback Strip */}
-                    <div className="mt-2 flex items-center justify-between text-[10.5px] font-mono text-[var(--text-muted)] bg-black/40 border border-white/[0.08] rounded px-2.5 py-1.5">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <span className="text-slate-400">Mode:</span>
-                        <button
-                          type="button"
-                          onClick={() => setEmbedStreamType((prev) => (prev === 'playlist' ? 'auto' : 'playlist'))}
-                          className="text-sky-400 hover:text-sky-300 font-bold underline cursor-pointer"
-                          title="Toggle between direct video and channel uploads playlist"
-                        >
-                          {embedStreamType === 'playlist' ? 'Switch to Direct Video' : 'Switch to Uploads Playlist (UU)'}
-                        </button>
-                      </div>
-                      <a
-                        href={activeVideo.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sky-400 hover:text-sky-300 font-bold underline shrink-0 ml-2 flex items-center gap-1"
-                      >
-                        <span>Watch on YouTube</span>
-                        <ExternalLink size={10} />
-                      </a>
-                    </div>
-                  </div>
-                ) : (
-                  /* Tactical Briefing Card Mode */
-                  <div
-                    className="relative aspect-video w-full p-4 rounded-[4px] flex flex-col justify-between overflow-hidden shadow-lg font-sans"
-                    style={{
-                      background: 'radial-gradient(circle at 70% 30%, rgba(14, 165, 233, 0.15) 0%, rgba(5, 8, 15, 0.98) 100%)',
-                      border: '1px solid rgba(56, 189, 248, 0.35)'
-                    }}
-                  >
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 font-bold">
-                          TACTICAL DISPATCH
-                        </span>
-                        <span className="text-[10.5px] font-mono text-slate-400">
-                          [{activeVideo.region}]
-                        </span>
-                      </div>
-                      <h3 className="text-sm font-bold text-white leading-tight mb-1">
-                        {activeVideo.title}
-                      </h3>
-                      <p className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
-                        {activeVideo.description}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-white/10 mt-2">
-                      <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400 truncate max-w-[55%]">
-                        {activeVideo.tags.slice(0, 3).join(' • ')}
-                      </div>
-                      <a
-                        href={activeVideo.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold text-[11px] tracking-wider transition-all shadow-[0_0_12px_rgba(56,189,248,0.4)] shrink-0"
-                      >
-                        <Play size={10} className="fill-current" />
-                        <span>OPEN ON YOUTUBE</span>
-                        <ExternalLink size={10} />
-                      </a>
-                    </div>
-                  </div>
-                )
-              ) : (
-                <div
-                  onClick={() => setIsPlayerMinimized(false)}
-                  className={`w-full h-8 px-2.5 rounded-[3px] border flex items-center justify-between text-xs font-mono cursor-pointer transition-colors ${
-                    isLight
-                      ? 'bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] shadow-sm'
-                      : 'bg-[#05080F] border-sky-500/30 text-white hover:border-sky-400'
-                  }`}
-                  title="Click to expand player"
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <Play size={10} className={`${isLight ? 'text-[var(--accent-text)] fill-[var(--accent-text)]' : 'text-sky-400 fill-sky-400'} shrink-0`} />
-                    <span className={`text-[11px] truncate font-medium ${isLight ? 'text-[var(--text-primary)]' : 'text-white'}`}>{activeVideo.title}</span>
-                  </div>
-                  <span className={`text-[9.5px] font-mono font-bold shrink-0 ml-2 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'}`}>
-                    MONITOR ACTIVE ↗
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* 2. Compact Scrollable Channel & Briefing Directory */}
+            {/* Compact Scrollable Channel & Briefing Directory */}
             <div className={`${isLight ? 'divide-y divide-slate-200' : 'divide-y divide-white/[0.06]'} flex-1`}>
               {filteredVideos.length === 0 ? (
                 <div className="text-center py-12 px-4 text-xs font-mono text-[var(--text-muted)]">
