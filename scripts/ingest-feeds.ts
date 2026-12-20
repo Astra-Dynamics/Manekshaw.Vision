@@ -317,6 +317,8 @@ async function main() {
 
   let failedOkFeeds = 0;
   let pibPageFetchCount = 0;
+  let pibTotalItems = 0;
+  let pibNewItems = 0;
 
   await runWithConcurrency(okLocks, CONCURRENCY, async (lock) => {
     const src = getSourceById(lock.sourceId);
@@ -382,7 +384,9 @@ async function main() {
         let viaPib = false;
 
         if (lock.sourceId === 'pib') {
+          pibTotalItems++;
           let pageMeta = pibCache[canonicalUrl];
+          if (!pageMeta) pibNewItems++;
           if (!pageMeta && pibPageFetchCount < MAX_PIB_PAGE_FETCHES) {
             pibPageFetchCount++;
             try {
@@ -462,7 +466,7 @@ async function main() {
     }
   });
 
-  const clustered = clusterFeedItems(allItems, 0.8);
+  const clustered = clusterFeedItems(allItems);
   const runtimeMs = Date.now() - started;
 
   const summary: IngestHealthSummary = {
@@ -497,8 +501,14 @@ async function main() {
     nowIso: summary.generatedAt,
   });
 
-  const summaryLine = `Ingest complete in ${(runtimeMs / 1000).toFixed(1)}s: live=${summary.liveFeeds}, errors=${summary.errorFeeds}, items=${summary.itemsFetched}, clusters=${summary.clustersCount}, db={inserted:${dbStats.inserted}, updated:${dbStats.updated}, skipped:${dbStats.skipped}, deleted:${dbStats.deleted}}${dryRun ? ' [DRY-RUN]' : ''}`;
+  const summaryLine = `Ingest complete in ${(runtimeMs / 1000).toFixed(1)}s: live=${summary.liveFeeds}, errors=${summary.errorFeeds}, items=${summary.itemsFetched}, clusters=${summary.clustersCount}, pibNew=${pibNewItems}/${pibTotalItems}, db={inserted:${dbStats.inserted}, updated:${dbStats.updated}, skipped:${dbStats.skipped}, deleted:${dbStats.deleted}}${dryRun ? ' [DRY-RUN]' : ''}`;
   console.log(summaryLine);
+
+  if (pibTotalItems >= 20 && pibNewItems >= 20) {
+    console.warn(
+      'WARNING: All 20 items in the PIB RSS feed were new this run; the 20-item PIB window may have overflowed.'
+    );
+  }
 
   const pibItems = clustered
     .filter((i) => i.sourceId === 'pib' || i.viaPib)
@@ -513,12 +523,17 @@ async function main() {
   }
 
   if (process.env.GITHUB_STEP_SUMMARY) {
+    const pibWarning =
+      pibTotalItems >= 20 && pibNewItems >= 20
+        ? `\n> ⚠️ **PIB Window Warning**: All ${pibNewItems}/${pibTotalItems} PIB RSS items were new this run — the 20-item PIB feed window may have overflowed.`
+        : '';
     const md = [
       '### 128-Source Registry Ingest Summary',
       `- **Runtime**: ${(runtimeMs / 1000).toFixed(1)}s`,
       `- **Live feeds**: ${summary.liveFeeds} | **Errors**: ${summary.errorFeeds}`,
       `- **Items fetched**: ${summary.itemsFetched} | **Clusters**: ${summary.clustersCount}`,
-      `- **Supabase write**: inserted=${dbStats.inserted}, updated=${dbStats.updated}, skipped=${dbStats.skipped}, deleted=${dbStats.deleted}`,
+      `- **PIB items**: ${pibNewItems} new / ${pibTotalItems} total`,
+      `- **Supabase write**: inserted=${dbStats.inserted}, updated=${dbStats.updated}, skipped=${dbStats.skipped}, deleted=${dbStats.deleted}${pibWarning}`,
     ].join('\n');
     await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n', 'utf8').catch(() => {});
   }

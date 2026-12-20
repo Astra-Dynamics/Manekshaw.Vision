@@ -24,11 +24,13 @@ import {
   isMostlyLatinTitle,
   parsePibPostedOn,
 } from '../../../scripts/ingest-feeds';
+import { applyStickyDiscoveryPolicy } from '../../../scripts/discover-feeds';
 
 describe('newsSources registry', () => {
-  it('loads all 128 curated sources and validates schema', () => {
-    expect(NEWS_SOURCES.length).toBe(128);
+  it('loads all 129 curated sources and validates schema', () => {
+    expect(NEWS_SOURCES.length).toBe(129);
     expect(NEWS_SOURCES.some((s) => s.id === 'pib')).toBe(true);
+    expect(NEWS_SOURCES.some((s) => s.id === 'jpost')).toBe(true);
   });
 
   it('rejects duplicate ids and duplicate domains', () => {
@@ -297,5 +299,180 @@ describe('PIB canonicalization, English filter & DB write path', () => {
     expect(secondStats).toEqual({ inserted: 0, updated: 1, skipped: 0, deleted: 0 });
     expect(store.get('pib-2351974')?.published_at).toBe('2026-12-20T03:00:00.000Z');
     expect(store.get('pib-2351974')?.also_reported_by.length).toBe(1);
+  });
+
+  it('chunks 1,500 items into <=100 existence queries and <=500 upsert batches without overwriting published_at', async () => {
+    const existenceChunkSizes: number[] = [];
+    const upsertBatchSizes: number[] = [];
+    const existingStore = new Map<string, ArticleDbPayload>();
+
+    // Pre-seed 100 existing items so we verify both insert and update paths
+    for (let i = 0; i < 100; i++) {
+      existingStore.set(`item-${i}`, {
+        id: `item-${i}`,
+        title: `Existing title ${i}`,
+        summary: 'Existing summary',
+        source: 'BBC News',
+        source_name: 'BBC News',
+        source_domain: 'bbc.com',
+        source_id: 'bbc',
+        tier: 'media',
+        topics: ['geopolitics'],
+        state_affiliated: false,
+        via_pib: false,
+        also_reported_by: [],
+        link: `https://bbc.com/news/${i}`,
+        published_at: '2026-12-18T00:00:00.000Z',
+        first_seen_at: '2026-12-18T00:00:00.000Z',
+        category: 'geopolitical',
+        severity: 'low',
+        coordinates: [0, 0],
+        region: 'UK',
+        country_code: 'UK',
+        niches: ['geopolitics'],
+        confidence: 'CONFIRMED',
+        origin_type: 'press',
+      });
+    }
+
+    const mockClient: SupabaseWriteClient = {
+      async fetchExistingIds(ids) {
+        existenceChunkSizes.push(ids.length);
+        const map = new Map<string, { published_at: string; first_seen_at?: string }>();
+        for (const id of ids) {
+          const row = existingStore.get(id);
+          if (row) map.set(id, { published_at: row.published_at, first_seen_at: row.first_seen_at });
+        }
+        return map;
+      },
+      async upsertBatch(rows) {
+        upsertBatchSizes.push(rows.length);
+        for (const row of rows) existingStore.set(row.id, row);
+      },
+      async pruneOlderThan() {
+        return 0;
+      },
+    };
+
+    const records: IngestRecordInput[] = Array.from({ length: 1500 }, (_, i) => ({
+      id: `item-${i}`,
+      canonicalUrl: `https://bbc.com/news/${i}`,
+      title: `Dispatch headline ${i}`,
+      summary: `Summary ${i}`,
+      publishedAt: '2026-12-20T09:00:00.000Z',
+      sourceId: 'bbc',
+      sourceName: 'BBC News',
+      tier: 'media',
+      region: 'UK',
+      topics: ['geopolitics'],
+      stateAffiliated: false,
+      viaPib: false,
+      alsoReportedBy:
+        i < 100
+          ? [{ sourceId: 'dw', sourceName: 'DW', tier: 'media', link: `https://dw.com/${i}` }]
+          : [],
+      category: 'geopolitical',
+      severity: 'low',
+      coordinates: [0, 0],
+      countryCode: 'UK',
+      niches: ['geopolitics'],
+    }));
+
+    const stats = await persistIngestRecords(records, mockClient, {
+      nowIso: '2026-12-20T09:00:00.000Z',
+    });
+
+    expect(stats).toEqual({ inserted: 1400, updated: 100, skipped: 0, deleted: 0 });
+    expect(existenceChunkSizes.length).toBe(15);
+    expect(Math.max(...existenceChunkSizes)).toBeLessThanOrEqual(100);
+    expect(upsertBatchSizes.length).toBe(3);
+    expect(Math.max(...upsertBatchSizes)).toBeLessThanOrEqual(500);
+    expect(existingStore.get('item-0')?.published_at).toBe('2026-12-18T00:00:00.000Z');
+    expect(existingStore.get('item-0')?.first_seen_at).toBe('2026-12-18T00:00:00.000Z');
+    expect(existingStore.get('item-0')?.also_reported_by.length).toBe(1);
+  });
+});
+
+describe('Clustering entity guard & sticky discovery policy', () => {
+  it('merges paraphrased duplicates with >=2 shared entities/numbers and rejects distinct stories', () => {
+    const items: ClusterableItem[] = [
+      {
+        id: 'p1',
+        canonicalUrl: 'https://defense.gov/1',
+        title: 'US Navy shoots down Houthi drones in Red Sea',
+        publishedAt: '2026-12-20T01:00:00.000Z',
+        sourceId: 'us-dod',
+        sourceName: 'US DoD',
+        tier: 'official',
+      },
+      {
+        id: 'p2',
+        canonicalUrl: 'https://bbc.com/red-sea-1',
+        title: 'Navy shoots down Houthi attack drones in Red Sea',
+        publishedAt: '2026-12-20T02:00:00.000Z',
+        sourceId: 'bbc',
+        sourceName: 'BBC News',
+        tier: 'media',
+      },
+      {
+        id: 'n1',
+        canonicalUrl: 'https://thehindu.com/ladakh',
+        title: 'Indian Army conducts winter artillery drills in Ladakh',
+        publishedAt: '2026-12-20T03:00:00.000Z',
+        sourceId: 'the-hindu',
+        sourceName: 'The Hindu',
+        tier: 'media',
+      },
+      {
+        id: 'n2',
+        canonicalUrl: 'https://indianexpress.com/arabian-sea',
+        title: 'Indian Navy conducts naval maritime drills in Arabian Sea',
+        publishedAt: '2026-12-20T04:00:00.000Z',
+        sourceId: 'indian-express',
+        sourceName: 'Indian Express',
+        tier: 'media',
+      },
+    ];
+
+    const clustered = clusterFeedItems(items);
+    expect(clustered.length).toBe(3);
+    const redSeaCluster = clustered.find((c) => c.id === 'p1');
+    expect(redSeaCluster?.alsoReportedBy.map((a) => a.sourceId)).toEqual(['bbc']);
+  });
+
+  it('keeps previously-ok feedUrl for up to 2 consecutive failures and downgrades on 3rd failure', () => {
+    const prevOk = {
+      sourceId: 'bbc',
+      feedUrl: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+      status: 'ok' as const,
+      httpStatus: 200,
+      reason: 'ok' as const,
+      adapter: 'rss' as const,
+      consecutiveFailures: 0,
+      lastOkAt: '2026-12-19T00:00:00.000Z',
+      lastChecked: '2026-12-19T00:00:00.000Z',
+      lastError: null,
+    };
+    const failProbe = {
+      feedUrl: null,
+      status: 'no-feed' as const,
+      httpStatus: 503,
+      reason: 'error' as const,
+      error: 'HTTP 503',
+    };
+
+    const fail1 = applyStickyDiscoveryPolicy('bbc', failProbe, prevOk, '2026-12-20T01:00:00.000Z');
+    expect(fail1.status).toBe('ok');
+    expect(fail1.feedUrl).toBe(prevOk.feedUrl);
+    expect(fail1.consecutiveFailures).toBe(1);
+
+    const fail2 = applyStickyDiscoveryPolicy('bbc', failProbe, fail1, '2026-12-20T02:00:00.000Z');
+    expect(fail2.status).toBe('ok');
+    expect(fail2.consecutiveFailures).toBe(2);
+
+    const fail3 = applyStickyDiscoveryPolicy('bbc', failProbe, fail2, '2026-12-20T03:00:00.000Z');
+    expect(fail3.status).toBe('no-feed');
+    expect(fail3.feedUrl).toBeNull();
+    expect(fail3.consecutiveFailures).toBe(3);
   });
 });

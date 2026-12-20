@@ -2011,5 +2011,21 @@
     ],
     "stateAffiliated": true,
     "existing": false
+  },
+  {
+    "id": "jpost",
+    "name": "The Jerusalem Post",
+    "domains": [
+      "jpost.com"
+    ],
+    "homepage": "https://www.jpost.com",
+    "tier": "media",
+    "region": "IL",
+    "topics": [
+      "geopolitics",
+      "defence"
+    ],
+    "stateAffiliated": false,
+    "existing": false
   }
 ]
