@@ -86,6 +86,14 @@ _STOPWORDS = {
     "was", "were", "will", "would", "could", "should", "they", "their", "them", "been",
     "says", "said", "report", "reports", "update", "breaking", "news", "discussion",
     "thread", "megathread", "why", "how", "more", "than", "just", "new", "near",
+    "people", "today", "years", "year", "week", "weeks", "month", "months", "things",
+    "before", "pick", "takes", "took", "make", "made", "using", "first", "still",
+    "while", "could", "also", "other", "another", "only", "many", "most", "some",
+}
+
+_GENERIC_GEO_TOKENS = {
+    "india", "indian", "china", "chinese", "russia", "russian", "ukraine",
+    "trump", "biden", "modi", "world", "global", "united", "states", "national",
 }
 
 _OBSCENE_TEXT_MARKER = re.compile(
@@ -461,6 +469,18 @@ def fetch_rss_trend_feeds(
 
                 combined = f"{title} {desc[:300]}"
                 if any(noise in combined.lower() for noise in _OFFTOPIC_NOISE_TERMS):
+                    auds.append(
+                        _make_exposure_row(
+                            item_key=f"{platform_name}_noise:{hash_id(link)}",
+                            title=title,
+                            source_name=spec["name"],
+                            origin_type=origin_type,
+                            niches=spec["niches"],
+                            status="blocked_offtopic",
+                            decision_reason="Filtered by off-topic noise terms on RSS trend feed.",
+                            now_iso=now_iso,
+                        )
+                    )
                     continue
 
                 coords, country, region, hotspot = georesolver.resolve(combined)
@@ -744,17 +764,20 @@ def run_trend_pipeline(recent_articles: Optional[List[Dict[str, Any]]] = None) -
         for art in articles
     ]
 
-    # 2. Group signals into topic buckets by hotspot / normalized keyword overlap
+    # 2. Group signals into topic buckets by hotspot / distinctive keyword overlap
     buckets: List[Dict[str, Any]] = []
     for sig in all_signals:
         sig_tokens = set(_tokenize_topic(sig["title"]))
+        sig_distinct = {t for t in sig_tokens if t not in _GENERIC_GEO_TOKENS and len(t) >= 5}
         placed = False
         for b in buckets:
-            overlap = len(sig_tokens & b["tokens"])
+            shared_all = sig_tokens & b["tokens"]
+            shared_distinct = sig_distinct & b["distinct_tokens"]
             same_hotspot = sig.get("related_hotspot") and sig.get("related_hotspot") == b.get("related_hotspot")
-            if overlap >= 3 or (same_hotspot and overlap >= 2):
+            if len(shared_distinct) >= 2 or (same_hotspot and len(shared_all) >= 2):
                 b["signals"].append(sig)
                 b["tokens"] |= sig_tokens
+                b["distinct_tokens"] |= sig_distinct
                 placed = True
                 break
         if not placed:
@@ -763,6 +786,7 @@ def run_trend_pipeline(recent_articles: Optional[List[Dict[str, Any]]] = None) -
                     "lead": sig,
                     "signals": [sig],
                     "tokens": sig_tokens,
+                    "distinct_tokens": sig_distinct,
                     "related_hotspot": sig.get("related_hotspot"),
                 }
             )
@@ -786,19 +810,22 @@ def run_trend_pipeline(recent_articles: Optional[List[Dict[str, Any]]] = None) -
         if dark_corroborated:
             velocity = min(9.9, round(velocity + 0.5, 2))
 
-        # Match against verified Tier-1/2 press in public.articles
+        # Match against verified Tier-1/2 press in public.articles (require distinctive entity/topic words, never generic words alone)
         best_art = None
         best_overlap = 0
         for art, art_tok in article_tokens:
-            ov = len(b["tokens"] & art_tok)
-            if ov > best_overlap:
-                best_overlap = ov
-                best_art = art
+            shared = b["tokens"] & art_tok
+            shared_distinct = [t for t in shared if t not in _GENERIC_GEO_TOKENS and len(t) >= 5]
+            if len(shared) >= 4 or (len(shared) >= 3 and len(shared_distinct) >= 2):
+                score = len(shared) + len(shared_distinct)
+                if score > best_overlap:
+                    best_overlap = score
+                    best_art = art
 
         merged_niches = sorted({n for s in sigs for n in s.get("niches", [])}) or ["geopolitics"]
         cluster_id = f"tr_{hash_id(_topic_key_from_text(lead['title'], lead.get('related_hotspot')))}"
 
-        if best_art and best_overlap >= 3:
+        if best_art and best_overlap >= 4:
             # Matches an already confirmed article -> boost velocity & log shown_confirmed
             art_id = best_art["id"]
             article_boosts[art_id] = max(article_boosts.get(art_id, 1.0), velocity)
@@ -836,14 +863,18 @@ def run_trend_pipeline(recent_articles: Optional[List[Dict[str, Any]]] = None) -
                     origin_type=lead.get("origin_type", "community"),
                     niches=merged_niches,
                     status="shown_confirmed",
-                    decision_reason=f"Corroborates press article {art_id} ({best_overlap} shared tokens, {velocity}x velocity).",
+                    decision_reason=f"Corroborates press article {art_id} (score={best_overlap}, {velocity}x velocity).",
                     velocity_multiplier=velocity,
                     safe_reference_url=lead["canonical_url"],
                     now_iso=now_iso,
                 )
             )
-        elif (len(distinct_platforms) >= 2 or len(distinct_sources) >= 2) and velocity >= 1.5:
-            # Cross-source convergence not yet in Tier-1 press -> LLM hoax gate
+        elif (
+            (len(distinct_platforms) >= 2 or len(distinct_sources) >= 2) and velocity >= 1.25
+        ) or (
+            lead.get("origin_type") == "community" and velocity >= 1.4 and total_eng >= 45
+        ):
+            # Cross-source convergence OR strong community discussion surge not yet in Tier-1 press -> LLM hoax gate
             emerging_candidates.append(
                 {
                     "id": cluster_id,
@@ -859,7 +890,7 @@ def run_trend_pipeline(recent_articles: Optional[List[Dict[str, Any]]] = None) -
                     "platform_count": len(distinct_sources),
                     "dark_signal_corroborated": dark_corroborated,
                     "corroborated_article_id": None,
-                    "source_name": f"{lead['source_name']} (+{len(distinct_sources)-1})",
+                    "source_name": lead["source_name"] if len(distinct_sources) == 1 else f"{lead['source_name']} (+{len(distinct_sources)-1})",
                     "canonical_url": lead["canonical_url"],
                     "coordinates": lead.get("coordinates", [86.35, 25.06]),
                     "related_hotspot": lead.get("related_hotspot"),
