@@ -709,6 +709,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const cutoffDate = new Date(Date.now() - durationMs);
     const cutoffIso = cutoffDate.toISOString();
 
+    const MAX_PAGE_LIMIT = 500;
+    const rawLimit = Number(req.query?.limit || 350);
+    const effectiveLimit = Number.isFinite(rawLimit)
+      ? Math.max(1, Math.min(MAX_PAGE_LIMIT, Math.floor(rawLimit)))
+      : 350;
+
+    const rawBefore = req.query?.before ? String(req.query.before).trim() : '';
+    let beforeTs = '';
+    let beforeId = '';
+    if (rawBefore) {
+      const pipeIdx = rawBefore.indexOf('|');
+      if (pipeIdx > 0) {
+        beforeTs = rawBefore.slice(0, pipeIdx);
+        beforeId = rawBefore.slice(pipeIdx + 1);
+      } else {
+        beforeTs = rawBefore;
+      }
+      if (Number.isNaN(Date.parse(beforeTs))) {
+        beforeTs = '';
+        beforeId = '';
+      }
+    }
+
     const category = req.query?.category ? String(req.query.category).toLowerCase() : undefined;
     const hotspot = req.query?.hotspot ? String(req.query.hotspot) : undefined;
     const region = req.query?.region && req.query.region !== 'all' ? String(req.query.region).toLowerCase() : undefined;
@@ -718,6 +741,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let hotspots: IntelHotspot[] = BASELINE_HOTSPOTS;
     let conflicts: ConflictZoneFeature[] = BASELINE_CONFLICTS;
     let fetchedFromSupabase = false;
+    let hotspotsFetchFailed = false;
+    let hasMore = false;
+    let nextCursor: string | null = null;
+    let totalInRange: number | null = null;
 
 const RAW_MEDIA_HOST_RE = /(^|\.)(i\.redd\.it|v\.redd\.it|i\.imgur\.com|imgur\.com|4chan\.org|4channel\.org|4cdn\.org|redgifs\.com|streamable\.com|giphy\.com)$/i;
 const RAW_MEDIA_EXT_RE = /\.(mp4|webm|mov|avi|mkv|jpg|jpeg|png|gif|webp|bmp)(\?|#|$)/i;
@@ -748,7 +775,14 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     // Direct Native fetch against Supabase PostgREST
     if (supabaseKey) {
       try {
-        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&merged_into=is.null&order=published_at.desc&limit=350`;
+        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&merged_into=is.null&order=published_at.desc,id.desc&limit=${effectiveLimit + 1}`;
+        if (beforeTs) {
+          if (beforeId) {
+            articlesUrl += `&or=(published_at.lt.${encodeURIComponent(beforeTs)},and(published_at.eq.${encodeURIComponent(beforeTs)},id.lt.${encodeURIComponent(beforeId)}))`;
+          } else {
+            articlesUrl += `&published_at=lt.${encodeURIComponent(beforeTs)}`;
+          }
+        }
         if (category) articlesUrl += `&category=eq.${encodeURIComponent(category)}`;
         if (hotspot) articlesUrl += `&related_hotspot=eq.${encodeURIComponent(hotspot)}`;
         if (region) articlesUrl += `&region=eq.${encodeURIComponent(region)}`;
@@ -761,12 +795,13 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
         if (region) trendClustersUrl += `&region=eq.${encodeURIComponent(region)}`;
 
         const headers = buildSupabaseHeaders(supabaseKey);
+        const articleHeaders = { ...headers, Prefer: 'count=exact' };
 
         const [artResInitial, clsRes, hsRes, tcRes] = await Promise.allSettled([
-          fetch(articlesUrl, { headers }),
+          fetch(articlesUrl, { headers: articleHeaders }),
           fetch(clustersUrl, { headers }),
           fetch(hotspotUrl, { headers }),
-          fetch(trendClustersUrl, { headers })
+          beforeTs ? Promise.resolve(new Response('[]', { status: 200 })) : fetch(trendClustersUrl, { headers })
         ]);
 
         let artRes = artResInitial;
@@ -776,13 +811,24 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
           artRes.value.status === 400 &&
           articlesUrl.includes('&merged_into=is.null')
         ) {
-          const fallbackRes = await fetch(articlesUrl.replace('&merged_into=is.null', ''), { headers });
+          const fallbackRes = await fetch(articlesUrl.replace('&merged_into=is.null', ''), { headers: articleHeaders });
           artRes = { status: 'fulfilled', value: fallbackRes };
         }
 
         if (artRes.status === 'fulfilled' && artRes.value.ok) {
-          const raw = await artRes.value.json();
-          if (Array.isArray(raw) && raw.length > 0) {
+          const contentRange = artRes.value.headers.get('content-range');
+          if (contentRange) {
+            const m = contentRange.match(/\/(\d+)$/);
+            if (m) totalInRange = Number(m[1]);
+          }
+          const rawAll = await artRes.value.json();
+          if (Array.isArray(rawAll) && rawAll.length > 0) {
+            hasMore = rawAll.length > effectiveLimit;
+            const raw = hasMore ? rawAll.slice(0, effectiveLimit) : rawAll;
+            const lastRow = raw[raw.length - 1];
+            if (hasMore && lastRow?.published_at && lastRow?.id) {
+              nextCursor = `${lastRow.published_at}|${lastRow.id}`;
+            }
             articles = raw.map((a: any) => {
               const rawLink: string = a.link || a.url || a.source_url || '';
               const canonicalUrl = sanitizeCanonicalUrl(rawLink);
@@ -888,7 +934,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                   const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
                   return tb - ta;
                 })
-                .slice(0, 360);
+                .slice(0, effectiveLimit);
               fetchedFromSupabase = true;
             }
           }
@@ -930,14 +976,23 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 escalationScore: dyn.escalation_score ?? base.escalationScore,
                 escalationTrend: dyn.escalation_trend || base.escalationTrend,
                 escalationDelta: dyn.escalation_delta || base.escalationDelta,
-                telemetry: dyn.telemetry || base.telemetry
+                telemetry: dyn.telemetry || base.telemetry,
+                updated_at: dyn.updated_at || null,
+                updatedAt: dyn.updated_at || null
               };
             });
+          } else {
+            hotspotsFetchFailed = true;
           }
+        } else {
+          hotspotsFetchFailed = true;
         }
       } catch (dbErr) {
+        hotspotsFetchFailed = true;
         console.warn('[API/feed] Supabase PostgREST query notice:', dbErr);
       }
+    } else {
+      hotspotsFetchFailed = true;
     }
 
     // On-demand edge sync if Supabase has no articles in the last 25m (e.g. GitHub cron lag)
@@ -1030,8 +1085,14 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       success: true,
       dataSource: fetchedFromSupabase ? 'supabase' : 'fallback',
       isFallback: !fetchedFromSupabase,
+      hotspotsFetchFailed,
       count: articles.length,
+      totalInRange,
+      limit: effectiveLimit,
+      hasMore,
+      nextCursor,
       timeRange,
+      generated_at: new Date().toISOString(),
       timestamp: new Date().toISOString(),
       articles,
       dispatches: articles,
@@ -1046,6 +1107,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       count: articles.length,
       topId: articles[0]?.id || '',
       range: timeRange,
+      before: rawBefore,
+      limit: effectiveLimit,
       isFallback: !fetchedFromSupabase
     });
 

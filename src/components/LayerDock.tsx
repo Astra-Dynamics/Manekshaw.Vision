@@ -21,7 +21,10 @@ import { LayerKey, LayerMetadata, ThemeMode } from '../types';
 import { getLayerColor } from '../utils/categoryColors';
 import {
   LAYER_REGISTRY,
+  CURATED_DISCLAIMER,
   formatAgeLabel,
+  formatCompactMonthYear,
+  formatPopoverDateLabel,
   type LayerFreshnessStatus,
   type LayerRegistryEntry,
   type LayerRuntimeState
@@ -49,7 +52,7 @@ export interface LayerCategoryDef {
 export const LAYER_DEFINITIONS: Array<LayerMetadata & { registry: LayerRegistryEntry }> = LAYER_REGISTRY.map(
   (entry) => ({
     id: entry.id as LayerKey,
-    label: entry.name,
+    label: entry.shortName,
     shortLabel: entry.shortLabel,
     icon: entry.icon,
     color: entry.color,
@@ -61,86 +64,109 @@ export const LAYER_DEFINITIONS: Array<LayerMetadata & { registry: LayerRegistryE
 export const CATEGORIES: LayerCategoryDef[] = [
   {
     id: 'kinetic',
-    title: 'KINETIC & CONFLICT',
+    title: 'Kinetic & Conflict',
     icon: '⚔️',
     accentColor: '#f43f5e',
     layerIds: LAYER_REGISTRY.filter((e) => e.category === 'kinetic').map((e) => e.id as LayerKey)
   },
   {
     id: 'military',
-    title: 'MILITARY & STRATEGIC',
+    title: 'Military & Strategic',
     icon: '🛡️',
     accentColor: '#06b6d4',
     layerIds: LAYER_REGISTRY.filter((e) => e.category === 'military').map((e) => e.id as LayerKey)
   },
   {
     id: 'infra',
-    title: 'INFRASTRUCTURE & ENVIRONMENT',
+    title: 'Infra & Environment',
     icon: '⚡',
     accentColor: '#10b981',
     layerIds: LAYER_REGISTRY.filter((e) => e.category === 'infra').map((e) => e.id as LayerKey)
   },
   {
     id: 'geo',
-    title: 'GEOPOLITICAL & ECONOMICS',
+    title: 'Geo & Economics',
     icon: '🌐',
     accentColor: '#8b5cf6',
     layerIds: LAYER_REGISTRY.filter((e) => e.category === 'geo').map((e) => e.id as LayerKey)
   }
 ];
 
-function getStatusChipMeta(status: LayerFreshnessStatus, isLight: boolean) {
-  switch (status) {
-    case 'FRESH':
-      return {
-        label: 'LIVE',
-        Icon: Radio,
-        className: isLight
-          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-      };
-    case 'DELAYED':
-      return {
-        label: 'DELAYED',
-        Icon: Clock,
-        className: isLight
-          ? 'bg-amber-50 text-amber-800 border-amber-200'
-          : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-      };
-    case 'STALE':
-      return {
-        label: 'STALE',
-        Icon: AlertTriangle,
-        className: isLight
-          ? 'bg-rose-50 text-rose-800 border-rose-200'
-          : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-      };
-    case 'UNAVAILABLE':
-      return {
-        label: 'UNAVAILABLE',
-        Icon: AlertTriangle,
-        className: isLight
-          ? 'bg-slate-100 text-slate-700 border-slate-300'
-          : 'bg-slate-700/40 text-slate-300 border-slate-600/50'
-      };
-    case 'ARCHIVE':
-      return {
-        label: 'ARCHIVE',
-        Icon: Archive,
-        className: isLight
-          ? 'bg-purple-50 text-purple-800 border-purple-200'
-          : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-      };
-    case 'STATIC':
-    default:
-      return {
-        label: 'STATIC REFERENCE',
-        Icon: Database,
-        className: isLight
-          ? 'bg-stone-100 text-stone-700 border-stone-300'
-          : 'bg-slate-800/80 text-slate-300 border-slate-700'
-      };
+function getCompactStatusMark(
+  reg: LayerRegistryEntry,
+  rt: LayerRuntimeState | undefined,
+  isLight: boolean
+): {
+  status: LayerFreshnessStatus;
+  text: string;
+  dotColor?: string;
+  isOffline: boolean;
+  isStale: boolean;
+  textClass: string;
+} {
+  const status: LayerFreshnessStatus =
+    rt?.status ||
+    (reg.kind === 'archive'
+      ? 'ARCHIVE'
+      : reg.kind === 'static-sourced' || reg.kind === 'static-unsourced'
+      ? 'STATIC'
+      : 'UNAVAILABLE');
+
+  if (status === 'FRESH') {
+    return {
+      status,
+      text: formatAgeLabel(rt?.ageMinutes ?? 0),
+      dotColor: '#22c55e',
+      isOffline: false,
+      isStale: false,
+      textClass: isLight ? 'text-emerald-800' : 'text-emerald-300'
+    };
   }
+  if (status === 'DELAYED') {
+    return {
+      status,
+      text: formatAgeLabel(rt?.ageMinutes ?? null),
+      dotColor: '#f59e0b',
+      isOffline: false,
+      isStale: false,
+      textClass: isLight ? 'text-amber-800' : 'text-amber-300'
+    };
+  }
+  if (status === 'STALE') {
+    return {
+      status,
+      text: formatAgeLabel(rt?.ageMinutes ?? null),
+      dotColor: '#ef4444',
+      isOffline: false,
+      isStale: true,
+      textClass: isLight ? 'text-rose-700' : 'text-rose-300'
+    };
+  }
+  if (status === 'UNAVAILABLE') {
+    return {
+      status,
+      text: 'offline',
+      isOffline: true,
+      isStale: false,
+      textClass: isLight ? 'text-slate-600' : 'text-slate-400'
+    };
+  }
+  if (status === 'ARCHIVE') {
+    return {
+      status,
+      text: `Archive ${formatCompactMonthYear(reg.asOfDate)}`,
+      isOffline: false,
+      isStale: false,
+      textClass: isLight ? 'text-amber-800' : 'text-amber-300/90'
+    };
+  }
+  return {
+    status: 'STATIC',
+    text: formatCompactMonthYear(reg.asOfDate),
+    isOffline: false,
+    isStale: false,
+    textClass: isLight ? 'text-slate-600' : 'text-slate-400'
+  };
 }
 
 export const LayerDock: React.FC<LayerDockProps> = ({
@@ -157,8 +183,8 @@ export const LayerDock: React.FC<LayerDockProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [infoExpandedId, setInfoExpandedId] = useState<LayerKey | null>(null);
 
-  // Drag-Resize State for Tactical Layers HUD
-  const [dockWidth, setDockWidth] = useState<number>(250);
+  // Drag-Resize State for Tactical Layers HUD (+24px desktop width for clean 1-line rows)
+  const [dockWidth, setDockWidth] = useState<number>(274);
   const [dockHeight, setDockHeight] = useState<number | null>(null);
   const [isResizing, setIsResizing] = useState<'none' | 'x' | 'y' | 'corner'>('none');
 
@@ -204,8 +230,20 @@ export const LayerDock: React.FC<LayerDockProps> = ({
     }));
   };
 
-  const activeCount = Object.values(activeLayers).filter(Boolean).length;
-  const totalLayers = LAYER_DEFINITIONS.length;
+  const unavailableIds = useMemo(() => {
+    const set = new Set<LayerKey>();
+    for (const entry of LAYER_REGISTRY) {
+      const id = entry.id as LayerKey;
+      const rt = runtimeStates?.[id];
+      if ((entry.kind === 'live' || entry.kind === 'ingested') && (!rt || rt.status === 'UNAVAILABLE')) {
+        set.add(id);
+      }
+    }
+    return set;
+  }, [runtimeStates]);
+
+  const activeCount = LAYER_DEFINITIONS.filter((l) => !!activeLayers[l.id] && !unavailableIds.has(l.id)).length;
+  const totalLayers = LAYER_DEFINITIONS.filter((l) => !unavailableIds.has(l.id)).length;
 
   const layerMap = useMemo(() => {
     const map = new Map<LayerKey, LayerMetadata>();
@@ -290,6 +328,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         top: '84px',
         left: '44px',
         width: `${dockWidth}px`,
+        maxWidth: 'calc(100vw - 56px)',
         height: dockHeight ? `${dockHeight}px` : undefined,
         maxHeight: dockHeight ? `${dockHeight}px` : 'calc(100vh - 110px)',
         background: isLight ? 'var(--surface)' : 'rgba(13, 19, 30, 0.88)',
@@ -378,19 +417,41 @@ export const LayerDock: React.FC<LayerDockProps> = ({
           <span className="uppercase tracking-wider font-semibold">Bulk:</span>
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => onSetAllLayers(true)}
+              type="button"
+              onClick={() => {
+                for (const l of LAYER_DEFINITIONS) {
+                  if (!unavailableIds.has(l.id) && !activeLayers[l.id]) {
+                    onToggleLayer(l.id);
+                  }
+                }
+              }}
               className={`${isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'hover:text-emerald-400'} transition-colors uppercase font-bold cursor-pointer`}
             >
               Select All
             </button>
             <span>•</span>
             <button
-              onClick={() => onSetAllLayers(false)}
+              type="button"
+              onClick={() => {
+                for (const l of LAYER_DEFINITIONS) {
+                  if (!unavailableIds.has(l.id) && activeLayers[l.id]) {
+                    onToggleLayer(l.id);
+                  }
+                }
+              }}
               className={`${isLight ? 'text-[var(--sev-critical)] hover:opacity-80' : 'hover:text-rose-400'} transition-colors uppercase font-bold cursor-pointer`}
             >
               Clear All
             </button>
           </div>
+        </div>
+
+        {/* Single compact legend line */}
+        <div
+          className={`text-[10px] leading-tight pt-0.5 ${isLight ? 'text-slate-600 font-sans' : 'text-slate-400 font-mono'}`}
+          data-testid="layer-legend"
+        >
+          ● live · date = static reference · Archive = historical
         </div>
       </div>
 
@@ -405,7 +466,8 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         ) : (
           filteredCategories.map((cat) => {
             const isCatCollapsed = !!collapsedCategories[cat.id];
-            const catActiveCount = cat.layers.filter((l) => !!activeLayers[l.id]).length;
+            const catAvailable = cat.layers.filter((l) => !unavailableIds.has(l.id));
+            const catActiveCount = catAvailable.filter((l) => !!activeLayers[l.id]).length;
 
             return (
               <div
@@ -456,7 +518,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                         border: isLight ? undefined : `1px solid ${cat.accentColor}33`
                       }}
                     >
-                      {catActiveCount}/{cat.layers.length}
+                      {catActiveCount}/{catAvailable.length}
                     </span>
                     <span className={`text-[9px] ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
                       {isCatCollapsed ? '▶' : '▼'}
@@ -468,143 +530,147 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                 {!isCatCollapsed && (
                   <div className={isLight ? 'divide-y divide-[var(--border-subtle)]' : 'divide-y divide-white/[0.03]'}>
                     {cat.layers.map((layer) => {
-                      const isActive = !!activeLayers[layer.id];
+                      const reg = LAYER_REGISTRY.find((r) => r.id === layer.id)!;
+                      const rt = runtimeStates?.[layer.id];
+                      const mark = getCompactStatusMark(reg, rt, isLight);
+                      const isDisabled = mark.isOffline;
+                      const isActive = !isDisabled && !!activeLayers[layer.id];
                       const count = counts[layer.id];
                       const isInfoOpen = infoExpandedId === layer.id;
                       const layerColor = isLight ? getLayerColor(layer.id, 'light') : layer.color;
-                      const reg = LAYER_REGISTRY.find((r) => r.id === layer.id)!;
-                      const rt = runtimeStates?.[layer.id];
-                      const effectiveStatus: LayerFreshnessStatus =
-                        rt?.status ||
-                        (reg.kind === 'archive'
-                          ? 'ARCHIVE'
-                          : reg.kind === 'static-sourced' || reg.kind === 'static-unsourced'
-                          ? 'STATIC'
-                          : 'UNAVAILABLE');
-                      const isDimmed = !isActive || effectiveStatus === 'STALE' || effectiveStatus === 'UNAVAILABLE';
-                      const chip = getStatusChipMeta(effectiveStatus, isLight);
-                      const ChipIcon = chip.Icon;
-                      const timingLabel =
-                        reg.kind === 'archive' || reg.kind === 'static-sourced' || reg.kind === 'static-unsourced'
-                          ? reg.asOfDate
-                            ? `as of ${reg.asOfDate}`
-                            : 'static'
-                          : rt?.ageMinutes !== null && rt?.ageMinutes !== undefined
-                          ? `updated ${formatAgeLabel(rt.ageMinutes)}`
-                          : 'unavailable';
+                      const isDimmed = isDisabled || mark.isStale || !isActive;
+                      const dateMeta = formatPopoverDateLabel(reg, rt?.lastUpdated);
 
                       return (
-                        <div key={layer.id} className="group">
+                        <div
+                          key={layer.id}
+                          className="group"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape' && isInfoOpen) {
+                              setInfoExpandedId(null);
+                            }
+                          }}
+                        >
                           <div
-                            onClick={() => onToggleLayer(layer.id)}
-                            className={`flex flex-col cursor-pointer transition-colors ${
-                              isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
-                            } ${isDimmed ? 'opacity-55' : 'bg-transparent'}`}
-                            style={{
-                              padding: '5px 12px',
-                              boxSizing: 'border-box'
+                            role="button"
+                            tabIndex={isDisabled ? -1 : 0}
+                            aria-disabled={isDisabled}
+                            aria-pressed={isActive}
+                            title={reg.fullName || reg.name}
+                            onClick={() => {
+                              if (!isDisabled) onToggleLayer(layer.id);
                             }}
+                            onKeyDown={(e) => {
+                              if (!isDisabled && (e.key === 'Enter' || e.key === ' ')) {
+                                e.preventDefault();
+                                onToggleLayer(layer.id);
+                              }
+                            }}
+                            className={`flex items-center justify-between gap-2 min-h-[32px] py-1 px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                              isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+                            } ${
+                              isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
+                            } ${isDimmed ? 'opacity-60' : 'bg-transparent'}`}
                           >
-                            <div className="flex items-center justify-between gap-1.5">
-                              {/* Left: Custom Tactical Checkbox + Status Dot + Label */}
-                              <div className="flex items-center gap-2 min-w-0 pr-1 overflow-hidden">
-                                {/* Tactical Checkbox with Layer Accent Border/Background */}
-                                <div
-                                  className="w-3.5 h-3.5 rounded-[3px] flex items-center justify-center shrink-0 transition-all border"
-                                  style={{
-                                    backgroundColor: isActive ? layerColor : (isLight ? 'var(--surface)' : 'rgba(255, 255, 255, 0.05)'),
-                                    borderColor: isActive ? layerColor : (isLight ? 'var(--border-strong)' : 'rgba(255, 255, 255, 0.15)'),
-                                    boxShadow: isActive ? (isLight ? 'none' : `0 0 6px ${layerColor}66`) : undefined
-                                  }}
-                                >
-                                  {isActive && <Check size={9} strokeWidth={3.5} className="text-white" />}
-                                </div>
-
-                                {/* Semantic Status Indicator Dot */}
-                                <span
-                                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                                  style={{
-                                    backgroundColor: layerColor,
-                                    boxShadow: isActive ? (isLight ? 'none' : `0 0 6px ${layerColor}`) : 'none'
-                                  }}
-                                />
-
-                                {/* Layer Name */}
-                                <span
-                                  className={`truncate ${
-                                    isLight
-                                      ? `text-[12.5px] font-sans ${isActive ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)]'}`
-                                      : `text-[10.5px] font-mono tracking-wide ${isActive ? 'text-slate-100 font-semibold' : 'text-slate-300'}`
-                                  }`}
-                                >
-                                  {layer.label}
-                                </span>
-
-                                {/* Count Badge */}
-                                {typeof count === 'number' && count > 0 && (
-                                  <span className={`text-[10px] font-mono shrink-0 ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
-                                    ({count})
-                                  </span>
-                                )}
+                            {/* Left: Checkbox + Colour Dot + Short Name */}
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <div
+                                className="w-3.5 h-3.5 rounded-[3px] flex items-center justify-center shrink-0 border"
+                                style={{
+                                  backgroundColor: isActive ? layerColor : (isLight ? 'var(--surface)' : 'rgba(255, 255, 255, 0.05)'),
+                                  borderColor: isActive ? layerColor : (isLight ? 'var(--border-strong)' : 'rgba(255, 255, 255, 0.18)')
+                                }}
+                              >
+                                {isActive && <Check size={9} strokeWidth={3.5} className="text-white" />}
                               </div>
 
-                              {/* Right: Tiny Muted Borderless (i) Glyph */}
-                              <div className="flex items-center shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setInfoExpandedId(isInfoOpen ? null : layer.id);
-                                  }}
-                                  className={`w-3.5 h-3.5 flex items-center justify-center text-[10px] font-serif transition-colors ${
-                                    isLight ? 'hover:text-[var(--accent-text)]' : 'hover:text-[#38BDF8]'
-                                  }`}
-                                  style={{
-                                    color: isInfoOpen
-                                      ? (isLight ? 'var(--accent-text)' : '#38BDF8')
-                                      : (isLight ? 'var(--text-tertiary)' : 'rgba(148, 163, 184, 0.5)'),
-                                    background: 'transparent',
-                                    border: 'none',
-                                    padding: 0
-                                  }}
-                                  title="Inspect Layer Provenance & Freshness"
-                                  aria-label={`Inspect ${layer.label} provenance`}
-                                >
-                                  i
-                                </button>
-                              </div>
+                              <span
+                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                style={{ backgroundColor: layerColor }}
+                              />
+
+                              <span
+                                className={`whitespace-nowrap ${
+                                  isLight
+                                    ? `text-[12px] font-sans ${isActive ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)]'}`
+                                    : `text-[11px] font-sans ${isActive ? 'text-slate-100 font-medium' : 'text-slate-300'}`
+                                }`}
+                              >
+                                {reg.shortName}
+                              </span>
                             </div>
 
-                            {/* Accessible Provenance & Freshness Chip Row */}
-                            <div className="flex items-center justify-between gap-1.5 pl-6 pt-1">
+                            {/* Right: Compact Status Mark + Info Button */}
+                            <div className="flex items-center gap-1.5 shrink-0">
                               <span
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[8.5px] font-mono font-semibold uppercase tracking-wide ${chip.className}`}
+                                className={`inline-flex items-center gap-1 text-[10px] font-mono tabular-nums whitespace-nowrap ${mark.textClass}`}
+                                data-testid={`layer-status-${layer.id}`}
                               >
-                                <ChipIcon size={8} className="shrink-0" />
-                                <span>{chip.label}</span>
+                                {mark.dotColor && (
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                                    style={{ backgroundColor: mark.dotColor }}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {mark.isOffline && (
+                                  <AlertTriangle size={10} className="shrink-0" aria-hidden="true" />
+                                )}
+                                <span>{mark.text}</span>
                               </span>
-                              <span className={`text-[9px] font-mono truncate ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
-                                {timingLabel}
-                              </span>
+
+                              <button
+                                type="button"
+                                aria-expanded={isInfoOpen}
+                                aria-label={`Inspect ${reg.fullName || reg.shortName} provenance`}
+                                title="Inspect Layer Provenance & Freshness"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setInfoExpandedId(isInfoOpen ? null : layer.id);
+                                }}
+                                className={`min-w-[24px] min-h-[24px] flex items-center justify-center rounded text-[10px] font-serif transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                                  isLight ? 'hover:text-[var(--accent-text)]' : 'hover:text-[#38BDF8]'
+                                }`}
+                                style={{
+                                  color: isInfoOpen
+                                    ? (isLight ? 'var(--accent-text)' : '#38BDF8')
+                                    : (isLight ? 'var(--text-tertiary)' : 'rgba(148, 163, 184, 0.7)'),
+                                  background: 'transparent',
+                                  border: 'none',
+                                  padding: 0
+                                }}
+                              >
+                                i
+                              </button>
                             </div>
                           </div>
 
                           {/* Collapsible Provenance & Metadata Popover */}
                           {isInfoOpen && (
                             <div
-                              className="text-[10px] space-y-1.5 font-sans leading-relaxed animate-fade-in"
+                              role="region"
+                              aria-label={`${reg.fullName || reg.shortName} details`}
+                              className="text-[10.5px] space-y-1.5 font-sans leading-relaxed animate-fade-in"
                               style={{
                                 padding: '8px 12px',
                                 boxSizing: 'border-box',
-                                background: isLight ? 'var(--bg-sunken)' : 'rgba(0, 0, 0, 0.38)',
-                                borderTop: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.05)',
-                                color: isLight ? 'var(--text-secondary)' : '#94A3B8'
+                                background: isLight ? 'var(--bg-sunken)' : 'rgba(0, 0, 0, 0.42)',
+                                borderTop: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)',
+                                color: isLight ? 'var(--text-secondary)' : '#CBD5E1'
                               }}
                             >
+                              <div className="font-semibold text-[11px]" style={{ color: isLight ? 'var(--text-primary)' : '#F8FAFC' }}>
+                                {reg.fullName || reg.name}
+                              </div>
                               <p>{reg.notes}</p>
-                              <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[9.5px] pt-1 border-t border-white/5">
+                              {reg.provenance === 'curated' && (
+                                <p className="text-[10px] italic opacity-90">{CURATED_DISCLAIMER}</p>
+                              )}
+                              <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[9.5px] pt-1 border-t border-white/10">
+                                <span className="font-semibold opacity-75">Status:</span>
+                                <span className="font-mono">{mark.status} ({mark.text})</span>
                                 <span className="font-semibold opacity-75">Provider:</span>
-                                {reg.sourceUrl ? (
+                                {reg.provenance === 'upstream' && reg.sourceUrl ? (
                                   <a
                                     href={reg.sourceUrl}
                                     target="_blank"
@@ -622,14 +688,10 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                                 <span className="truncate">{reg.licence}</span>
                                 <span className="font-semibold opacity-75">Cadence:</span>
                                 <span className="truncate">{reg.refreshCadence}</span>
-                                <span className="font-semibold opacity-75">
-                                  {reg.asOfDate ? 'As of:' : 'Updated:'}
-                                </span>
-                                <span className="font-mono truncate">
-                                  {reg.asOfDate || (rt?.lastUpdated ? rt.lastUpdated.replace('T', ' ').slice(0, 16) + ' UTC' : 'Unavailable')}
-                                </span>
+                                <span className="font-semibold opacity-75">{dateMeta.label}:</span>
+                                <span className="font-mono tabular-nums truncate">{dateMeta.value}</span>
                                 <span className="font-semibold opacity-75">Records:</span>
-                                <span className="font-mono">{typeof count === 'number' ? count : 0}</span>
+                                <span className="font-mono tabular-nums">{typeof count === 'number' ? count : 0}</span>
                               </div>
                             </div>
                           )}

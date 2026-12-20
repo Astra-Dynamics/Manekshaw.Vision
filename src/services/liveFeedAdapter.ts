@@ -8,7 +8,12 @@ const CACHE_TTL_MS = 60 * 1000; // 60 seconds
 
 interface CachedFeedPayload {
   timestamp: number;
+  timeRange: string;
   isFallback?: boolean;
+  hotspotsFetchFailed?: boolean;
+  hasMore?: boolean;
+  nextCursor?: string | null;
+  totalInRange?: number | null;
   dispatches: IntelNewsItem[];
   clusters: any[];
   hotspots: any[];
@@ -16,17 +21,21 @@ interface CachedFeedPayload {
 
 import { clearOsintCache } from './osintFeedService';
 
-let inMemoryPayload: CachedFeedPayload | null = null;
-let inFlightPromise: Promise<CachedFeedPayload> | null = null;
+const inMemoryByRange = new Map<string, CachedFeedPayload>();
+const inFlightByRange = new Map<string, Promise<CachedFeedPayload>>();
 
 /**
  * Invalidates client-side feed cache so subsequent requests immediately refetch fresh data from /api/feed.
  */
 export function invalidateFeedCache(): void {
-  inMemoryPayload = null;
-  inFlightPromise = null;
+  inMemoryByRange.clear();
+  inFlightByRange.clear();
   clearOsintCache();
   try {
+    for (const r of ['1h', '6h', '24h', '7d', '30d']) {
+      localStorage.removeItem(`${FEED_CACHE_KEY}_${r}`);
+      localStorage.removeItem(`${ETAG_CACHE_KEY}_${r}`);
+    }
     localStorage.removeItem(FEED_CACHE_KEY);
     localStorage.removeItem(ETAG_CACHE_KEY);
   } catch (e) {}
@@ -94,47 +103,52 @@ export function filterByTimeRange(items: IntelNewsItem[], timeRange: string = '7
 /**
  * Core cached fetcher for /api/feed with ETag and localStorage last-known-good fallback.
  */
-async function fetchFeedPayload(): Promise<CachedFeedPayload> {
+async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPayload> {
+  const range = (timeRange || '7d').toLowerCase();
   const now = Date.now();
-  if (inMemoryPayload && !inMemoryPayload.isFallback && now - inMemoryPayload.timestamp < CACHE_TTL_MS) {
-    return { ...inMemoryPayload, dispatches: refreshDispatchTimestamps(inMemoryPayload.dispatches) };
+  const mem = inMemoryByRange.get(range);
+  if (mem && !mem.isFallback && now - mem.timestamp < CACHE_TTL_MS) {
+    return { ...mem, dispatches: refreshDispatchTimestamps(mem.dispatches) };
   }
 
-  if (inFlightPromise) {
-    return inFlightPromise;
+  const existingFlight = inFlightByRange.get(range);
+  if (existingFlight) {
+    return existingFlight;
   }
 
-  inFlightPromise = (async () => {
+  const promise = (async () => {
     let staleCachedPayload: CachedFeedPayload | null = null;
+    const cacheKey = `${FEED_CACHE_KEY}_${range}`;
+    const etagKey = `${ETAG_CACHE_KEY}_${range}`;
 
     // Check localStorage cache
     try {
-      const raw = localStorage.getItem(FEED_CACHE_KEY);
+      const raw = localStorage.getItem(cacheKey);
       if (raw) {
         const parsed: CachedFeedPayload = JSON.parse(raw);
         if (parsed.dispatches && parsed.dispatches.length > 0 && !parsed.isFallback) {
           staleCachedPayload = parsed;
           if (now - parsed.timestamp < CACHE_TTL_MS) {
-            inMemoryPayload = parsed;
+            inMemoryByRange.set(range, parsed);
             return { ...parsed, dispatches: refreshDispatchTimestamps(parsed.dispatches) };
           }
         }
       }
     } catch (e) {}
 
-    const cachedBase = inMemoryPayload || staleCachedPayload;
+    const cachedBase = mem || staleCachedPayload;
     const headers: Record<string, string> = {
       'Accept': 'application/json'
     };
     if (cachedBase && !cachedBase.isFallback) {
       try {
-        const savedEtag = localStorage.getItem(ETAG_CACHE_KEY);
+        const savedEtag = localStorage.getItem(etagKey);
         if (savedEtag) headers['If-None-Match'] = savedEtag;
       } catch (e) {}
     }
 
     try {
-      let res = await fetch('/api/feed?timeRange=30d', { headers });
+      let res = await fetch(`/api/feed?range=${encodeURIComponent(range)}`, { headers });
 
       if (res.status === 304) {
         if (cachedBase) {
@@ -143,14 +157,14 @@ async function fetchFeedPayload(): Promise<CachedFeedPayload> {
             timestamp: now,
             dispatches: refreshDispatchTimestamps(cachedBase.dispatches)
           };
-          inMemoryPayload = refreshed;
+          inMemoryByRange.set(range, refreshed);
           try {
-            localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(refreshed));
+            localStorage.setItem(cacheKey, JSON.stringify(refreshed));
           } catch (e) {}
           return refreshed;
         }
         // Cache vanished before 304 arrived — re-fetch unconditionally without If-None-Match
-        res = await fetch('/api/feed?timeRange=30d', { headers: { Accept: 'application/json' } });
+        res = await fetch(`/api/feed?range=${encodeURIComponent(range)}`, { headers: { Accept: 'application/json' } });
       }
 
       if (res.ok) {
@@ -158,21 +172,26 @@ async function fetchFeedPayload(): Promise<CachedFeedPayload> {
         const isFallback = Boolean(data.isFallback || data.dataSource === 'fallback');
         const etag = res.headers.get('ETag');
         if (etag && !isFallback) {
-          try { localStorage.setItem(ETAG_CACHE_KEY, etag); } catch (e) {}
+          try { localStorage.setItem(etagKey, etag); } catch (e) {}
         }
 
         if (data.success && Array.isArray(data.dispatches) && data.dispatches.length > 0) {
           const payload: CachedFeedPayload = {
             timestamp: now,
+            timeRange: range,
             isFallback,
+            hotspotsFetchFailed: Boolean(data.hotspotsFetchFailed || isFallback),
+            hasMore: Boolean(data.hasMore),
+            nextCursor: data.nextCursor || null,
+            totalInRange: typeof data.totalInRange === 'number' ? data.totalInRange : null,
             dispatches: refreshDispatchTimestamps(data.dispatches),
             clusters: data.clusters || [],
             hotspots: data.hotspots || []
           };
-          inMemoryPayload = payload;
+          inMemoryByRange.set(range, payload);
           if (!isFallback) {
             try {
-              localStorage.setItem(FEED_CACHE_KEY, JSON.stringify(payload));
+              localStorage.setItem(cacheKey, JSON.stringify(payload));
             } catch (e) {}
           }
           return payload;
@@ -185,56 +204,108 @@ async function fetchFeedPayload(): Promise<CachedFeedPayload> {
     // Default Baseline Fallback
     const fallbackPayload: CachedFeedPayload = {
       timestamp: now,
+      timeRange: range,
       isFallback: true,
+      hotspotsFetchFailed: true,
+      hasMore: false,
+      nextCursor: null,
+      totalInRange: null,
       dispatches: BREAKING_INTEL_DISPATCHES,
       clusters: [],
       hotspots: []
     };
-    inMemoryPayload = fallbackPayload;
+    inMemoryByRange.set(range, fallbackPayload);
     return fallbackPayload;
   })();
 
+  inFlightByRange.set(range, promise);
   try {
-    const result = await inFlightPromise;
-    return result;
+    return await promise;
   } finally {
-    inFlightPromise = null;
+    inFlightByRange.delete(range);
   }
+}
+
+export async function fetchNextFeedPage(
+  timeRange: string,
+  beforeCursor: string
+): Promise<{ dispatches: IntelNewsItem[]; hasMore: boolean; nextCursor: string | null }> {
+  const range = (timeRange || '7d').toLowerCase();
+  const res = await fetch(
+    `/api/feed?range=${encodeURIComponent(range)}&before=${encodeURIComponent(beforeCursor)}`,
+    { headers: { Accept: 'application/json' } }
+  );
+  if (!res.ok) {
+    throw new Error(`Feed pagination HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  return {
+    dispatches: refreshDispatchTimestamps(data.dispatches || []),
+    hasMore: Boolean(data.hasMore),
+    nextCursor: data.nextCursor || null,
+  };
+}
+
+export function getLiveFeedPaginationMeta(timeRange: string = '7d'): {
+  hasMore: boolean;
+  nextCursor: string | null;
+  totalInRange: number | null;
+} {
+  const mem = inMemoryByRange.get((timeRange || '7d').toLowerCase());
+  return {
+    hasMore: Boolean(mem?.hasMore),
+    nextCursor: mem?.nextCursor || null,
+    totalInRange: mem?.totalInRange ?? null,
+  };
 }
 
 /**
  * Returns live or cached breaking dispatches, with active time-range filtering.
  */
 export async function getLiveIntelDispatches(timeRange: string = '7d'): Promise<IntelNewsItem[]> {
-  const payload = await fetchFeedPayload();
+  const payload = await fetchFeedPayload(timeRange);
   return filterByTimeRange(payload.dispatches, timeRange);
+}
+
+/**
+ * Returns dynamic hotspots merged with baseline geospatial coordinates + fetch status.
+ */
+export async function getLiveHotspotsWithMeta(
+  timeRange: string = '7d'
+): Promise<{ hotspots: IntelHotspot[]; fetchFailed: boolean }> {
+  const payload = await fetchFeedPayload(timeRange);
+  if (!payload.hotspots || payload.hotspots.length === 0) {
+    return { hotspots: INTEL_HOTSPOTS, fetchFailed: true };
+  }
+
+  const scoreMap = new Map<string, any>();
+  payload.hotspots.forEach((hs: any) => scoreMap.set(hs.id, hs));
+
+  const hotspots = INTEL_HOTSPOTS.map((base) => {
+    const dynamic = scoreMap.get(base.id);
+    if (!dynamic) return base;
+    return {
+      ...base,
+      escalationScore: dynamic.escalation_score ?? dynamic.escalationScore ?? base.escalationScore,
+      escalationTrend: dynamic.escalation_trend ?? dynamic.escalationTrend ?? base.escalationTrend,
+      escalationDelta: dynamic.escalation_delta ?? dynamic.escalationDelta ?? base.escalationDelta,
+      telemetry: dynamic.telemetry ? { ...base.telemetry, ...dynamic.telemetry } : base.telemetry,
+      updatedAt: dynamic.updated_at || dynamic.updatedAt || (base as any).updatedAt
+    };
+  });
+
+  return {
+    hotspots,
+    fetchFailed: Boolean(payload.hotspotsFetchFailed),
+  };
 }
 
 /**
  * Returns dynamic hotspots merged with baseline geospatial coordinates.
  */
 export async function getLiveHotspots(): Promise<IntelHotspot[]> {
-  const payload = await fetchFeedPayload();
-  if (!payload.hotspots || payload.hotspots.length === 0) {
-    return INTEL_HOTSPOTS;
-  }
-
-  // Merge dynamic scores into existing geometry
-  const scoreMap = new Map<string, any>();
-  payload.hotspots.forEach((hs: any) => scoreMap.set(hs.id, hs));
-
-  return INTEL_HOTSPOTS.map((base) => {
-    const dynamic = scoreMap.get(base.id);
-    if (!dynamic) return base;
-    return {
-      ...base,
-      escalationScore: dynamic.escalation_score ?? base.escalationScore,
-      escalationTrend: dynamic.escalation_trend ?? base.escalationTrend,
-      escalationDelta: dynamic.escalation_delta ?? base.escalationDelta,
-      telemetry: dynamic.telemetry ? { ...base.telemetry, ...dynamic.telemetry } : base.telemetry,
-      updatedAt: dynamic.updated_at || (base as any).updatedAt
-    };
-  });
+  const res = await getLiveHotspotsWithMeta();
+  return res.hotspots;
 }
 
 /**

@@ -118,6 +118,10 @@ interface RightIntelligencePanelProps {
   onOpenInWorkspace?: (item: WorkspaceDrawerItem) => void;
   onDragStartItem?: (e: React.DragEvent, item: WorkspaceDrawerItem) => void;
   onRefreshFeed?: () => void;
+  onLoadMoreFeed?: () => void;
+  hasMoreFeed?: boolean;
+  isLoadingMoreFeed?: boolean;
+  totalInRange?: number | null;
 
   // Isolated Per-Tab Desk State Props:
   activeSubTab?: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier';
@@ -154,6 +158,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   onOpenInWorkspace,
   onDragStartItem,
   onRefreshFeed,
+  onLoadMoreFeed,
+  hasMoreFeed,
+  isLoadingMoreFeed,
+  totalInRange,
   activeSubTab: propsActiveSubTab,
   onChangeSubTab,
   searchQuery: propsSearchQuery,
@@ -1498,6 +1506,28 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 </div>
               ))
             )}
+
+            {hasMoreFeed && onLoadMoreFeed && (
+              <div className="pt-2 pb-4 flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onLoadMoreFeed}
+                  disabled={isLoadingMoreFeed}
+                  className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                    isLight
+                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
+                      : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
+                  }`}
+                >
+                  {isLoadingMoreFeed ? 'LOADING OLDER DISPATCHES...' : 'LOAD OLDER DISPATCHES'}
+                </button>
+                {typeof totalInRange === 'number' && (
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                    Showing {filteredNews.length} of {totalInRange} in {timeRange}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -1972,6 +2002,28 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   </div>
                 </div>
               ))
+            )}
+
+            {hasMoreFeed && onLoadMoreFeed && (
+              <div className="pt-2 pb-4 flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onLoadMoreFeed}
+                  disabled={isLoadingMoreFeed}
+                  className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                    isLight
+                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
+                      : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
+                  }`}
+                >
+                  {isLoadingMoreFeed ? 'LOADING OLDER DISPATCHES...' : 'LOAD OLDER DISPATCHES'}
+                </button>
+                {typeof totalInRange === 'number' && (
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                    Showing {filteredNews.length} of {totalInRange} in {timeRange}
+                  </span>
+                )}
+              </div>
             )}
           </div>
         )}

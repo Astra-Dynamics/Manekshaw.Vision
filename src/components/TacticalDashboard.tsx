@@ -16,7 +16,7 @@ const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ 
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
 const AuthModal = React.lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
 
-import { filterByTimeRange, getLiveHotspots } from '../services/liveFeedAdapter';
+import { filterByTimeRange, getLiveHotspotsWithMeta, fetchNextFeedPage, getLiveFeedPaginationMeta } from '../services/liveFeedAdapter';
 import { getCountryIntel, CountryIntelDetails } from '../data/countryIntel';
 import {
   LayerKey,
@@ -1207,6 +1207,13 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>([]);
   const [liveHotspots, setLiveHotspots] = useState<IntelHotspot[]>(INTEL_HOTSPOTS);
 
+  const [feedMeta, setFeedMeta] = useState<{ hasMore: boolean; nextCursor: string | null; totalInRange: number | null }>({
+    hasMore: false,
+    nextCursor: null,
+    totalInRange: null
+  });
+  const [isLoadingMoreFeed, setIsLoadingMoreFeed] = useState(false);
+
   // Active time-range filtered news feed
   const filteredNewsFeed = useMemo(() => {
     return filterByTimeRange(newsFeed, timeRange);
@@ -1237,51 +1244,87 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
         if (mounted) setLiveFetchFailed((prev) => ({ ...prev, weather: true }));
       });
 
-    // Initial Live OSINT Feed & Hotspots fetch
-    getAggregatedOsintFeed().then((feed) => {
+    // Initial Live OSINT Feed & Hotspots fetch (re-runs when timeRange changes)
+    getAggregatedOsintFeed(timeRange).then((feed) => {
       if (mounted && feed && feed.length > 0) {
         setNewsFeed(feed);
+        setFeedMeta(getLiveFeedPaginationMeta(timeRange));
       }
     });
 
-    getLiveHotspots().then((hs) => {
-      if (mounted && hs && hs.length > 0) {
-        setLiveHotspots(hs);
-      }
-    });
+    getLiveHotspotsWithMeta(timeRange)
+      .then(({ hotspots: hs, fetchFailed }) => {
+        if (!mounted) return;
+        if (hs && hs.length > 0) setLiveHotspots(hs);
+        setLiveFetchFailed((prev) => ({ ...prev, hotspots: fetchFailed }));
+      })
+      .catch(() => {
+        if (mounted) setLiveFetchFailed((prev) => ({ ...prev, hotspots: true }));
+      });
 
     // 3-minute recurring refresh for live USGS quakes and OSINT dispatches
     const osintInterval = setInterval(() => {
-      getAggregatedOsintFeed().then((feed) => {
+      getAggregatedOsintFeed(timeRange).then((feed) => {
         if (mounted && feed && feed.length > 0) {
           setNewsFeed(feed);
+          setFeedMeta(getLiveFeedPaginationMeta(timeRange));
         }
       });
-      getLiveHotspots().then((hs) => {
-        if (mounted && hs && hs.length > 0) {
-          setLiveHotspots(hs);
-        }
-      });
+      getLiveHotspotsWithMeta(timeRange)
+        .then(({ hotspots: hs, fetchFailed }) => {
+          if (!mounted) return;
+          if (hs && hs.length > 0) setLiveHotspots(hs);
+          setLiveFetchFailed((prev) => ({ ...prev, hotspots: fetchFailed }));
+        })
+        .catch(() => {
+          if (mounted) setLiveFetchFailed((prev) => ({ ...prev, hotspots: true }));
+        });
     }, 3 * 60 * 1000);
 
     return () => {
       mounted = false;
       clearInterval(osintInterval);
     };
-  }, []);
+  }, [timeRange]);
 
   const handleRefreshFeed = useCallback(async () => {
     try {
-      const [feed, hs] = await Promise.all([
-        getAggregatedOsintFeed(),
-        getLiveHotspots()
+      const [feed, hsRes] = await Promise.all([
+        getAggregatedOsintFeed(timeRange),
+        getLiveHotspotsWithMeta(timeRange)
       ]);
-      if (feed && feed.length > 0) setNewsFeed(feed);
-      if (hs && hs.length > 0) setLiveHotspots(hs);
+      if (feed && feed.length > 0) {
+        setNewsFeed(feed);
+        setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+      }
+      if (hsRes.hotspots && hsRes.hotspots.length > 0) setLiveHotspots(hsRes.hotspots);
+      setLiveFetchFailed((prev) => ({ ...prev, hotspots: hsRes.fetchFailed }));
     } catch (e) {
       console.warn('[App] Feed refresh error:', e);
     }
-  }, []);
+  }, [timeRange]);
+
+  const handleLoadMoreFeed = useCallback(async () => {
+    if (!feedMeta.hasMore || !feedMeta.nextCursor || isLoadingMoreFeed) return;
+    setIsLoadingMoreFeed(true);
+    try {
+      const page = await fetchNextFeedPage(timeRange, feedMeta.nextCursor);
+      setNewsFeed((prev) => {
+        const seen = new Set(prev.map((x) => x.id));
+        const added = page.dispatches.filter((x) => !seen.has(x.id));
+        return [...prev, ...added];
+      });
+      setFeedMeta((prev) => ({
+        ...prev,
+        hasMore: page.hasMore,
+        nextCursor: page.nextCursor
+      }));
+    } catch (e) {
+      console.warn('[App] Load more feed error:', e);
+    } finally {
+      setIsLoadingMoreFeed(false);
+    }
+  }, [feedMeta, isLoadingMoreFeed, timeRange]);
 
   // Maintain clean address bar: strictly '/dashboard' without query strings
   useEffect(() => {
@@ -1437,7 +1480,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       } else if (id === 'hotspots') {
         map[id] = computeLayerFreshness(entry, {
           lastUpdated: hotspotsLatest,
-          fetchFailed: !hotspotsLatest
+          fetchFailed: Boolean(liveFetchFailed.hotspots)
         });
       } else {
         map[id] = computeLayerFreshness(entry, {});
@@ -1765,6 +1808,10 @@ return (
             onOpenInWorkspace={handleOpenInWorkspace}
             onDragStartItem={() => setIsDraggingIntel(true)}
             onRefreshFeed={handleRefreshFeed}
+            onLoadMoreFeed={handleLoadMoreFeed}
+            hasMoreFeed={feedMeta.hasMore}
+            isLoadingMoreFeed={isLoadingMoreFeed}
+            totalInRange={feedMeta.totalInRange}
             activeSubTab={activeIntelDesk.activeSubTab}
             onChangeSubTab={(subTab) => updateActiveTabIntelDesk({ activeSubTab: subTab })}
             searchQuery={activeIntelDesk.searchQuery}
