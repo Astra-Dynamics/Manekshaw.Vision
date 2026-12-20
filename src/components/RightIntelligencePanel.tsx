@@ -17,6 +17,7 @@ import {
   Minimize2,
   Maximize2,
   Minus,
+  Plus,
   GripVertical,
   PlusSquare,
   ArrowUpRight,
@@ -295,8 +296,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     if (onChangeVideoCategoryFilter) onChangeVideoCategoryFilter(cat);
   };
 
-  const [embedStreamType, setEmbedStreamType] = useState<'auto' | 'playlist'>('auto');
-
   const handleDragStartItem = (e: React.DragEvent, drawerItem: WorkspaceDrawerItem) => {
     const tokenType = drawerItem.type === 'video' ? '▶ VID' : drawerItem.type === 'hotspot' ? '🔥 HOT' : '📄 INTEL';
     createCanvaDragGhost(e, tokenType, drawerItem.title);
@@ -430,7 +429,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     );
   }, [filteredVideos, selectedVideoId]);
 
-  const startChannelPlayback = (item: VideoCatalogueItem, mode: 'auto' | 'playlist' = embedStreamType) => {
+  const startChannelPlayback = (item: VideoCatalogueItem) => {
     playStream({
       id: item.id,
       title: item.title,
@@ -440,20 +439,20 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       videoId: item.youtubeId,
       externalUrl: item.externalUrl,
       isLive: item.isLive,
-      mode
+      mode: 'auto'
     });
   };
 
   const handleSelectVideo = (item: VideoCatalogueItem) => {
     setSelectedVideoId(item.id);
     setIsPlayerMinimized(false);
-    startChannelPlayback(item, embedStreamType);
+    startChannelPlayback(item);
   };
 
   const handleExpandPlayer = () => {
     setIsPlayerMinimized(false);
     if (!isPlaying || !activeStream || activeStream.id !== activeVideo.id) {
-      startChannelPlayback(activeVideo, embedStreamType);
+      startChannelPlayback(activeVideo);
     }
   };
 
@@ -465,7 +464,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   // Ensure a 24/7 broadcast automatically starts whenever player deck is expanded
   useEffect(() => {
     if (activeTab === 'videos' && !isPlayerMinimized && (!isPlaying || !activeStream)) {
-      startChannelPlayback(activeVideo, embedStreamType);
+      startChannelPlayback(activeVideo);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, isPlayerMinimized]);
@@ -1127,63 +1126,22 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              {/* Stream vs Uploads Playlist Switcher (No duplicate Card mode) */}
-              <div className={`flex items-center rounded-[2px] p-0.5 ${
-                isLight ? 'bg-white border border-[#CBD5E1]' : 'bg-black/30 border border-white/10'
-              }`}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmbedStreamType('auto');
-                    setIsPlayerMinimized(false);
-                    startChannelPlayback(activeVideo, 'auto');
-                  }}
-                  className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
-                    embedStreamType === 'auto' && !isPlayerMinimized
-                      ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
-                      : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
-                  }`}
-                  title="Direct Live / Latest Video Stream"
-                >
-                  Stream
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmbedStreamType('playlist');
-                    setIsPlayerMinimized(false);
-                    startChannelPlayback(activeVideo, 'playlist');
-                  }}
-                  className={`px-1.5 py-0.5 text-[9.5px] font-mono rounded-[2px] transition-colors cursor-pointer ${
-                    embedStreamType === 'playlist' && !isPlayerMinimized
-                      ? (isLight ? 'bg-[var(--accent)] text-white font-medium' : 'bg-sky-500 text-slate-950 font-bold')
-                      : (isLight ? 'text-slate-600 hover:text-slate-900' : 'text-[var(--text-muted)] hover:text-white')
-                  }`}
-                  title="Channel Uploads Queue (UU Playlist)"
-                >
-                  Playlist
-                </button>
-              </div>
-
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => (isPlayerMinimized ? handleExpandPlayer() : handleMinimizePlayer())}
-                className={`text-[10px] font-mono transition-colors flex items-center gap-1 cursor-pointer select-none ${
-                  isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'text-[var(--text-muted)] hover:text-sky-400'
-                }`}
+                aria-label={isPlayerMinimized ? 'Expand live player' : 'Minimize live player'}
                 title={isPlayerMinimized ? 'Expand Player & Start Broadcast' : 'Minimize Player & Stop Audio/Video'}
+                className={`inline-flex items-center justify-center w-6 h-5 rounded border transition-colors cursor-pointer select-none ${
+                  isLight
+                    ? 'border-transparent hover:border-[var(--border-strong)] hover:bg-white text-[var(--accent-text)] hover:text-[var(--accent-hover)]'
+                    : 'border-transparent hover:border-white/15 hover:bg-white/10 text-[var(--text-muted)] hover:text-sky-400'
+                }`}
               >
                 {isPlayerMinimized ? (
-                  <>
-                    <Maximize2 size={11} />
-                    <span className="hidden sm:inline">[ Expand + ]</span>
-                  </>
+                  <Plus size={12} strokeWidth={2.25} />
                 ) : (
-                  <>
-                    <Minimize2 size={11} />
-                    <span className="hidden sm:inline">[ Minimize – ]</span>
-                  </>
+                  <Minus size={12} strokeWidth={2.25} />
                 )}
               </button>
 
@@ -1191,13 +1149,15 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 href={activeVideo.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`text-[10px] font-mono font-bold flex items-center gap-0.5 group ${
-                  isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'text-sky-400 hover:text-sky-300'
+                aria-label={`Open ${activeVideo.channel} on YouTube`}
+                className={`inline-flex items-center justify-center w-6 h-5 rounded transition-colors group ${
+                  isLight
+                    ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)] hover:bg-white'
+                    : 'text-sky-400 hover:text-sky-300 hover:bg-white/10'
                 }`}
-                title="Open on Source Platform"
+                title="Open on YouTube"
               >
-                <span>Open Source</span>
-                <ExternalLink size={10} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                <ExternalLink size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
             </div>
           </div>
@@ -1648,8 +1608,13 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             ({groupItems.length})
                           </span>
                         </div>
-                        <span className={`text-[9px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-500'}`}>
-                          {isCollapsed ? '[ Expand + ]' : '[ Collapse – ]'}
+                        <span
+                          className={`inline-flex items-center justify-center w-5 h-5 rounded ${
+                            isLight ? 'text-slate-500' : 'text-slate-400'
+                          }`}
+                          aria-label={isCollapsed ? 'Expand section' : 'Collapse section'}
+                        >
+                          {isCollapsed ? <Plus size={12} strokeWidth={2.25} /> : <Minus size={12} strokeWidth={2.25} />}
                         </span>
                       </div>
 
