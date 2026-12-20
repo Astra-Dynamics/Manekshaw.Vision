@@ -209,6 +209,33 @@ export function tokenizeTitle(title: string): Set<string> {
   return new Set(normalized);
 }
 
+export function extractEntityTokens(title: string): Set<string> {
+  const decoded = decodeHtmlEntities(title);
+  const rawWords = decoded.split(/[\s,;:()[\]"'“”‘’/]+/).filter(Boolean);
+  const entities = new Set<string>();
+  for (const raw of rawWords) {
+    const clean = raw.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9-]+$/g, '');
+    if (clean.length < 2) continue;
+    const lower = clean.toLowerCase();
+    if (STOP_WORDS.has(lower)) continue;
+    const hasDigit = /\d/.test(clean);
+    const isAcronym = /^[A-Z0-9-]{2,}$/.test(clean);
+    const isCapitalized = /^[A-Z][a-zA-Z0-9-]{1,}$/.test(clean);
+    if (hasDigit || isAcronym || isCapitalized) {
+      entities.add(lower);
+    }
+  }
+  return entities;
+}
+
+export function countSharedTokens(a: Set<string>, b: Set<string>): number {
+  let count = 0;
+  for (const t of a) {
+    if (b.has(t)) count++;
+  }
+  return count;
+}
+
 export function jaccardSimilarity(a: Set<string>, b: Set<string>): number {
   if (a.size === 0 && b.size === 0) return 1;
   if (a.size === 0 || b.size === 0) return 0;
@@ -257,7 +284,8 @@ export function selectPrimaryByTier<T extends ClusterableItem>(items: T[]): T {
 
 export function clusterFeedItems<T extends ClusterableItem>(
   items: T[],
-  similarityThreshold = 0.8
+  similarityThreshold = 0.58,
+  minSharedEntities = 2
 ): ClusteredFeedItem<T>[] {
   // 1. Exact canonical URL deduplication
   const byCanonical = new Map<string, T>();
@@ -276,6 +304,7 @@ export function clusterFeedItems<T extends ClusterableItem>(
   const tokenized = deduped.map((item) => ({
     item,
     tokens: tokenizeTitle(item.title),
+    entities: extractEntityTokens(item.title),
     ts: Date.parse(item.publishedAt) || 0,
   }));
 
@@ -287,7 +316,8 @@ export function clusterFeedItems<T extends ClusterableItem>(
       const rep = cluster[0];
       if (Math.abs(entry.ts - rep.ts) > FORTY_EIGHT_HOURS_MS) continue;
       const sim = jaccardSimilarity(entry.tokens, rep.tokens);
-      if (sim >= similarityThreshold) {
+      const sharedEntities = countSharedTokens(entry.entities, rep.entities);
+      if (sim >= similarityThreshold && sharedEntities >= minSharedEntities) {
         matchedCluster = cluster;
         break;
       }

@@ -26,10 +26,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run SSRF-safe feed discovery
+      - name: Run Sticky SSRF-safe Feed Discovery
+        if: github.event_name != 'workflow_dispatch'
         run: npx tsx scripts/discover-feeds.ts
 
       - name: Commit feeds.lock.json if changed
+        if: github.event_name != 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,3 +42,23 @@ jobs:
           else
             echo "No changes to config/feeds.lock.json"
           fi
+
+  runner-summary:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Runner-IP Discovery Audit (Read-only Lockfile Comparison)
+        run: npx tsx scripts/discover-feeds.ts --runner-check

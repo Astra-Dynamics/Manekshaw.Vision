@@ -6,7 +6,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.851Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.314Z",
+    "lastChecked": "2026-12-20T03:43:04.314Z",
     "lastError": null
   },
   {
@@ -16,7 +18,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.331Z",
+    "lastChecked": "2026-12-20T03:43:04.331Z",
     "lastError": null
   },
   {
@@ -26,7 +30,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.332Z",
+    "lastChecked": "2026-12-20T03:43:04.332Z",
     "lastError": null
   },
   {
@@ -36,7 +42,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.332Z",
+    "lastChecked": "2026-12-20T03:43:04.332Z",
     "lastError": null
   },
   {
@@ -46,7 +54,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.332Z",
+    "lastChecked": "2026-12-20T03:43:04.332Z",
     "lastError": null
   },
   {
@@ -56,7 +66,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.332Z",
+    "lastChecked": "2026-12-20T03:43:04.332Z",
     "lastError": null
   },
   {
@@ -66,7 +78,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:04.332Z",
+    "lastChecked": "2026-12-20T03:43:04.332Z",
     "lastError": null
   },
   {
@@ -75,8 +89,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.332Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "mea",
@@ -84,8 +100,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.332Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!doctype html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <meta name=\"robots\" content=\"noindex, nofollow\">"
   },
   {
     "sourceId": "mha",
@@ -93,8 +111,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:21.870Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.333Z",
+    "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\" xml:base=\"https://mha.gov.in/\"> <channel> <title>Ministry of Home Affairs</title> <link>"
   },
   {
     "sourceId": "drdo",
@@ -102,7 +122,9 @@
     "status": "no-feed",
     "httpStatus": 404,
     "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:22.292Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.618Z",
     "lastError": "HTTP 404"
   },
   {
@@ -111,7 +133,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:22.427Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.625Z",
     "lastError": "getaddrinfo ENOTFOUND isro.gov.in"
   },
   {
@@ -120,7 +144,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:22.533Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.666Z",
     "lastError": "fetch failed"
   },
   {
@@ -129,7 +155,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "timeout",
-    "lastChecked": "2026-12-20T03:28:22.549Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.776Z",
     "lastError": "This operation was aborted"
   },
   {
@@ -137,9 +165,11 @@
     "feedUrl": null,
     "status": "no-feed",
     "httpStatus": 200,
-    "reason": "error",
-    "lastChecked": "2026-12-20T03:28:22.795Z",
-    "lastError": "Response exceeded 3145728 bytes cap"
+    "reason": "parse-failed",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.810Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <script nonce=\"1+WQSohpCNWXgz/ZlrDjjcJZJNhb4dF9Lh8HyMQlLtg=\" src=\"admin/assets/js/outerjs/hide_header_footer.js\"></script> <script nonce=\"1+WQSohpCNWXgz/ZlrDjjcJZJNhb4dF9Lh8HyMQlLtg=\" type=\""
   },
   {
     "sourceId": "pmo",
@@ -147,7 +177,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:22.816Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.824Z",
     "lastError": "fetch failed"
   },
   {
@@ -156,8 +188,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:23.222Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.945Z",
+    "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\" xml:base=\"https://ndma.gov.in/hi\"> <channel> <title>NDMA</title> <link>https://ndma.gov."
   },
   {
     "sourceId": "cert-in",
@@ -165,8 +199,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:23.494Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:04.962Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"> <head> <script type=\"text/javascript\"> var _event_transid='1535319885'; </script> <title>Cert-In - Home Page</title> <style>"
   },
   {
     "sourceId": "imd",
@@ -174,7 +210,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "timeout",
-    "lastChecked": "2026-12-20T03:28:23.580Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:05.090Z",
     "lastError": "This operation was aborted"
   },
   {
@@ -183,7 +221,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:23.610Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:05.292Z",
     "lastError": "fetch failed"
   },
   {
@@ -192,17 +232,21 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:23.691Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:05.410Z",
+    "lastError": "parse-failed HTTP 200 [image/jpeg]: ����\u0000\u0010JFIF\u0000\u0001\u0001\u0001\u0000`\u0000`\u0000\u0000��\u0000C\u0000\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0002\u0002\u0003\u0002\u0002\u0002\u0002\u0002\u0004\u0003\u0003\u0002\u0003\u0005\u0004\u0005\u0005\u0005\u0004\u0004\u0004\u0005\u0006\u0007\u0006\u0005\u0005\u0007\u0006\u0004\u0004\u0006 \u0006\u0007\b\b\b\b\b\u0005\u0006 \b \u0007\b\b\b��\u0000C\u0001\u0001\u0001\u0001\u0002\u0002\u0002\u0004\u0002\u0002\u0004\b\u0005\u0004\u0005\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b��\u0000\u0011\b\u0001�\u0002X\u0003\u0001\"\u0000\u0002\u0011\u0001\u0003\u0011\u0001��\u0000\u001f\u0000\u0000\u0001\u0005\u0001\u0001\u0001\u0001\u0001\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0001"
   },
   {
     "sourceId": "dd-news",
     "feedUrl": null,
     "status": "no-feed",
     "httpStatus": null,
-    "reason": "error",
-    "lastChecked": "2026-12-20T03:28:23.790Z",
-    "lastError": "fetch failed"
+    "reason": "timeout",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:05.451Z",
+    "lastError": "This operation was aborted"
   },
   {
     "sourceId": "us-dod",
@@ -211,7 +255,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:23.814Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:05.711Z",
+    "lastChecked": "2026-12-20T03:43:05.711Z",
     "lastError": null
   },
   {
@@ -220,8 +266,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:23.928Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:05.713Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "white-house",
@@ -229,7 +277,9 @@
     "status": "no-feed",
     "httpStatus": 404,
     "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:23.973Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:05.804Z",
     "lastError": "HTTP 404"
   },
   {
@@ -238,17 +288,21 @@
     "status": "no-feed",
     "httpStatus": 404,
     "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:24.705Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:06.494Z",
     "lastError": "HTTP 404"
   },
   {
     "sourceId": "un-news",
     "feedUrl": null,
     "status": "no-feed",
-    "httpStatus": null,
-    "reason": "timeout",
-    "lastChecked": "2026-12-20T03:28:25.028Z",
-    "lastError": "This operation was aborted"
+    "httpStatus": 404,
+    "reason": "not-found-404",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:06.593Z",
+    "lastError": "HTTP 404"
   },
   {
     "sourceId": "uk-gov",
@@ -257,7 +311,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:25.542Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:06.879Z",
+    "lastChecked": "2026-12-20T03:43:06.879Z",
     "lastError": null
   },
   {
@@ -266,7 +322,9 @@
     "status": "no-feed",
     "httpStatus": 404,
     "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:25.580Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:06.905Z",
     "lastError": "HTTP 404"
   },
   {
@@ -275,8 +333,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:27.006Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:06.925Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "jp-mod",
@@ -284,7 +344,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:27.511Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:08.635Z",
     "lastError": "getaddrinfo ENOTFOUND mod.go.jp"
   },
   {
@@ -293,7 +355,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:27.525Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:08.680Z",
     "lastError": "getaddrinfo ENOTFOUND mofa.go.jp"
   },
   {
@@ -302,7 +366,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:27.721Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:08.715Z",
     "lastError": "getaddrinfo ENOTFOUND idf.il"
   },
   {
@@ -311,8 +377,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:27.770Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:09.398Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "cn-mfa",
@@ -320,7 +388,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:28.348Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:09.902Z",
     "lastError": "getaddrinfo ENOTFOUND mfa.gov.cn"
   },
   {
@@ -329,17 +399,22 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:28.362Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:09.951Z",
     "lastError": "fetch failed"
   },
   {
     "sourceId": "ru-mid",
-    "feedUrl": null,
-    "status": "no-feed",
+    "feedUrl": "https://mid.ru/ru/rss.php",
+    "status": "ok",
     "httpStatus": 200,
-    "reason": "no-link-found",
-    "lastChecked": "2026-12-20T03:28:28.870Z",
-    "lastError": "fetch failed"
+    "reason": "ok",
+    "adapter": "rss",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:10.097Z",
+    "lastChecked": "2026-12-20T03:43:10.097Z",
+    "lastError": null
   },
   {
     "sourceId": "iaea",
@@ -347,8 +422,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:33.261Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:10.143Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "cisa",
@@ -357,7 +434,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:33.854Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:10.859Z",
+    "lastChecked": "2026-12-20T03:43:10.859Z",
     "lastError": null
   },
   {
@@ -367,7 +446,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:35.164Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:10.952Z",
+    "lastChecked": "2026-12-20T03:43:10.952Z",
     "lastError": null
   },
   {
@@ -376,8 +457,10 @@
     "status": "no-feed",
     "httpStatus": 406,
     "reason": "error",
-    "lastChecked": "2026-12-20T03:28:35.709Z",
-    "lastError": "Homepage HTTP 406"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:11.652Z",
+    "lastError": "HTTP 406"
   },
   {
     "sourceId": "icrc",
@@ -385,8 +468,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:37.028Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:11.724Z",
+    "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\" xml:base=\"https://www.icrc.org/en\"> <channel> <title>International Committee of the Red Cros"
   },
   {
     "sourceId": "reuters",
@@ -394,7 +479,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "no-public-rss-by-design",
-    "lastChecked": "2026-12-20T03:28:38.972Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:14.170Z",
     "lastError": "Wire/agency does not expose a free public RSS feed by design"
   },
   {
@@ -403,7 +490,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "no-public-rss-by-design",
-    "lastChecked": "2026-12-20T03:28:38.972Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:14.170Z",
     "lastError": "Wire/agency does not expose a free public RSS feed by design"
   },
   {
@@ -412,7 +501,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "no-public-rss-by-design",
-    "lastChecked": "2026-12-20T03:28:38.972Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:14.170Z",
     "lastError": "Wire/agency does not expose a free public RSS feed by design"
   },
   {
@@ -421,7 +512,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "no-public-rss-by-design",
-    "lastChecked": "2026-12-20T03:28:38.972Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:14.170Z",
     "lastError": "Wire/agency does not expose a free public RSS feed by design"
   },
   {
@@ -430,7 +523,9 @@
     "status": "no-feed",
     "httpStatus": null,
     "reason": "no-public-rss-by-design",
-    "lastChecked": "2026-12-20T03:28:38.972Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:14.170Z",
     "lastError": "Wire/agency does not expose a free public RSS feed by design"
   },
   {
@@ -440,7 +535,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:38.972Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:14.170Z",
+    "lastChecked": "2026-12-20T03:43:14.170Z",
     "lastError": null
   },
   {
@@ -450,7 +547,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:39.300Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:14.514Z",
+    "lastChecked": "2026-12-20T03:43:14.514Z",
     "lastError": null
   },
   {
@@ -459,8 +558,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:39.592Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:14.638Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"><head><meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <title>Just a moment…</title> <style> body{margin:0;display:flex;justif"
   },
   {
     "sourceId": "scroll",
@@ -469,7 +570,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:40.809Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:15.443Z",
+    "lastChecked": "2026-12-20T03:43:15.443Z",
     "lastError": null
   },
   {
@@ -479,7 +582,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:41.806Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:16.431Z",
+    "lastChecked": "2026-12-20T03:43:16.431Z",
     "lastError": null
   },
   {
@@ -488,8 +593,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:42.039Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:16.513Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "economic-times",
@@ -498,7 +605,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:42.682Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:17.280Z",
+    "lastChecked": "2026-12-20T03:43:17.280Z",
     "lastError": null
   },
   {
@@ -508,7 +617,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:43.140Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:17.341Z",
+    "lastChecked": "2026-12-20T03:43:17.341Z",
     "lastError": null
   },
   {
@@ -517,7 +628,9 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:43.762Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:17.427Z",
     "lastError": "HTTP 403"
   },
   {
@@ -527,7 +640,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:44.194Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:17.842Z",
+    "lastChecked": "2026-12-20T03:43:17.842Z",
     "lastError": null
   },
   {
@@ -537,7 +652,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:44.832Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:17.987Z",
+    "lastChecked": "2026-12-20T03:43:17.987Z",
     "lastError": null
   },
   {
@@ -546,8 +663,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:45.048Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:18.083Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\" dir=\"ltr\"><head><link rel=\"manifest\" href=\"https://www.indiatoday.in/manifest.json\"/><meta name=\"theme-color\" content=\"#C04A4A\"/><link rel=\"shortcut icon\" href=\"https://"
   },
   {
     "sourceId": "wion",
@@ -555,8 +674,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:45.077Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:18.480Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"UTF-8\" data-next-head=\"\"/><meta name=\"viewport\" content=\"width=device-width\" data-next-head=\"\"/><meta name=\"robots\" content=\"index,follow\" data-next"
   },
   {
     "sourceId": "livelaw",
@@ -565,7 +686,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:45.790Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:19.106Z",
+    "lastChecked": "2026-12-20T03:43:19.106Z",
     "lastError": null
   },
   {
@@ -575,7 +698,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:46.174Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:19.187Z",
+    "lastChecked": "2026-12-20T03:43:19.187Z",
     "lastError": null
   },
   {
@@ -585,7 +710,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:46.348Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:19.443Z",
+    "lastChecked": "2026-12-20T03:43:19.443Z",
     "lastError": null
   },
   {
@@ -595,7 +722,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:46.406Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:19.634Z",
+    "lastChecked": "2026-12-20T03:43:19.634Z",
     "lastError": null
   },
   {
@@ -605,7 +734,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:47.319Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:19.694Z",
+    "lastChecked": "2026-12-20T03:43:19.694Z",
     "lastError": null
   },
   {
@@ -615,7 +746,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:47.385Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:19.957Z",
+    "lastChecked": "2026-12-20T03:43:19.957Z",
     "lastError": null
   },
   {
@@ -624,7 +757,9 @@
     "status": "no-feed",
     "httpStatus": 404,
     "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:47.814Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:20.148Z",
     "lastError": "HTTP 404"
   },
   {
@@ -634,7 +769,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:47.945Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:20.212Z",
+    "lastChecked": "2026-12-20T03:43:20.212Z",
     "lastError": null
   },
   {
@@ -644,17 +781,21 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:48.100Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:20.267Z",
+    "lastChecked": "2026-12-20T03:43:20.267Z",
     "lastError": null
   },
   {
     "sourceId": "stars-stripes",
     "feedUrl": null,
     "status": "no-feed",
-    "httpStatus": 404,
-    "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:48.183Z",
-    "lastError": "HTTP 404"
+    "httpStatus": 200,
+    "reason": "parse-failed",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:20.668Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <title>Stars and Stripes RSS Feeds</title> <script src=\"https:"
   },
   {
     "sourceId": "uk-defence-journal",
@@ -663,7 +804,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:48.558Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:20.904Z",
+    "lastChecked": "2026-12-20T03:43:20.904Z",
     "lastError": null
   },
   {
@@ -672,7 +815,9 @@
     "status": "no-feed",
     "httpStatus": 404,
     "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:48.905Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:21.071Z",
     "lastError": "HTTP 404"
   },
   {
@@ -682,7 +827,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:49.891Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:22.239Z",
+    "lastChecked": "2026-12-20T03:43:22.239Z",
     "lastError": null
   },
   {
@@ -692,7 +839,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:50.208Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:22.625Z",
+    "lastChecked": "2026-12-20T03:43:22.625Z",
     "lastError": null
   },
   {
@@ -702,7 +851,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:50.924Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:23.774Z",
+    "lastChecked": "2026-12-20T03:43:23.774Z",
     "lastError": null
   },
   {
@@ -711,8 +862,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:51.420Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:24.632Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html> <head> <base href=\"/\"/> <meta charset=\"utf-8\"/> <meta name=\"description\" content=\"FORCE - National Security and Aerospace Newsmagazine. Incisive reports on defence"
   },
   {
     "sourceId": "bharat-shakti",
@@ -721,7 +874,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:52.105Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:24.702Z",
+    "lastChecked": "2026-12-20T03:43:24.702Z",
     "lastError": null
   },
   {
@@ -731,17 +886,21 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:52.980Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:24.838Z",
+    "lastChecked": "2026-12-20T03:43:24.838Z",
     "lastError": null
   },
   {
     "sourceId": "orf",
     "feedUrl": null,
     "status": "no-feed",
-    "httpStatus": 404,
-    "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:52.983Z",
-    "lastError": "HTTP 404"
+    "httpStatus": 200,
+    "reason": "parse-failed",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:25.220Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta http-equiv=\"pragma\" content=\"no-cache\" /> <meta content=\"text/html; charset=UTF-8\" name=\"Content-Type\" /> <link r"
   },
   {
     "sourceId": "vif",
@@ -749,8 +908,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:53.499Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:25.438Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "gateway-house",
@@ -759,7 +920,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:53.939Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:25.683Z",
+    "lastChecked": "2026-12-20T03:43:25.683Z",
     "lastError": null
   },
   {
@@ -768,8 +931,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:54.786Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:25.892Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html dir=\"ltr\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"preload\" href=\"/_next/static/media/043b82ab31bba5a"
   },
   {
     "sourceId": "csis",
@@ -778,17 +943,21 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:55.618Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:26.462Z",
+    "lastChecked": "2026-12-20T03:43:26.462Z",
     "lastError": null
   },
   {
     "sourceId": "rusi",
     "feedUrl": null,
     "status": "no-feed",
-    "httpStatus": 404,
-    "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:55.678Z",
-    "lastError": "HTTP 404"
+    "httpStatus": 200,
+    "reason": "parse-failed",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:26.532Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html data-dpl-id=\"c4f751cd811847f8104801a90332382702067f6c\" lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"prelo"
   },
   {
     "sourceId": "iiss",
@@ -796,7 +965,9 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:55.736Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:27.071Z",
     "lastError": "HTTP 403"
   },
   {
@@ -805,8 +976,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:55.863Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:27.425Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en\" dir=\"ltr\" prefix=\"og: https://ogp.me/ns#\"> <head> <meta charset=\"utf-8\" /> <script type=\"text/plain\" id=\"cookies_matomo\" data-cookieconsent=\"matomo\">var _paq = _paq"
   },
   {
     "sourceId": "isw",
@@ -814,8 +987,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:55.865Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:27.640Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "atlantic-council",
@@ -824,7 +999,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:56.026Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:27.831Z",
+    "lastChecked": "2026-12-20T03:43:27.831Z",
     "lastError": null
   },
   {
@@ -834,7 +1011,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:56.037Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:27.917Z",
+    "lastChecked": "2026-12-20T03:43:27.917Z",
     "lastError": null
   },
   {
@@ -843,8 +1022,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:56.429Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:28.838Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html lang=\"en-US\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\"> <meta name='robots' content='index, fol"
   },
   {
     "sourceId": "chatham-house",
@@ -852,8 +1033,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:56.471Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:29.345Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "crisis-group",
@@ -861,8 +1044,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:28:56.507Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:29.395Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "stimson",
@@ -871,7 +1056,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:56.864Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:29.610Z",
+    "lastChecked": "2026-12-20T03:43:29.610Z",
     "lastError": null
   },
   {
@@ -881,7 +1068,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:57.037Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:29.804Z",
+    "lastChecked": "2026-12-20T03:43:29.804Z",
     "lastError": null
   },
   {
@@ -891,7 +1080,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:57.509Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:29.831Z",
+    "lastChecked": "2026-12-20T03:43:29.831Z",
     "lastError": null
   },
   {
@@ -901,17 +1092,21 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:57.753Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:29.979Z",
+    "lastChecked": "2026-12-20T03:43:29.979Z",
     "lastError": null
   },
   {
     "sourceId": "nikkei-asia",
     "feedUrl": null,
     "status": "no-feed",
-    "httpStatus": 404,
-    "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:28:58.088Z",
-    "lastError": "HTTP 404"
+    "httpStatus": 200,
+    "reason": "parse-failed",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:30.240Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!doctype html><html lang=\"en\" ><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" /><meta name=\"HandheldFriendly\" content=\"true\" /><title>RSS Feeds - Nikk"
   },
   {
     "sourceId": "japan-times",
@@ -920,7 +1115,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:58.221Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:30.469Z",
+    "lastChecked": "2026-12-20T03:43:30.469Z",
     "lastError": null
   },
   {
@@ -930,7 +1127,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:58.289Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:31.236Z",
+    "lastChecked": "2026-12-20T03:43:31.236Z",
     "lastError": null
   },
   {
@@ -939,8 +1138,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:28:58.301Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:31.301Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html> <html class=\"is-loading-editions\" lang=\"en\" dir=\"ltr\" prefix=\"content: http://purl.org/rss/1.0/modules/content/ dc: http://purl.org/dc/terms/ foaf: http://xmlns.com/foaf/0.1/ og: h"
   },
   {
     "sourceId": "korea-herald",
@@ -949,7 +1150,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:28:59.798Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:32.825Z",
+    "lastChecked": "2026-12-20T03:43:32.825Z",
     "lastError": null
   },
   {
@@ -957,9 +1160,11 @@
     "feedUrl": null,
     "status": "no-feed",
     "httpStatus": null,
-    "reason": "timeout",
-    "lastChecked": "2026-12-20T03:28:59.848Z",
-    "lastError": "This operation was aborted"
+    "reason": "error",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:34.119Z",
+    "lastError": "fetch failed"
   },
   {
     "sourceId": "daily-star-bd",
@@ -967,8 +1172,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:29:00.272Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:35.768Z",
+    "lastError": "parse-failed HTTP 200 [application/rss+xml]: <?xml version=\"1.0\" encoding=\"utf-8\"?> <rss version=\"2.0\" xml:base=\"https://www.thedailystar.net/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"> <channel> <title>The Daily Star - Journalism witho"
   },
   {
     "sourceId": "kathmandu-post",
@@ -976,8 +1183,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:29:00.899Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:36.304Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\" ><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"\" ><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta http-equiv=\"cache-control\" content=\"no-cache\" /><"
   },
   {
     "sourceId": "times-of-israel",
@@ -985,8 +1194,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:29:01.193Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:37.162Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "haaretz",
@@ -994,17 +1205,21 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:29:01.968Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:38.153Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "the-national",
     "feedUrl": null,
     "status": "no-feed",
-    "httpStatus": 404,
-    "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:29:02.322Z",
-    "lastError": "HTTP 404"
+    "httpStatus": 200,
+    "reason": "parse-failed",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:38.190Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"/><script async=\"\" id=\"ebx\" src=\"https://applets.ebxcdn.com/ebx.js\"></script"
   },
   {
     "sourceId": "arab-news",
@@ -1013,7 +1228,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:02.441Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:38.225Z",
+    "lastChecked": "2026-12-20T03:43:38.225Z",
     "lastError": null
   },
   {
@@ -1023,7 +1240,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:02.667Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:38.414Z",
+    "lastChecked": "2026-12-20T03:43:38.414Z",
     "lastError": null
   },
   {
@@ -1033,7 +1252,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:02.825Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:38.474Z",
+    "lastChecked": "2026-12-20T03:43:38.474Z",
     "lastError": null
   },
   {
@@ -1043,7 +1264,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:03.018Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:38.517Z",
+    "lastChecked": "2026-12-20T03:43:38.517Z",
     "lastError": null
   },
   {
@@ -1053,7 +1276,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:03.406Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:38.609Z",
+    "lastChecked": "2026-12-20T03:43:38.609Z",
     "lastError": null
   },
   {
@@ -1063,7 +1288,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:03.887Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:38.661Z",
+    "lastChecked": "2026-12-20T03:43:38.661Z",
     "lastError": null
   },
   {
@@ -1072,8 +1299,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:29:04.111Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:38.690Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "economist",
@@ -1081,8 +1310,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:29:04.137Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:38.992Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "nyt",
@@ -1091,7 +1322,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:04.392Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.327Z",
+    "lastChecked": "2026-12-20T03:43:39.327Z",
     "lastError": null
   },
   {
@@ -1101,7 +1334,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:04.434Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.382Z",
+    "lastChecked": "2026-12-20T03:43:39.382Z",
     "lastError": null
   },
   {
@@ -1111,7 +1346,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:04.529Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.399Z",
+    "lastChecked": "2026-12-20T03:43:39.399Z",
     "lastError": null
   },
   {
@@ -1121,7 +1358,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:04.750Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.441Z",
+    "lastChecked": "2026-12-20T03:43:39.441Z",
     "lastError": null
   },
   {
@@ -1131,7 +1370,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:04.806Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.494Z",
+    "lastChecked": "2026-12-20T03:43:39.494Z",
     "lastError": null
   },
   {
@@ -1141,7 +1382,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:04.864Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.544Z",
+    "lastChecked": "2026-12-20T03:43:39.544Z",
     "lastError": null
   },
   {
@@ -1151,7 +1394,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:05.227Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.603Z",
+    "lastChecked": "2026-12-20T03:43:39.603Z",
     "lastError": null
   },
   {
@@ -1160,8 +1405,10 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:29:05.453Z",
-    "lastError": "Homepage HTTP 403"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:39.620Z",
+    "lastError": "HTTP 403"
   },
   {
     "sourceId": "bellingcat",
@@ -1170,7 +1417,9 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:05.563Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.692Z",
+    "lastChecked": "2026-12-20T03:43:39.692Z",
     "lastError": null
   },
   {
@@ -1180,17 +1429,22 @@
     "httpStatus": 200,
     "reason": "ok",
     "adapter": "rss",
-    "lastChecked": "2026-12-20T03:29:06.198Z",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:39.825Z",
+    "lastChecked": "2026-12-20T03:43:39.825Z",
     "lastError": null
   },
   {
     "sourceId": "tass",
-    "feedUrl": null,
-    "status": "no-feed",
-    "httpStatus": 404,
-    "reason": "not-found-404",
-    "lastChecked": "2026-12-20T03:29:06.352Z",
-    "lastError": "HTTP 404"
+    "feedUrl": "https://tass.com/rss/v2.xml",
+    "status": "ok",
+    "httpStatus": 200,
+    "reason": "ok",
+    "adapter": "rss",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:40.301Z",
+    "lastChecked": "2026-12-20T03:43:40.301Z",
+    "lastError": null
   },
   {
     "sourceId": "xinhua",
@@ -1198,8 +1452,10 @@
     "status": "no-feed",
     "httpStatus": 200,
     "reason": "parse-failed",
-    "lastChecked": "2026-12-20T03:29:06.452Z",
-    "lastError": "No valid RSS/Atom items with title, link, and date"
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:41.367Z",
+    "lastError": "parse-failed HTTP 200 [text/html]: <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\"> <head> <meta http-equiv=\"Conten"
   },
   {
     "sourceId": "global-times",
@@ -1207,7 +1463,21 @@
     "status": "no-feed",
     "httpStatus": 403,
     "reason": "blocked-403",
-    "lastChecked": "2026-12-20T03:29:07.134Z",
+    "consecutiveFailures": 1,
+    "lastOkAt": null,
+    "lastChecked": "2026-12-20T03:43:41.483Z",
     "lastError": "HTTP 403"
+  },
+  {
+    "sourceId": "jpost",
+    "feedUrl": "https://www.jpost.com/rss/rssfeedsfrontpage.aspx",
+    "status": "ok",
+    "httpStatus": 200,
+    "reason": "ok",
+    "adapter": "rss",
+    "consecutiveFailures": 0,
+    "lastOkAt": "2026-12-20T03:43:41.826Z",
+    "lastChecked": "2026-12-20T03:43:41.826Z",
+    "lastError": null
   }
 ]
