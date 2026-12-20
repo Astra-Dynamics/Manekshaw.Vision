@@ -281,6 +281,8 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     }
     if (currentPath === '/dashboard') {
       document.title = 'ManVis Dashboard';
+    } else if (currentPath === '/' || currentPath === '') {
+      document.title = 'Manekshaw.Vision';
     }
   }, [currentPath]);
 

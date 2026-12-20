@@ -31,7 +31,7 @@ const routes = [
   {
     path: '',
     dir: '',
-    title: 'Manekshaw.Vision | Sovereign Defense Intelligence Dashboard',
+    title: 'Manekshaw.Vision',
     description: 'Sovereign defense intelligence & real-time situational awareness by Team Astra Dynamics. Honoring Field Marshal Sam Manekshaw with live OSINT telemetry.',
     h1: 'Manekshaw.Vision — Sovereign Defense Intelligence Dashboard',
     robots: 'index, follow',
