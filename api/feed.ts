@@ -42,6 +42,7 @@ export interface IntelNewsItem {
   tier?: SourceTier;
   topics?: string[];
   stateAffiliated?: boolean;
+  viaPib?: boolean;
   alsoReportedBy?: AlsoReportedSource[];
 }
 
@@ -607,6 +608,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 tier: a.tier || registryMatch?.tier,
                 topics: Array.isArray(a.topics) && a.topics.length > 0 ? a.topics : registryMatch?.topics,
                 stateAffiliated: typeof a.state_affiliated === 'boolean' ? a.state_affiliated : registryMatch?.stateAffiliated,
+                viaPib: typeof a.via_pib === 'boolean' ? a.via_pib : undefined,
                 alsoReportedBy: Array.isArray(a.also_reported_by) ? a.also_reported_by : undefined,
                 timeAgo: formatRelativeTime(a.published_at),
                 publishedAt: a.published_at,

@@ -17,6 +17,12 @@ import {
 } from '../src/lib/feedUtils';
 import { safeFetchText } from './lib/httpSafe';
 import { parseFeedXml, parsePibHtmlReleases } from './lib/feedParser';
+import {
+  createRestSupabaseClient,
+  mapPibMinistrySource,
+  persistIngestRecords,
+  type IngestRecordInput,
+} from './lib/supabaseWrite';
 import type { FeedLockEntry } from './discover-feeds';
 
 interface HttpCacheEntry {
@@ -25,6 +31,13 @@ interface HttpCacheEntry {
 }
 
 type HttpCacheMap = Record<string, HttpCacheEntry>;
+
+interface PibPageCacheEntry {
+  postedOnIso: string | null;
+  ministryName: string | null;
+}
+
+type PibPageCacheMap = Record<string, PibPageCacheEntry>;
 
 interface GazetteerEntry {
   keywords?: string[];
@@ -64,28 +77,48 @@ export interface IngestHealthSummary {
   sources: SourceHealthRecord[];
 }
 
-interface NormalizedArticle {
-  id: string;
-  canonicalUrl: string;
-  title: string;
-  summary: string;
-  publishedAt: string;
-  sourceId: string;
-  sourceName: string;
-  tier: SourceTier;
-  region: string;
-  topics: string[];
-  stateAffiliated: boolean;
-  category: 'military' | 'geopolitical' | 'cyber' | 'economic' | 'disaster';
-  severity: 'critical' | 'high' | 'medium' | 'low';
-  coordinates: [number, number];
-  countryCode?: string;
-  niches: string[];
+interface NormalizedArticle extends IngestRecordInput {
+  viaPib: boolean;
 }
 
 const CONCURRENCY = 8;
 const RETENTION_DAYS = 14;
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_PIB_PAGE_FETCHES = 20;
+
+export function isMostlyLatinTitle(title: string): boolean {
+  const letters = title.match(/\p{L}/gu) ?? [];
+  if (letters.length === 0) return true;
+  const latin = title.match(/\p{Script=Latin}/gu) ?? [];
+  return latin.length / letters.length >= 0.5;
+}
+
+export function canonicalizePibUrl(rawUrl: string): string {
+  return rawUrl.replace(
+    /PressReleaseIframePage\.aspx(\?PRID=\d+)/i,
+    'PressReleasePage.aspx$1'
+  );
+}
+
+export function parsePibPostedOn(html: string): string | null {
+  const match = html.match(
+    /Posted On:\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s+\d{1,2}:\d{2}\s*(?:AM|PM))/i
+  );
+  if (!match) return null;
+  const normalized = match[1].replace(/(\d{2})(AM|PM)$/i, '$1 $2');
+  const parsed = Date.parse(`${normalized} GMT+0530`);
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
+}
+
+export function parsePibMinistryName(html: string): string | null {
+  const match = html.match(
+    /class=["'][^"']*MinistryNameSubhead[^"']*["'][^>]*>([\s\S]*?)<\/div>/i
+  );
+  if (!match) return null;
+  return decodeHtmlEntities(match[1].replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function classifySeverity(text: string): 'critical' | 'high' | 'medium' | 'low' {
   const lower = text.toLowerCase();
@@ -232,78 +265,12 @@ async function runWithConcurrency<T, R>(
   return results;
 }
 
-async function upsertArticlesToSupabase(
-  records: Array<NormalizedArticle & { alsoReportedBy: AlsoReportedSource[] }>
-): Promise<boolean> {
-  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '');
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!supabaseUrl || !serviceKey) {
-    console.log('Supabase service_role key not present; skipping DB upsert (dry-run mode).');
-    return false;
-  }
-
-  const headers: Record<string, string> = {
-    apikey: serviceKey,
-    'Content-Type': 'application/json',
-    Prefer: 'resolution=merge-duplicates,return=minimal',
-  };
-  if (serviceKey.split('.').length === 3) {
-    headers.Authorization = `Bearer ${serviceKey}`;
-  }
-
-  const batchSize = 100;
-  for (let i = 0; i < records.length; i += batchSize) {
-    const batch = records.slice(i, i + batchSize).map((r) => ({
-      id: r.id,
-      title: r.title,
-      summary: r.summary,
-      source: r.sourceName,
-      source_name: r.sourceName,
-      source_domain: new URL(r.canonicalUrl).hostname.replace(/^www\./, ''),
-      source_id: r.sourceId,
-      tier: r.tier,
-      topics: r.topics,
-      state_affiliated: r.stateAffiliated,
-      also_reported_by: r.alsoReportedBy,
-      link: r.canonicalUrl,
-      published_at: r.publishedAt,
-      category: r.category,
-      severity: r.severity,
-      coordinates: r.coordinates,
-      region: r.region,
-      country_code: r.countryCode || null,
-      niches: r.niches,
-      confidence: 'CONFIRMED',
-      origin_type: 'press',
-    }));
-
-    const res = await fetch(`${supabaseUrl}/rest/v1/articles?on_conflict=id`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(batch),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      console.error(`Supabase upsert batch ${i}-${i + batch.length} failed (${res.status}): ${errText.slice(0, 200)}`);
-      return false;
-    }
-  }
-
-  // Prune records older than RETENTION_DAYS
-  const cutoffIso = new Date(Date.now() - RETENTION_DAYS * ONE_DAY_MS).toISOString();
-  await fetch(`${supabaseUrl}/rest/v1/articles?published_at=lt.${encodeURIComponent(cutoffIso)}`, {
-    method: 'DELETE',
-    headers,
-  }).catch(() => {});
-
-  return true;
-}
-
 async function main() {
+  const dryRun = process.argv.includes('--dry-run');
   const started = Date.now();
   const lockPath = path.resolve(process.cwd(), 'config', 'feeds.lock.json');
   const cachePath = path.resolve(process.cwd(), '.cache', 'feed-http-cache.json');
+  const pibCachePath = path.resolve(process.cwd(), '.cache', 'pib-pages-cache.json');
   const healthOutPath = path.resolve(process.cwd(), 'public', 'data', 'ingest-health.json');
 
   const lockEntries = JSON.parse(await fs.readFile(lockPath, 'utf8')) as FeedLockEntry[];
@@ -312,6 +279,13 @@ async function main() {
     httpCache = JSON.parse(await fs.readFile(cachePath, 'utf8')) as HttpCacheMap;
   } catch {
     httpCache = {};
+  }
+
+  let pibCache: PibPageCacheMap = {};
+  try {
+    pibCache = JSON.parse(await fs.readFile(pibCachePath, 'utf8')) as PibPageCacheMap;
+  } catch {
+    pibCache = {};
   }
 
   const gazetteer = await loadGazetteer();
@@ -342,6 +316,7 @@ async function main() {
   }
 
   let failedOkFeeds = 0;
+  let pibPageFetchCount = 0;
 
   await runWithConcurrency(okLocks, CONCURRENCY, async (lock) => {
     const src = getSourceById(lock.sourceId);
@@ -388,13 +363,60 @@ async function main() {
       let count24h = 0;
 
       for (const raw of rawItems) {
-        const canonicalUrl = canonicalizeUrl(raw.link);
+        const maybePibLink =
+          lock.sourceId === 'pib' ? canonicalizePibUrl(raw.link) : raw.link;
+        const canonicalUrl = canonicalizeUrl(maybePibLink);
         if (!canonicalUrl) continue;
 
         const title = decodeHtmlEntities(raw.title).replace(/\s+/g, ' ').trim();
         if (!title || title.length < 6) continue;
 
-        const dateRes = normalizePublishedDate(raw.pubDate, nowMs);
+        if (lock.sourceId === 'pib' && !isMostlyLatinTitle(title)) {
+          continue;
+        }
+
+        let effectiveDateStr = raw.pubDate;
+        let effectiveSourceId = src.id;
+        let effectiveSourceName = src.name;
+        let effectiveTier = src.tier;
+        let viaPib = false;
+
+        if (lock.sourceId === 'pib') {
+          let pageMeta = pibCache[canonicalUrl];
+          if (!pageMeta && pibPageFetchCount < MAX_PIB_PAGE_FETCHES) {
+            pibPageFetchCount++;
+            try {
+              if (pibPageFetchCount > 1) {
+                await new Promise((r) => setTimeout(r, 1000));
+              }
+              const pageRes = await safeFetchText(canonicalUrl, {
+                retries: 0,
+                timeoutMs: 8_000,
+                userAgent: 'curl/8.5.0',
+              });
+              if (pageRes.ok) {
+                pageMeta = {
+                  postedOnIso: parsePibPostedOn(pageRes.body),
+                  ministryName: parsePibMinistryName(pageRes.body),
+                };
+                pibCache[canonicalUrl] = pageMeta;
+              }
+            } catch {
+              // fall back to first_seen_at / title matching
+            }
+          }
+
+          if (pageMeta?.postedOnIso) {
+            effectiveDateStr = pageMeta.postedOnIso;
+          }
+          const mapped = mapPibMinistrySource(pageMeta?.ministryName ?? undefined, title);
+          effectiveSourceId = mapped.sourceId;
+          effectiveSourceName = mapped.sourceName;
+          effectiveTier = mapped.tier;
+          viaPib = mapped.viaPib;
+        }
+
+        const dateRes = normalizePublishedDate(effectiveDateStr, nowMs);
         if (dateRes.rejectedFuture) continue;
 
         const pubTs = Date.parse(dateRes.iso);
@@ -411,12 +433,14 @@ async function main() {
           title,
           summary,
           publishedAt: dateRes.iso,
-          sourceId: src.id,
-          sourceName: src.name,
-          tier: src.tier,
+          sourceId: effectiveSourceId,
+          sourceName: effectiveSourceName,
+          tier: effectiveTier,
           region: src.region,
           topics: src.topics,
           stateAffiliated: src.stateAffiliated,
+          viaPib,
+          alsoReportedBy: [],
           category: classifyCategory(combined, src.topics),
           severity: classifySeverity(combined),
           coordinates: geo.coordinates,
@@ -455,31 +479,67 @@ async function main() {
 
   await fs.mkdir(path.dirname(cachePath), { recursive: true });
   await fs.writeFile(cachePath, JSON.stringify(httpCache, null, 2) + '\n', 'utf8');
+  await fs.writeFile(pibCachePath, JSON.stringify(pibCache, null, 2) + '\n', 'utf8');
 
   await fs.mkdir(path.dirname(healthOutPath), { recursive: true });
   await fs.writeFile(healthOutPath, JSON.stringify(summary, null, 2) + '\n', 'utf8');
 
-  await upsertArticlesToSupabase(clustered);
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const client =
+    !dryRun && supabaseUrl && serviceKey
+      ? createRestSupabaseClient(supabaseUrl, serviceKey)
+      : null;
 
-  const pibItems = clustered.filter((i) => i.sourceId === 'pib').slice(0, 3);
-  console.log(
-    `Ingest complete in ${(runtimeMs / 1000).toFixed(1)}s: live=${summary.liveFeeds}, errors=${summary.errorFeeds}, items=${summary.itemsFetched}, clusters=${summary.clustersCount}`
-  );
+  const dbStats = await persistIngestRecords(clustered, client, {
+    dryRun,
+    retentionDays: RETENTION_DAYS,
+    nowIso: summary.generatedAt,
+  });
+
+  const summaryLine = `Ingest complete in ${(runtimeMs / 1000).toFixed(1)}s: live=${summary.liveFeeds}, errors=${summary.errorFeeds}, items=${summary.itemsFetched}, clusters=${summary.clustersCount}, db={inserted:${dbStats.inserted}, updated:${dbStats.updated}, skipped:${dbStats.skipped}, deleted:${dbStats.deleted}}${dryRun ? ' [DRY-RUN]' : ''}`;
+  console.log(summaryLine);
+
+  const pibItems = clustered
+    .filter((i) => i.sourceId === 'pib' || i.viaPib)
+    .slice(0, 5);
   if (pibItems.length > 0) {
     console.log('PIB sample items:');
     for (const p of pibItems) {
-      console.log(`  - ${p.title} | ${p.sourceName} | ${p.canonicalUrl} | ${p.publishedAt}`);
+      console.log(
+        `  - ${p.title} | ${p.sourceName}${p.viaPib ? ' (via PIB)' : ''} | ${p.canonicalUrl} | ${p.publishedAt}`
+      );
     }
+  }
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const md = [
+      '### 128-Source Registry Ingest Summary',
+      `- **Runtime**: ${(runtimeMs / 1000).toFixed(1)}s`,
+      `- **Live feeds**: ${summary.liveFeeds} | **Errors**: ${summary.errorFeeds}`,
+      `- **Items fetched**: ${summary.itemsFetched} | **Clusters**: ${summary.clustersCount}`,
+      `- **Supabase write**: inserted=${dbStats.inserted}, updated=${dbStats.updated}, skipped=${dbStats.skipped}, deleted=${dbStats.deleted}`,
+    ].join('\n');
+    await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md + '\n', 'utf8').catch(() => {});
   }
 
   const failureRatio = okLocks.length > 0 ? failedOkFeeds / okLocks.length : 0;
   if (failureRatio > 0.6) {
-    console.error(`Aborted: ${(failureRatio * 100).toFixed(1)}% of live feeds failed (>60% threshold).`);
+    console.error(
+      `Aborted: ${(failureRatio * 100).toFixed(1)}% of live feeds failed (>60% threshold).`
+    );
     process.exit(1);
   }
 }
 
-main().catch((err) => {
-  console.error('Ingest failed:', err);
-  process.exit(1);
-});
+const isCli =
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop() || '');
+
+if (isCli) {
+  main().catch((err) => {
+    console.error('Ingest failed:', err);
+    process.exit(1);
+  });
+}
