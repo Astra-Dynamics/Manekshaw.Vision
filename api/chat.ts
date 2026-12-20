@@ -170,7 +170,7 @@ async function callGeminiFlash(
           contents,
           generationConfig: {
             temperature: 0.15,
-            maxOutputTokens: 380,
+            maxOutputTokens: 520,
           },
         }),
         signal: AbortSignal.timeout(12000),

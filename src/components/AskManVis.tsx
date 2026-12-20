@@ -109,6 +109,165 @@ function savePrefs(prefs: PersistedPrefs) {
   }
 }
 
+function renderInlineMarkdown(text: string, isLight: boolean): React.ReactNode[] {
+  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      parts.push(
+        <strong
+          key={key++}
+          className={isLight ? 'font-semibold text-[var(--text-primary)]' : 'font-semibold text-white'}
+        >
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      parts.push(
+        <em
+          key={key++}
+          className={isLight ? 'italic text-[var(--text-secondary)]' : 'italic text-slate-300'}
+        >
+          {token.slice(1, -1)}
+        </em>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      parts.push(
+        <code
+          key={key++}
+          className={`px-1 py-0.5 rounded font-mono text-[11px] ${
+            isLight ? 'bg-black/5 text-[var(--text-primary)]' : 'bg-white/10 text-sky-300'
+          }`}
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+}
+
+function AssistantMarkdown({ content, isLight }: { content: string; isLight: boolean }) {
+  const lines = content.replace(/\r\n/g, '\n').split('\n');
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+  let key = 0;
+
+  while (i < lines.length) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+      blocks.push(
+        <hr
+          key={key++}
+          className={isLight ? 'my-2 border-[var(--border-subtle)]' : 'my-2 border-slate-700/70'}
+        />
+      );
+      i++;
+      continue;
+    }
+
+    const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const cleanHeading = headingMatch[2].replace(/^\*\*(.+)\*\*$/, '$1').trim();
+      blocks.push(
+        <div
+          key={key++}
+          className={`${
+            level <= 2 ? 'text-[12.5px] font-bold tracking-wide' : 'text-xs font-semibold'
+          } ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-300'} pt-1 first:pt-0`}
+        >
+          {renderInlineMarkdown(cleanHeading, isLight)}
+        </div>
+      );
+      i++;
+      continue;
+    }
+
+    if (/^(\*|-|•)\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^(\*|-|•)\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^(\*|-|•)\s+/, ''));
+        i++;
+      }
+      blocks.push(
+        <ul key={key++} className="space-y-1 pl-3.5 list-disc marker:text-sky-400">
+          {items.map((item, idx) => (
+            <li key={idx} className="leading-relaxed">
+              {renderInlineMarkdown(item, isLight)}
+            </li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      blocks.push(
+        <ol key={key++} className="space-y-1 pl-4 list-decimal marker:text-sky-400">
+          {items.map((item, idx) => (
+            <li key={idx} className="leading-relaxed">
+              {renderInlineMarkdown(item, isLight)}
+            </li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !/^(-{3,}|\*{3,})$/.test(lines[i].trim()) &&
+      !/^#{1,4}\s+/.test(lines[i].trim()) &&
+      !/^(\*|-|•)\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    blocks.push(
+      <p key={key++} className="leading-relaxed">
+        {paraLines.map((pl, idx) => (
+          <React.Fragment key={idx}>
+            {idx > 0 && <br />}
+            {renderInlineMarkdown(pl, isLight)}
+          </React.Fragment>
+        ))}
+      </p>
+    );
+  }
+
+  return <div className="space-y-1.5">{blocks}</div>;
+}
+
 export const AskManVis: React.FC<AskManVisProps> = ({
   theme,
   containerRef,
@@ -815,17 +974,21 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                   className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] px-3 py-2 rounded-lg leading-relaxed whitespace-pre-wrap break-words ${
+                    className={`max-w-[85%] px-3 py-2 rounded-lg leading-relaxed break-words ${
                       m.role === 'user'
                         ? isLight
-                          ? 'bg-[var(--accent)] text-white'
-                          : 'bg-sky-500 text-slate-950 font-medium'
+                          ? 'bg-[var(--accent)] text-white whitespace-pre-wrap'
+                          : 'bg-sky-500 text-slate-950 font-medium whitespace-pre-wrap'
                         : isLight
                         ? 'bg-[var(--bg-sunken)] border border-[var(--border-subtle)] text-[var(--text-primary)]'
                         : 'bg-slate-900/90 border border-slate-800 text-slate-200'
                     }`}
                   >
-                    {m.content}
+                    {m.role === 'assistant' ? (
+                      <AssistantMarkdown content={m.content} isLight={isLight} />
+                    ) : (
+                      m.content
+                    )}
                   </div>
                 </div>
               ))}
@@ -897,7 +1060,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                 value={input}
                 maxLength={600}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={`Ask ${ASK_MANVIS_LABEL}...`}
+                placeholder="Ask about intel, briefings, or layers..."
                 aria-label={ASK_MANVIS_LABEL}
                 className={`flex-1 min-w-0 px-2.5 py-1.5 rounded-md border text-xs outline-none focus-visible:ring-2 ${
                   isLight
