@@ -1474,10 +1474,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       })()}
                     </div>
 
-                    <span className={`flex items-center gap-1 group-hover:translate-x-0.5 transition-transform font-bold text-[10.5px] shrink-0 ${
+                    <span className={`flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform font-bold text-[10.5px] shrink-0 ${
                       isLight ? 'text-[var(--accent-text)]' : 'text-sky-600 dark:text-sky-400'
                     }`}>
-                      Inspect & Map <ChevronRight size={11} />
+                      Dossier <ChevronRight size={11} />
                     </span>
                   </div>
                 </div>
