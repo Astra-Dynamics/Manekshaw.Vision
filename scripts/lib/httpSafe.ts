@@ -185,63 +185,62 @@ export async function safeFetchText(
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
-        let res: Response;
         try {
-          res = await fetch(parsed.toString(), {
+          const res = await fetch(parsed.toString(), {
             method: 'GET',
             headers,
             redirect: 'manual',
             signal: controller.signal,
           });
+
+          if (res.status === 304) {
+            return {
+              ok: true,
+              status: 304,
+              notModified: true,
+              finalUrl: parsed.toString(),
+              body: '',
+              contentType: res.headers.get('content-type') || '',
+              etag: res.headers.get('etag') || opts.etag,
+              lastModified: res.headers.get('last-modified') || opts.lastModified,
+            };
+          }
+
+          if (res.status >= 300 && res.status < 400) {
+            const loc = res.headers.get('location');
+            if (!loc) {
+              throw new Error(`Redirect ${res.status} missing Location header`);
+            }
+            if (hop === MAX_REDIRECTS) {
+              throw new Error(`Exceeded max redirects (${MAX_REDIRECTS})`);
+            }
+            currentUrl = new URL(loc, parsed).toString();
+            continue;
+          }
+
+          if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
+            const waitMs =
+              res.status === 429
+                ? parseRetryAfterMs(res.headers.get('retry-after'))
+                : 1000 * (attempt + 1);
+            await new Promise((r) => setTimeout(r, waitMs));
+            throw new Error(`Transient HTTP ${res.status}`);
+          }
+
+          const body = await readBodyWithCap(res, MAX_RESPONSE_BYTES);
+          return {
+            ok: res.ok,
+            status: res.status,
+            notModified: false,
+            finalUrl: parsed.toString(),
+            body,
+            contentType: res.headers.get('content-type') || '',
+            etag: res.headers.get('etag') || undefined,
+            lastModified: res.headers.get('last-modified') || undefined,
+          };
         } finally {
           clearTimeout(timer);
         }
-
-        if (res.status === 304) {
-          return {
-            ok: true,
-            status: 304,
-            notModified: true,
-            finalUrl: parsed.toString(),
-            body: '',
-            contentType: res.headers.get('content-type') || '',
-            etag: res.headers.get('etag') || opts.etag,
-            lastModified: res.headers.get('last-modified') || opts.lastModified,
-          };
-        }
-
-        if (res.status >= 300 && res.status < 400) {
-          const loc = res.headers.get('location');
-          if (!loc) {
-            throw new Error(`Redirect ${res.status} missing Location header`);
-          }
-          if (hop === MAX_REDIRECTS) {
-            throw new Error(`Exceeded max redirects (${MAX_REDIRECTS})`);
-          }
-          currentUrl = new URL(loc, parsed).toString();
-          continue;
-        }
-
-        if ((res.status === 429 || res.status >= 500) && attempt < maxRetries) {
-          const waitMs =
-            res.status === 429
-              ? parseRetryAfterMs(res.headers.get('retry-after'))
-              : 1000 * (attempt + 1);
-          await new Promise((r) => setTimeout(r, waitMs));
-          throw new Error(`Transient HTTP ${res.status}`);
-        }
-
-        const body = await readBodyWithCap(res, MAX_RESPONSE_BYTES);
-        return {
-          ok: res.ok,
-          status: res.status,
-          notModified: false,
-          finalUrl: parsed.toString(),
-          body,
-          contentType: res.headers.get('content-type') || '',
-          etag: res.headers.get('etag') || undefined,
-          lastModified: res.headers.get('last-modified') || undefined,
-        };
       }
       throw new Error(`Exceeded max redirects (${MAX_REDIRECTS})`);
     } catch (err) {
