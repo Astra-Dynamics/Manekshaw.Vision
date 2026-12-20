@@ -2,8 +2,8 @@ name: Headless Intel Ingestion Pipeline
 
 on:
   schedule:
-    # Run every 15 minutes (writes strictly to Supabase with zero repo commits)
-    - cron: '*/15 * * * *'
+    # Run every 30 minutes (writes strictly to Supabase with zero repo commits)
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -20,6 +20,29 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v5
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Restore Conditional GET Cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/feed-http-cache.json
+          key: feed-http-cache-${{ github.run_id }}
+          restore-keys: |
+            feed-http-cache-
+
+      - name: Run 128-Source Registry Feed Ingestion
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
+        run: npx tsx scripts/ingest-feeds.ts
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -31,13 +54,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r scripts/requirements.txt
 
-      - name: Execute Headless Ingestion & Live Resolver
+      - name: Execute Telemetry Sensors & Live Resolver
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SKIP_LEGACY_RSS: '1'
         run: |
           python scripts/ingest.py
           python scripts/ingest_trends.py

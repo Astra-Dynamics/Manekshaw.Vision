@@ -1217,8 +1217,12 @@ def run_pipeline():
     FEED_HEALTH_TELEMETRY = []
     LLM_USAGE_TELEMETRY = []
 
-    # 2. Fetch All Active Feeds in parallel
-    active_sources = [s for s in sources if s.get('active', True) and s.get('feedUrl')]
+    # 2. Fetch All Active Feeds in parallel (skip when TypeScript registry ingest handles RSS)
+    active_sources = (
+        []
+        if os.environ.get('SKIP_LEGACY_RSS') == '1'
+        else [s for s in sources if s.get('active', True) and s.get('feedUrl')]
+    )
 
     def _fetch_one_source(src: Dict[str, Any]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
         feed_url = src.get('feedUrl', '')
