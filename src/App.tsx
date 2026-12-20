@@ -11,6 +11,7 @@ const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy').then(m =>
 const TermsOfService = React.lazy(() => import('./pages/TermsOfService').then(m => ({ default: m.TermsOfService })));
 const AboutPage = React.lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+const ManVisAssistant = React.lazy(() => import('./components/ManVisAssistant').then(m => ({ default: m.ManVisAssistant })));
 
 export const App: React.FC = () => {
   // Routing State: '/' for Landing Page, '/dashboard' for live map
@@ -197,18 +198,32 @@ export const App: React.FC = () => {
               defaultMode={authModalMode}
             />
           )}
+          <ManVisAssistant
+            theme={theme}
+            currentPath={currentPath}
+            onOpenAuthModal={() => handleOpenAuth('signin')}
+          />
         </React.Suspense>
       </div>
     );
   }
 
   return (
-    <React.Suspense fallback={dashboardFallback}>
-      <TacticalDashboard
-        onNavigateHome={handleNavigateHome}
-        onNavigateLogin={handleNavigateLogin}
-      />
-    </React.Suspense>
+    <>
+      <React.Suspense fallback={dashboardFallback}>
+        <TacticalDashboard
+          onNavigateHome={handleNavigateHome}
+          onNavigateLogin={handleNavigateLogin}
+        />
+      </React.Suspense>
+      <React.Suspense fallback={null}>
+        <ManVisAssistant
+          theme={theme}
+          currentPath={currentPath}
+          onOpenAuthModal={() => handleNavigateLogin('signin')}
+        />
+      </React.Suspense>
+    </>
   );
 };
 
