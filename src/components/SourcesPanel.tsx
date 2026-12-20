@@ -190,7 +190,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({ isLight }) => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${NEWS_SOURCES.length} sources by name, region, tier, topic...`}
+            placeholder="Search 128 sources by name, region, tier, topic..."
             aria-label="Search curated sources"
             className={`w-full pl-7 pr-2.5 py-1.5 text-[11px] border outline-none ${
               isLight
