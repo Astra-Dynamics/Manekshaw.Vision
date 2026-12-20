@@ -40,7 +40,7 @@ const routes = [
   {
     path: 'dashboard',
     dir: 'dashboard',
-    title: 'ManVis',
+    title: 'ManVis Dashboard',
     description: 'Full-bleed MapLibre tactical workstation featuring 16 switchable intelligence layers, multi-theater matrix, and live OSINT telemetry feeds.',
     h1: 'Sovereign Tactical Operations & Situational Workstation',
     robots: 'index, follow',
