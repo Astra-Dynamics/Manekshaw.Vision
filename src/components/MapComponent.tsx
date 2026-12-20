@@ -12,7 +12,6 @@ import {
 } from '../types';
 import { INDIA_OFFICIAL_BOUNDARY } from '../data/indiaOfficialBoundary';
 import { ADIZ_ZONES } from '../data/adizZones';
-import { GPS_JAMMING_ZONES } from '../data/gpsJamming';
 import { FORTIFIED_BORDERS } from '../data/fortifiedBorders';
 import { getFlagEmoji } from '../data/countryIntel';
 import { getLayerColor, getHotspotEscalationColor } from '../utils/categoryColors';
@@ -613,11 +612,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     }
 
 
-    // Toggle Conflict layer visibility
-    const conflictVis = activeLayers.conflicts ? 'visible' : 'none';
-    if (map.getLayer('conflicts-fill')) map.setLayoutProperty('conflicts-fill', 'visibility', conflictVis);
-    if (map.getLayer('conflicts-outline')) map.setLayoutProperty('conflicts-outline', 'visibility', conflictVis);
-
     // 1b. Air Defense Identification Zones (ADIZ)
     const adizGeoJson: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
@@ -675,65 +669,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
     const adizVis = activeLayers.adizZones ? 'visible' : 'none';
     if (map.getLayer('adiz-fill')) map.setLayoutProperty('adiz-fill', 'visibility', adizVis);
     if (map.getLayer('adiz-line')) map.setLayoutProperty('adiz-line', 'visibility', adizVis);
-
-    // 1c. Electronic Warfare & GPS Jamming Zones
-    const gpsJammingGeoJson: GeoJSON.FeatureCollection = {
-      type: 'FeatureCollection',
-      features: GPS_JAMMING_ZONES.map((j) => ({
-        type: 'Feature',
-        geometry: {
-          type: 'Polygon',
-          coordinates: [j.coords]
-        },
-        properties: {
-          id: j.id,
-          name: j.name,
-          region: j.region,
-          intensity: j.intensity,
-          attenuationPercent: j.attenuationPercent,
-          frequencies: j.frequencies.join(', '),
-          systemsDetected: j.systemsDetected.join(', '),
-          advisory: j.advisory,
-          description: j.advisory,
-          color: j.intensity === 'critical' ? '#06b6d4' : '#0891b2'
-        }
-      }))
-    };
-
-    if (map.getSource('gps-jamming-source')) {
-      (map.getSource('gps-jamming-source') as maplibregl.GeoJSONSource).setData(gpsJammingGeoJson);
-    } else {
-      map.addSource('gps-jamming-source', {
-        type: 'geojson',
-        data: gpsJammingGeoJson
-      });
-
-      map.addLayer({
-        id: 'gps-jamming-fill',
-        type: 'fill',
-        source: 'gps-jamming-source',
-        paint: {
-          'fill-color': isLight ? '#0E7490' : '#06b6d4',
-          'fill-opacity': isLight ? 0.08 : 0.16
-        }
-      });
-
-      map.addLayer({
-        id: 'gps-jamming-outline',
-        type: 'line',
-        source: 'gps-jamming-source',
-        paint: {
-          'line-color': isLight ? '#0E7490' : '#22d3ee',
-          'line-width': isLight ? 1.25 : 2,
-          'line-dasharray': [2, 2],
-          'line-opacity': isLight ? 0.75 : 0.95
-        }
-      });
-    }
-
-    const gpsVis = activeLayers.gpsJamming ? 'visible' : 'none';
-    if (map.getLayer('gps-jamming-fill')) map.setLayoutProperty('gps-jamming-fill', 'visibility', gpsVis);
-    if (map.getLayer('gps-jamming-outline')) map.setLayoutProperty('gps-jamming-outline', 'visibility', gpsVis);
 
     // 1d. Fortified Frontlines & Border Demarcations
     const fortifiedBordersGeoJson: GeoJSON.FeatureCollection = {
@@ -844,15 +779,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       if (feat.layer === 'iranAttacks') color = isLight ? getLayerColor('iranAttacks', 'light') : '#ef4444';
       else if (feat.layer === 'bases') color = isLight ? getLayerColor('bases', 'light') : '#3b82f6';
       else if (feat.layer === 'nuclear') color = isLight ? getLayerColor('nuclear', 'light') : '#eab308';
-      else if (feat.layer === 'military') color = isLight ? getLayerColor('military', 'light') : '#06b6d4';
       else if (feat.layer === 'weather') color = isLight ? getLayerColor('weather', 'light') : '#60a5fa';
-      else if (feat.layer === 'canadaAlerts') color = isLight ? getLayerColor('canadaAlerts', 'light') : '#f43f5e';
-      else if (feat.layer === 'outages') color = isLight ? getLayerColor('outages', 'light') : '#a855f7';
       else if (feat.layer === 'natural') color = isLight ? getLayerColor('natural', 'light') : '#ea580c';
       else if (feat.layer === 'waterways') color = isLight ? getLayerColor('waterways', 'light') : '#14b8a6';
       else if (feat.layer === 'economic') color = isLight ? getLayerColor('economic', 'light') : '#10b981';
       else if (feat.layer === 'sanctions') color = isLight ? getLayerColor('sanctions', 'light') : '#ec4899';
-      else if (feat.layer === 'gpsJamming') color = isLight ? getLayerColor('gpsJamming', 'light') : '#06b6d4';
 
       allPointFeatures.push({
         type: 'Feature',
@@ -1107,14 +1038,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         if (match) onSelectFeature(match);
       });
 
-      // Click on GPS Jamming polygons
-      map.on('click', 'gps-jamming-fill', (e) => {
-        if (!e.features || e.features.length === 0) return;
-        const p = e.features[0].properties;
-        const match = GPS_JAMMING_ZONES.find((j) => j.id === p.id);
-        if (match) onSelectFeature(match);
-      });
-
       // Click on Fortified Borders
       map.on('click', 'fortified-borders-line', (e) => {
         if (!e.features || e.features.length === 0) return;
@@ -1124,7 +1047,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       });
 
       // Pointer cursor on tactical defense layers
-      ['conflicts-fill', 'adiz-fill', 'gps-jamming-fill', 'fortified-borders-line'].forEach((layerId) => {
+      ['adiz-fill', 'fortified-borders-line'].forEach((layerId) => {
         map.on('mouseenter', layerId, () => {
           map.getCanvas().style.cursor = 'pointer';
         });

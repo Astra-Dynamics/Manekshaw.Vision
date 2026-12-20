@@ -14,6 +14,15 @@ import {
   Layers,
   Radio
 } from 'lucide-react';
+import {
+  LAYER_REGISTRY,
+  computeLayerFreshness,
+  formatAgeLabel,
+  type LayerRuntimeState
+} from '../lib/layerRegistry';
+import { fetchLiveEarthquakes } from '../services/earthquakes';
+import { fetchNasaEonetEvents } from '../services/nasaEonet';
+import { fetchWeatherAlerts } from '../services/weatherAlerts';
 
 interface StatusDiagProps {
   onNavigateHome: () => void;
@@ -48,6 +57,14 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
   const [clusterCount, setClusterCount] = useState<number>(0);
   const [streams, setStreams] = useState<StreamDiagItem[]>([]);
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
+  const [layerStates, setLayerStates] = useState<Record<string, LayerRuntimeState>>({});
+  const [ingestHealth, setIngestHealth] = useState<{
+    generatedAt?: string;
+    totalSources?: number;
+    okCount?: number;
+    failCount?: number;
+    sources?: Array<{ id: string; name: string; status: string; itemCount?: number; error?: string }>;
+  } | null>(null);
 
   const fetchDiagnostics = async () => {
     setLoading(true);
@@ -75,6 +92,75 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
           setStreams(streamData.streams);
         }
       }
+
+      // 3. Fetch Per-Feed Ingest Health & Live Map Layer Timestamps
+      const [healthRes, eqItems, eonetItems, weatherItems] = await Promise.all([
+        fetch('/data/ingest-health.json').catch(() => null),
+        fetchLiveEarthquakes().catch(() => []),
+        fetchNasaEonetEvents().catch(() => []),
+        fetchWeatherAlerts().catch(() => [])
+      ]);
+
+      if (healthRes && healthRes.ok) {
+        const hJson = await healthRes.json();
+        const sourcesList = Array.isArray(hJson.sources) ? hJson.sources : [];
+        const okCount = hJson.okCount ?? sourcesList.filter((s: any) => s.status === 'ok').length;
+        const failCount = hJson.failCount ?? sourcesList.filter((s: any) => s.status !== 'ok').length;
+        setIngestHealth({
+          generatedAt: hJson.generatedAt,
+          totalSources: hJson.totalSources ?? sourcesList.length,
+          okCount,
+          failCount,
+          sources: sourcesList
+        });
+      }
+
+      const pickLatest = (arr: Array<{ timestamp?: string; updated_at?: string }>) => {
+        let max = 0;
+        for (const it of arr) {
+          const raw = it.timestamp || it.updated_at;
+          if (!raw) continue;
+          const t = Date.parse(raw);
+          if (!Number.isNaN(t) && t > max) max = t;
+        }
+        return max > 0 ? new Date(max).toISOString() : null;
+      };
+
+      const naturalLatest = pickLatest([...eqItems, ...eonetItems]);
+      const weatherLatest = pickLatest(weatherItems);
+      let hotspotsLatest: string | null = null;
+      try {
+        const hsRes = await fetch('/api/feed?timeRange=7d');
+        if (hsRes.ok) {
+          const hsJson = await hsRes.json();
+          if (Array.isArray(hsJson.hotspots)) {
+            hotspotsLatest = pickLatest(hsJson.hotspots);
+          }
+        }
+      } catch {}
+
+      const computed: Record<string, LayerRuntimeState> = {};
+      for (const entry of LAYER_REGISTRY) {
+        if (entry.id === 'natural') {
+          computed[entry.id] = computeLayerFreshness(entry, {
+            lastUpdated: naturalLatest,
+            fetchFailed: !naturalLatest
+          });
+        } else if (entry.id === 'weather') {
+          computed[entry.id] = computeLayerFreshness(entry, {
+            lastUpdated: weatherLatest,
+            fetchFailed: !weatherLatest
+          });
+        } else if (entry.id === 'hotspots') {
+          computed[entry.id] = computeLayerFreshness(entry, {
+            lastUpdated: hotspotsLatest,
+            fetchFailed: !hotspotsLatest
+          });
+        } else {
+          computed[entry.id] = computeLayerFreshness(entry, {});
+        }
+      }
+      setLayerStates(computed);
     } catch (e) {
       console.warn('[StatusDiag] Diagnostics fetch notice:', e);
       // Fallback baseline for local or disconnected mode
@@ -102,6 +188,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
   }, [autoRefresh]);
 
   const isDark = theme === 'dark';
+  const cardBg = isDark ? 'bg-[#090d16] border-slate-800' : 'bg-white border-slate-200';
 
   return (
     <div className={`min-h-screen w-full font-mono text-xs select-text ${isDark ? 'bg-[#06090e] text-slate-200' : 'bg-slate-50 text-slate-800'}`}>
@@ -389,12 +476,126 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
           </div>
         </section>
 
+        {/* Map Layer Provenance & Freshness Table */}
+        <section className={`p-5 rounded-lg border space-y-4 ${cardBg}`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
+                <Layers size={16} className="text-sky-400" />
+                Map Layer Provenance & Freshness ({LAYER_REGISTRY.length} Registered Layers)
+              </h2>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Every active map layer declares its origin, upstream provider, refresh cadence, and real data age.
+              </p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className={`border-b text-[10px] uppercase tracking-wider ${isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'}`}>
+                  <th className="py-2 px-2">Layer</th>
+                  <th className="py-2 px-2">Kind</th>
+                  <th className="py-2 px-2">Status</th>
+                  <th className="py-2 px-2">Age / As-Of</th>
+                  <th className="py-2 px-2">Provider</th>
+                  <th className="py-2 px-2">Cadence</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/40">
+                {LAYER_REGISTRY.map((entry) => {
+                  const rt = layerStates[entry.id] || computeLayerFreshness(entry, {});
+                  const badgeCls =
+                    rt.status === 'FRESH'
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                      : rt.status === 'DELAYED'
+                      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                      : rt.status === 'STALE'
+                      ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                      : rt.status === 'ARCHIVE'
+                      ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                      : rt.status === 'STATIC'
+                      ? 'bg-slate-800 text-slate-300 border-slate-700'
+                      : 'bg-slate-800/60 text-slate-400 border-slate-700';
+
+                  return (
+                    <tr key={entry.id} className="hover:bg-white/[0.02]">
+                      <td className="py-2 px-2 font-semibold">{entry.name}</td>
+                      <td className="py-2 px-2 font-mono text-[10px] text-slate-400">{entry.kind}</td>
+                      <td className="py-2 px-2">
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${badgeCls}`}>
+                          {rt.status === 'FRESH' ? 'LIVE' : rt.status === 'STATIC' ? 'STATIC REFERENCE' : rt.status}
+                        </span>
+                      </td>
+                      <td className="py-2 px-2 font-mono text-[11px]">
+                        {entry.asOfDate ? `as of ${entry.asOfDate}` : formatAgeLabel(rt.ageMinutes)}
+                      </td>
+                      <td className="py-2 px-2">
+                        {entry.sourceUrl ? (
+                          <a
+                            href={entry.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sky-400 hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>{entry.provider}</span>
+                            <ExternalLink size={10} />
+                          </a>
+                        ) : (
+                          entry.provider
+                        )}
+                      </td>
+                      <td className="py-2 px-2 text-slate-400">{entry.refreshCadence}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Per-Feed Ingest Health */}
+        {ingestHealth && (
+          <section className={`p-5 rounded-lg border space-y-3 ${cardBg}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
+                <Database size={16} className="text-emerald-400" />
+                OSINT Registry Feed Health ({ingestHealth.okCount}/{ingestHealth.totalSources} OK)
+              </h2>
+              {ingestHealth.generatedAt && (
+                <span className="text-[11px] font-mono text-slate-400">
+                  Snapshot: {ingestHealth.generatedAt}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
+              {(ingestHealth.sources || []).slice(0, 60).map((src) => (
+                <div
+                  key={src.id}
+                  className={`p-2 rounded border text-[11px] flex items-center justify-between gap-2 ${isDark ? 'border-slate-800 bg-slate-900/40' : 'border-slate-200 bg-slate-50'}`}
+                >
+                  <span className="truncate font-medium">{src.name || src.id}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] uppercase shrink-0 ${
+                      src.status === 'ok'
+                        ? 'bg-emerald-500/15 text-emerald-400'
+                        : 'bg-rose-500/15 text-rose-400'
+                    }`}
+                  >
+                    {src.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Verification Summary Footer */}
         <div className={`p-4 rounded-lg border flex flex-col md:flex-row items-center justify-between gap-4 ${isDark ? 'bg-[#090d16] border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-600'}`}>
           <div className="flex items-center gap-2">
-            <ShieldCheck size={18} className="text-emerald-400" />
+            <ShieldCheck size={18} className="text-emerald-400 shrink-0" />
             <span>
-              Manvis Architectural Guardrails active. No browser-side CORS proxies, zero hallucinated data, strict origin iframe policy.
+              Manekshaw.Vision aggregates open-source information from public sources. It is not operational intelligence and must not be used for operational decisions. Data may be delayed, incomplete or wrong.
             </span>
           </div>
           <button

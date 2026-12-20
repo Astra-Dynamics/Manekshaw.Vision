@@ -9,10 +9,23 @@ import {
   Zap,
   Globe2,
   Swords,
-  Check
+  Check,
+  Radio,
+  Clock,
+  AlertTriangle,
+  Archive,
+  Database,
+  ExternalLink
 } from 'lucide-react';
 import { LayerKey, LayerMetadata, ThemeMode } from '../types';
 import { getLayerColor } from '../utils/categoryColors';
+import {
+  LAYER_REGISTRY,
+  formatAgeLabel,
+  type LayerFreshnessStatus,
+  type LayerRegistryEntry,
+  type LayerRuntimeState
+} from '../lib/layerRegistry';
 
 
 interface LayerDockProps {
@@ -20,6 +33,8 @@ interface LayerDockProps {
   onToggleLayer: (layer: LayerKey) => void;
   onSetAllLayers: (enabled: boolean) => void;
   counts: Record<LayerKey, number>;
+  runtimeStates?: Partial<Record<LayerKey, LayerRuntimeState>>;
+  onOpenDataStatus?: () => void;
   theme?: ThemeMode;
 }
 
@@ -31,143 +46,17 @@ export interface LayerCategoryDef {
   layerIds: LayerKey[];
 }
 
-export const LAYER_DEFINITIONS: LayerMetadata[] = [
-  // 1. Kinetic & Conflict
-  {
-    id: 'iranAttacks',
-    label: 'MIDDLE EAST STRIKES',
-    shortLabel: 'STRIKES',
-    icon: '🎯',
-    color: '#f43f5e',
-    description: 'Ballistic missile impacts, counter-battery operations, and air-launched precision strikes across the Levant and Middle East.'
-  },
-  {
-    id: 'conflicts',
-    label: 'CONFLICT ZONES',
-    shortLabel: 'FRONTLINES',
-    icon: '⚔️',
-    color: '#f43f5e',
-    description: 'Active frontline warfare boundary polygons, belligerents, and mechanized combat operations.'
-  },
-  {
-    id: 'hotspots',
-    label: 'INTEL HOTSPOTS',
-    shortLabel: 'HOTSPOTS',
-    icon: '🔥',
-    color: '#fb7185',
-    description: 'Active geopolitical flashpoints rated 1-5 escalation level with strategic assessments.'
-  },
-  {
-    id: 'fortifiedBorders',
-    label: 'FORTIFIED FRONTLINES',
-    shortLabel: 'FORTIFIED',
-    icon: '🚧',
-    color: '#e11d48',
-    description: 'High-readiness military borders, LoC/AGPL, LAC sectors, DMZ, and fortified trench networks.'
-  },
-
-  // 2. Military & Strategic
-  {
-    id: 'bases',
-    label: 'MILITARY BASES',
-    shortLabel: 'BASES',
-    icon: '🏛️',
-    color: '#38bdf8',
-    description: 'US, NATO, Russian, Chinese, and Indian strategic garrisons, air wings, and naval commands.'
-  },
-  {
-    id: 'nuclear',
-    label: 'NUCLEAR SITES',
-    shortLabel: 'NUCLEAR',
-    icon: '☢️',
-    color: '#f59e0b',
-    description: 'Uranium enrichment complexes, weapons-grade reactors, and strategic nuclear storage depots.'
-  },
-  {
-    id: 'military',
-    label: 'STRATEGIC ASSETS',
-    shortLabel: 'DEPLOYMENTS',
-    icon: '✈️',
-    color: '#06b6d4',
-    description: 'Carrier strike groups, bombers, tankers, and maritime patrol aircraft deployments.'
-  },
-  {
-    id: 'adizZones',
-    label: 'AIR DEFENSE (ADIZ)',
-    shortLabel: 'ADIZ',
-    icon: '🌐',
-    color: '#0ea5e9',
-    description: 'Official national sovereign and maritime air defense identification zones and intercept sectors.'
-  },
-  {
-    id: 'gpsJamming',
-    label: 'ELECTRONIC WARFARE',
-    shortLabel: 'EW/JAMMING',
-    icon: '📡',
-    color: '#22d3ee',
-    description: 'Active GNSS degradation, spoofing corridors, and military electronic warfare arrays.'
-  },
-
-  // 3. Infrastructure & Environment
-  {
-    id: 'waterways',
-    label: 'MARITIME CHOKEPOINTS',
-    shortLabel: 'CHOKEPOINTS',
-    icon: '⚓',
-    color: '#10b981',
-    description: 'Strategic shipping choke points: Hormuz, Malacca, Bab el-Mandeb, Suez, and Panama.'
-  },
-  {
-    id: 'outages',
-    label: 'GRID & CABLE OUTAGES',
-    shortLabel: 'OUTAGES',
-    icon: '⚡',
-    color: '#818cf8',
-    description: 'Undersea fiber cable severances, electrical grid blackouts, and telecom disruption zones.'
-  },
-  {
-    id: 'weather',
-    label: 'SEVERE WEATHER',
-    shortLabel: 'WEATHER',
-    icon: '🌪️',
-    color: '#6366f1',
-    description: 'Super typhoons, atmospheric rivers, bomb cyclones, and severe NOAA weather watches.'
-  },
-  {
-    id: 'natural',
-    label: 'EARTHQUAKES & VOLCANOES',
-    shortLabel: 'HAZARDS',
-    icon: '🌋',
-    color: '#34d399',
-    description: 'Live USGS real-time seismic telemetry and NASA EONET volcanic & fire anomalies.'
-  },
-
-  // 4. Geopolitical & Economics
-  {
-    id: 'economic',
-    label: 'FINANCIAL CENTERS',
-    shortLabel: 'FINANCIAL',
-    icon: '💹',
-    color: '#a78bfa',
-    description: 'Global equity exchanges, foreign exchange trading hubs, and central reserve banks.'
-  },
-  {
-    id: 'sanctions',
-    label: 'SANCTIONS REGIMES',
-    shortLabel: 'SANCTIONS',
-    icon: '🚫',
-    color: '#c084fc',
-    description: 'Comprehensive OFAC, European Union, and United Nations international embargo regimes.'
-  },
-  {
-    id: 'canadaAlerts',
-    label: 'EMERGENCY BULLETINS',
-    shortLabel: 'EMERGENCY',
-    icon: '🍁',
-    color: '#f472b6',
-    description: 'Public safety emergency broadcasts, wildfire alerts, and civil evacuation orders.'
-  }
-];
+export const LAYER_DEFINITIONS: Array<LayerMetadata & { registry: LayerRegistryEntry }> = LAYER_REGISTRY.map(
+  (entry) => ({
+    id: entry.id as LayerKey,
+    label: entry.name,
+    shortLabel: entry.shortLabel,
+    icon: entry.icon,
+    color: entry.color,
+    description: entry.notes,
+    registry: entry
+  })
+);
 
 export const CATEGORIES: LayerCategoryDef[] = [
   {
@@ -175,36 +64,92 @@ export const CATEGORIES: LayerCategoryDef[] = [
     title: 'KINETIC & CONFLICT',
     icon: '⚔️',
     accentColor: '#f43f5e',
-    layerIds: ['iranAttacks', 'conflicts', 'hotspots', 'fortifiedBorders']
+    layerIds: LAYER_REGISTRY.filter((e) => e.category === 'kinetic').map((e) => e.id as LayerKey)
   },
   {
     id: 'military',
     title: 'MILITARY & STRATEGIC',
     icon: '🛡️',
     accentColor: '#06b6d4',
-    layerIds: ['bases', 'nuclear', 'military', 'adizZones', 'gpsJamming']
+    layerIds: LAYER_REGISTRY.filter((e) => e.category === 'military').map((e) => e.id as LayerKey)
   },
   {
     id: 'infra',
     title: 'INFRASTRUCTURE & ENVIRONMENT',
     icon: '⚡',
     accentColor: '#10b981',
-    layerIds: ['waterways', 'outages', 'weather', 'natural']
+    layerIds: LAYER_REGISTRY.filter((e) => e.category === 'infra').map((e) => e.id as LayerKey)
   },
   {
     id: 'geo',
     title: 'GEOPOLITICAL & ECONOMICS',
     icon: '🌐',
     accentColor: '#8b5cf6',
-    layerIds: ['economic', 'sanctions', 'canadaAlerts']
+    layerIds: LAYER_REGISTRY.filter((e) => e.category === 'geo').map((e) => e.id as LayerKey)
   }
 ];
+
+function getStatusChipMeta(status: LayerFreshnessStatus, isLight: boolean) {
+  switch (status) {
+    case 'FRESH':
+      return {
+        label: 'LIVE',
+        Icon: Radio,
+        className: isLight
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+      };
+    case 'DELAYED':
+      return {
+        label: 'DELAYED',
+        Icon: Clock,
+        className: isLight
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+      };
+    case 'STALE':
+      return {
+        label: 'STALE',
+        Icon: AlertTriangle,
+        className: isLight
+          ? 'bg-rose-50 text-rose-800 border-rose-200'
+          : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+      };
+    case 'UNAVAILABLE':
+      return {
+        label: 'UNAVAILABLE',
+        Icon: AlertTriangle,
+        className: isLight
+          ? 'bg-slate-100 text-slate-700 border-slate-300'
+          : 'bg-slate-700/40 text-slate-300 border-slate-600/50'
+      };
+    case 'ARCHIVE':
+      return {
+        label: 'ARCHIVE',
+        Icon: Archive,
+        className: isLight
+          ? 'bg-purple-50 text-purple-800 border-purple-200'
+          : 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+      };
+    case 'STATIC':
+    default:
+      return {
+        label: 'STATIC REFERENCE',
+        Icon: Database,
+        className: isLight
+          ? 'bg-stone-100 text-stone-700 border-stone-300'
+          : 'bg-slate-800/80 text-slate-300 border-slate-700'
+      };
+  }
+}
 
 export const LayerDock: React.FC<LayerDockProps> = ({
   activeLayers,
   onToggleLayer,
   onSetAllLayers,
   counts,
+  runtimeStates,
+  onOpenDataStatus,
   theme = 'dark'
 }) => {
   const isLight = theme === 'light';
@@ -527,116 +472,165 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                       const count = counts[layer.id];
                       const isInfoOpen = infoExpandedId === layer.id;
                       const layerColor = isLight ? getLayerColor(layer.id, 'light') : layer.color;
+                      const reg = LAYER_REGISTRY.find((r) => r.id === layer.id)!;
+                      const rt = runtimeStates?.[layer.id];
+                      const effectiveStatus: LayerFreshnessStatus =
+                        rt?.status ||
+                        (reg.kind === 'archive'
+                          ? 'ARCHIVE'
+                          : reg.kind === 'static-sourced' || reg.kind === 'static-unsourced'
+                          ? 'STATIC'
+                          : 'UNAVAILABLE');
+                      const isDimmed = !isActive || effectiveStatus === 'STALE' || effectiveStatus === 'UNAVAILABLE';
+                      const chip = getStatusChipMeta(effectiveStatus, isLight);
+                      const ChipIcon = chip.Icon;
+                      const timingLabel =
+                        reg.kind === 'archive' || reg.kind === 'static-sourced' || reg.kind === 'static-unsourced'
+                          ? reg.asOfDate
+                            ? `as of ${reg.asOfDate}`
+                            : 'static'
+                          : rt?.ageMinutes !== null && rt?.ageMinutes !== undefined
+                          ? `updated ${formatAgeLabel(rt.ageMinutes)}`
+                          : 'unavailable';
 
                       return (
                         <div key={layer.id} className="group">
                           <div
                             onClick={() => onToggleLayer(layer.id)}
-                            className={`flex items-center justify-between cursor-pointer transition-colors ${
+                            className={`flex flex-col cursor-pointer transition-colors ${
                               isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
-                            } ${
-                              isActive ? 'bg-transparent' : 'opacity-60'
-                            }`}
+                            } ${isDimmed ? 'opacity-55' : 'bg-transparent'}`}
                             style={{
-                              padding: '4px 12px',
-                              height: isLight ? '26px' : '22px',
-                              boxSizing: 'border-box',
-                              whiteSpace: 'nowrap'
+                              padding: '5px 12px',
+                              boxSizing: 'border-box'
                             }}
                           >
-                            {/* Left: Custom Tactical Checkbox + Status Dot + Label */}
-                            <div className="flex items-center gap-2 min-w-0 pr-1 overflow-hidden">
-                              {/* Tactical Checkbox with Layer Accent Border/Background */}
-                              <div
-                                className="w-3.5 h-3.5 rounded-[3px] flex items-center justify-center shrink-0 transition-all border"
-                                style={{
-                                  backgroundColor: isActive ? layerColor : (isLight ? 'var(--surface)' : 'rgba(255, 255, 255, 0.05)'),
-                                  borderColor: isActive ? layerColor : (isLight ? 'var(--border-strong)' : 'rgba(255, 255, 255, 0.15)'),
-                                  boxShadow: isActive ? (isLight ? 'none' : `0 0 6px ${layerColor}66`) : undefined
-                                }}
-                              >
-                                {isActive && <Check size={9} strokeWidth={3.5} className="text-white" />}
+                            <div className="flex items-center justify-between gap-1.5">
+                              {/* Left: Custom Tactical Checkbox + Status Dot + Label */}
+                              <div className="flex items-center gap-2 min-w-0 pr-1 overflow-hidden">
+                                {/* Tactical Checkbox with Layer Accent Border/Background */}
+                                <div
+                                  className="w-3.5 h-3.5 rounded-[3px] flex items-center justify-center shrink-0 transition-all border"
+                                  style={{
+                                    backgroundColor: isActive ? layerColor : (isLight ? 'var(--surface)' : 'rgba(255, 255, 255, 0.05)'),
+                                    borderColor: isActive ? layerColor : (isLight ? 'var(--border-strong)' : 'rgba(255, 255, 255, 0.15)'),
+                                    boxShadow: isActive ? (isLight ? 'none' : `0 0 6px ${layerColor}66`) : undefined
+                                  }}
+                                >
+                                  {isActive && <Check size={9} strokeWidth={3.5} className="text-white" />}
+                                </div>
+
+                                {/* Semantic Status Indicator Dot */}
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                                  style={{
+                                    backgroundColor: layerColor,
+                                    boxShadow: isActive ? (isLight ? 'none' : `0 0 6px ${layerColor}`) : 'none'
+                                  }}
+                                />
+
+                                {/* Layer Name */}
+                                <span
+                                  className={`truncate ${
+                                    isLight
+                                      ? `text-[12.5px] font-sans ${isActive ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)]'}`
+                                      : `text-[10.5px] font-mono tracking-wide ${isActive ? 'text-slate-100 font-semibold' : 'text-slate-300'}`
+                                  }`}
+                                >
+                                  {layer.label}
+                                </span>
+
+                                {/* Count Badge */}
+                                {typeof count === 'number' && count > 0 && (
+                                  <span className={`text-[10px] font-mono shrink-0 ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
+                                    ({count})
+                                  </span>
+                                )}
                               </div>
 
-                              {/* Semantic Status Indicator Dot */}
-                              <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0"
-                                style={{
-                                  backgroundColor: layerColor,
-                                  boxShadow: isActive ? (isLight ? 'none' : `0 0 6px ${layerColor}`) : 'none'
-                                }}
-                              />
-
-                              {/* Layer Name */}
-                              <span
-                                className={`truncate ${
-                                  isLight
-                                    ? `text-[13px] font-sans ${isActive ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)]'}`
-                                    : `text-[10.5px] font-mono tracking-wide ${isActive ? 'text-slate-100 font-semibold' : 'text-slate-300'}`
-                                }`}
-                                style={{ whiteSpace: 'nowrap' }}
-                              >
-                                {layer.label}
-                              </span>
-
-                              {/* Count Badge */}
-                              {typeof count === 'number' && count > 0 && (
-                                <span className={`text-[10px] font-mono shrink-0 ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
-                                  ({count})
-                                </span>
-                              )}
+                              {/* Right: Tiny Muted Borderless (i) Glyph */}
+                              <div className="flex items-center shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setInfoExpandedId(isInfoOpen ? null : layer.id);
+                                  }}
+                                  className={`w-3.5 h-3.5 flex items-center justify-center text-[10px] font-serif transition-colors ${
+                                    isLight ? 'hover:text-[var(--accent-text)]' : 'hover:text-[#38BDF8]'
+                                  }`}
+                                  style={{
+                                    color: isInfoOpen
+                                      ? (isLight ? 'var(--accent-text)' : '#38BDF8')
+                                      : (isLight ? 'var(--text-tertiary)' : 'rgba(148, 163, 184, 0.5)'),
+                                    background: 'transparent',
+                                    border: 'none',
+                                    padding: 0
+                                  }}
+                                  title="Inspect Layer Provenance & Freshness"
+                                  aria-label={`Inspect ${layer.label} provenance`}
+                                >
+                                  i
+                                </button>
+                              </div>
                             </div>
 
-                            {/* Right: Tiny Muted Borderless (i) Glyph */}
-                            <div className="flex items-center shrink-0">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setInfoExpandedId(isInfoOpen ? null : layer.id);
-                                }}
-                                className={`w-3.5 h-3.5 flex items-center justify-center text-[10px] font-serif transition-colors ${
-                                  isLight ? 'hover:text-[var(--accent-text)]' : 'hover:text-[#38BDF8]'
-                                }`}
-                                style={{
-                                  color: isInfoOpen
-                                    ? (isLight ? 'var(--accent-text)' : '#38BDF8')
-                                    : (isLight ? 'var(--text-tertiary)' : 'rgba(148, 163, 184, 0.35)'),
-                                  background: 'transparent',
-                                  border: 'none',
-                                  padding: 0
-                                }}
-                                title="Inspect Layer Metadata"
+                            {/* Accessible Provenance & Freshness Chip Row */}
+                            <div className="flex items-center justify-between gap-1.5 pl-6 pt-1">
+                              <span
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[8.5px] font-mono font-semibold uppercase tracking-wide ${chip.className}`}
                               >
-                                i
-                              </button>
+                                <ChipIcon size={8} className="shrink-0" />
+                                <span>{chip.label}</span>
+                              </span>
+                              <span className={`text-[9px] font-mono truncate ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
+                                {timingLabel}
+                              </span>
                             </div>
                           </div>
 
-                          {/* Collapsible Info Drawer under row */}
+                          {/* Collapsible Provenance & Metadata Popover */}
                           {isInfoOpen && (
                             <div
-                              className="text-[10px] space-y-1 font-sans leading-relaxed animate-fade-in"
+                              className="text-[10px] space-y-1.5 font-sans leading-relaxed animate-fade-in"
                               style={{
-                                padding: '6px 12px',
+                                padding: '8px 12px',
                                 boxSizing: 'border-box',
-                                background: isLight ? 'var(--bg-sunken)' : 'rgba(0, 0, 0, 0.3)',
+                                background: isLight ? 'var(--bg-sunken)' : 'rgba(0, 0, 0, 0.38)',
                                 borderTop: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.05)',
                                 color: isLight ? 'var(--text-secondary)' : '#94A3B8'
                               }}
                             >
-                              <p>{layer.description}</p>
-                              <div
-                                className="flex items-center justify-between text-[8.5px] font-mono pt-1"
-                                style={{
-                                  borderTop: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.05)',
-                                  color: isLight ? 'var(--text-tertiary)' : '#64748B'
-                                }}
-                              >
-                                <span>KEY: {layer.id}</span>
-                                <span style={{ color: layerColor }}>● ACCENT {layerColor}</span>
+                              <p>{reg.notes}</p>
+                              <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[9.5px] pt-1 border-t border-white/5">
+                                <span className="font-semibold opacity-75">Provider:</span>
+                                {reg.sourceUrl ? (
+                                  <a
+                                    href={reg.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="inline-flex items-center gap-1 underline truncate hover:text-sky-400"
+                                  >
+                                    <span className="truncate">{reg.provider}</span>
+                                    <ExternalLink size={8} className="shrink-0" />
+                                  </a>
+                                ) : (
+                                  <span className="truncate">{reg.provider}</span>
+                                )}
+                                <span className="font-semibold opacity-75">Licence:</span>
+                                <span className="truncate">{reg.licence}</span>
+                                <span className="font-semibold opacity-75">Cadence:</span>
+                                <span className="truncate">{reg.refreshCadence}</span>
+                                <span className="font-semibold opacity-75">
+                                  {reg.asOfDate ? 'As of:' : 'Updated:'}
+                                </span>
+                                <span className="font-mono truncate">
+                                  {reg.asOfDate || (rt?.lastUpdated ? rt.lastUpdated.replace('T', ' ').slice(0, 16) + ' UTC' : 'Unavailable')}
+                                </span>
+                                <span className="font-semibold opacity-75">Records:</span>
+                                <span className="font-mono">{typeof count === 'number' ? count : 0}</span>
                               </div>
-
                             </div>
                           )}
                         </div>
@@ -661,7 +655,18 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         }}
       >
         <span className="truncate">© MANEKSHAW.VISION</span>
-        <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v1.5</span>
+        <div className="flex items-center gap-2">
+          {onOpenDataStatus && (
+            <button
+              type="button"
+              onClick={onOpenDataStatus}
+              className="underline hover:opacity-80 cursor-pointer"
+            >
+              Data Status
+            </button>
+          )}
+          <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v1.5</span>
+        </div>
       </div>
 
       {/* Interactive Edge & Corner Drag-Resize Handles */}
