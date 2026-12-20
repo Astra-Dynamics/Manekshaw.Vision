@@ -1449,7 +1449,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                               className={`inline-flex items-center gap-1.5 px-2 py-1 max-w-full overflow-hidden text-[10.5px] font-medium ${
                                 isLight
                                   ? 'rounded-lg bg-transparent text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans'
-                                  : 'rounded-[2px] bg-[var(--bg-surface)] text-sky-400 border border-[var(--border-subtle)] font-mono'
+                                  : 'rounded-[2px] bg-transparent text-sky-400 border border-[var(--border-subtle)] font-mono'
                               }`}
                               title={`Source: ${publisherName}`}
                             >
@@ -1469,7 +1469,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             className={`inline-flex items-center gap-1.5 px-2 py-1 transition-colors max-w-full overflow-hidden text-[10.5px] font-medium ${
                               isLight
                                 ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
-                                : 'rounded-[2px] bg-[var(--bg-surface)] hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40 font-mono'
+                                : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40 font-mono'
                             }`}
                             title={`Source: ${publisherName}`}
                           >
