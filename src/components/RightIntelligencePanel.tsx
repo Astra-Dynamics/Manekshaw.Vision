@@ -1430,39 +1430,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     }}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
-                      {item.coordinates && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCenterMap(item.coordinates!);
-                            const mappedLayer =
-                              item.category === 'natural' ? 'natural' :
-                              item.category === 'economic' ? 'economic' :
-                              item.category === 'cyber' ? 'outages' :
-                              item.category === 'geopolitical' ? 'hotspots' : 'military';
-                            onSelectFeature({
-                              id: item.id,
-                              layer: mappedLayer,
-                              name: item.title,
-                              coordinates: item.coordinates!,
-                              category: item.category,
-                              severity: item.severity,
-                              description: item.summary,
-                              source: item.source,
-                              link: (item as any).link || (item as any).sourceUrl
-                            });
-                          }}
-                          className={`inline-flex items-center gap-1 px-2 py-1 transition-colors shrink-0 ${
-                            isLight
-                              ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--accent-text)] border border-[var(--border-subtle)] text-[10px] font-sans'
-                              : 'rounded-[2px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 text-[9.5px] font-mono'
-                          }`}
-                          title="Fly to Coordinates on Map"
-                        >
-                          <Crosshair size={9} />
-                          <span>{item.coordinates[1].toFixed(1)}°, {item.coordinates[0].toFixed(1)}°</span>
-                        </button>
-                      )}
                       {/* Compact Outlet Logo Source Link (Saves footer space cleanly) */}
                       {(() => {
                         const rawUrl = (item as any).link || (item as any).sourceUrl;
