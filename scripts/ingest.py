@@ -836,7 +836,8 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                     "source": "USGS NEIC Global Seismic Network",
                     "source_name": "USGS NEIC",
                     "source_domain": "earthquake.usgs.gov",
-                    "tier": 1,
+                    "tier": "official",
+                    "source_tier": 1,
                     "state_funded": False,
                     "published_at": pub_iso,
                     "category": "natural",
@@ -877,7 +878,8 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                     "source": "NASA Earth Observatory (EONET v3)",
                     "source_name": "NASA EONET",
                     "source_domain": "eonet.gsfc.nasa.gov",
-                    "tier": 1,
+                    "tier": "official",
+                    "source_tier": 1,
                     "state_funded": False,
                     "published_at": geoms[-1].get('date', now_iso) if geoms else now_iso,
                     "category": "natural",
@@ -921,7 +923,8 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                     "source": "NOAA / National Weather Service",
                     "source_name": "NOAA NWS",
                     "source_domain": "weather.gov",
-                    "tier": 1,
+                    "tier": "official",
+                    "source_tier": 1,
                     "state_funded": False,
                     "published_at": p.get('sent', now_iso),
                     "category": "natural",
@@ -954,7 +957,8 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
                     "source": "adsb.lol Open Transponder Network",
                     "source_name": "ADSB.lol",
                     "source_domain": "adsb.lol",
-                    "tier": 2,
+                    "tier": "specialist",
+                    "source_tier": 2,
                     "state_funded": False,
                     "published_at": now_iso,
                     "category": "military",
@@ -972,7 +976,7 @@ def fetch_external_telemetry_sensors(georesolver) -> List[Dict[str, Any]]:
     for art in sensor_articles:
         art.setdefault("source_url", art["link"])
         art.setdefault("url", art["link"])
-        art.setdefault("source_tier", art["tier"])
+        art.setdefault("source_tier", 1 if art["tier"] in ("official", "wire") else 2)
         art.setdefault("origin_type", "press")
         art.setdefault("confidence", "CONFIRMED")
         art.setdefault("trend_velocity", 1.0)
@@ -1297,7 +1301,7 @@ def run_pipeline():
                 "source_name": it.get('source_name', it['source']),
                 "source_url": norm_url,
                 "source_domain": it['source_domain'],
-                "tier": it['tier'],
+                "tier": {1: "wire", 2: "media", 3: "specialist"}.get(it['tier'], "media"),
                 "source_tier": it['tier'],
                 "origin_type": it.get('origin_type', 'press'),
                 "confidence": "CONFIRMED",
@@ -1352,7 +1356,7 @@ def run_pipeline():
             continue
         lead = arts[0]
         # Corroboration logic: CONFIRMED if >=1 Tier-1 or >=2 independent non-state sources
-        has_tier1 = any(a.get('tier') == 1 for a in arts)
+        has_tier1 = any(a.get('source_tier') == 1 or a.get('tier') in ('official', 'wire') for a in arts)
         non_state_sources = set(a.get('source_domain') for a in arts if not a.get('state_funded'))
         confidence = "CONFIRMED" if (has_tier1 or len(non_state_sources) >= 2) else "REPORTED"
 
@@ -1376,7 +1380,7 @@ def run_pipeline():
             "country_code": lead.get('country_code', 'GLOBAL'),
             "sources": list(set(a['source'] for a in arts))[:5],
             "source_count": len(set(a['source'] for a in arts)),
-            "highest_tier": min(a.get('tier', 2) for a in arts),
+            "highest_tier": min(a.get('source_tier', 2) for a in arts),
             "article_ids": [a['id'] for a in arts],
             "categories": list(set(a['category'] for a in arts)),
             "escalation_score": cluster_esc_score,
