@@ -1505,33 +1505,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           </a>
                         );
                       })()}
-
-                      {onOpenInWorkspace && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenInWorkspace({
-                              id: item.id,
-                              type: 'news',
-                              title: item.title,
-                              summary: item.summary,
-                              source: item.source,
-                              timestamp: item.timeAgo,
-                              severity: item.severity,
-                              coordinates: item.coordinates
-                            });
-                          }}
-                          className={`inline-flex items-center gap-1 px-2 py-1 transition-colors shrink-0 text-[10px] cursor-pointer ${
-                            isLight
-                              ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
-                              : 'rounded-[2px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30'
-                          }`}
-                          title="Mount into Rightmost Workspace Canvas"
-                        >
-                          <PlusSquare size={10} />
-                          <span>+ Workspace</span>
-                        </button>
-                      )}
                     </div>
 
                     <span className={`flex items-center gap-1 group-hover:translate-x-0.5 transition-transform font-bold text-[10.5px] shrink-0 ${
