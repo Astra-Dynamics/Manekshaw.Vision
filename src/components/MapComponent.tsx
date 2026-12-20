@@ -1373,7 +1373,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
 
   return (
-    <div className={`relative w-full h-full flex-1 overflow-hidden ${theme === 'light' ? 'bg-[#FAF9F5]' : 'bg-[#07090e]'}`}>
+    <div data-map-rev="v2" className={`relative w-full h-full flex-1 overflow-hidden ${theme === 'light' ? 'bg-[#FAF9F5]' : 'bg-[#07090e]'}`}>
 
       <div ref={mapContainerRef} className="w-full h-full" />
 
