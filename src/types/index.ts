@@ -240,7 +240,7 @@ export interface WorkspaceTabIntelDeskState {
   isOpen: boolean;
   isMinimized: boolean;
   width?: number; // Resizable between 280 and 680
-  activeSubTab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'sources' | 'dossier';
+  activeSubTab: 'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier';
   searchQuery: string;
   severityFilter: 'ALL' | 'CRITICAL' | 'HIGH' | 'MEDIUM';
   videoCategoryFilter: string;
