@@ -23,7 +23,7 @@ export const PersistentPlayerHost: React.FC<PersistentPlayerHostProps> = ({ isVi
 
   useEffect(() => {
     setIframeRef(iframeElementRef.current);
-  }, [setIframeRef]);
+  }, [setIframeRef, embedUrl]);
 
   // If no stream has ever been played and none is active, show the standby briefing screen when visible
   if (!isPlaying && !activeStream && isVisible) {
@@ -110,17 +110,19 @@ export const PersistentPlayerHost: React.FC<PersistentPlayerHostProps> = ({ isVi
         </div>
       )}
 
-      {/* 3. The Persistent IFrame (Never Unmounted, Never Re-keyed) */}
-      <iframe
-        ref={iframeElementRef}
-        id="manvis-global-player"
-        src={embedUrl}
-        title={activeStream?.title || 'Manekshaw.Vision Tactical Live Stream'}
-        className="w-full h-full border-0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-      />
+      {/* 3. The Persistent IFrame (Unmounted immediately when embedUrl is cleared by stopStream) */}
+      {embedUrl && (
+        <iframe
+          ref={iframeElementRef}
+          id="manvis-global-player"
+          src={embedUrl}
+          title={activeStream?.title || 'Manekshaw.Vision Tactical Live Stream'}
+          className="w-full h-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      )}
     </div>
   );
 };

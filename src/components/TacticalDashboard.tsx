@@ -1743,6 +1743,7 @@ return (
             activeVideoChannelId={activeIntelDesk.activeVideoChannelId}
             onChangeActiveVideoChannelId={(id) => updateActiveTabIntelDesk({ activeVideoChannelId: id })}
             isPlayerMinimized={activeIntelDesk.isPlayerMinimized}
+            onChangePlayerMinimized={(minimized) => updateActiveTabIntelDesk({ isPlayerMinimized: minimized })}
             onTogglePlayerMinimized={() =>
               updateActiveTabIntelDesk({ isPlayerMinimized: !activeIntelDesk.isPlayerMinimized })
             }
