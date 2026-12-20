@@ -278,7 +278,7 @@ export const createDefaultIntelDeskState = (region?: string): WorkspaceTabIntelD
   videoCategoryFilter: 'ALL',
   videoRegionFilter: region || 'all',
   activeVideoChannelId: 'dw_news_live',
-  isPlayerMinimized: false,
+  isPlayerMinimized: true,
   selectedCountryCode: null
 });
 

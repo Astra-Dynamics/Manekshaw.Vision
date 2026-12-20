@@ -8,10 +8,12 @@ export interface StreamItem {
   title: string;
   channel: string;
   channelId?: string;
+  uploadsPlaylistId?: string;
   videoId?: string;
   embedUrl?: string;
   externalUrl?: string;
   isLive?: boolean;
+  mode?: 'auto' | 'playlist';
 }
 
 interface PlayerContextType {
@@ -107,8 +109,22 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let resolvedVideoId = stream.videoId;
     let computedEmbedUrl = '';
 
-    // If channelId is present, resolve live stream ID via /api/yt-live
-    if (stream.channelId && stream.channelId.startsWith('UC')) {
+    // Explicitly requested playlist queue mode (UU... uploads playlist)
+    if (stream.mode === 'playlist') {
+      computedEmbedUrl = getYouTubeEmbedUrl({
+        youtubeId: resolvedVideoId,
+        channelId: stream.channelId,
+        uploadsPlaylistId: stream.uploadsPlaylistId,
+        isLive: stream.isLive,
+        mode: 'playlist'
+      });
+      setPlayerState('live');
+    } else if (stream.isLive === false && resolvedVideoId) {
+      // Non-live analyst commentary / pre-recorded tactical dispatch
+      computedEmbedUrl = getYouTubeEmbedUrl({ youtubeId: resolvedVideoId, mode: 'video' });
+      setPlayerState('live');
+    } else if (stream.channelId && stream.channelId.startsWith('UC')) {
+      // If live channelId is present, resolve active live stream ID via /api/yt-live
       try {
         const liveRes = await fetchLiveStream(stream.channelId);
         if (liveRes.live && liveRes.videoId) {
@@ -117,13 +133,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           setPlayerState('live');
         } else if (liveRes.status === 'offline') {
           setPlayerState('offline');
-          computedEmbedUrl = liveRes.fallbackEmbedUrl || getYouTubeEmbedUrl({ channelId: stream.channelId, mode: 'live_stream' });
+          computedEmbedUrl = liveRes.fallbackEmbedUrl || getYouTubeEmbedUrl({ youtubeId: resolvedVideoId, channelId: stream.channelId, mode: 'live_stream' });
         } else {
-          computedEmbedUrl = liveRes.fallbackEmbedUrl || getYouTubeEmbedUrl({ channelId: stream.channelId, mode: 'live_stream' });
+          computedEmbedUrl = liveRes.fallbackEmbedUrl || getYouTubeEmbedUrl({ youtubeId: resolvedVideoId, channelId: stream.channelId, mode: 'live_stream' });
           setPlayerState('fallback' as any);
         }
       } catch (e) {
-        computedEmbedUrl = getYouTubeEmbedUrl({ channelId: stream.channelId, mode: 'live_stream' });
+        computedEmbedUrl = getYouTubeEmbedUrl({ youtubeId: resolvedVideoId, channelId: stream.channelId, mode: 'live_stream' });
         setPlayerState('error');
       }
     } else if (resolvedVideoId) {
