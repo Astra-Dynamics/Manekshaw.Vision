@@ -124,7 +124,7 @@ async function callTheatreApi(actionPayload: Record<string, unknown>) {
 const TheatreRulesContent: React.FC = () => (
   <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
     <ul className="space-y-2 list-disc list-inside">
-      <li>No sexual content, harassment, slurs, or hate speech in English, Hindi, or Hinglish.</li>
+      <li>No sexual content, harassment, slurs, or hate speech in any language.</li>
       <li>No personal details (phone numbers, email addresses, home addresses, or doxxing).</li>
       <li>No classified, restricted, or non-public defense material.</li>
       <li>No posting live troop, convoy, ship, or aircraft movements.</li>
