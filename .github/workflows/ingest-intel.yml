@@ -65,3 +65,8 @@ jobs:
         run: |
           python scripts/ingest.py
           python scripts/ingest_trends.py
+
+      - name: Refresh Globe Analysis Static Datasets
+        env:
+          UCDP_TOKEN: ${{ secrets.UCDP_TOKEN }}
+        run: npx tsx scripts/build-globe-data.ts
