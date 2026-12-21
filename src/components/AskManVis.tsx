@@ -46,10 +46,16 @@ interface AskManVisProps {
   onApplyAction?: (directive: ManVisActionDirective) => void;
 }
 
+interface ChatSource {
+  title: string;
+  url: string;
+}
+
 interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  sources?: ChatSource[];
 }
 
 interface PersistedPrefs {
@@ -610,27 +616,110 @@ export const AskManVis: React.FC<AskManVisProps> = ({
           history: historyPayload,
           route: '/dashboard',
           context: contextEnabled ? screenContext : undefined,
+          stream: true,
         }),
       });
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || `Request failed (${res.status})`);
-      }
+      const contentType = res.headers.get('content-type') || '';
 
-      const { cleanReply, directive } = parseManVisActionReply(data.reply || '');
-      const resolvedDirective = directive ?? inferManVisDirectiveFromPrompt(text);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a_${Date.now()}`,
-          role: 'assistant',
-          content: cleanReply || 'Map updated.',
-        },
-      ]);
+      if (contentType.includes('text/event-stream') && res.body) {
+        const assistantId = `a_${Date.now()}`;
+        let rawAccumulated = '';
+        let collectedSources: ChatSource[] = [];
+        let messageAdded = false;
 
-      if (resolvedDirective && onApplyAction) {
-        onApplyAction(resolvedDirective);
+        const upsertAssistant = (displayText: string, sources?: ChatSource[]) => {
+          setMessages((prev) => {
+            if (!messageAdded) {
+              messageAdded = true;
+              return [
+                ...prev,
+                { id: assistantId, role: 'assistant', content: displayText, sources },
+              ];
+            }
+            return prev.map((m) =>
+              m.id === assistantId ? { ...m, content: displayText, sources } : m
+            );
+          });
+        };
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split(/\r?\n/);
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr) continue;
+
+            let evt: any;
+            try {
+              evt = JSON.parse(jsonStr);
+            } catch {
+              continue;
+            }
+
+            if (evt.type === 'delta' && typeof evt.text === 'string') {
+              rawAccumulated += evt.text;
+              const visibleSoFar = rawAccumulated.replace(/```manvis_action[\s\S]*$/i, '').trim();
+              if (visibleSoFar) {
+                upsertAssistant(visibleSoFar, collectedSources.length ? collectedSources : undefined);
+              }
+            } else if (evt.type === 'sources' && Array.isArray(evt.sources)) {
+              collectedSources = evt.sources;
+              const visibleSoFar = rawAccumulated.replace(/```manvis_action[\s\S]*$/i, '').trim();
+              if (visibleSoFar) {
+                upsertAssistant(visibleSoFar, collectedSources);
+              }
+            } else if (evt.type === 'error') {
+              throw new Error(evt.error || 'Assistant temporarily unavailable.');
+            }
+          }
+        }
+
+        const { cleanReply, directive } = parseManVisActionReply(rawAccumulated);
+        const resolvedDirective = directive ?? inferManVisDirectiveFromPrompt(text);
+        upsertAssistant(
+          cleanReply || 'Map updated.',
+          collectedSources.length ? collectedSources : undefined
+        );
+
+        if (resolvedDirective && onApplyAction) {
+          onApplyAction(resolvedDirective);
+        }
+      } else {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error || `Request failed (${res.status})`);
+        }
+
+        const { cleanReply, directive } = parseManVisActionReply(data.reply || '');
+        const resolvedDirective = directive ?? inferManVisDirectiveFromPrompt(text);
+        const sources: ChatSource[] | undefined = Array.isArray(data.sources) && data.sources.length
+          ? data.sources
+          : undefined;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}`,
+            role: 'assistant',
+            content: cleanReply || 'Map updated.',
+            sources,
+          },
+        ]);
+
+        if (resolvedDirective && onApplyAction) {
+          onApplyAction(resolvedDirective);
+        }
       }
 
       if (viewStateRef.current !== 'open') {
@@ -1006,7 +1095,29 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                     }`}
                   >
                     {m.role === 'assistant' ? (
-                      <AssistantMarkdown content={m.content} isLight={isLight} />
+                      <>
+                        <AssistantMarkdown content={m.content} isLight={isLight} />
+                        {m.sources && m.sources.length > 0 && (
+                          <div className="mt-2 pt-1.5 border-t border-current/15 flex flex-wrap gap-1">
+                            {m.sources.map((s) => (
+                              <a
+                                key={s.url}
+                                href={s.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors ${
+                                  isLight
+                                    ? 'bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--accent-text)] hover:border-[var(--accent)]'
+                                    : 'bg-slate-950/70 border-slate-700/80 text-sky-300 hover:border-sky-400'
+                                }`}
+                              >
+                                <span className="truncate max-w-[160px]">{s.title}</span>
+                                <span>↗</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </>
                     ) : (
                       m.content
                     )}
