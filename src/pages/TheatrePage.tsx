@@ -123,35 +123,30 @@ async function callTheatreApi(actionPayload: Record<string, unknown>) {
 
 const TheatreRulesContent: React.FC = () => (
   <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+    <div className="font-mono font-bold text-sky-400 uppercase tracking-wider text-[11px]">
+      Theatre Rules
+    </div>
     <ul className="space-y-2 list-disc list-inside">
-      <li>No sexual content, harassment, slurs, or hate speech in any language.</li>
-      <li>No personal details (phone numbers, email addresses, home addresses, or doxxing).</li>
-      <li>No classified, restricted, or non-public defense material.</li>
-      <li>No posting live troop, convoy, ship, or aircraft movements.</li>
+      <li>Respect others. No harassment, slurs or hate, in any language.</li>
+      <li>No fake news. Link a public source for claims, and label opinions as opinions.</li>
+      <li>No sensitive defence information. Nothing classified or leaked, and no live or planned troop, convoy, ship or aircraft movements.</li>
+      <li>No personal details. Don&apos;t share phone numbers, emails or addresses, yours or anyone else&apos;s.</li>
+      <li>No threats, incitement or gore.</li>
+      <li>No sexual or NSFW content.</li>
+      <li>No impersonation. Don&apos;t pose as military personnel, officials, moderators or other users.</li>
+      <li>No spam or ads. Stay on topic.</li>
     </ul>
-    <div className="p-2.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-mono text-slate-400 space-y-1">
-      <div>
-        <strong>Complaints & Moderation Appeals:</strong>{' '}
-        <a
-          href="https://github.com/Astra-Dynamics/Manekshaw.Vision/issues"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sky-400 hover:underline"
-        >
-          GitHub Repository Issues
-        </a>
-      </div>
-      <div>
-        <strong>Security & Urgent Reports:</strong>{' '}
-        <a
-          href="https://github.com/Astra-Dynamics/Manekshaw.Vision/security/advisories"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sky-400 hover:underline"
-        >
-          GitHub Security Advisories
-        </a>
-      </div>
+    <p className="text-[11px] text-amber-300/90 font-medium">
+      Breaking these rules can get your post removed or your account banned.
+    </p>
+    <div className="p-2.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-mono text-slate-300">
+      <strong>Support and appeals:</strong>{' '}
+      <a
+        href="mailto:support.manvis@proton.me"
+        className="text-sky-400 hover:underline"
+      >
+        support.manvis@proton.me
+      </a>
     </div>
   </div>
 );
