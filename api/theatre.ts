@@ -189,6 +189,8 @@ export interface TheatreDeps {
   openAiApiKey: string;
   workerUrl: string;
   workerSecret: string;
+  resendApiKey?: string;
+  fromEmail?: string;
   fetchImpl?: typeof fetch;
 }
 
@@ -369,6 +371,8 @@ export async function handleTheatreAction(
           ? `Your account is banned from Theatre: ${actor.activeBan.reason}`
           : 'Your account is banned from Theatre.',
         banned: true,
+        banReason: actor.activeBan.reason || 'Rule violation',
+        banExpiresAt: actor.activeBan.expires_at || null,
       },
     };
   }
@@ -464,12 +468,15 @@ export async function handleTheatreAction(
       return { status: 400, json: { error: 'Room ID is required.' } };
     }
 
-    // 1. Verify room exists & is not archived
-    const { data: room } = await deps.supabaseAdmin
-      .from('rooms')
-      .select('id, kind, is_archived')
-      .eq('id', roomId)
-      .maybeSingle();
+    // 1–2. Verify room + DB-backed rate limit in parallel
+    const [{ data: room }, rate] = await Promise.all([
+      deps.supabaseAdmin
+        .from('rooms')
+        .select('id, kind, is_archived')
+        .eq('id', roomId)
+        .maybeSingle(),
+      checkDatabaseMessageRateLimit(deps.supabaseAdmin, actor.userId),
+    ]);
 
     if (!room) return { status: 404, json: { error: 'Room not found.' } };
     if (room.is_archived) {
@@ -478,9 +485,6 @@ export async function handleTheatreAction(
     if (room.kind === 'forum' && !threadId) {
       return { status: 400, json: { error: 'Forum replies must belong to a thread.' } };
     }
-
-    // 2. DB-backed rate limit
-    const rate = await checkDatabaseMessageRateLimit(deps.supabaseAdmin, actor.userId);
     if (!rate.allowed) {
       return { status: 429, json: { error: rate.error || 'Rate limit exceeded.' } };
     }
@@ -693,7 +697,7 @@ export async function handleTheatreAction(
 
     const { data: msg } = await deps.supabaseAdmin
       .from('messages')
-      .select('id, room_id, author_id')
+      .select('id, room_id, author_id, author_handle, body')
       .eq('id', messageId)
       .maybeSingle();
 
@@ -702,10 +706,22 @@ export async function handleTheatreAction(
       return { status: 403, json: { error: 'You can only delete your own messages.' } };
     }
 
-    await deps.supabaseAdmin
-      .from('messages')
-      .update({ body: null, status: 'deleted', updated_at: new Date().toISOString() })
-      .eq('id', messageId);
+    await Promise.all([
+      deps.supabaseAdmin.from('moderation_log').insert({
+        action: 'author_delete',
+        target_type: 'message',
+        target_id: messageId,
+        target_user_id: msg.author_id,
+        actor_id: actor.userId,
+        original_text: msg.body || null,
+        reason: 'Deleted by author',
+        metadata: { author_handle: msg.author_handle, room_id: msg.room_id },
+      }),
+      deps.supabaseAdmin
+        .from('messages')
+        .update({ body: null, status: 'deleted', updated_at: new Date().toISOString() })
+        .eq('id', messageId),
+    ]);
 
     await publishToWorker(deps, msg.room_id, {
       type: 'message:removed',
@@ -781,6 +797,42 @@ export async function handleTheatreAction(
     };
   }
 
+  // Admin-only: fetch preserved text for deleted/removed messages in a room
+  if (action === 'admin_room_deleted') {
+    if (!actor.isAdmin) return { status: 403, json: { error: 'Admin access required.' } };
+    const roomId = typeof body?.roomId === 'string' ? body.roomId : '';
+    if (!roomId) return { status: 400, json: { error: 'roomId required.' } };
+
+    const { data: rows } = await deps.supabaseAdmin
+      .from('messages')
+      .select('id')
+      .eq('room_id', roomId)
+      .in('status', ['deleted', 'removed', 'pending_review'])
+      .order('updated_at', { ascending: false })
+      .limit(50);
+
+    const ids = (rows || []).map((r: any) => r.id);
+    if (ids.length === 0) {
+      return { status: 200, json: { deletedBodies: {} } };
+    }
+
+    const { data: logs } = await deps.supabaseAdmin
+      .from('moderation_log')
+      .select('target_id, original_text, created_at')
+      .in('target_id', ids)
+      .not('original_text', 'is', null)
+      .order('created_at', { ascending: false });
+
+    const deletedBodies: Record<string, string> = {};
+    for (const l of logs || []) {
+      if (l.target_id && l.original_text && !deletedBodies[l.target_id]) {
+        deletedBodies[l.target_id] = l.original_text;
+      }
+    }
+
+    return { status: 200, json: { deletedBodies } };
+  }
+
   // Admin actions
   if (action === 'admin_queue') {
     if (!actor.isAdmin) return { status: 403, json: { error: 'Admin access required.' } };
@@ -790,13 +842,13 @@ export async function handleTheatreAction(
         deps.supabaseAdmin
           .from('messages')
           .select('id, room_id, thread_id, author_id, author_handle, body, status, report_count, created_at')
-          .in('status', ['pending_review', 'removed'])
+          .in('status', ['pending_review', 'removed', 'deleted'])
           .order('updated_at', { ascending: false })
-          .limit(30),
+          .limit(35),
         deps.supabaseAdmin
           .from('threads')
           .select('id, room_id, author_id, author_handle, title, body, status, report_count, created_at')
-          .in('status', ['pending_review', 'removed'])
+          .in('status', ['pending_review', 'removed', 'deleted'])
           .order('updated_at', { ascending: false })
           .limit(20),
         deps.supabaseAdmin
@@ -806,16 +858,34 @@ export async function handleTheatreAction(
           .limit(25),
         deps.supabaseAdmin
           .from('moderation_log')
-          .select('id, action, target_type, target_id, target_user_id, original_text, reason, created_at')
+          .select('id, action, target_type, target_id, target_user_id, original_text, reason, metadata, created_at')
           .order('created_at', { ascending: false })
-          .limit(30),
+          .limit(35),
       ]);
+
+    // Enrich cleared messages/threads with preserved original_text from moderation_log
+    const textByTargetId = new Map<string, string>();
+    for (const l of modLogs || []) {
+      if (l.target_id && l.original_text && !textByTargetId.has(l.target_id)) {
+        textByTargetId.set(l.target_id, l.original_text);
+      }
+    }
+
+    const enrichedMessages = (pendingMessages || []).map((m: any) => ({
+      ...m,
+      original_text: m.body || textByTargetId.get(m.id) || null,
+    }));
+
+    const enrichedThreads = (pendingThreads || []).map((t: any) => ({
+      ...t,
+      original_text: t.body || textByTargetId.get(t.id) || null,
+    }));
 
     return {
       status: 200,
       json: {
-        pendingMessages: pendingMessages || [],
-        pendingThreads: pendingThreads || [],
+        pendingMessages: enrichedMessages,
+        pendingThreads: enrichedThreads,
         recentBans: recentBans || [],
         modLogs: modLogs || [],
       },
@@ -915,9 +985,77 @@ export async function handleTheatreAction(
       const targetUserId = typeof body?.targetUserId === 'string' ? body.targetUserId : '';
       const hours = typeof body?.hours === 'number' && body.hours > 0 ? body.hours : null;
       const roomId = typeof body?.roomId === 'string' ? body.roomId : '';
+      const offendingType = body?.offendingType === 'thread' ? 'thread' : 'message';
+      const offendingId = typeof body?.offendingId === 'string' ? body.offendingId : '';
+      const removeOffending = body?.removeOffending !== false;
       if (!targetUserId) return { status: 400, json: { error: 'targetUserId required.' } };
 
       const expiresAt = hours ? new Date(Date.now() + hours * 3600 * 1000).toISOString() : null;
+
+      // Capture offending message/thread + recent messages for support-appeal audit log
+      let capturedText: string | null =
+        typeof body?.offendingText === 'string' && body.offendingText.trim()
+          ? body.offendingText.trim().slice(0, 1000)
+          : null;
+
+      if (offendingId) {
+        const table = offendingType === 'thread' ? 'threads' : 'messages';
+        const { data: offRow } = await deps.supabaseAdmin
+          .from(table)
+          .select('*')
+          .eq('id', offendingId)
+          .maybeSingle();
+
+        if (offRow) {
+          capturedText =
+            offendingType === 'thread'
+              ? `${offRow.title || ''}\n${offRow.body || ''}`.trim()
+              : offRow.body || capturedText;
+
+          if (removeOffending && offRow.status === 'visible') {
+            await deps.supabaseAdmin
+              .from(table)
+              .update({ body: null, status: 'removed', updated_at: new Date().toISOString() })
+              .eq('id', offendingId);
+
+            await publishToWorker(deps, offRow.room_id, {
+              type: offendingType === 'thread' ? 'thread:removed' : 'message:removed',
+              roomId: offRow.room_id,
+              messageId: offendingType === 'message' ? offendingId : undefined,
+              threadId: offendingType === 'thread' ? offendingId : undefined,
+              status: 'removed',
+            });
+          }
+        }
+      }
+
+      const [{ data: recentMsgs }, { data: targetProfile }, authUserLookup] = await Promise.all([
+        deps.supabaseAdmin
+          .from('messages')
+          .select('id, room_id, body, status, created_at')
+          .eq('author_id', targetUserId)
+          .order('created_at', { ascending: false })
+          .limit(5),
+        deps.supabaseAdmin
+          .from('chat_profiles')
+          .select('handle')
+          .eq('user_id', targetUserId)
+          .maybeSingle(),
+        deps.supabaseAdmin.auth?.admin?.getUserById
+          ? deps.supabaseAdmin.auth.admin.getUserById(targetUserId).catch(() => ({ data: { user: null } }))
+          : Promise.resolve({ data: { user: null } }),
+      ]);
+
+      const targetEmail = (authUserLookup as any)?.data?.user?.email || null;
+      const targetHandle = targetProfile?.handle || null;
+      const evidenceSummary = (recentMsgs || [])
+        .filter((m: any) => m.body)
+        .map((m: any) => `[${m.created_at}] ${String(m.body).slice(0, 200)}`);
+
+      if (!capturedText && evidenceSummary.length > 0) {
+        capturedText = evidenceSummary[0];
+      }
+
       await deps.supabaseAdmin.from('bans').insert({
         user_id: targetUserId,
         kind: op,
@@ -926,13 +1064,61 @@ export async function handleTheatreAction(
         created_by: actor.userId,
       });
 
+      // Optional email notification via Resend (free tier, server-side only)
+      let emailSent = false;
+      let emailNote = 'No email provider configured (RESEND_API_KEY not set); in-app block active across all sessions.';
+      if (deps.resendApiKey && targetEmail) {
+        try {
+          const fetchFn = deps.fetchImpl || fetch;
+          const durationLabel = expiresAt ? `until ${new Date(expiresAt).toUTCString()}` : 'permanently';
+          const emailRes = await fetchFn('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${deps.resendApiKey}`,
+            },
+            body: JSON.stringify({
+              from: deps.fromEmail || 'Manekshaw.Vision <onboarding@resend.dev>',
+              to: [targetEmail],
+              subject: `Manekshaw.Vision Theatre: Account ${op === 'ban' ? 'Suspended' : 'Muted'}`,
+              text: [
+                `Hello${targetHandle ? ` @${targetHandle}` : ''},`,
+                '',
+                `Your access to Manekshaw.Vision Theatre has been ${op === 'ban' ? 'suspended across all rooms and sessions' : 'muted'} ${durationLabel}.`,
+                `Reason: ${reason || `Admin ${op}`}`,
+                '',
+                'If you believe this was an error, please open an appeal via our support channel:',
+                'https://github.com/Astra-Dynamics/Manekshaw.Vision/issues',
+              ].join('\n'),
+            }),
+            signal: AbortSignal.timeout(5000),
+          });
+          emailSent = emailRes.ok;
+          emailNote = emailRes.ok
+            ? 'Notification email dispatched to user inbox.'
+            : `Email provider returned ${emailRes.status}; in-app block active across all sessions.`;
+        } catch {
+          emailNote = 'Email dispatch failed; in-app block active across all sessions.';
+        }
+      }
+
       await deps.supabaseAdmin.from('moderation_log').insert({
         action: op,
         target_type: 'user',
+        target_id: offendingId || null,
         target_user_id: targetUserId,
         actor_id: actor.userId,
+        original_text: capturedText,
         reason: reason || `Admin ${op}`,
-        metadata: { expiresAt },
+        metadata: {
+          expiresAt,
+          targetHandle,
+          targetEmail,
+          offendingId: offendingId || null,
+          offendingType: offendingId ? offendingType : null,
+          recentMessages: evidenceSummary,
+          emailSent,
+        },
       });
 
       if (roomId) {
@@ -941,10 +1127,11 @@ export async function handleTheatreAction(
           roomId,
           userId: targetUserId,
           kind: op,
+          reason: reason || `Admin ${op}`,
         });
       }
 
-      return { status: 200, json: { ok: true, op } };
+      return { status: 200, json: { ok: true, op, emailSent, emailNote } };
     }
 
     if (op === 'archive_room' || op === 'unarchive_room') {
@@ -990,6 +1177,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     openAiApiKey: process.env.OPENAI_API_KEY || '',
     workerUrl: process.env.THEATRE_WORKER_URL || '',
     workerSecret: process.env.THEATRE_WORKER_SECRET || '',
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    fromEmail: process.env.THEATRE_FROM_EMAIL || '',
   });
 
   return res.status(result.status).json(result.json);
