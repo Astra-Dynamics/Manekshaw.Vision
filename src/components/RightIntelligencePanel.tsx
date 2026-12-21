@@ -645,7 +645,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         }}
       >
         <div className="flex items-center gap-2.5">
-          <span className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1" title="Drag to Workspace Drawer">
+          <span className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1">
             <GripVertical size={12} />
           </span>
 
@@ -719,7 +719,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   });
                 }}
                 className={`p-1 rounded transition-colors cursor-pointer ${isLight ? 'text-stone-500 hover:text-[var(--accent-text)] hover:bg-[var(--accent-soft)]' : 'text-slate-500 hover:text-sky-400 hover:bg-sky-500/10'}`}
-                title="Mount in Workspace Drawer Canvas"
               >
                 <PlusSquare size={13} />
               </button>
@@ -780,7 +779,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           <AdminRefreshButton onRefreshSuccess={onRefreshFeed} />
           <button
             onClick={onClose}
-            title="Collapse Panel"
             className="p-1 rounded hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
           >
             <X size={15} />
@@ -833,7 +831,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 type="button"
                 onClick={onClearAskBriefing}
                 aria-label="Clear Ask ManVis briefing"
-                title="Clear briefing & map highlights"
                 className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
               >
                 <X size={13} />
@@ -981,7 +978,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
             <button
               onClick={() => setSearchQuery('')}
               className="text-slate-500 hover:text-slate-300 p-0.5 cursor-pointer shrink-0"
-              title="Clear search"
             >
               <X size={12} />
             </button>
@@ -1037,7 +1033,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               onClick={() => setIsNicheBarMinimized(false)}
               aria-expanded={false}
               aria-label="Expand topics and facets filters"
-              title="Maximize topics and facets"
               className={`w-full px-3 py-1 flex items-center justify-between text-left transition-colors cursor-pointer group ${
                 isLight ? 'hover:bg-[var(--bg-surface-subtle)]' : 'hover:bg-[var(--bg-surface-elevated)]'
               }`}
@@ -1074,7 +1069,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   onClick={() => setIsNicheBarMinimized(true)}
                   aria-expanded={true}
                   aria-label="Minimize topics and facets filters"
-                  title="Minimize topics and facets"
                   className={`inline-flex items-center justify-center w-6 h-5 rounded border transition-colors cursor-pointer ${
                     isLight
                       ? 'border-transparent hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1094,7 +1088,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       type="button"
                       onClick={() => toggleNiche(niche.id)}
                       aria-pressed={active}
-                      title={niche.description}
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] transition-all cursor-pointer border ${
                         active
                           ? isLight
@@ -1278,7 +1271,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 type="button"
                 onClick={() => (isPlayerMinimized ? handleExpandPlayer() : handleMinimizePlayer())}
                 aria-label={isPlayerMinimized ? 'Expand live player' : 'Minimize live player'}
-                title={isPlayerMinimized ? 'Expand Player & Start Broadcast' : 'Minimize Player & Stop Audio/Video'}
                 className={`inline-flex items-center justify-center w-6 h-5 rounded border transition-colors cursor-pointer select-none ${
                   isLight
                     ? 'border-transparent hover:border-[var(--border-strong)] hover:bg-white text-[var(--accent-text)] hover:text-[var(--accent-hover)]'
@@ -1302,7 +1294,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)] hover:bg-white'
                     : 'text-sky-400 hover:text-sky-300 hover:bg-white/10'
                 }`}
-                title="Open on YouTube"
               >
                 <ExternalLink size={12} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
@@ -1395,7 +1386,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2 mb-[6px]">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0" title="Drag into Intel Workspace Drawer">
+                      <span className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0">
                         <GripVertical size={13} />
                       </span>
                       <span
@@ -1493,7 +1484,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             color: isLight ? 'var(--sev-high)' : '#fbbf24',
                             border: `1px solid ${isLight ? 'var(--badge-border-high)' : 'rgba(245, 158, 11, 0.38)'}`
                           }}
-                          title="Cross-source emerging trend signal not yet verified by Tier-1 wire press"
                         >
                           [EMERGING POSSIBILITY]
                         </span>
@@ -1506,7 +1496,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                               ? 'rounded-[6px] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30 font-sans text-[10px] font-semibold'
                               : 'rounded-[2px] bg-indigo-500/15 text-indigo-300 border border-indigo-400/35 font-mono text-[9px] font-bold'
                           }`}
-                          title="Multi-platform signal velocity multiplier"
                         >
                           <Flame size={9} />
                           <span>{item.trendVelocity.toFixed(1)}×</span>
@@ -1574,7 +1563,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                                   ? 'rounded-lg bg-transparent text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans'
                                   : 'rounded-[2px] bg-transparent text-sky-400 border border-[var(--border-subtle)] font-mono'
                               }`}
-                              title={`Source: ${publisherName}`}
                             >
                               <OutletLogo source={publisherName} size={14} />
                               <span className="truncate min-w-0">{brand.label}</span>
@@ -1594,7 +1582,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                                 ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
                                 : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40 font-mono'
                             }`}
-                            title={`Source: ${publisherName}`}
                           >
                             <OutletLogo source={publisherName} url={rawUrl} size={14} />
                             <span className="truncate min-w-0">{brand.label}</span>
@@ -1781,7 +1768,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                       <span
                         className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
-                        title="Drag to Workspace Drawer"
                       >
                         <GripVertical size={13} />
                       </span>
@@ -1789,7 +1775,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       <span
                         className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-orange-400 ${isLight ? 'font-serif' : 'font-sans'}`}
                         style={{ color: 'var(--text-primary)' }}
-                        title={hs.name}
                       >
                         {hs.name}
                       </span>
@@ -1806,7 +1791,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         <span
                           className="text-[10px] font-mono font-bold"
                           style={{ color: deltaColor }}
-                          title="24h Escalation Delta"
                         >
                           {hs.escalationDelta}
                         </span>
@@ -1909,7 +1893,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                               ? 'rounded-[6px] bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300'
                               : 'rounded-[2px] bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/30'
                           }`}
-                          title="Fly to Sector on Map"
                         >
                           <Target size={10} />
                           <span>Fly to Sector</span>
@@ -1934,7 +1917,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                                 ? 'rounded-[6px] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft-hover)] text-[var(--accent-text)] border border-[var(--accent)]/30'
                                 : 'rounded-[2px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30'
                             }`}
-                            title="Open Brief in Rightmost Workspace Drawer"
                           >
                             <PlusSquare size={10} />
                             <span>+ Workspace</span>
@@ -2001,7 +1983,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                     <span
                       className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
-                      title="Drag to Workspace Drawer"
                     >
                       <GripVertical size={13} />
                     </span>
@@ -2070,7 +2051,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             ? 'rounded-[6px] bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300'
                             : 'rounded-[2px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30'
                         }`}
-                        title="Fly to Theater Center"
                       >
                         <Target size={10} />
                         <span>Fly to Front</span>
@@ -2095,7 +2075,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                               ? 'rounded-[6px] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft-hover)] text-[var(--accent-text)] border border-[var(--accent)]/30'
                               : 'rounded-[2px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30'
                           }`}
-                          title="Mount into Workspace Drawer Canvas"
                         >
                           <PlusSquare size={10} />
                           <span>+ Workspace</span>
@@ -2224,7 +2203,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                         <span
                           className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
-                          title="Drag to Workspace Drawer"
                         >
                           <GripVertical size={13} />
                         </span>
@@ -2242,7 +2220,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         <span
                           className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words ${isLight ? 'font-serif group-hover:text-[var(--accent-text)]' : 'font-sans group-hover:text-sky-400'}`}
                           style={{ color: 'var(--text-primary)' }}
-                          title={f.name}
                         >
                           {f.name}
                         </span>
@@ -2342,7 +2319,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                                 ? 'rounded-[6px] bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300'
                                 : 'rounded-[2px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30'
                             }`}
-                            title="Locate Asset on Map"
                           >
                             <Target size={10} />
                             <span>Locate on Map</span>
@@ -2366,7 +2342,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                                   ? 'rounded-[6px] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft-hover)] text-[var(--accent-text)] border border-[var(--accent)]/30'
                                   : 'rounded-[2px] bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30'
                               }`}
-                              title="Mount into Workspace Drawer Canvas"
                             >
                               <PlusSquare size={10} />
                               <span>+ Workspace</span>
@@ -2535,7 +2510,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     <button
                       onClick={handleCopyCoords}
                       className="p-1.5 rounded-[2px] hover:bg-[var(--bg-surface-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-                      title="Copy Coordinates"
                     >
                       {copiedCoords ? <CheckCircle size={14} className="text-emerald-500" /> : <Copy size={14} />}
                     </button>
@@ -2794,7 +2768,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       color: 'var(--text-muted)'
                     }}
                   >
-                    <span className="truncate min-w-0 flex-1" title={selectedFeature.source}>
+                    <span className="truncate min-w-0 flex-1">
                       SOURCE: {selectedFeature.source}
                     </span>
                     {'link' in selectedFeature && selectedFeature.link && (
@@ -2803,7 +2777,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`inline-flex items-center gap-1.5 shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-500'} hover:underline`}
-                        title={`To Source: ${selectedFeature.source}`}
                       >
                         <OutletLogo source={selectedFeature.source} url={selectedFeature.link} size={14} />
                         <span>To Source</span>

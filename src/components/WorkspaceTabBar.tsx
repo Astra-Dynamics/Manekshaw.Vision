@@ -83,7 +83,6 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
             key={tab.id}
             onClick={() => onSelectTab(tab.id)}
             onDoubleClick={(e) => handleStartRename(e, tab)}
-            title={`Workspace: ${tab.title} (Double-click to rename)`}
             className={`group relative transition-all duration-150 ${
               !isDark && !isActive ? 'hover:bg-[var(--bg-sunken)]' : ''
             }`}
@@ -198,7 +197,6 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                   e.stopPropagation();
                   onCloseTab(tab.id);
                 }}
-                title={`Close ${tab.title}`}
                 className="shrink-0 flex items-center justify-center transition-colors rounded-[3px]"
                 style={{
                   width: '14px',
@@ -225,7 +223,6 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
       <button
         type="button"
         onClick={onNewTab}
-        title="Open New Tactical Workspace Tab"
         className="shrink-0 transition-all cursor-pointer"
         style={{
           width: '24px',

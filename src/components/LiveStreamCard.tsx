@@ -92,7 +92,6 @@ export const LiveStreamCard: React.FC<LiveStreamCardProps> = ({ item, className 
                   type="button"
                   onClick={toggleMute}
                   className={`p-1 rounded transition-colors ${isLight ? 'hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)]' : 'hover:bg-white/10 text-slate-300'}`}
-                  title={isMuted ? 'Unmute' : 'Mute'}
                 >
                   {isMuted ? <VolumeX size={12} className="text-amber-500" /> : <Volume2 size={12} className={isLight ? 'text-[var(--sev-ok)]' : 'text-emerald-400'} />}
                 </button>
@@ -100,7 +99,6 @@ export const LiveStreamCard: React.FC<LiveStreamCardProps> = ({ item, className 
                   type="button"
                   onClick={stopStream}
                   className={`p-1 rounded transition-colors ${isLight ? 'hover:bg-rose-50 text-[var(--text-muted)] hover:text-rose-600' : 'hover:bg-rose-500/20 text-slate-400 hover:text-rose-400'}`}
-                  title="Stop Stream"
                 >
                   <Square size={10} className="fill-current" />
                 </button>

@@ -1874,7 +1874,6 @@ return (
           <div
             onMouseDown={handleStartDeskResize}
             className="absolute left-0 top-0 bottom-0 w-[6px] -translate-x-[3px] z-50 cursor-ew-resize group select-none flex items-center justify-center"
-            title="Drag to resize Intelligence Desk width (280px - 680px)"
           >
             <div
               className={`w-[2px] h-full transition-all ${
