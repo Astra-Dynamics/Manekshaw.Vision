@@ -5,6 +5,7 @@ export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
   THEATRE_WORKER_SECRET: string;
+  GITHUB_DISPATCH_TOKEN?: string;
 }
 
 function constantTimeEqual(a: string, b: string): boolean {
@@ -251,5 +252,38 @@ export default {
     }
 
     return Response.json({ error: 'Not found' }, { status: 404 });
+  },
+
+  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (!env.GITHUB_DISPATCH_TOKEN) {
+      console.warn('[cron] GITHUB_DISPATCH_TOKEN not set; skipping ingest-intel dispatch');
+      return;
+    }
+
+    const dispatchPromise = fetch(
+      'https://api.github.com/repos/Astra-Dynamics/Manekshaw.Vision/actions/workflows/ingest-intel.yml/dispatches',
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`,
+          'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: 'main' }),
+      }
+    )
+      .then((res) => {
+        if (!res.ok) {
+          console.error(`[cron] ingest-intel dispatch failed: HTTP ${res.status}`);
+        } else {
+          console.log('[cron] ingest-intel workflow_dispatch triggered');
+        }
+      })
+      .catch((err) => {
+        console.error('[cron] ingest-intel dispatch error:', err instanceof Error ? err.message : String(err));
+      });
+
+    ctx.waitUntil(dispatchPromise);
   },
 };
