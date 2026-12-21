@@ -59,6 +59,7 @@ import { PersistentPlayerHost } from './PersistentPlayerHost';
 import { AdminRefreshButton } from './AdminRefreshButton';
 import { OutletLogo, resolveOutletBrand } from './OutletLogo';
 import { formatHumanLabel } from '../utils/labelFormatter';
+import type { AskManVisBriefing } from '../lib/askManVisActions';
 
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
@@ -142,6 +143,8 @@ interface RightIntelligencePanelProps {
   currentTheater?: string;
   timeRange?: string;
   theme?: ThemeMode;
+  askBriefing?: AskManVisBriefing | null;
+  onClearAskBriefing?: () => void;
 }
 
 export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
@@ -178,7 +181,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   onChangePlayerMinimized,
   onTogglePlayerMinimized,
   currentTheater,
-  timeRange
+  timeRange,
+  askBriefing,
+  onClearAskBriefing
 }) => {
   const isLight = theme === 'light';
   const [internalActiveTab, setInternalActiveTab] = useState<'feed' | 'videos' | 'hotspots' | 'conflicts' | 'infra' | 'dossier'>('feed');
@@ -788,6 +793,108 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         onOpenVideosTab={() => setActiveTab('videos')}
         isLight={isLight}
       />
+
+      {/* Ask ManVis Cited Tactical Briefing Card */}
+      {askBriefing && (
+        <div
+          className={`mx-2.5 mt-2 mb-1 p-2.5 rounded-md border text-xs space-y-2 shrink-0 ${
+            isLight
+              ? 'bg-[var(--accent-soft)]/50 border-[var(--accent)]/35 text-[var(--text-primary)]'
+              : 'bg-sky-500/10 border-sky-500/35 text-slate-200'
+          }`}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                <span
+                  className={`text-[9.5px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                    isLight
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'bg-sky-500/20 text-sky-300 border border-sky-500/35'
+                  }`}
+                >
+                  ASK MANVIS BRIEF
+                </span>
+                {askBriefing.radiusKm && (
+                  <span className="text-[9.5px] font-mono px-1.5 py-0.5 rounded border border-current/20 opacity-85">
+                    {askBriefing.radiusKm} KM
+                  </span>
+                )}
+                <span className="text-[9.5px] font-mono opacity-80">
+                  {askBriefing.matchedPins.length} pins
+                </span>
+              </div>
+              <div className="font-semibold text-[12.5px] leading-snug break-words">
+                {askBriefing.title}
+              </div>
+            </div>
+            {onClearAskBriefing && (
+              <button
+                type="button"
+                onClick={onClearAskBriefing}
+                aria-label="Clear Ask ManVis briefing"
+                title="Clear briefing & map highlights"
+                className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          {askBriefing.summary && (
+            <p className="text-[11.5px] leading-relaxed opacity-90 break-words">
+              {askBriefing.summary}
+            </p>
+          )}
+
+          {askBriefing.matchedPins.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              {askBriefing.matchedPins.slice(0, 6).map((pin) => (
+                <button
+                  key={pin.id}
+                  type="button"
+                  onClick={() => {
+                    onCenterMap(pin.coordinates);
+                    const feat =
+                      features.find((f) => f.id === pin.id) ||
+                      hotspots.find((h) => h.id === pin.id);
+                    if (feat) onSelectFeature(feat);
+                  }}
+                  className={`inline-flex items-center gap-1 max-w-full px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
+                    isLight
+                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)]'
+                      : 'bg-slate-900/80 border-slate-700 text-slate-200 hover:border-sky-400 hover:text-sky-300'
+                  }`}
+                >
+                  <MapPin size={9} className="shrink-0 text-sky-400" />
+                  <span className="truncate max-w-[150px]">{pin.name}</span>
+                  {pin.distanceKm !== undefined && (
+                    <span className="opacity-65 shrink-0">{pin.distanceKm}km</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {askBriefing.citations.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1 pt-0.5 text-[9.5px] font-mono opacity-80">
+              <span>Sources:</span>
+              {askBriefing.citations.map((cit) => (
+                <span
+                  key={cit}
+                  className={`px-1.5 py-0.5 rounded border ${
+                    isLight
+                      ? 'bg-[var(--surface)] border-[var(--border-subtle)]'
+                      : 'bg-slate-950/60 border-slate-800'
+                  }`}
+                >
+                  {cit}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 2. Modern Segmented Tab Bar */}
       <div
