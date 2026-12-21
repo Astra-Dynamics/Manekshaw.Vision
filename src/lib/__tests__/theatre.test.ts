@@ -4,8 +4,9 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   checkPreModeration,
   evaluateOpenAIModerationResult,
-} from '../theatreModeration';
-import { handleTheatreAction, type TheatreDeps } from '../../../api/theatre';
+  handleTheatreAction,
+  type TheatreDeps,
+} from '../../../api/theatre';
 
 function createMockSupabase(overrides: {
   banned?: boolean;
