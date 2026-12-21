@@ -91,9 +91,7 @@ function loadPrefs(): PersistedPrefs {
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     const viewState: ViewState =
-      parsed.viewState === 'open' || parsed.viewState === 'minimized' || parsed.viewState === 'hidden'
-        ? parsed.viewState
-        : 'minimized';
+      parsed.viewState === 'hidden' ? 'hidden' : 'minimized';
     const edge: DockEdge =
       parsed.edge === 'left' || parsed.edge === 'right' || parsed.edge === 'top' || parsed.edge === 'bottom'
         ? parsed.edge
