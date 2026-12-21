@@ -11,6 +11,8 @@ import {
   tokenizeTitle,
   type AlsoReportedSource,
 } from '../../src/lib/feedUtils';
+import { INTEL_NICHE_IDS } from '../../src/config/niches';
+import type { IntelNiche } from '../../src/types';
 
 export const TitleHistoryEntrySchema = z.object({
   title: z.string(),
@@ -53,7 +55,7 @@ export const ArticleDbPayloadSchema = z.object({
   coordinates: z.tuple([z.number(), z.number()]),
   region: z.string().min(1),
   country_code: z.string().nullable(),
-  niches: z.array(z.string()),
+  niches: z.array(z.enum(INTEL_NICHE_IDS)),
   confidence: z.string().min(1),
   origin_type: z.string().min(1),
 });
@@ -81,7 +83,7 @@ export interface IngestRecordInput {
   severity: string;
   coordinates: [number, number];
   countryCode?: string;
-  niches: string[];
+  niches: IntelNiche[];
 }
 
 export interface ExistingArticleMeta {

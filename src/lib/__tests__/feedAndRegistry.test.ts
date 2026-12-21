@@ -13,12 +13,18 @@ import {
   type ClusterableItem,
 } from '../feedUtils';
 import {
+  ArticleDbPayloadSchema,
   persistIngestRecords,
   mapPibMinistrySource,
   type IngestRecordInput,
   type SupabaseWriteClient,
   type ArticleDbPayload,
 } from '../../../scripts/lib/supabaseWrite';
+import {
+  INTEL_NICHE_IDS,
+  resolveItemNiches,
+} from '../../config/niches';
+import type { IntelNiche } from '../../types';
 import {
   canonicalizePibUrl,
   isMostlyLatinTitle,
@@ -271,7 +277,7 @@ describe('PIB canonicalization, English filter & DB write path', () => {
       severity: 'low',
       coordinates: [77.2, 28.6],
       countryCode: 'IN',
-      niches: ['geopolitics', 'indian_news'],
+      niches: ['geopolitics', 'india_news'],
     };
 
     // 1. First insert
@@ -474,5 +480,68 @@ describe('Clustering entity guard & sticky discovery policy', () => {
     expect(fail3.status).toBe('no-feed');
     expect(fail3.feedUrl).toBeNull();
     expect(fail3.consecutiveFailures).toBe(3);
+  });
+});
+
+describe('Niche ID alignment & schema guard', () => {
+  it('normalizes legacy niche aliases and falls back on unknown niches', () => {
+    const legacy = resolveItemNiches({
+      id: 'n1',
+      title: 'Border briefing',
+      summary: 'Update',
+      source: 'PIB',
+      timeAgo: '1m ago',
+      category: 'geopolitical',
+      severity: 'medium',
+      niches: ['indian_news', 'critical_cases', 'tech_more'] as unknown as IntelNiche[],
+    });
+    expect(legacy).toEqual(['india_news', 'india_critical', 'tech']);
+
+    const unknownOnly = resolveItemNiches({
+      id: 'n2',
+      title: 'Earthquake alert',
+      summary: 'Seismic wave detected',
+      source: 'USGS',
+      timeAgo: '1m ago',
+      category: 'natural',
+      severity: 'high',
+      niches: ['completely_invalid_niche'] as unknown as IntelNiche[],
+    });
+    expect(unknownOnly).toContain('emergencies');
+    expect(unknownOnly.every((n) => (INTEL_NICHE_IDS as readonly string[]).includes(n))).toBe(true);
+  });
+
+  it('rejects non-canonical niche IDs in ArticleDbPayloadSchema', () => {
+    const basePayload = {
+      id: 'art_1',
+      title: 'Sample headline',
+      summary: 'Sample summary',
+      source: 'The Hindu',
+      source_name: 'The Hindu',
+      source_domain: 'thehindu.com',
+      source_id: 'the-hindu',
+      tier: 'media',
+      topics: ['geopolitics'],
+      state_affiliated: false,
+      via_pib: false,
+      also_reported_by: [],
+      link: 'https://www.thehindu.com/news/national/sample',
+      published_at: '2026-12-21T00:00:00.000Z',
+      first_seen_at: '2026-12-21T00:00:00.000Z',
+      category: 'geopolitical',
+      severity: 'medium',
+      coordinates: [77.2, 28.6] as [number, number],
+      region: 'IN',
+      country_code: 'IN',
+      confidence: 'CONFIRMED',
+      origin_type: 'press',
+    };
+
+    expect(
+      ArticleDbPayloadSchema.safeParse({ ...basePayload, niches: ['india_news', 'india_critical'] }).success
+    ).toBe(true);
+    expect(
+      ArticleDbPayloadSchema.safeParse({ ...basePayload, niches: ['indian_news'] }).success
+    ).toBe(false);
   });
 });
