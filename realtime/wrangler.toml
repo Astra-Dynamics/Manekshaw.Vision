@@ -9,3 +9,6 @@ class_name = "TheatreRoomDO"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["TheatreRoomDO"]
+
+[triggers]
+crons = ["*/30 * * * *"]
