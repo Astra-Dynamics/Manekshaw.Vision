@@ -561,8 +561,13 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     };
   }, []);
 
+  const prevAnalysisCenterRef = useRef<[number, number] | null>(null);
+
   useEffect(() => {
-    if (!analysisCenter) return;
+    if (!analysisCenter) {
+      prevAnalysisCenterRef.current = null;
+      return;
+    }
     if (!analysisWorkerRef.current) {
       analysisWorkerRef.current = new Worker(
         new URL('../workers/globeAnalysis.worker.ts', import.meta.url),
@@ -577,14 +582,57 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
         }
       };
     }
-    const reqId = ++analysisReqIdRef.current;
-    setAnalysisLoading(true);
-    analysisWorkerRef.current.postMessage({
-      requestId: reqId,
-      center: analysisCenter,
-      radiusKm: analysisRadiusKm,
-    });
+
+    const centerChanged =
+      !prevAnalysisCenterRef.current ||
+      prevAnalysisCenterRef.current[0] !== analysisCenter[0] ||
+      prevAnalysisCenterRef.current[1] !== analysisCenter[1];
+    prevAnalysisCenterRef.current = analysisCenter;
+
+    const dispatchToWorker = () => {
+      const reqId = ++analysisReqIdRef.current;
+      setAnalysisLoading(true);
+      analysisWorkerRef.current?.postMessage({
+        requestId: reqId,
+        center: analysisCenter,
+        radiusKm: analysisRadiusKm,
+      });
+    };
+
+    if (centerChanged) {
+      dispatchToWorker();
+      return;
+    }
+
+    // Debounce radius slider changes so dragging stays smooth
+    const timer = window.setTimeout(dispatchToWorker, 100);
+    return () => window.clearTimeout(timer);
   }, [analysisCenter, analysisRadiusKm]);
+
+  const handleAnalyzePoint = useCallback((coords: [number, number]) => {
+    setSelectedChokepoint(null);
+    setSelectedCountry(null);
+    setAnalysisCenter(coords);
+  }, []);
+
+  const handleSelectChokepointById = useCallback(
+    (id: string) => {
+      const found = chokepointsData.find((c) => c.id === id);
+      if (found) {
+        setAnalysisCenter(null);
+        setSelectedCountry(null);
+        setSelectedChokepoint(found);
+        setMapCenter(found.coordinates);
+        setMapZoom(4.5);
+      }
+    },
+    [chokepointsData]
+  );
+
+  const handleMapViewChange = useCallback((c: [number, number], z: number) => {
+    setMapCenter(c);
+    setMapZoom(z);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -1798,26 +1846,12 @@ return (
             highlightRadius={highlightRadius}
             analysisCenter={analysisCenter}
             analysisRadiusKm={analysisRadiusKm}
-            onAnalyzePoint={(coords) => {
-              setSelectedChokepoint(null);
-              setAnalysisCenter(coords);
-            }}
+            onAnalyzePoint={handleAnalyzePoint}
             chokepoints={chokepointsData}
-            onSelectChokepoint={(id) => {
-              const found = chokepointsData.find((c) => c.id === id);
-              if (found) {
-                setAnalysisCenter(null);
-                setSelectedChokepoint(found);
-                setMapCenter(found.coordinates);
-                setMapZoom(4.5);
-              }
-            }}
+            onSelectChokepoint={handleSelectChokepointById}
             onSelectFeature={handleSelectFeature}
             onSelectCountry={handleSelectCountry}
-            onViewChange={(c, z) => {
-              setMapCenter(c);
-              setMapZoom(z);
-            }}
+            onViewChange={handleMapViewChange}
             onFocusDefault={handleFocusDefault}
           />
         </React.Suspense>
