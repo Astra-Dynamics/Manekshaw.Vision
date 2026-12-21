@@ -69,9 +69,11 @@ interface TheatreMessage {
   author_id: string;
   author_handle: string;
   body: string | null;
+  original_text?: string | null;
   status: 'visible' | 'pending_review' | 'removed' | 'deleted';
   report_count: number;
   created_at: string;
+  pending?: boolean;
 }
 
 type SocketStatus = 'idle' | 'connecting' | 'live' | 'paused_hidden' | 'unavailable';
@@ -167,7 +169,10 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   const [profile, setProfile] = useState<TheatreProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [isBanned, setIsBanned] = useState(false);
+  const [banReason, setBanReason] = useState<string | null>(null);
+  const [banExpiresAt, setBanExpiresAt] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const loadedUserIdRef = useRef<string | null>(null);
   const [handleInput, setHandleInput] = useState('');
   const [acceptRules, setAcceptRules] = useState(false);
   const [confirm18, setConfirm18] = useState(false);
@@ -210,10 +215,27 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   const [reportReason, setReportReason] = useState<string>('harassment_or_hate');
   const [reportBusy, setReportBusy] = useState(false);
 
+  // Moderator deleted-text cache & Global Ban modal
+  const [modDeletedMap, setModDeletedMap] = useState<Record<string, string>>({});
+  const [banTarget, setBanTarget] = useState<{
+    userId: string;
+    handle: string;
+    roomId: string;
+    offendingType?: 'message' | 'thread';
+    offendingId?: string;
+    offendingText?: string | null;
+  } | null>(null);
+  const [banModalReason, setBanModalReason] = useState('Violation of Theatre rules');
+  const [banDurationHours, setBanDurationHours] = useState<number | null>(null);
+  const [banRemoveOffending, setBanRemoveOffending] = useState(true);
+  const [banBusy, setBanBusy] = useState(false);
+
   // Realtime WebSocket state
   const [socketStatus, setSocketStatus] = useState<SocketStatus>('idle');
   const wsRef = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<TheatreMessage[]>([]);
+  messagesRef.current = messages;
 
   const activeRoom = useMemo(
     () => rooms.find((r) => r.id === activeRoomId) || null,
@@ -225,40 +247,67 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     [threads, activeThreadId]
   );
 
-  // Load Theatre profile & ban/mute status via /api/theatre
-  const loadTheatreMembership = useCallback(async () => {
-    if (!user) {
-      setProfile(null);
-      setProfileLoading(false);
-      return;
+  // Load Theatre profile & ban/mute status via /api/theatre (only once per userId; never flicker on token refresh)
+  const loadTheatreMembership = useCallback(async (userId: string) => {
+    if (loadedUserIdRef.current !== userId) {
+      setProfileLoading(true);
     }
-    setProfileLoading(true);
     try {
-      const res = await callTheatreApi({ action: 'me' });
+      const { data } = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (!token) throw new Error('Sign in required.');
+      const resRaw = await fetch('/api/theatre', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ action: 'me' }),
+      });
+      const res = await resRaw.json().catch(() => ({}));
+      if (resRaw.status === 403 && res?.banned) {
+        setIsBanned(true);
+        setBanReason(res.banReason || res.error || null);
+        setBanExpiresAt(res.banExpiresAt || null);
+        loadedUserIdRef.current = userId;
+        return;
+      }
+      if (!resRaw.ok && res?.needsProfile) {
+        setProfile(null);
+        setIsBanned(false);
+        loadedUserIdRef.current = userId;
+        return;
+      }
+      if (!resRaw.ok) throw new Error(res?.error || 'Auth check failed');
       setProfile(res.profile || null);
       setIsMuted(Boolean(res.muted));
       setIsBanned(false);
+      loadedUserIdRef.current = userId;
     } catch (err: any) {
       const msg = String(err?.message || '');
       if (msg.toLowerCase().includes('banned')) {
         setIsBanned(true);
-      } else {
+        setBanReason(msg);
+      } else if (loadedUserIdRef.current !== userId) {
         setProfile(null);
       }
     } finally {
       setProfileLoading(false);
     }
-  }, [user]);
+  }, []);
 
   useEffect(() => {
-    if (!authLoading) {
-      loadTheatreMembership();
+    if (authLoading) return;
+    if (!user?.id) {
+      loadedUserIdRef.current = null;
+      setProfile(null);
+      setProfileLoading(false);
+      return;
     }
-  }, [authLoading, loadTheatreMembership]);
+    if (loadedUserIdRef.current === user.id) return;
+    loadTheatreMembership(user.id);
+  }, [authLoading, user?.id, loadTheatreMembership]);
 
   // Load rooms once profile is ready
   const loadRooms = useCallback(async () => {
-    if (!profile || !isSupabaseConfigured) return;
+    if (!profile?.user_id || !isSupabaseConfigured) return;
     const { data, error } = await supabase
       .from('rooms')
       .select('id, slug, name, description, kind, is_seeded, is_archived, created_at')
@@ -268,11 +317,9 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     if (!error && data) {
       const list = data as TheatreRoom[];
       setRooms(list);
-      if (!activeRoomId && list.length > 0) {
-        setActiveRoomId(list[0].id);
-      }
+      setActiveRoomId((prev) => prev || (list[0]?.id ?? ''));
     }
-  }, [profile, activeRoomId]);
+  }, [profile?.user_id]);
 
   useEffect(() => {
     loadRooms();
@@ -319,11 +366,20 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
           setMessages((data || []) as TheatreMessage[]);
           setHasOlder((data || []).length === PAGE_SIZE);
         }
+        if (isAdmin) {
+          callTheatreApi({ action: 'admin_room_deleted', roomId: room.id })
+            .then((res) => {
+              if (res?.deletedBodies) {
+                setModDeletedMap((prev) => ({ ...prev, ...res.deletedBodies }));
+              }
+            })
+            .catch(() => {});
+        }
       } finally {
         setLoadingFeed(false);
       }
     },
-    [profile]
+    [profile?.user_id, isAdmin]
   );
 
   useEffect(() => {
@@ -366,9 +422,10 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
 
   // Fetch anything missed on reconnect
   const fetchMissedSinceLast = useCallback(async () => {
-    if (!activeRoom || !profile) return;
+    if (!activeRoom || !profile?.user_id) return;
     if (activeRoom.kind === 'chat') {
-      const lastTs = messages.length > 0 ? messages[messages.length - 1].created_at : null;
+      const currentMsgs = messagesRef.current.filter((m) => !m.pending);
+      const lastTs = currentMsgs.length > 0 ? currentMsgs[currentMsgs.length - 1].created_at : null;
       const q = supabase
         .from('messages')
         .select('id, room_id, thread_id, author_id, author_handle, body, status, report_count, created_at')
@@ -391,7 +448,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     } else {
       await loadRoomContent(activeRoom, activeThreadId);
     }
-  }, [activeRoom, activeThreadId, messages, profile, loadRoomContent]);
+  }, [activeRoom, activeThreadId, profile?.user_id, loadRoomContent]);
 
   // Cloudflare Durable Objects WebSocket lifecycle (closes when tab hidden; reconnects when visible)
   useEffect(() => {
@@ -477,6 +534,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             );
           } else if (payload.type === 'user:banned' && payload.userId === user?.id) {
             setIsBanned(true);
+            if (payload.reason) setBanReason(String(payload.reason));
             closeSocket();
           }
         } catch {
@@ -547,27 +605,49 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeRoom || !composerText.trim() || sending) return;
+    const trimmed = composerText.trim();
+    if (!activeRoom || !trimmed || !profile || !user) return;
     setActionError(null);
-    setSending(true);
+
+    const optimisticId = `opt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const optimisticMsg: TheatreMessage = {
+      id: optimisticId,
+      room_id: activeRoom.id,
+      thread_id: activeRoom.kind === 'forum' ? activeThreadId : null,
+      author_id: user.id,
+      author_handle: profile.handle,
+      body: trimmed,
+      status: 'visible',
+      report_count: 0,
+      created_at: new Date().toISOString(),
+      pending: true,
+    };
+
+    // Instant WhatsApp-style optimistic append & clear input
+    setComposerText('');
+    setMessages((prev) => [...prev, optimisticMsg]);
+    requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }));
+
     try {
       const res = await callTheatreApi({
         action: 'post_message',
         roomId: activeRoom.id,
         threadId: activeRoom.kind === 'forum' ? activeThreadId : null,
-        body: composerText.trim(),
+        body: trimmed,
       });
-      setComposerText('');
       if (res.message) {
-        setMessages((prev) =>
-          prev.some((m) => m.id === res.message.id) ? prev : [...prev, res.message]
-        );
-        requestAnimationFrame(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }));
+        setMessages((prev) => {
+          const alreadyFromWs = prev.some((m) => m.id === res.message.id);
+          if (alreadyFromWs) {
+            return prev.filter((m) => m.id !== optimisticId);
+          }
+          return prev.map((m) => (m.id === optimisticId ? res.message : m));
+        });
       }
     } catch (err: any) {
+      setMessages((prev) => prev.filter((m) => m.id !== optimisticId));
+      setComposerText((curr) => curr || trimmed);
       setActionError(err?.message || 'Message failed.');
-    } finally {
-      setSending(false);
     }
   };
 
@@ -624,8 +704,12 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
 
   const handleDeleteOwn = async (messageId: string) => {
     setActionError(null);
+    const existingBody = messagesRef.current.find((m) => m.id === messageId)?.body;
     try {
       await callTheatreApi({ action: 'delete_own_message', messageId });
+      if (isAdmin && existingBody) {
+        setModDeletedMap((prev) => ({ ...prev, [messageId]: existingBody }));
+      }
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, body: null, status: 'deleted' } : m))
       );
@@ -713,7 +797,8 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   const runAdminOp = async (payload: Record<string, unknown>) => {
     setAdminBusy(true);
     try {
-      await callTheatreApi({ action: 'admin_action', ...payload });
+      const res = await callTheatreApi({ action: 'admin_action', ...payload });
+      if (res?.emailNote) setActionNotice(res.emailNote);
       const data = await callTheatreApi({ action: 'admin_queue' });
       setAdminQueueData(data);
       if (activeRoom) {
@@ -724,6 +809,38 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
       setActionError(err?.message || 'Admin action failed.');
     } finally {
       setAdminBusy(false);
+    }
+  };
+
+  const handleConfirmGlobalBan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!banTarget || banBusy) return;
+    setBanBusy(true);
+    setActionError(null);
+    try {
+      const res = await callTheatreApi({
+        action: 'admin_action',
+        op: 'ban',
+        targetUserId: banTarget.userId,
+        roomId: banTarget.roomId,
+        hours: banDurationHours,
+        reason: banModalReason.trim() || 'Violation of Theatre rules',
+        offendingType: banTarget.offendingType,
+        offendingId: banTarget.offendingId,
+        offendingText: banTarget.offendingText,
+        removeOffending: banRemoveOffending,
+      });
+      setActionNotice(
+        `@${banTarget.handle} banned across all Theatre rooms & sessions. ${res?.emailNote || ''}`
+      );
+      setBanTarget(null);
+      if (activeRoom) {
+        loadRoomContent(activeRoom, activeThreadId);
+      }
+    } catch (err: any) {
+      setActionError(err?.message || 'Unable to ban user.');
+    } finally {
+      setBanBusy(false);
     }
   };
 
@@ -799,7 +916,89 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             </div>
           </div>
         </main>
-        {isAuthModalOpen && (
+        {/* Global Ban Modal (All Theatres & Sessions) */}
+      {banTarget && isAdmin && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleConfirmGlobalBan}
+            className="max-w-md w-full p-5 rounded-lg border border-rose-500/40 bg-[#0B101B] space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
+                <Ban size={15} />
+                <span>Ban @{banTarget.handle} (All Theatres)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBanTarget(null)}
+                className="cursor-pointer text-slate-400 hover:text-white"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Blocks this user across all Theatre rooms and sessions, archives their offending message in the backend moderation log for support appeals, and emails their inbox if configured.
+            </p>
+            <div>
+              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
+                Reason
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={240}
+                value={banModalReason}
+                onChange={(e) => setBanModalReason(e.target.value)}
+                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
+                Duration
+              </label>
+              <select
+                value={banDurationHours === null ? 'perm' : String(banDurationHours)}
+                onChange={(e) =>
+                  setBanDurationHours(e.target.value === 'perm' ? null : Number(e.target.value))
+                }
+                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              >
+                <option value="perm">Permanent (All Sessions)</option>
+                <option value="24">24 Hours</option>
+                <option value="168">7 Days</option>
+              </select>
+            </div>
+            {banTarget.offendingId && (
+              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={banRemoveOffending}
+                  onChange={(e) => setBanRemoveOffending(e.target.checked)}
+                />
+                <span>Also remove this offending {banTarget.offendingType || 'item'}</span>
+              </label>
+            )}
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setBanTarget(null)}
+                className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={banBusy}
+                className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
+              >
+                {banBusy ? 'Banning...' : 'Confirm Global Ban'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {isAuthModalOpen && (
           <AuthModal
             isOpen={isAuthModalOpen}
             onClose={() => setIsAuthModalOpen(false)}
@@ -810,16 +1009,22 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     );
   }
 
-  // Banned gate
+  // Banned gate (all rooms & sessions)
   if (isBanned) {
     return (
       <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex items-center justify-center p-6">
         <div className="max-w-md w-full p-6 rounded-lg border border-rose-500/40 bg-[#0B101B] space-y-3 text-center">
           <ShieldAlert size={28} className="mx-auto text-rose-400" />
-          <h1 className="text-base font-bold">Access Suspended</h1>
-          <p className="text-xs text-slate-400">
-            Your account is currently banned from Manekshaw.Vision Theatre.
+          <h1 className="text-base font-bold">Access Suspended (All Theatres & Sessions)</h1>
+          <p className="text-xs text-slate-300">
+            Your account is blocked from participating in any Manekshaw.Vision Theatre room across all sessions.
           </p>
+          {banReason && (
+            <div className="p-2.5 rounded border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300 font-mono">
+              Reason: {banReason}
+              {banExpiresAt ? ` • Expires: ${new Date(banExpiresAt).toLocaleString()}` : ' • Permanent'}
+            </div>
+          )}
           <TheatreRulesContent />
           <button
             onClick={onNavigateDashboard}
@@ -1250,10 +1455,32 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                               <button
                                 type="button"
                                 onClick={() => toggleBlockHandle(th.author_handle)}
-                                title={`Block @${th.author_handle}`}
+                                title={`Hide @${th.author_handle} locally`}
                                 className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
                               >
                                 <UserX size={12} />
+                              </button>
+                            )}
+                            {isAdmin && th.author_id !== user.id && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setBanModalReason('Violation of Theatre rules');
+                                  setBanDurationHours(null);
+                                  setBanRemoveOffending(true);
+                                  setBanTarget({
+                                    userId: th.author_id,
+                                    handle: th.author_handle,
+                                    roomId: th.room_id,
+                                    offendingType: 'thread',
+                                    offendingId: th.id,
+                                    offendingText: `${th.title}\n${th.body || ''}`.trim(),
+                                  });
+                                }}
+                                title={`Ban @${th.author_handle} across all Theatres`}
+                                className="p-1 text-rose-400/80 hover:text-rose-300 cursor-pointer"
+                              >
+                                <Ban size={12} />
                               </button>
                             )}
                           </div>
@@ -1330,13 +1557,35 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                             <button
                               type="button"
                               onClick={() => toggleBlockHandle(m.author_handle)}
-                              title={`Block @${m.author_handle}`}
+                              title={`Hide @${m.author_handle} locally`}
                               className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
                             >
                               <UserX size={12} />
                             </button>
                           )}
-                          {(m.author_id === user.id || isAdmin) && m.status === 'visible' && (
+                          {isAdmin && m.author_id !== user.id && !m.pending && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBanModalReason('Violation of Theatre rules');
+                                setBanDurationHours(null);
+                                setBanRemoveOffending(true);
+                                setBanTarget({
+                                  userId: m.author_id,
+                                  handle: m.author_handle,
+                                  roomId: m.room_id,
+                                  offendingType: 'message',
+                                  offendingId: m.id,
+                                  offendingText: m.body || modDeletedMap[m.id] || null,
+                                });
+                              }}
+                              title={`Ban @${m.author_handle} across all Theatres`}
+                              className="p-1 text-rose-400/80 hover:text-rose-300 cursor-pointer"
+                            >
+                              <Ban size={12} />
+                            </button>
+                          )}
+                          {(m.author_id === user.id || isAdmin) && m.status === 'visible' && !m.pending && (
                             <button
                               type="button"
                               onClick={() =>
@@ -1353,13 +1602,28 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                         </div>
                       </div>
                       {m.status === 'visible' ? (
-                        <p className="text-xs text-slate-200 whitespace-pre-wrap break-words leading-relaxed">
+                        <p className={`text-xs whitespace-pre-wrap break-words leading-relaxed ${m.pending ? 'text-slate-400' : 'text-slate-200'}`}>
                           {m.body}
+                          {m.pending && (
+                            <span className="ml-2 text-[10px] font-mono text-sky-400/80">
+                              sending...
+                            </span>
+                          )}
                         </p>
                       ) : (
-                        <p className="text-xs italic text-slate-500">
-                          [{m.status === 'deleted' ? 'Deleted by author' : 'Removed by moderation'}]
-                        </p>
+                        <div className="space-y-1">
+                          <p className="text-xs italic text-slate-500">
+                            [{m.status === 'deleted' ? 'Deleted by author' : 'Removed by moderation'}]
+                          </p>
+                          {isAdmin && (modDeletedMap[m.id] || m.original_text) && (
+                            <p className="text-xs text-amber-200/80 bg-amber-500/10 border border-amber-500/25 rounded px-2 py-1 whitespace-pre-wrap break-words">
+                              <span className="text-[9.5px] font-mono uppercase text-amber-400 mr-1.5">
+                                [MOD LOG]
+                              </span>
+                              {modDeletedMap[m.id] || m.original_text}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                   ))}
@@ -1622,7 +1886,9 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                             </button>
                           </div>
                         </div>
-                        <p className="text-slate-300 whitespace-pre-wrap break-words">{pm.body || '[cleared]'}</p>
+                        <p className="text-slate-300 whitespace-pre-wrap break-words">
+                          {pm.body || pm.original_text || '[no preserved text]'}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -1644,6 +1910,88 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Global Ban Modal (All Theatres & Sessions) */}
+      {banTarget && isAdmin && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleConfirmGlobalBan}
+            className="max-w-md w-full p-5 rounded-lg border border-rose-500/40 bg-[#0B101B] space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
+                <Ban size={15} />
+                <span>Ban @{banTarget.handle} (All Theatres)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBanTarget(null)}
+                className="cursor-pointer text-slate-400 hover:text-white"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Blocks this user across all Theatre rooms and sessions, archives their offending message in the backend moderation log for support appeals, and emails their inbox if configured.
+            </p>
+            <div>
+              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
+                Reason
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={240}
+                value={banModalReason}
+                onChange={(e) => setBanModalReason(e.target.value)}
+                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
+                Duration
+              </label>
+              <select
+                value={banDurationHours === null ? 'perm' : String(banDurationHours)}
+                onChange={(e) =>
+                  setBanDurationHours(e.target.value === 'perm' ? null : Number(e.target.value))
+                }
+                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              >
+                <option value="perm">Permanent (All Sessions)</option>
+                <option value="24">24 Hours</option>
+                <option value="168">7 Days</option>
+              </select>
+            </div>
+            {banTarget.offendingId && (
+              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={banRemoveOffending}
+                  onChange={(e) => setBanRemoveOffending(e.target.checked)}
+                />
+                <span>Also remove this offending {banTarget.offendingType || 'item'}</span>
+              </label>
+            )}
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setBanTarget(null)}
+                className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={banBusy}
+                className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
+              >
+                {banBusy ? 'Banning...' : 'Confirm Global Ban'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
