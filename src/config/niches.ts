@@ -1,5 +1,14 @@
 import type { IntelNiche, IntelNewsItem, IntelOriginType } from '../types';
 
+export const INTEL_NICHE_IDS = [
+  'geopolitics',
+  'india_news',
+  'india_critical',
+  'emergencies',
+  'social_issues',
+  'tech',
+] as const satisfies readonly IntelNiche[];
+
 export interface NicheDefinition {
   id: IntelNiche;
   label: string;

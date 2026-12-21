@@ -24,6 +24,7 @@ import {
   persistIngestRecords,
   type IngestRecordInput,
 } from './lib/supabaseWrite';
+import type { IntelNiche } from '../src/types';
 import type { FeedLockEntry } from './discover-feeds';
 import {
   normalizeFeedStatus,
@@ -162,9 +163,9 @@ function classifyCategory(
   return 'geopolitical';
 }
 
-function classifyNiches(text: string, source: NewsSource): string[] {
+function classifyNiches(text: string, source: NewsSource): IntelNiche[] {
   const lower = text.toLowerCase();
-  const niches = new Set<string>();
+  const niches = new Set<IntelNiche>();
   if (source.topics.includes('geopolitics') || source.topics.includes('defence')) {
     niches.add('geopolitics');
   }
