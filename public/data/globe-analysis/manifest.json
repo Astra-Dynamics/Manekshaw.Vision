@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-21T08:26:14.491Z",
+  "datasets": {
+    "airbases": {
+      "source": "Wikidata Military Airbases (wd:Q695850)",
+      "sourceUrl": "https://query.wikidata.org/",
+      "licence": "CC0 1.0 Universal (Public Domain)",
+      "asOfDate": "2026-12-21",
+      "recordCount": 1113,
+      "status": "ok"
+    },
+    "ports": {
+      "source": "Wikidata Seaports (NGA WPI returned 503)",
+      "sourceUrl": "https://query.wikidata.org/",
+      "licence": "CC0 1.0 Universal (Public Domain)",
+      "asOfDate": "2026-12-21",
+      "recordCount": 1157,
+      "status": "ok"
+    },
+    "cables": {
+      "source": "OpenStreetMap Submarine Cables (Overpass API)",
+      "sourceUrl": "https://www.openstreetmap.org/",
+      "licence": "ODbL (OpenStreetMap Contributors) — Coverage incomplete",
+      "asOfDate": null,
+      "recordCount": 0,
+      "status": "no-data"
+    },
+    "conflicts": {
+      "source": "UCDP Georeferenced Event Dataset (GED)",
+      "sourceUrl": "https://ucdp.uu.se/downloads/",
+      "licence": "CC BY 4.0 (Uppsala Conflict Data Program)",
+      "asOfDate": null,
+      "recordCount": 0,
+      "status": "no-data",
+      "note": "UCDP_TOKEN not configured or public API unavailable"
+    },
+    "advisories": {
+      "source": "NGA Broadcast Navigational Warnings",
+      "sourceUrl": "https://msi.nga.mil/NavWarnings",
+      "licence": "Public Domain (US Government / NGA)",
+      "asOfDate": null,
+      "recordCount": 0,
+      "status": "no-data"
+    },
+    "chokepoints": {
+      "source": "IMF PortWatch Daily Chokepoints",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "licence": "IMF Open Data / Terms of Use",
+      "asOfDate": null,
+      "recordCount": 8,
+      "status": "no-data"
+    },
+    "oilFlows": {
+      "source": "US EIA — World Oil Transit Chokepoints / STEO",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+      "licence": "Public Domain (US Government / EIA)",
+      "asOfDate": null,
+      "recordCount": 0,
+      "status": "no-data",
+      "note": "No unauthenticated machine-readable EIA chokepoint JSON feed; displays \"No data\" in UI."
+    }
+  }
+}

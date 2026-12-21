@@ -15,6 +15,7 @@ import { ADIZ_ZONES } from '../data/adizZones';
 import { FORTIFIED_BORDERS } from '../data/fortifiedBorders';
 import { getFlagEmoji } from '../data/countryIntel';
 import { getLayerColor, getHotspotEscalationColor } from '../utils/categoryColors';
+import { buildGeodesicCircleRings, clampLat, normalizeLon } from '../lib/geoAnalysis';
 
 
 interface MapComponentProps {
@@ -27,6 +28,11 @@ interface MapComponentProps {
   theme?: ThemeMode;
   highlightedPinIds?: string[];
   highlightRadius?: { center: [number, number]; radiusKm: number; label?: string } | null;
+  analysisCenter?: [number, number] | null;
+  analysisRadiusKm?: number;
+  onAnalyzePoint?: (coords: [number, number]) => void;
+  chokepoints?: Array<{ id: string; name: string; kindLabel: string; coordinates: [number, number] }>;
+  onSelectChokepoint?: (id: string) => void;
   onSelectFeature: (feature: StrategicFeature) => void;
   onSelectCountry?: (country: { code: string; name: string }) => void;
   onViewChange: (center: [number, number], zoom: number) => void;
@@ -43,6 +49,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   theme = 'dark',
   highlightedPinIds,
   highlightRadius,
+  analysisCenter,
+  analysisRadiusKm = 250,
+  onAnalyzePoint,
+  chokepoints,
+  onSelectChokepoint,
   onSelectFeature,
   onSelectCountry,
   onViewChange,
@@ -1116,9 +1127,9 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         if (popupRef.current) popupRef.current.remove();
       });
 
-      // Click on Country (Opens World Monitor Country Intelligence Dossier)
+      // Click on Country (Only if Click-to-Analyze is not handling arbitrary map clicks)
       map.on('click', 'country-interactive', (e) => {
-        // If a point marker, conflict, ADIZ, or defense zone was clicked, ignore country click
+        if (onAnalyzePoint) return;
         const pointFeatures = map.queryRenderedFeatures(e.point, {
           layers: ['points-core', 'conflicts-fill', 'adiz-fill', 'gps-jamming-fill', 'fortified-borders-line']
         });
@@ -1297,6 +1308,163 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       if (map.getLayer('natural-unclustered')) map.setLayoutProperty('natural-unclustered', 'visibility', naturalVis);
     }
   }, [mapLoaded, activeLayers, hotspots, conflicts, features, theme]);
+
+  // Click-to-Analyze geodesic circle, dropped marker, and Chokepoint clickable markers
+  const onAnalyzePointRef = useRef(onAnalyzePoint);
+  const onSelectChokepointRef = useRef(onSelectChokepoint);
+  onAnalyzePointRef.current = onAnalyzePoint;
+  onSelectChokepointRef.current = onSelectChokepoint;
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
+
+    const cpGeoJson: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: (chokepoints || []).map((cp) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: cp.coordinates },
+        properties: { id: cp.id, name: cp.name, kindLabel: cp.kindLabel },
+      })),
+    };
+
+    if (map.getSource('chokepoints-impact-source')) {
+      (map.getSource('chokepoints-impact-source') as maplibregl.GeoJSONSource).setData(cpGeoJson);
+    } else {
+      map.addSource('chokepoints-impact-source', { type: 'geojson', data: cpGeoJson });
+      map.addLayer({
+        id: 'chokepoints-impact-ring',
+        type: 'circle',
+        source: 'chokepoints-impact-source',
+        paint: {
+          'circle-radius': 10,
+          'circle-color': '#10b981',
+          'circle-opacity': 0.22,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#10b981',
+        },
+      });
+      map.addLayer({
+        id: 'chokepoints-impact-core',
+        type: 'circle',
+        source: 'chokepoints-impact-source',
+        paint: {
+          'circle-radius': 4.5,
+          'circle-color': '#10b981',
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+      map.on('mouseenter', 'chokepoints-impact-ring', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'chokepoints-impact-ring', () => {
+        map.getCanvas().style.cursor = '';
+      });
+    }
+
+    const circleFeatures: GeoJSON.Feature[] = [];
+    const pinFeatures: GeoJSON.Feature[] = [];
+    if (analysisCenter) {
+      const rings = buildGeodesicCircleRings(analysisCenter, analysisRadiusKm, 72);
+      circleFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Polygon', coordinates: rings },
+        properties: {},
+      });
+      pinFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: analysisCenter },
+        properties: {},
+      });
+    }
+
+    const circleGeoJson: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: circleFeatures };
+    const pinGeoJson: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: pinFeatures };
+
+    if (map.getSource('globe-analysis-circle-source')) {
+      (map.getSource('globe-analysis-circle-source') as maplibregl.GeoJSONSource).setData(circleGeoJson);
+    } else {
+      map.addSource('globe-analysis-circle-source', { type: 'geojson', data: circleGeoJson });
+      map.addLayer({
+        id: 'globe-analysis-circle-fill',
+        type: 'fill',
+        source: 'globe-analysis-circle-source',
+        paint: { 'fill-color': '#38bdf8', 'fill-opacity': 0.1 },
+      });
+      map.addLayer({
+        id: 'globe-analysis-circle-line',
+        type: 'line',
+        source: 'globe-analysis-circle-source',
+        paint: { 'line-color': '#38bdf8', 'line-width': 1.8, 'line-dasharray': [4, 2] },
+      });
+    }
+
+    if (map.getSource('globe-analysis-pin-source')) {
+      (map.getSource('globe-analysis-pin-source') as maplibregl.GeoJSONSource).setData(pinGeoJson);
+    } else {
+      map.addSource('globe-analysis-pin-source', { type: 'geojson', data: pinGeoJson });
+      map.addLayer({
+        id: 'globe-analysis-pin-core',
+        type: 'circle',
+        source: 'globe-analysis-pin-source',
+        paint: {
+          'circle-radius': 6,
+          'circle-color': '#f59e0b',
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+    }
+  }, [mapLoaded, chokepoints, analysisCenter, analysisRadiusKm]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
+
+    let pointerStart: { x: number; y: number } | null = null;
+    const onPointerDown = (e: maplibregl.MapMouseEvent | maplibregl.MapTouchEvent) => {
+      pointerStart = { x: e.point.x, y: e.point.y };
+    };
+    const onMapClick = (e: maplibregl.MapMouseEvent) => {
+      if (pointerStart) {
+        const dx = e.point.x - pointerStart.x;
+        const dy = e.point.y - pointerStart.y;
+        if (dx * dx + dy * dy > 25) return; // Ignore drag/rotate gestures
+      }
+
+      const cpHits = map.queryRenderedFeatures(e.point, {
+        layers: ['chokepoints-impact-ring', 'chokepoints-impact-core'].filter((id) => Boolean(map.getLayer(id))),
+      });
+      if (cpHits.length > 0 && onSelectChokepointRef.current) {
+        const cpId = cpHits[0].properties?.id;
+        if (cpId) {
+          onSelectChokepointRef.current(String(cpId));
+          return;
+        }
+      }
+
+      const existingHits = map.queryRenderedFeatures(e.point, {
+        layers: ['points-core', 'natural-unclustered', 'adiz-fill', 'fortified-borders-line'].filter((id) =>
+          Boolean(map.getLayer(id))
+        ),
+      });
+      if (existingHits.length > 0) return;
+
+      if (onAnalyzePointRef.current) {
+        onAnalyzePointRef.current([normalizeLon(e.lngLat.lng), clampLat(e.lngLat.lat)]);
+      }
+    };
+
+    map.on('mousedown', onPointerDown);
+    map.on('touchstart', onPointerDown);
+    map.on('click', onMapClick);
+    return () => {
+      map.off('mousedown', onPointerDown);
+      map.off('touchstart', onPointerDown);
+      map.off('click', onMapClick);
+    };
+  }, [mapLoaded]);
 
   // Ask ManVis spatial radius & highlighted pins overlay
   useEffect(() => {
