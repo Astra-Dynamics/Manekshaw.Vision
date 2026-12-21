@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   ChevronRight
 } from 'lucide-react';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import {
   PasswordRequirements,
   getPasswordConditions
@@ -393,9 +393,7 @@ const AuthModalInner: React.FC<AuthModalProps> = ({
 };
 
 export const AuthModal: React.FC<AuthModalProps> = (props) => (
-  <AuthProvider>
-    <AuthModalInner {...props} />
-  </AuthProvider>
+  <AuthModalInner {...props} />
 );
 
 export default AuthModal;
