@@ -117,7 +117,6 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             <button
               onClick={handleCopyCoords}
               className="p-1.5 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-colors"
-              title="Copy Coordinates"
             >
               {copied ? <CheckCircle size={14} className="text-emerald-400" /> : <Copy size={14} />}
             </button>

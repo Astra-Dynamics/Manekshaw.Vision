@@ -30,7 +30,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://i.ytimg.com; connect-src 'self' https://*.supabase.co https://*.cloudflareinsights.com https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://api.weather.gov https://tile.openstreetmap.org https://demotiles.maplibre.org https://*.basemaps.cartocdn.com https://raw.githubusercontent.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://*.youtube.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: https://i.ytimg.com; connect-src 'self' https://*.supabase.co https://*.workers.dev wss://*.workers.dev https://*.cloudflareinsights.com https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://api.weather.gov https://tile.openstreetmap.org https://demotiles.maplibre.org https://*.basemaps.cartocdn.com https://raw.githubusercontent.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://*.youtube.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
         }
       ]
     }
@@ -60,7 +60,11 @@
   "rewrites": [
     {
       "source": "/auth/callback",
-      "destination": "/dashboard"
+      "destination": "/"
+    },
+    {
+      "source": "/theatre",
+      "destination": "/theatre/index.html"
     }
   ]
 }

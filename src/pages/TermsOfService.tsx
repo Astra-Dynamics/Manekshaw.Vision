@@ -104,6 +104,21 @@ export const TermsOfService: React.FC<TermsOfServiceProps> = ({
             </ul>
           </section>
 
+          {/* Section 4b: Theatre Community Rules */}
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
+              <span className="text-sky-400 font-mono text-sm">04b.</span> Theatre Community Chat & Forum Rules
+            </h2>
+            <p>
+              Access to <strong>/theatre</strong> is restricted to signed-in operators aged <strong>18 or older</strong> who accept a public handle and these rules:
+            </p>
+            <ul className="space-y-1.5 list-disc list-inside text-slate-300">
+              <li><strong>Prohibited Content:</strong> No sexual content, harassment, hate speech, personal details (phone numbers, email addresses, doxxing), classified material, or live troop/asset movements.</li>
+              <li><strong>Automated Screening & Reporting:</strong> All submissions are checked by automated filters and OpenAI <code>omni-moderation-latest</code> before publishing. Items receiving 3 distinct member reports are automatically hidden pending administrator review.</li>
+              <li><strong>Enforcement & Retention:</strong> Administrators may remove content, mute or ban accounts, and archive rooms. Chat room messages are retained for 30 days (forum threads remain unless removed), and moderation logs are retained for 90 days.</li>
+            </ul>
+          </section>
+
           {/* Section 5 */}
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">

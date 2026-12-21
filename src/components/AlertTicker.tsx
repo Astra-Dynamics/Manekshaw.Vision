@@ -64,7 +64,6 @@ export const AlertTicker: React.FC<AlertTickerProps> = ({ alerts, onSelectAlert 
       {/* Dismiss Button */}
       <button
         onClick={() => setIsDismissed(true)}
-        title="Hide Flash Ticker"
         className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors shrink-0"
       >
         <X size={13} />

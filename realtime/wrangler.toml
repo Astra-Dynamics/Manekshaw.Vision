@@ -1,0 +1,11 @@
+name = "manvis-theatre-realtime"
+main = "src/index.ts"
+compatibility_date = "2025-03-01"
+
+[[durable_objects.bindings]]
+name = "THEATRE_ROOM"
+class_name = "TheatreRoomDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TheatreRoomDO"]
