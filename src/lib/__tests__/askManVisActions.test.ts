@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   haversineKm,
+  inferManVisDirectiveFromPrompt,
   parseManVisActionReply,
   resolveManVisDirective,
 } from '../askManVisActions';
@@ -79,5 +80,19 @@ describe('askManVisActions', () => {
     expect(resolved!.enableLayers).toContain('fortifiedBorders');
     expect(resolved!.briefing?.citations.some((c) => c.includes('FORTIFIED') || c.includes('Frontline'))).toBe(true);
     expect(resolved!.highlightedPinIds.length).toBeGreaterThan(0);
+  });
+
+  it('strips truncated unclosed manvis_action blocks and infers fallback spatial directive', () => {
+    const raw = 'Briefing text here.\n```manvis_action\n{"flyTo":{"lon":82.5,"lat":32.5,"label":"India-China';
+    const { cleanReply, directive } = parseManVisActionReply(raw);
+    expect(cleanReply).toBe('Briefing text here.');
+    expect(directive).toBeNull();
+
+    const inferred = inferManVisDirectiveFromPrompt(
+      'Show naval bases & GPS jamming within 500 km of the Red Sea'
+    );
+    expect(inferred?.highlight?.radiusKm).toBe(500);
+    expect(inferred?.enableLayers).toContain('bases');
+    expect(inferred?.enableLayers).toContain('hotspots');
   });
 });
