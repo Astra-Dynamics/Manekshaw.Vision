@@ -25,6 +25,8 @@ interface MapComponentProps {
   conflicts: ConflictZoneFeature[];
   features: MapFeatureItem[];
   theme?: ThemeMode;
+  highlightedPinIds?: string[];
+  highlightRadius?: { center: [number, number]; radiusKm: number; label?: string } | null;
   onSelectFeature: (feature: StrategicFeature) => void;
   onSelectCountry?: (country: { code: string; name: string }) => void;
   onViewChange: (center: [number, number], zoom: number) => void;
@@ -39,6 +41,8 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   conflicts,
   features,
   theme = 'dark',
+  highlightedPinIds,
+  highlightRadius,
   onSelectFeature,
   onSelectCountry,
   onViewChange,
@@ -1293,6 +1297,121 @@ export const MapComponent: React.FC<MapComponentProps> = ({
       if (map.getLayer('natural-unclustered')) map.setLayoutProperty('natural-unclustered', 'visibility', naturalVis);
     }
   }, [mapLoaded, activeLayers, hotspots, conflicts, features, theme]);
+
+  // Ask ManVis spatial radius & highlighted pins overlay
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
+
+    const radiusFeatures: GeoJSON.Feature[] = [];
+    if (highlightRadius && highlightRadius.radiusKm > 0) {
+      const [cLon, cLat] = highlightRadius.center;
+      const steps = 64;
+      const coords: [number, number][] = [];
+      const latRad = (cLat * Math.PI) / 180;
+      const dLat = highlightRadius.radiusKm / 111.32;
+      const dLon = highlightRadius.radiusKm / (111.32 * Math.max(0.15, Math.cos(latRad)));
+      for (let i = 0; i <= steps; i++) {
+        const theta = (i / steps) * 2 * Math.PI;
+        coords.push([cLon + dLon * Math.cos(theta), cLat + dLat * Math.sin(theta)]);
+      }
+      radiusFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Polygon', coordinates: [coords] },
+        properties: { label: highlightRadius.label || '' },
+      });
+    }
+
+    const radiusGeoJson: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: radiusFeatures,
+    };
+
+    if (map.getSource('ask-highlight-radius-source')) {
+      (map.getSource('ask-highlight-radius-source') as maplibregl.GeoJSONSource).setData(radiusGeoJson);
+    } else {
+      map.addSource('ask-highlight-radius-source', { type: 'geojson', data: radiusGeoJson });
+      map.addLayer({
+        id: 'ask-highlight-radius-fill',
+        type: 'fill',
+        source: 'ask-highlight-radius-source',
+        paint: {
+          'fill-color': '#38BDF8',
+          'fill-opacity': 0.08,
+        },
+      });
+      map.addLayer({
+        id: 'ask-highlight-radius-line',
+        type: 'line',
+        source: 'ask-highlight-radius-source',
+        paint: {
+          'line-color': '#38BDF8',
+          'line-width': 1.8,
+          'line-dasharray': [4, 3],
+          'line-opacity': 0.85,
+        },
+      });
+    }
+
+    const pinIdSet = new Set(highlightedPinIds || []);
+    const pinFeatures: GeoJSON.Feature[] = [];
+    if (pinIdSet.size > 0) {
+      for (const f of features) {
+        if (pinIdSet.has(f.id)) {
+          pinFeatures.push({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: f.coordinates },
+            properties: { id: f.id, name: f.name },
+          });
+        }
+      }
+      for (const h of hotspots) {
+        if (pinIdSet.has(h.id)) {
+          pinFeatures.push({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: h.coordinates },
+            properties: { id: h.id, name: h.name },
+          });
+        }
+      }
+    }
+
+    const pinsGeoJson: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: pinFeatures,
+    };
+
+    if (map.getSource('ask-highlight-pins-source')) {
+      (map.getSource('ask-highlight-pins-source') as maplibregl.GeoJSONSource).setData(pinsGeoJson);
+    } else {
+      map.addSource('ask-highlight-pins-source', { type: 'geojson', data: pinsGeoJson });
+      map.addLayer({
+        id: 'ask-highlight-pins-outer',
+        type: 'circle',
+        source: 'ask-highlight-pins-source',
+        paint: {
+          'circle-radius': 14,
+          'circle-color': '#38BDF8',
+          'circle-opacity': 0.22,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#38BDF8',
+          'circle-stroke-opacity': 0.95,
+        },
+      });
+      map.addLayer({
+        id: 'ask-highlight-pins-inner',
+        type: 'circle',
+        source: 'ask-highlight-pins-source',
+        paint: {
+          'circle-radius': 6,
+          'circle-color': '#38BDF8',
+          'circle-opacity': 0.9,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#FFFFFF',
+        },
+      });
+    }
+  }, [mapLoaded, highlightedPinIds, highlightRadius, features, hotspots]);
 
 
   return (

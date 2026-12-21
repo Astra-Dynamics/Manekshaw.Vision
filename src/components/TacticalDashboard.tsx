@@ -54,6 +54,11 @@ import {
   computeLayerFreshness,
   type LayerRuntimeState
 } from '../lib/layerRegistry';
+import {
+  resolveManVisDirective,
+  type AskManVisBriefing,
+  type ManVisActionDirective
+} from '../lib/askManVisActions';
 
 // Real-Time Live Data Feeds
 import { fetchLiveEarthquakes } from '../services/earthquakes';
@@ -502,6 +507,9 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [isLayerDockOpen, setIsLayerDockOpen] = useState<boolean>(true);
   const [selectedFeature, setSelectedFeature] = useState<StrategicFeature | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<CountryIntelDetails | null>(null);
+  const [highlightedPinIds, setHighlightedPinIds] = useState<string[]>([]);
+  const [highlightRadius, setHighlightRadius] = useState<{ center: [number, number]; radiusKm: number; label?: string } | null>(null);
+  const [askBriefing, setAskBriefing] = useState<AskManVisBriefing | null>(null);
 
   // -------------------------------------------------------------
   // Rightmost Intel Workspace Drawer State & Multi-Tab Logic (Isolated Per-Tab)
@@ -1417,6 +1425,38 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     ];
   }, [liveEarthquakes, liveEonet, liveWeather]);
 
+  const handleApplyAskAction = useCallback(
+    (directive: ManVisActionDirective) => {
+      const resolved = resolveManVisDirective(directive, {
+        features: allFeatures,
+        hotspots: liveHotspots,
+        fortifiedBorders: FORTIFIED_BORDERS,
+      });
+      if (!resolved) return;
+
+      if (resolved.enableLayers.length > 0) {
+        setActiveLayers((prev) => {
+          const next = { ...prev };
+          for (const lk of resolved.enableLayers) {
+            next[lk] = true;
+          }
+          return next;
+        });
+      }
+      if (resolved.flyTo) {
+        setMapCenter(resolved.flyTo.center);
+        setMapZoom(resolved.flyTo.zoom);
+      }
+      setHighlightedPinIds(resolved.highlightedPinIds);
+      setHighlightRadius(resolved.highlightRadius);
+      if (resolved.briefing) {
+        setAskBriefing(resolved.briefing);
+        setIsRightPanelOpen(true);
+      }
+    },
+    [allFeatures, liveHotspots]
+  );
+
   // Restore selected landmark feature or country from shared link (?sf=... or ?sc=...)
   useEffect(() => {
     const sfId = urlParams.get('sf');
@@ -1669,6 +1709,8 @@ return (
             conflicts={[]}
             features={allFeatures}
             theme={theme}
+            highlightedPinIds={highlightedPinIds}
+            highlightRadius={highlightRadius}
             onSelectFeature={handleSelectFeature}
             onSelectCountry={handleSelectCountry}
             onViewChange={(c, z) => {
@@ -1734,6 +1776,7 @@ return (
                   topHeadlines: filteredNewsFeed.slice(0, 5).map((n) => n.title),
                 }}
                 onOpenAuthModal={() => handleOpenAuth('signin')}
+                onApplyAction={handleApplyAskAction}
               />
             </React.Suspense>
           </div>
@@ -1893,6 +1936,12 @@ return (
             }
             currentTheater={currentView}
             timeRange={timeRange}
+            askBriefing={askBriefing}
+            onClearAskBriefing={() => {
+              setAskBriefing(null);
+              setHighlightedPinIds([]);
+              setHighlightRadius(null);
+            }}
           />
         </div>
       )}

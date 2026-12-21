@@ -170,7 +170,7 @@ async function callGeminiFlash(
           contents,
           generationConfig: {
             temperature: 0.15,
-            maxOutputTokens: 520,
+            maxOutputTokens: 650,
           },
         }),
         signal: AbortSignal.timeout(12000),
@@ -215,7 +215,7 @@ async function callGroqFallback(
       model: 'llama-3.3-70b-versatile',
       messages,
       temperature: 0.15,
-      max_tokens: 380,
+      max_tokens: 650,
     }),
     signal: AbortSignal.timeout(10000),
   });
@@ -355,6 +355,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     'PURPOSE: Help the signed-in operator analyze what is on screen, get concise briefings, query live OSINT dispatches/hotspots/layers, and understand Manekshaw.Vision.',
     'SCOPE: Answer questions about OSINT intel, geopolitics, defense dispatches, hotspots, strategic assets, active layers, and Manekshaw.Vision features. Politely decline unrelated off-topic requests (general coding, recipes, trivia) in 1-2 sentences.',
     'STYLE: Crisp, analytical, tactical briefing style. Cite sources/timestamps when present in the live snapshot or screen context. Never invent facts, scores, or dispatches.',
+    'MAP DIRECTIVES: Whenever the operator asks to show, locate, fly to, filter, highlight, or compare a geographic region, radius, layers, bases, GPS/GNSS jamming, or border/country telemetry, append ONE fenced JSON block at the very end of your reply using ```manvis_action ... ``` (after your Markdown text). Valid layer keys: bases, hotspots, fortifiedBorders, adizZones, nuclear, waterways, iranAttacks, natural, weather, economic, sanctions. Schema: {"flyTo":{"lon":number,"lat":number,"zoom":number,"label":string},"enableLayers":string[],"highlight":{"center":{"lon":number,"lat":number},"radiusKm":number,"keywords":string[],"countries":string[],"layerKeys":string[]},"briefing":{"title":string,"summary":string,"citations":string[]}}. Keep briefing.summary to 2 concise sentences with source citations. Example for Red Sea naval bases & GPS jamming within 500 km: lon=41.5, lat=16.5, zoom=5.2, enableLayers=["bases","hotspots","waterways"], radiusKm=500, keywords=["naval","gps","jamming"]. Example for India vs China border telemetry: lon=82.5, lat=32.5, zoom=4.6, enableLayers=["fortifiedBorders","hotspots","bases","adizZones"], countries=["India","China"], keywords=["lac","border","ladakh","aksai","arunachal","telemetry","gnss"].',
     `CURRENT ROUTE: ${activeRoute}`,
     '',
     MANVIS_KNOWLEDGE,

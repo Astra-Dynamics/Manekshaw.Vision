@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
 import { ThemeMode } from '../types';
+import { ManVisActionDirective, parseManVisActionReply } from '../lib/askManVisActions';
 
 export const ASK_MANVIS_LABEL = 'Ask ManVis';
 export const ASK_MANVIS_LOGO = '/ask-manvis-logo.png';
@@ -38,6 +39,7 @@ interface AskManVisProps {
   containerRef: React.RefObject<HTMLDivElement | null>;
   screenContext: AskManVisContextPayload;
   onOpenAuthModal: () => void;
+  onApplyAction?: (directive: ManVisActionDirective) => void;
 }
 
 interface ChatMessage {
@@ -61,10 +63,10 @@ const DEFAULT_WIN = { width: 380, height: 520 };
 const MIN_WIN = { width: 300, height: 340 };
 
 const STARTER_PROMPTS = [
+  'Show naval bases & GPS jamming within 500 km of the Red Sea',
+  "Compare India and China's recent border telemetry",
   'Brief me on the last 24 hours',
   'What is happening near the LoC?',
-  'Summarize the selected hotspot',
-  'What changed since I last visited?',
 ];
 
 function loadPrefs(): PersistedPrefs {
@@ -273,6 +275,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
   containerRef,
   screenContext,
   onOpenAuthModal,
+  onApplyAction,
 }) => {
   const isLight = theme === 'light';
   const { user, loading: authLoading } = useAuth();
@@ -611,14 +614,19 @@ export const AskManVis: React.FC<AskManVisProps> = ({
         throw new Error(data?.error || `Request failed (${res.status})`);
       }
 
+      const { cleanReply, directive } = parseManVisActionReply(data.reply || '');
       setMessages((prev) => [
         ...prev,
         {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          content: data.reply || 'No response received.',
+          content: cleanReply || 'Map updated.',
         },
       ]);
+
+      if (directive && onApplyAction) {
+        onApplyAction(directive);
+      }
 
       if (viewStateRef.current !== 'open') {
         setHasUnread(true);
