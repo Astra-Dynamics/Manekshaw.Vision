@@ -154,6 +154,59 @@ function shouldUseGoogleSearch(message: string): boolean {
   );
 }
 
+function shouldFetchMarkets(message: string): boolean {
+  return /\b(stock|market|nifty|sensex|bse|nse|banknifty|equity|equities|indices|index|share|rupee|usd|inr|fx|currency|oil|brent|crude|gold|macro|economy)\b/i.test(
+    message
+  );
+}
+
+async function fetchLiveMarketSnapshot(): Promise<string> {
+  const symbols = [
+    { symbol: '^NSEI', label: 'NIFTY 50 (NSE)' },
+    { symbol: '^BSESN', label: 'SENSEX (BSE)' },
+    { symbol: '^NSEBANK', label: 'NIFTY BANK' },
+    { symbol: 'INR=X', label: 'USD/INR' },
+    { symbol: 'BZ=F', label: 'Brent Crude (USD/bbl)' },
+    { symbol: 'GC=F', label: 'Gold (USD/oz)' },
+  ];
+
+  const results = await Promise.allSettled(
+    symbols.map(async ({ symbol, label }) => {
+      const res = await fetch(
+        `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=15m`,
+        {
+          headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
+          signal: AbortSignal.timeout(3000),
+        }
+      );
+      if (!res.ok) return null;
+      const json = await res.json();
+      const meta = json?.chart?.result?.[0]?.meta;
+      const price = meta?.regularMarketPrice;
+      const prevClose = meta?.chartPreviousClose ?? meta?.previousClose;
+      const marketTime = meta?.regularMarketTime
+        ? new Date(meta.regularMarketTime * 1000).toISOString()
+        : '';
+      if (typeof price !== 'number') return null;
+      const diff = typeof prevClose === 'number' && prevClose > 0 ? price - prevClose : null;
+      const pct = diff !== null && prevClose ? (diff / prevClose) * 100 : null;
+      const changeStr =
+        diff !== null && pct !== null
+          ? ` (${diff >= 0 ? '+' : ''}${diff.toFixed(2)}, ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`
+          : '';
+      return `- ${label}: ${price.toLocaleString('en-US', { maximumFractionDigits: 2 })}${changeStr} [Market state: ${meta?.marketState || 'n/a'}, as of ${marketTime || 'latest'}]`;
+    })
+  );
+
+  const lines = results
+    .filter((r): r is PromiseFulfilledResult<string | null> => r.status === 'fulfilled')
+    .map((r) => r.value)
+    .filter((v): v is string => Boolean(v));
+
+  if (lines.length === 0) return '';
+  return `LIVE MARKET SNAPSHOT (Yahoo Finance):\n${lines.join('\n')}`;
+}
+
 function extractGroundingSources(data: any): GroundingSource[] {
   const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks;
   if (!Array.isArray(chunks)) return [];
@@ -306,7 +359,11 @@ async function streamGeminiFlash(
       if (!res.ok || !res.body) {
         const errText = await res.text().catch(() => '');
         lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
-        if (res.status === 404 || (withSearch && (res.status === 400 || res.status === 429))) {
+        if (withSearch && (res.status === 400 || res.status === 429)) {
+          console.warn('[api/chat] google_search grounding rejected, retrying without search:', model, res.status, errText.slice(0, 120));
+          continue;
+        }
+        if (res.status === 404) {
           continue;
         }
         throw new Error(lastErr);
@@ -480,11 +537,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const liveContext = await fetchLiveManVisContext(
-    supabaseUrl,
-    supabaseServiceKey || verifyKey,
-    supabaseServiceKey || token
-  );
+  const [liveContext, liveMarkets] = await Promise.all([
+    fetchLiveManVisContext(
+      supabaseUrl,
+      supabaseServiceKey || verifyKey,
+      supabaseServiceKey || token
+    ),
+    shouldFetchMarkets(userMessage) ? fetchLiveMarketSnapshot() : Promise.resolve(''),
+  ]);
 
   const screenContextLines: string[] = [];
   if (screenContext) {
@@ -534,7 +594,7 @@ IN SCOPE
 - Short historical or contextual explainers needed to interpret an event. Label them BACKGROUND (not live).
 - Manekshaw.Vision features, layers, shortcuts and desk tabs. Keep these answers brief.
 
-MARKETS: When live Google Search grounding returns current market/index quotes or news, cite those figures with their date/time and source. If live market quotes are unavailable in the grounded context, state so in one line, then brief the geopolitical, sanctions, energy, defense and macro drivers from the feed and layers. Never give buy/sell/hold advice or price targets.
+MARKETS: When LIVE MARKET SNAPSHOT or Google Search grounding returns current market/index quotes, cite those exact figures, % changes, and timestamps as LIVE data, then link them to geopolitical/macro drivers. Only if neither provides quotes, state so in one line. Never give buy/sell/hold advice or price targets.
 
 OUT OF SCOPE (decline in 1-2 sentences and offer the nearest in-scope help)
 - Unrelated requests: recipes, general coding, homework, entertainment, personal, medical or legal advice.
@@ -564,6 +624,8 @@ MAP DIRECTIVES: Only when the operator asks to show, locate, fly to, filter, hig
     screenContextLines.length > 0 ? `ON-SCREEN CONTEXT:\n${screenContextLines.join('\n')}` : '',
     '',
     liveContext ? `LIVE PLATFORM SNAPSHOT:\n${liveContext}` : '',
+    '',
+    liveMarkets || '',
   ]
     .filter(Boolean)
     .join('\n');
