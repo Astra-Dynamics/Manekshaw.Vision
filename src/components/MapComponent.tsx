@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Compass } from 'lucide-react';
+import { Compass, Crosshair } from 'lucide-react';
 import {
   LayerKey,
   MapFeatureItem,
@@ -39,7 +39,7 @@ interface MapComponentProps {
   onFocusDefault?: () => void;
 }
 
-export const MapComponent: React.FC<MapComponentProps> = ({
+export const MapComponent: React.FC<MapComponentProps> = React.memo(({
   center,
   zoom,
   activeLayers,
@@ -63,6 +63,10 @@ export const MapComponent: React.FC<MapComponentProps> = ({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const cameraTargetRef = useRef<{ center: [number, number]; zoom: number } | null>(null);
+  const [analyzeMode, setAnalyzeMode] = useState(false);
+  const analyzeModeRef = useRef(false);
+  analyzeModeRef.current = analyzeMode;
+  const lastHoveredCountryRef = useRef<string>('');
   const [mapLoaded, setMapLoaded] = useState(false);
   const [is3D, setIs3D] = useState(false);
 
@@ -1076,8 +1080,11 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         // If hovering over a point marker or conflict, don't show country hover
         const pointHover = map.queryRenderedFeatures(e.point, { layers: ['points-core'] });
         if (pointHover && pointHover.length > 0) {
-          map.setFilter('country-hover-fill', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
-          map.setFilter('country-hover-border', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
+          if (lastHoveredCountryRef.current !== '') {
+            lastHoveredCountryRef.current = '';
+            map.setFilter('country-hover-fill', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
+            map.setFilter('country-hover-border', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
+          }
           return;
         }
 
@@ -1087,52 +1094,61 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         const name = props['name'];
 
         if (code) {
-          map.setFilter('country-hover-fill', ['==', ['get', 'ISO3166-1-Alpha-2'], code]);
-          map.setFilter('country-hover-border', ['==', ['get', 'ISO3166-1-Alpha-2'], code]);
-          map.getCanvas().style.cursor = 'pointer';
+          if (lastHoveredCountryRef.current !== code) {
+            lastHoveredCountryRef.current = code;
+            map.setFilter('country-hover-fill', ['==', ['get', 'ISO3166-1-Alpha-2'], code]);
+            map.setFilter('country-hover-border', ['==', ['get', 'ISO3166-1-Alpha-2'], code]);
+            map.getCanvas().style.cursor = 'pointer';
 
-          const flag = getFlagEmoji(code);
-          const html = isLight
-            ? `
-              <div style="font-family: 'Inter', -apple-system, sans-serif; font-size: 11px;">
-                <div style="display: flex; align-items: center; gap: 6px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: #1F1E1D; font-size: 13px;">
-                  <span>${flag}</span> <span>${name}</span> <span style="font-size: 10px; color: #A6492A; background: #F6E3DA; padding: 1px 4px; border-radius: 3px; font-family: 'Inter', sans-serif; font-weight: 600;">${code}</span>
+            const flag = getFlagEmoji(code);
+            const html = isLight
+              ? `
+                <div style="font-family: 'Inter', -apple-system, sans-serif; font-size: 11px;">
+                  <div style="display: flex; align-items: center; gap: 6px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: #1F1E1D; font-size: 13px;">
+                    <span>${flag}</span> <span>${name}</span> <span style="font-size: 10px; color: #A6492A; background: #F6E3DA; padding: 1px 4px; border-radius: 3px; font-family: 'Inter', sans-serif; font-weight: 600;">${code}</span>
+                  </div>
+                  <div style="color: #5E5D59; font-size: 10px; margin-top: 3px;">
+                    Click for Country Dossier · Alt+Click to Analyze Point
+                  </div>
                 </div>
-                <div style="color: #5E5D59; font-size: 10px; margin-top: 3px;">
-                  Click to open Country Intelligence Dossier
+              `
+              : `
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
+                  <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: #f1f5f9; font-size: 13px;">
+                    <span>${flag}</span> <span>${name}</span> <span style="font-size: 10px; color: #38bdf8; background: rgba(56,189,248,0.15); padding: 1px 4px; border-radius: 3px;">${code}</span>
+                  </div>
+                  <div style="color: #94a3b8; font-size: 10px; margin-top: 3px;">
+                    Click for Country Dossier · Alt+Click to Analyze Point
+                  </div>
                 </div>
-              </div>
-            `
-            : `
-              <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
-                <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: #f1f5f9; font-size: 13px;">
-                  <span>${flag}</span> <span>${name}</span> <span style="font-size: 10px; color: #38bdf8; background: rgba(56,189,248,0.15); padding: 1px 4px; border-radius: 3px;">${code}</span>
-                </div>
-                <div style="color: #94a3b8; font-size: 10px; margin-top: 3px;">
-                  Click to open Country Intelligence Dossier
-                </div>
-              </div>
-            `;
+              `;
 
-          if (popupRef.current) {
-            popupRef.current.setLngLat(e.lngLat).setHTML(html).addTo(map);
+            if (popupRef.current) {
+              popupRef.current.setLngLat(e.lngLat).setHTML(html).addTo(map);
+            }
+          } else if (popupRef.current) {
+            popupRef.current.setLngLat(e.lngLat);
           }
         }
       });
 
       map.on('mouseleave', 'country-interactive', () => {
-        map.setFilter('country-hover-fill', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
-        map.setFilter('country-hover-border', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
+        if (lastHoveredCountryRef.current !== '') {
+          lastHoveredCountryRef.current = '';
+          map.setFilter('country-hover-fill', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
+          map.setFilter('country-hover-border', ['==', ['get', 'ISO3166-1-Alpha-2'], '']);
+        }
         map.getCanvas().style.cursor = '';
         if (popupRef.current) popupRef.current.remove();
       });
 
-      // Click on Country (Only if Click-to-Analyze is not handling arbitrary map clicks)
+      // Click on Country (Opens World Monitor Country Intelligence Dossier unless Point Analysis Mode / Alt+Click)
       map.on('click', 'country-interactive', (e) => {
-        if (onAnalyzePoint) return;
-        const pointFeatures = map.queryRenderedFeatures(e.point, {
-          layers: ['points-core', 'conflicts-fill', 'adiz-fill', 'gps-jamming-fill', 'fortified-borders-line']
-        });
+        if (analyzeModeRef.current || e.originalEvent.altKey) return;
+        const hitLayers = ['points-core', 'conflicts-fill', 'adiz-fill', 'gps-jamming-fill', 'fortified-borders-line', 'chokepoints-impact-ring', 'chokepoints-impact-core'].filter((id) =>
+          Boolean(map.getLayer(id))
+        );
+        const pointFeatures = map.queryRenderedFeatures(e.point, { layers: hitLayers });
         if (pointFeatures && pointFeatures.length > 0) return;
 
         if (!e.features || e.features.length === 0) return;
@@ -1362,11 +1378,16 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         map.getCanvas().style.cursor = '';
       });
     }
+  }, [mapLoaded, chokepoints]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
 
     const circleFeatures: GeoJSON.Feature[] = [];
     const pinFeatures: GeoJSON.Feature[] = [];
     if (analysisCenter) {
-      const rings = buildGeodesicCircleRings(analysisCenter, analysisRadiusKm, 72);
+      const rings = buildGeodesicCircleRings(analysisCenter, analysisRadiusKm, 48);
       circleFeatures.push({
         type: 'Feature',
         geometry: { type: 'Polygon', coordinates: rings },
@@ -1416,7 +1437,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         },
       });
     }
-  }, [mapLoaded, chokepoints, analysisCenter, analysisRadiusKm]);
+  }, [mapLoaded, analysisCenter, analysisRadiusKm]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -1444,10 +1465,12 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         }
       }
 
+      const existingLayers = ['points-core', 'natural-unclustered', 'adiz-fill', 'fortified-borders-line'];
+      if (!analyzeModeRef.current && !e.originalEvent.altKey) {
+        existingLayers.push('country-interactive');
+      }
       const existingHits = map.queryRenderedFeatures(e.point, {
-        layers: ['points-core', 'natural-unclustered', 'adiz-fill', 'fortified-borders-line'].filter((id) =>
-          Boolean(map.getLayer(id))
-        ),
+        layers: existingLayers.filter((id) => Boolean(map.getLayer(id))),
       });
       if (existingHits.length > 0) return;
 
@@ -1636,8 +1659,26 @@ export const MapComponent: React.FC<MapComponentProps> = ({
         >
           IN
         </button>
+        <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
+        <button
+          type="button"
+          onClick={() => setAnalyzeMode((prev) => !prev)}
+          aria-pressed={analyzeMode}
+          className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+            analyzeMode
+              ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-sky-500 text-slate-950 shadow-xs')
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+          }`}
+          title={
+            analyzeMode
+              ? 'Point Analysis Mode ON (clicking countries analyzes coordinates instead of opening Country Dossier)'
+              : 'Toggle Point Analysis Mode (or Alt+Click anywhere to analyze point)'
+          }
+        >
+          <Crosshair size={13} />
+        </button>
       </div>
 
     </div>
   );
-};
+});
