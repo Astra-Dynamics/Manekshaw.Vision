@@ -198,12 +198,17 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   const [newRoomDesc, setNewRoomDesc] = useState('');
   const [newRoomKind, setNewRoomKind] = useState<'chat' | 'forum'>('chat');
 
-  // Safety: local blocklist, rules modal, admin modal
+  // Safety: local blocklist, rules modal, admin modal, report flow
   const [blockedHandles, setBlockedHandles] = useState<string[]>(loadBlockedHandles);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [adminQueueData, setAdminQueueData] = useState<any>(null);
   const [adminBusy, setAdminBusy] = useState(false);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [reportedIds, setReportedIds] = useState<string[]>([]);
+  const [reportTarget, setReportTarget] = useState<{ type: 'message' | 'thread'; id: string } | null>(null);
+  const [reportReason, setReportReason] = useState<string>('harassment_or_hate');
+  const [reportBusy, setReportBusy] = useState(false);
 
   // Realtime WebSocket state
   const [socketStatus, setSocketStatus] = useState<SocketStatus>('idle');
@@ -629,32 +634,56 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     }
   };
 
-  const handleReport = async (targetType: 'message' | 'thread', targetId: string) => {
+  const handleReport = (targetType: 'message' | 'thread', targetId: string) => {
     setActionError(null);
+    setActionNotice(null);
+    setReportReason('harassment_or_hate');
+    setReportTarget({ type: targetType, id: targetId });
+  };
+
+  const handleSubmitReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportTarget || reportBusy) return;
+    setActionError(null);
+    setReportBusy(true);
     try {
       const res = await callTheatreApi({
         action: 'report_item',
-        targetType,
-        targetId,
-        reason: 'rule_violation',
+        targetType: reportTarget.type,
+        targetId: reportTarget.id,
+        reason: reportReason,
       });
+      setReportedIds((prev) => (prev.includes(reportTarget.id) ? prev : [...prev, reportTarget.id]));
       if (res.hiddenPendingReview) {
-        if (targetType === 'message') {
+        if (reportTarget.type === 'message') {
           setMessages((prev) =>
             prev.map((m) =>
-              m.id === targetId ? { ...m, body: null, status: 'pending_review' } : m
+              m.id === reportTarget.id
+                ? { ...m, body: null, status: 'pending_review', report_count: res.reportCount ?? 3 }
+                : m
             )
           );
         } else {
           setThreads((prev) =>
             prev.map((t) =>
-              t.id === targetId ? { ...t, body: null, status: 'pending_review' } : t
+              t.id === reportTarget.id
+                ? { ...t, body: null, status: 'pending_review', report_count: res.reportCount ?? 3 }
+                : t
             )
           );
         }
+        setActionNotice('Item hidden pending administrator review (3/3 reports reached).');
+      } else {
+        setActionNotice(
+          `Report submitted (${res.reportCount ?? 1}/3 toward auto-hide pending review).`
+        );
       }
+      setReportTarget(null);
     } catch (err: any) {
       setActionError(err?.message || 'Unable to report item.');
+      setReportTarget(null);
+    } finally {
+      setReportBusy(false);
     }
   };
 
@@ -1285,9 +1314,14 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                           {m.status === 'visible' && (
                             <button
                               type="button"
+                              disabled={reportedIds.includes(m.id)}
                               onClick={() => handleReport('message', m.id)}
-                              title="Report message"
-                              className="p-1 text-slate-500 hover:text-amber-400 cursor-pointer"
+                              title={reportedIds.includes(m.id) ? 'Reported' : 'Report message'}
+                              className={`p-1 cursor-pointer ${
+                                reportedIds.includes(m.id)
+                                  ? 'text-amber-400 cursor-default'
+                                  : 'text-slate-500 hover:text-amber-400'
+                              }`}
                             >
                               <Flag size={12} />
                             </button>
@@ -1331,6 +1365,16 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                   ))}
                 <div ref={messagesEndRef} />
               </div>
+
+              {/* Status / Notice Banner */}
+              {actionNotice && (
+                <div className="mx-4 mb-2 px-3 py-2 rounded border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 text-xs flex items-center justify-between">
+                  <span>{actionNotice}</span>
+                  <button onClick={() => setActionNotice(null)} className="cursor-pointer">
+                    <X size={13} />
+                  </button>
+                </div>
+              )}
 
               {/* Error Banner */}
               {actionError && (
@@ -1466,6 +1510,60 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             </div>
             <TheatreRulesContent />
           </div>
+        </div>
+      )}
+
+      {/* Report Reason Modal */}
+      {reportTarget && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSubmitReport}
+            className="max-w-sm w-full p-5 rounded-lg border border-amber-500/35 bg-[#0B101B] space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
+                <Flag size={15} />
+                <span>Report {reportTarget.type === 'thread' ? 'Thread' : 'Message'}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReportTarget(null)}
+                className="cursor-pointer text-slate-400 hover:text-white"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              3 distinct member reports automatically hide an item pending administrator review.
+            </p>
+            <select
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              className="w-full px-3 py-2 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+            >
+              <option value="harassment_or_hate">Harassment, slurs, or hate speech</option>
+              <option value="sexual_content">Sexual content</option>
+              <option value="personal_details_doxxing">Personal details / doxxing</option>
+              <option value="classified_or_live_movements">Classified or live troop/asset movements</option>
+              <option value="spam_or_off_topic">Spam or off-topic abuse</option>
+            </select>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setReportTarget(null)}
+                className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={reportBusy}
+                className="px-3 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
+              >
+                {reportBusy ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
