@@ -9,7 +9,7 @@ import {
   ChevronRight,
   Shield
 } from 'lucide-react';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import {
   PasswordRequirements,
   getPasswordConditions
@@ -20,15 +20,18 @@ import { GithubSignInButton } from './GithubSignInButton';
 interface AuthPageProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
+  onAuthSuccess?: () => void;
   initialMode?: 'signin' | 'signup' | 'forgot';
 }
 
 const AuthPageInner: React.FC<AuthPageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
+  onAuthSuccess,
   initialMode = 'signin'
 }) => {
   const { signIn, signUp, signInWithGoogle, signInWithGithub, resetPassword, isConfigured } = useAuth();
+  const handleCompleteAuth = onAuthSuccess || onNavigateDashboard;
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -110,7 +113,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
         } else {
           setSuccessMsg('Signed in successfully');
           setTimeout(() => {
-            onNavigateDashboard();
+            handleCompleteAuth();
           }, 600);
         }
       } else {
@@ -129,7 +132,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
           } else {
             setSuccessMsg('Account created successfully');
             setTimeout(() => {
-              onNavigateDashboard();
+              handleCompleteAuth();
             }, 800);
           }
         }
@@ -205,7 +208,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                       onSuccess={() => {
                         setSuccessMsg('Signed in successfully');
                         setTimeout(() => {
-                          onNavigateDashboard();
+                          handleCompleteAuth();
                         }, 600);
                       }}
                       onError={(msg) => setErrorMsg(msg)}
@@ -216,7 +219,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                       onSuccess={() => {
                         setSuccessMsg('Signed in successfully');
                         setTimeout(() => {
-                          onNavigateDashboard();
+                          handleCompleteAuth();
                         }, 600);
                       }}
                       onError={(msg) => setErrorMsg(msg)}
@@ -440,7 +443,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                     onSuccess={() => {
                       setSuccessMsg('Signed in successfully');
                       setTimeout(() => {
-                        onNavigateDashboard();
+                        handleCompleteAuth();
                       }, 600);
                     }}
                     onError={(msg) => setErrorMsg(msg)}
@@ -451,7 +454,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                     onSuccess={() => {
                       setSuccessMsg('Signed in successfully');
                       setTimeout(() => {
-                        onNavigateDashboard();
+                        handleCompleteAuth();
                       }, 600);
                     }}
                     onError={(msg) => setErrorMsg(msg)}
@@ -608,9 +611,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
 };
 
 export const AuthPage: React.FC<AuthPageProps> = (props) => (
-  <AuthProvider>
-    <AuthPageInner {...props} />
-  </AuthProvider>
+  <AuthPageInner {...props} />
 );
 
 export default AuthPage;

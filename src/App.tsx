@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { LandingPage } from './components/LandingPage';
+import { AuthProvider } from './context/AuthContext';
 import { ThemeMode } from './types';
 
 // Code-split / Lazy-loaded components for optimal initial landing bundle
@@ -21,6 +22,15 @@ export const App: React.FC = () => {
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
+  const [authReturnTo, setAuthReturnTo] = useState<string>(() => {
+    try {
+      const saved = sessionStorage.getItem('manvis_oauth_return_to');
+      if (saved && saved.startsWith('/') && !saved.startsWith('//')) return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return '/dashboard';
+  });
 
   // Canonical casing & duplicate redirects
   useEffect(() => {
@@ -69,8 +79,8 @@ export const App: React.FC = () => {
         try {
           const saved = sessionStorage.getItem('manvis_oauth_return_to');
           sessionStorage.removeItem('manvis_oauth_return_to');
-          if (saved && saved.toLowerCase().startsWith('/theatre')) {
-            returnTo = '/theatre';
+          if (saved && saved.startsWith('/') && !saved.startsWith('//')) {
+            returnTo = saved;
           }
         } catch {
           // Ignore storage errors
@@ -101,11 +111,37 @@ export const App: React.FC = () => {
   }, []);
 
   const handleNavigateLogin = useCallback((mode: 'signin' | 'signup' = 'signin') => {
+    const fromPath = window.location.pathname || '/';
+    const lowerFrom = fromPath.toLowerCase();
+    const safeReturn =
+      ['/login', '/signin', '/signup', '/auth', '/auth/callback'].includes(lowerFrom)
+        ? authReturnTo
+        : fromPath;
+    setAuthReturnTo(safeReturn);
+    try {
+      sessionStorage.setItem('manvis_oauth_return_to', safeReturn);
+    } catch {
+      // Ignore storage errors
+    }
     const target = mode === 'signup' ? '/signup' : '/login';
     window.history.pushState({}, '', target);
     setCurrentPath(target);
     window.scrollTo(0, 0);
-  }, []);
+  }, [authReturnTo]);
+
+  const handleAuthSuccess = useCallback(() => {
+    const target = authReturnTo && authReturnTo.startsWith('/') && !authReturnTo.startsWith('//')
+      ? authReturnTo
+      : '/dashboard';
+    try {
+      sessionStorage.removeItem('manvis_oauth_return_to');
+    } catch {
+      // Ignore storage errors
+    }
+    window.history.pushState({}, '', target);
+    setCurrentPath(target);
+    window.scrollTo(0, 0);
+  }, [authReturnTo]);
 
   const handleOpenAuth = useCallback((mode: 'signin' | 'signup' = 'signin') => {
     setAuthModalMode(mode);
@@ -130,6 +166,7 @@ export const App: React.FC = () => {
     </div>
   );
 
+  const renderRoute = () => {
   if (isAuthPage) {
     return (
       <React.Suspense fallback={pageFallback}>
@@ -137,6 +174,7 @@ export const App: React.FC = () => {
           initialMode={currentPath.toLowerCase() === '/signup' ? 'signup' : 'signin'}
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
+          onAuthSuccess={handleAuthSuccess}
         />
       </React.Suspense>
     );
@@ -240,6 +278,9 @@ export const App: React.FC = () => {
       />
     </React.Suspense>
   );
+  };
+
+  return <AuthProvider>{renderRoute()}</AuthProvider>;
 };
 
 export default App;
