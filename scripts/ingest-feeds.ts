@@ -169,16 +169,16 @@ function classifyNiches(text: string, source: NewsSource): string[] {
     niches.add('geopolitics');
   }
   if (source.region === 'IN' || /\bindia|indian|delhi|lac|ladakh|drdo|isro|pib\b/.test(lower)) {
-    niches.add('indian_news');
+    niches.add('india_news');
   }
   if (/critical|missile|strike|explosion|killed|nuclear|invasion/.test(lower)) {
-    niches.add('critical_cases');
+    niches.add('india_critical');
   }
   if (/emergency|cyclone|earthquake|evacuation|flood|alert/.test(lower)) {
     niches.add('emergencies');
   }
   if (source.topics.includes('cyber') || source.topics.includes('space') || /\bai\b|semiconductor|quantum|cyber|satellite/.test(lower)) {
-    niches.add('tech_more');
+    niches.add('tech');
   }
   if (niches.size === 0) niches.add('geopolitics');
   return Array.from(niches);
