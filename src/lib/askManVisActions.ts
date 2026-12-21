@@ -86,22 +86,108 @@ export function parseManVisActionReply(rawReply: string): {
   cleanReply: string;
   directive: ManVisActionDirective | null;
 } {
-  const blockRegex = /```manvis_action\s*([\s\S]*?)```/i;
-  const match = rawReply.match(blockRegex);
-  if (!match) {
-    return { cleanReply: rawReply.trim(), directive: null };
+  const closedRegex = /```manvis_action\s*([\s\S]*?)```/i;
+  const match = rawReply.match(closedRegex);
+  if (match) {
+    const cleanReply = rawReply.replace(closedRegex, '').trim();
+    try {
+      const parsed = JSON.parse(match[1].trim());
+      if (parsed && typeof parsed === 'object') {
+        return { cleanReply, directive: parsed as ManVisActionDirective };
+      }
+    } catch {
+      // Ignore malformed JSON directive and still return clean text
+    }
+    return { cleanReply, directive: null };
   }
 
-  const cleanReply = rawReply.replace(blockRegex, '').trim();
-  try {
-    const parsed = JSON.parse(match[1].trim());
-    if (parsed && typeof parsed === 'object') {
-      return { cleanReply, directive: parsed as ManVisActionDirective };
-    }
-  } catch {
-    // Ignore malformed JSON directive and still return clean text
+  // Also strip truncated/unclosed ```manvis_action block so raw JSON never leaks to UI
+  const unclosedRegex = /```manvis_action[\s\S]*$/i;
+  if (unclosedRegex.test(rawReply)) {
+    return { cleanReply: rawReply.replace(unclosedRegex, '').trim(), directive: null };
   }
-  return { cleanReply, directive: null };
+
+  return { cleanReply: rawReply.trim(), directive: null };
+}
+
+const REGION_PRESETS: {
+  patterns: RegExp[];
+  label: string;
+  lon: number;
+  lat: number;
+  zoom: number;
+}[] = [
+  { patterns: [/red sea/i, /bab el-mandeb/i, /aden/i], label: 'Red Sea & Bab el-Mandeb', lon: 42.5, lat: 14.5, zoom: 5.2 },
+  { patterns: [/hormuz/i, /persian gulf/i], label: 'Strait of Hormuz', lon: 56.3, lat: 26.5, zoom: 6.0 },
+  { patterns: [/taiwan/i], label: 'Taiwan Strait', lon: 120.5, lat: 24.0, zoom: 5.8 },
+  { patterns: [/south china sea/i, /spratly/i, /scarborough/i], label: 'South China Sea', lon: 114.0, lat: 12.5, zoom: 4.8 },
+  { patterns: [/black sea/i, /crimea/i], label: 'Black Sea', lon: 34.0, lat: 43.5, zoom: 5.5 },
+  { patterns: [/india.*china/i, /china.*india/i, /\blac\b/i, /ladakh/i, /aksai/i, /arunachal/i], label: 'India–China LAC', lon: 82.5, lat: 32.5, zoom: 4.6 },
+  { patterns: [/\bloc\b/i, /kashmir/i, /india.*pakistan/i], label: 'Line of Control (LoC)', lon: 74.8, lat: 34.1, zoom: 6.2 },
+  { patterns: [/middle east/i, /levant/i, /israel/i, /iran/i], label: 'Middle East Theater', lon: 44.0, lat: 30.5, zoom: 4.6 },
+  { patterns: [/ukraine/i, /donbas/i], label: 'Eastern Europe / Ukraine', lon: 33.5, lat: 48.5, zoom: 5.2 },
+];
+
+export function inferManVisDirectiveFromPrompt(prompt: string): ManVisActionDirective | null {
+  const lower = prompt.toLowerCase();
+  const radiusMatch = prompt.match(/within\s+(\d{2,4})\s*km/i);
+  const radiusKm = radiusMatch ? Number(radiusMatch[1]) : undefined;
+
+  const region = REGION_PRESETS.find((r) => r.patterns.some((p) => p.test(prompt)));
+
+  const layers = new Set<LayerKey>();
+  const keywords: string[] = [];
+  const countries: string[] = [];
+
+  if (/naval|base|airbase|fleet|port|military/i.test(lower)) {
+    layers.add('bases');
+    keywords.push('naval', 'base');
+  }
+  if (/gps|gnss|jamming|spoofing|ew|electronic|telemetry|hotspot/i.test(lower)) {
+    layers.add('hotspots');
+    keywords.push('gps', 'gnss', 'jamming', 'ew');
+  }
+  if (/border|frontline|lac|loc|demarcation|dmz/i.test(lower)) {
+    layers.add('fortifiedBorders');
+    layers.add('hotspots');
+    keywords.push('lac', 'border', 'ladakh', 'aksai', 'arunachal', 'loc');
+  }
+  if (/adiz|air defense|airspace/i.test(lower)) layers.add('adizZones');
+  if (/nuclear|enrichment|reactor|warhead/i.test(lower)) layers.add('nuclear');
+  if (/strait|chokepoint|waterway|shipping|canal/i.test(lower)) layers.add('waterways');
+  if (/strike|missile|iran/i.test(lower)) layers.add('iranAttacks');
+
+  for (const c of ['India', 'China', 'Pakistan', 'Iran', 'Israel', 'Russia', 'Ukraine', 'Taiwan']) {
+    if (lower.includes(c.toLowerCase())) countries.push(c);
+  }
+
+  if (!region && layers.size === 0 && !radiusKm) return null;
+
+  const enableLayers = Array.from(layers);
+  if (enableLayers.length === 0) enableLayers.push('hotspots', 'bases');
+
+  return {
+    flyTo: region
+      ? { lon: region.lon, lat: region.lat, zoom: region.zoom, label: region.label }
+      : undefined,
+    enableLayers,
+    highlight: {
+      center: region ? { lon: region.lon, lat: region.lat } : undefined,
+      radiusKm,
+      keywords,
+      countries,
+      layerKeys: enableLayers,
+    },
+    briefing: {
+      title: region
+        ? `${region.label}${radiusKm ? ` (${radiusKm} km)` : ''}`
+        : 'Tactical Map Briefing',
+      summary: `Showing ${enableLayers.join(', ')} telemetry${
+        region ? ` around ${region.label}` : ''
+      }${radiusKm ? ` within ${radiusKm} km` : ''}.`,
+      citations: enableLayers,
+    },
+  };
 }
 
 function sanitizeLayerKeys(keys?: string[]): LayerKey[] {

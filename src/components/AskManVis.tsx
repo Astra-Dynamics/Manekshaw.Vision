@@ -12,7 +12,11 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
 import { ThemeMode } from '../types';
-import { ManVisActionDirective, parseManVisActionReply } from '../lib/askManVisActions';
+import {
+  ManVisActionDirective,
+  inferManVisDirectiveFromPrompt,
+  parseManVisActionReply,
+} from '../lib/askManVisActions';
 
 export const ASK_MANVIS_LABEL = 'Ask ManVis';
 export const ASK_MANVIS_LOGO = '/ask-manvis-logo.png';
@@ -615,6 +619,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
       }
 
       const { cleanReply, directive } = parseManVisActionReply(data.reply || '');
+      const resolvedDirective = directive ?? inferManVisDirectiveFromPrompt(text);
       setMessages((prev) => [
         ...prev,
         {
@@ -624,15 +629,30 @@ export const AskManVis: React.FC<AskManVisProps> = ({
         },
       ]);
 
-      if (directive && onApplyAction) {
-        onApplyAction(directive);
+      if (resolvedDirective && onApplyAction) {
+        onApplyAction(resolvedDirective);
       }
 
       if (viewStateRef.current !== 'open') {
         setHasUnread(true);
       }
     } catch (err: any) {
-      setError(err?.message || `Unable to reach ${ASK_MANVIS_LABEL}.`);
+      const fallbackDirective = inferManVisDirectiveFromPrompt(text);
+      if (fallbackDirective && onApplyAction) {
+        onApplyAction(fallbackDirective);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a_${Date.now()}`,
+            role: 'assistant',
+            content:
+              fallbackDirective.briefing?.summary ||
+              'Applied local map & telemetry view while AI service is busy.',
+          },
+        ]);
+      } else {
+        setError(err?.message || `Unable to reach ${ASK_MANVIS_LABEL}.`);
+      }
     } finally {
       setIsSending(false);
     }
