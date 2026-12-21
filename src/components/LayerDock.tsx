@@ -301,7 +301,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)'
           }}
-          title="Open Tactical Layer Matrix"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
           <span className="font-bold tracking-wider uppercase text-[11px]">LAYERS</span>
@@ -352,7 +351,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
           background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
           borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)'
         }}
-        title="Click to collapse Layer Matrix"
       >
         <div className={`flex items-center ${isLight ? 'gap-2' : 'gap-1.5'}`}>
           <span className={isLight ? "text-[13px] font-serif font-semibold text-[var(--text-primary)]" : "text-[10.5px] font-bold tracking-wider text-slate-200"}>
@@ -559,7 +557,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                             tabIndex={isDisabled ? -1 : 0}
                             aria-disabled={isDisabled}
                             aria-pressed={isActive}
-                            title={reg.fullName || reg.name}
                             onClick={() => {
                               if (!isDisabled) onToggleLayer(layer.id);
                             }}
@@ -626,7 +623,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                                 type="button"
                                 aria-expanded={isInfoOpen}
                                 aria-label={`Inspect ${reg.fullName || reg.shortName} provenance`}
-                                title="Inspect Layer Provenance & Freshness"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setInfoExpandedId(isInfoOpen ? null : layer.id);
@@ -739,7 +735,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       <div
         onMouseDown={(e) => handleStartResize('x', e)}
         className="absolute right-0 top-0 bottom-0 w-[6px] -translate-x-[1px] cursor-ew-resize select-none z-30 group"
-        title="Drag horizontally to resize panel width (220px - 420px)"
       >
         <div
           className={`w-[2px] h-full ml-auto transition-all ${
@@ -754,7 +749,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       <div
         onMouseDown={(e) => handleStartResize('y', e)}
         className="absolute left-0 right-0 bottom-0 h-[6px] -translate-y-[1px] cursor-ns-resize select-none z-30 group"
-        title="Drag vertically to resize panel height"
       >
         <div
           className={`h-[2px] w-full mt-auto transition-all ${
@@ -769,7 +763,6 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       <div
         onMouseDown={(e) => handleStartResize('corner', e)}
         className="absolute right-0 bottom-0 w-3.5 h-3.5 cursor-nwse-resize select-none z-40 flex items-center justify-center group"
-        title="Drag corner to resize width and height simultaneously"
       >
         <svg
           width="8"
