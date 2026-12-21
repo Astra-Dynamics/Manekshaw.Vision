@@ -1,0 +1,417 @@
+[
+  {
+    "id": "choke_hormuz",
+    "name": "Strait of Hormuz",
+    "kindLabel": "Strait",
+    "coordinates": [
+      56.25,
+      26.56
+    ],
+    "keywords": [
+      "hormuz",
+      "persian gulf",
+      "iranian navy"
+    ],
+    "affectedCountries": [
+      {
+        "country": "Saudi Arabia, Iraq, UAE, Kuwait, Qatar",
+        "role": "Exporter",
+        "reason": "Primary maritime export outlet for Persian Gulf crude oil and Qatari LNG.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      },
+      {
+        "country": "China, India, Japan, South Korea",
+        "role": "Importer",
+        "reason": "Major Asian crude and LNG importers sourcing Persian Gulf cargoes.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_malacca",
+    "name": "Strait of Malacca",
+    "kindLabel": "Strait",
+    "coordinates": [
+      101.5,
+      2.5
+    ],
+    "keywords": [
+      "malacca",
+      "singapore strait"
+    ],
+    "affectedCountries": [
+      {
+        "country": "China, Japan, South Korea",
+        "role": "Importer",
+        "reason": "Primary maritime corridor connecting Indian Ocean crude suppliers to East Asia.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      },
+      {
+        "country": "Singapore, Malaysia, Indonesia",
+        "role": "Transit",
+        "reason": "Littoral refining, bunkering, and transshipment hubs along the strait.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_bab_el_mandeb",
+    "name": "Bab el-Mandeb",
+    "kindLabel": "Strait",
+    "coordinates": [
+      43.33,
+      12.58
+    ],
+    "keywords": [
+      "bab el-mandeb",
+      "bab el mandeb",
+      "red sea",
+      "houthi"
+    ],
+    "affectedCountries": [
+      {
+        "country": "Egypt",
+        "role": "Transit",
+        "reason": "Red Sea southern gateway directly governing Suez Canal vessel arrivals.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      },
+      {
+        "country": "European Union & Gulf Exporters",
+        "role": "Importer",
+        "reason": "Asia-Europe energy and container trade reroutes around Cape of Good Hope during security disruptions.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_suez",
+    "name": "Suez Canal",
+    "kindLabel": "Canal",
+    "coordinates": [
+      32.34,
+      30.7
+    ],
+    "keywords": [
+      "suez",
+      "suez canal"
+    ],
+    "affectedCountries": [
+      {
+        "country": "Egypt",
+        "role": "Transit",
+        "reason": "Canal transit tolls are a primary sovereign foreign-exchange revenue source.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      },
+      {
+        "country": "European Union & India",
+        "role": "Importer",
+        "reason": "Shortest maritime link between Mediterranean and Arabian Sea / Indian Ocean ports.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_bosphorus",
+    "name": "Bosporus",
+    "kindLabel": "Strait",
+    "coordinates": [
+      29.07,
+      41.11
+    ],
+    "keywords": [
+      "bosporus",
+      "bosphorus",
+      "turkish straits",
+      "black sea"
+    ],
+    "affectedCountries": [
+      {
+        "country": "Russia & Kazakhstan",
+        "role": "Exporter",
+        "reason": "Primary Black Sea maritime exit for CPC and Russian crude cargoes.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      },
+      {
+        "country": "Ukraine & Türkiye",
+        "role": "Transit",
+        "reason": "Grain corridor exports and Montreux Convention strait governance.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_danish_straits",
+    "name": "Danish Straits",
+    "kindLabel": "Strait",
+    "coordinates": [
+      11.2,
+      55.35
+    ],
+    "keywords": [
+      "danish straits",
+      "baltic",
+      "oresund",
+      "storebaelt"
+    ],
+    "affectedCountries": [
+      {
+        "country": "Russia",
+        "role": "Exporter",
+        "reason": "Baltic Sea maritime outlet for Primorsk and Ust-Luga crude exports.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      },
+      {
+        "country": "Denmark, Germany, Poland, Baltic States",
+        "role": "Transit",
+        "reason": "Shallow Baltic access corridor requiring pilotage and maritime monitoring.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_panama",
+    "name": "Panama Canal",
+    "kindLabel": "Canal",
+    "coordinates": [
+      -79.68,
+      9.08
+    ],
+    "keywords": [
+      "panama canal",
+      "gatun"
+    ],
+    "affectedCountries": [
+      {
+        "country": "United States",
+        "role": "Exporter",
+        "reason": "US Gulf Coast LNG, LPG, and refined products transiting to East Asia.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      },
+      {
+        "country": "Japan, South Korea, China, Chile",
+        "role": "Importer",
+        "reason": "Pacific Rim importers reliant on Panama lock transits from Atlantic basins.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  },
+  {
+    "id": "choke_cape_good_hope",
+    "name": "Cape of Good Hope",
+    "kindLabel": "Route",
+    "coordinates": [
+      18.47,
+      -34.36
+    ],
+    "keywords": [
+      "cape of good hope",
+      "south africa"
+    ],
+    "affectedCountries": [
+      {
+        "country": "South Africa",
+        "role": "Transit",
+        "reason": "Open-ocean diversion route around southern Africa when Red Sea/Suez transits fall.",
+        "source": "IMF PortWatch",
+        "sourceUrl": "https://portwatch.imf.org/"
+      },
+      {
+        "country": "European Union & Asia-Pacific Importers",
+        "role": "Importer",
+        "reason": "Experiences longer voyage times and higher freight/bunker demand on diversions.",
+        "source": "US EIA — World Oil Transit Chokepoints",
+        "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+      }
+    ],
+    "oilFlow": {
+      "latestQuarterMbpd": null,
+      "latestQuarterPeriod": null,
+      "baselineMbpd": null,
+      "baselinePeriod": null,
+      "pctChange": null,
+      "worldMaritimeSharePct": null,
+      "worldSharePeriod": null,
+      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "shipTraffic": {
+      "avg7dTransits": null,
+      "yoy7dTransits": null,
+      "avg7dCapacityMt": null,
+      "yoy7dCapacityMt": null,
+      "sparkline90d": [],
+      "asOfDate": null,
+      "source": "IMF PortWatch",
+      "sourceUrl": "https://portwatch.imf.org/",
+      "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
+    }
+  }
+]

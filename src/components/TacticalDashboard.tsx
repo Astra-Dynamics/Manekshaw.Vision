@@ -1,11 +1,15 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import LZString from 'lz-string';
-import { Radio, GripVertical } from 'lucide-react';
+import { Radio, GripVertical, Anchor } from 'lucide-react';
 import { Header } from './Header';
 import { AlertTicker } from './AlertTicker';
 import { LayerDock } from './LayerDock';
 import { RightIntelligencePanel } from './RightIntelligencePanel';
 import { WorkspaceTabBar } from './WorkspaceTabBar';
+import { GlobeAnalysisPanel } from './GlobeAnalysisPanel';
+import { ChokepointImpactCard, type ChokepointDataRecord } from './ChokepointImpactCard';
+import type { AdvisoryRecord } from '../lib/geoAnalysis';
+import type { GlobeAnalysisResponse } from '../workers/globeAnalysis.worker';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { PlayerProvider } from '../context/PlayerContext';
 
@@ -507,6 +511,135 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [isLayerDockOpen, setIsLayerDockOpen] = useState<boolean>(true);
   const [selectedFeature, setSelectedFeature] = useState<StrategicFeature | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<CountryIntelDetails | null>(null);
+
+  // Feature 1 & 2: Click-to-Analyze + Chokepoint Impact Cards
+  const [analysisCenter, setAnalysisCenter] = useState<[number, number] | null>(null);
+  const [analysisRadiusKm, setAnalysisRadiusKm] = useState<number>(250);
+  const [analysisResult, setAnalysisResult] = useState<GlobeAnalysisResponse | null>(null);
+  const [analysisLoading, setAnalysisLoading] = useState<boolean>(false);
+  const analysisWorkerRef = useRef<Worker | null>(null);
+  const analysisReqIdRef = useRef<number>(0);
+
+  const [chokepointsData, setChokepointsData] = useState<ChokepointDataRecord[]>([]);
+  const [advisoriesData, setAdvisoriesData] = useState<AdvisoryRecord[]>([]);
+  const [isChokepointStale, setIsChokepointStale] = useState<boolean>(false);
+  const [selectedChokepoint, setSelectedChokepoint] = useState<ChokepointDataRecord | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const [cpRes, advRes] = await Promise.all([
+          fetch('/data/globe-analysis/chokepoints.json'),
+          fetch('/data/globe-analysis/advisories.json').catch(() => null),
+        ]);
+        if (!cpRes.ok) throw new Error(`Chokepoints HTTP ${cpRes.status}`);
+        const cpJson = (await cpRes.json()) as ChokepointDataRecord[];
+        const advJson = advRes && advRes.ok ? ((await advRes.json()) as AdvisoryRecord[]) : [];
+        if (!mounted) return;
+        setChokepointsData(cpJson);
+        setAdvisoriesData(advJson);
+        setIsChokepointStale(false);
+        try {
+          localStorage.setItem('manvis_chokepoints_cache_v1', JSON.stringify({ cpJson, advJson }));
+        } catch {}
+      } catch {
+        if (!mounted) return;
+        try {
+          const cached = localStorage.getItem('manvis_chokepoints_cache_v1');
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            setChokepointsData(parsed.cpJson || []);
+            setAdvisoriesData(parsed.advJson || []);
+            setIsChokepointStale(true);
+          }
+        } catch {}
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const prevAnalysisCenterRef = useRef<[number, number] | null>(null);
+
+  useEffect(() => {
+    if (!analysisCenter) {
+      prevAnalysisCenterRef.current = null;
+      return;
+    }
+    if (!analysisWorkerRef.current) {
+      analysisWorkerRef.current = new Worker(
+        new URL('../workers/globeAnalysis.worker.ts', import.meta.url),
+        { type: 'module' }
+      );
+      analysisWorkerRef.current.onmessage = (
+        ev: MessageEvent<{ requestId: number; result: GlobeAnalysisResponse }>
+      ) => {
+        if (ev.data.requestId === analysisReqIdRef.current) {
+          setAnalysisResult(ev.data.result);
+          setAnalysisLoading(false);
+        }
+      };
+    }
+
+    const centerChanged =
+      !prevAnalysisCenterRef.current ||
+      prevAnalysisCenterRef.current[0] !== analysisCenter[0] ||
+      prevAnalysisCenterRef.current[1] !== analysisCenter[1];
+    prevAnalysisCenterRef.current = analysisCenter;
+
+    const dispatchToWorker = () => {
+      const reqId = ++analysisReqIdRef.current;
+      setAnalysisLoading(true);
+      analysisWorkerRef.current?.postMessage({
+        requestId: reqId,
+        center: analysisCenter,
+        radiusKm: analysisRadiusKm,
+      });
+    };
+
+    if (centerChanged) {
+      dispatchToWorker();
+      return;
+    }
+
+    // Debounce radius slider changes so dragging stays smooth
+    const timer = window.setTimeout(dispatchToWorker, 100);
+    return () => window.clearTimeout(timer);
+  }, [analysisCenter, analysisRadiusKm]);
+
+  const handleAnalyzePoint = useCallback((coords: [number, number]) => {
+    setSelectedChokepoint(null);
+    setSelectedCountry(null);
+    setAnalysisCenter(coords);
+  }, []);
+
+  const handleSelectChokepointById = useCallback(
+    (id: string) => {
+      const found = chokepointsData.find((c) => c.id === id);
+      if (found) {
+        setAnalysisCenter(null);
+        setSelectedCountry(null);
+        setSelectedChokepoint(found);
+        setMapCenter(found.coordinates);
+        setMapZoom(4.5);
+      }
+    },
+    [chokepointsData]
+  );
+
+  const handleMapViewChange = useCallback((c: [number, number], z: number) => {
+    setMapCenter(c);
+    setMapZoom(z);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      analysisWorkerRef.current?.terminate();
+      analysisWorkerRef.current = null;
+    };
+  }, []);
   const [highlightedPinIds, setHighlightedPinIds] = useState<string[]>([]);
   const [highlightRadius, setHighlightRadius] = useState<{ center: [number, number]; radiusKm: number; label?: string } | null>(null);
   const [askBriefing, setAskBriefing] = useState<AskManVisBriefing | null>(null);
@@ -1711,12 +1844,14 @@ return (
             theme={theme}
             highlightedPinIds={highlightedPinIds}
             highlightRadius={highlightRadius}
+            analysisCenter={analysisCenter}
+            analysisRadiusKm={analysisRadiusKm}
+            onAnalyzePoint={handleAnalyzePoint}
+            chokepoints={chokepointsData}
+            onSelectChokepoint={handleSelectChokepointById}
             onSelectFeature={handleSelectFeature}
             onSelectCountry={handleSelectCountry}
-            onViewChange={(c, z) => {
-              setMapCenter(c);
-              setMapZoom(z);
-            }}
+            onViewChange={handleMapViewChange}
             onFocusDefault={handleFocusDefault}
           />
         </React.Suspense>
@@ -1943,6 +2078,58 @@ return (
             }}
           />
         </div>
+      )}
+
+      {/* Keyboard-accessible Chokepoints Trigger */}
+      {chokepointsData.length > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            setAnalysisCenter(null);
+            setSelectedChokepoint((prev) => prev || chokepointsData[0]);
+          }}
+          className="fixed bottom-4 left-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-mono font-semibold shadow-lg cursor-pointer transition-colors"
+          style={{
+            background: 'var(--bg-surface)',
+            borderColor: 'var(--border-medium)',
+            color: 'var(--text-primary)',
+          }}
+          aria-label="Open Maritime Chokepoints Impact Cards"
+        >
+          <Anchor size={12} className="text-emerald-400" />
+          <span>Chokepoints ({chokepointsData.length})</span>
+        </button>
+      )}
+
+      {/* Feature 1: Click-to-Analyze Side Panel / Mobile Bottom Sheet */}
+      {analysisCenter && (
+        <GlobeAnalysisPanel
+          center={analysisCenter}
+          radiusKm={analysisRadiusKm}
+          onChangeRadiusKm={setAnalysisRadiusKm}
+          analysis={analysisResult}
+          loading={analysisLoading}
+          onClose={() => setAnalysisCenter(null)}
+          theme={theme}
+        />
+      )}
+
+      {/* Feature 2: Chokepoint Impact Card */}
+      {selectedChokepoint && (
+        <ChokepointImpactCard
+          chokepoint={selectedChokepoint}
+          allChokepoints={chokepointsData}
+          onSelectChokepoint={(cp) => {
+            setSelectedChokepoint(cp);
+            setMapCenter(cp.coordinates);
+            setMapZoom(4.5);
+          }}
+          advisories={advisoriesData}
+          news={filteredNewsFeed.length > 0 ? filteredNewsFeed : newsFeed}
+          isStale={isChokepointStale}
+          onClose={() => setSelectedChokepoint(null)}
+          theme={theme}
+        />
       )}
 
       {/* Rightmost: Intel Workspace Drawer (Per-Tab Isolated State) */}
