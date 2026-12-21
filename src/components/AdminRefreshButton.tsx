@@ -215,11 +215,6 @@ export const AdminRefreshButton: React.FC<AdminRefreshButtonProps> = ({
         type="button"
         onClick={handleTriggerRefresh}
         disabled={isBusy || cooldownRemaining > 0}
-        title={
-          cooldownRemaining > 0
-            ? `Ingestion cooldown active: ${cooldownRemaining}s remaining`
-            : "Admin Only: Trigger Headless Ingest Pipeline & Refresh Supabase Feed"
-        }
         className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-[3px] border font-bold text-[10.5px] transition-all cursor-pointer shadow-xs ${
           isBusy
             ? 'bg-sky-500/15 border-sky-500/40 text-sky-400 cursor-wait'
@@ -253,7 +248,6 @@ export const AdminRefreshButton: React.FC<AdminRefreshButtonProps> = ({
               ? 'text-rose-400'
               : 'text-sky-400 animate-pulse'
           }`}
-          title={statusMessage}
         >
           {statusMessage}
         </span>

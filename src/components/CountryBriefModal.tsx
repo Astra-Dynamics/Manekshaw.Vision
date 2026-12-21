@@ -208,7 +208,6 @@ ${country.strategicRisks.map((r) => `• ${r}`).join('\n')}
               onClick={onClose}
               className={`p-1 transition-colors ml-1 ${isLight ? 'rounded-[6px] hover:bg-[var(--bg-sunken)]' : 'rounded-[2px] hover:bg-[var(--bg-surface-hover)]'}`}
               style={{ color: 'var(--text-muted)' }}
-              title="Close modal (Esc)"
             >
               <X size={18} />
             </button>

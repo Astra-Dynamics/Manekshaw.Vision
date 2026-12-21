@@ -10,6 +10,7 @@ const StatusDiag = React.lazy(() => import('./pages/StatusDiag').then(m => ({ de
 const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
 const TermsOfService = React.lazy(() => import('./pages/TermsOfService').then(m => ({ default: m.TermsOfService })));
 const AboutPage = React.lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const TheatrePage = React.lazy(() => import('./pages/TheatrePage').then(m => ({ default: m.TheatrePage })));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 export const App: React.FC = () => {
@@ -42,12 +43,13 @@ export const App: React.FC = () => {
   }, []);
 
   const isDashboard = currentPath.toLowerCase().startsWith('/dashboard');
+  const isTheatre = currentPath.toLowerCase().startsWith('/theatre');
   const isAuthPage = ['/login', '/signin', '/signup', '/auth'].includes(currentPath.toLowerCase());
 
-  // Mark /login and /signup as noindex, follow without blocking in robots.txt
+  // Mark /login, /signup, and /theatre as noindex, follow without blocking in robots.txt
   useEffect(() => {
     let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-    if (isAuthPage) {
+    if (isAuthPage || isTheatre) {
       if (!robotsMeta) {
         robotsMeta = document.createElement('meta');
         robotsMeta.setAttribute('name', 'robots');
@@ -57,14 +59,24 @@ export const App: React.FC = () => {
     } else if (robotsMeta) {
       robotsMeta.setAttribute('content', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     }
-  }, [isAuthPage]);
+  }, [isAuthPage, isTheatre]);
 
   // Handle OAuth redirect callback (Google / GitHub)
   useEffect(() => {
     if (currentPath.toLowerCase().startsWith('/auth/callback')) {
       const timer = setTimeout(() => {
-        window.history.replaceState({}, '', '/dashboard');
-        setCurrentPath('/dashboard');
+        let returnTo = '/dashboard';
+        try {
+          const saved = sessionStorage.getItem('manvis_oauth_return_to');
+          sessionStorage.removeItem('manvis_oauth_return_to');
+          if (saved && saved.toLowerCase().startsWith('/theatre')) {
+            returnTo = '/theatre';
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        window.history.replaceState({}, '', returnTo);
+        setCurrentPath(returnTo);
       }, 300);
       return () => clearTimeout(timer);
     }
@@ -162,6 +174,17 @@ export const App: React.FC = () => {
     return (
       <React.Suspense fallback={pageFallback}>
         <AboutPage
+          onNavigateHome={handleNavigateHome}
+          onNavigateDashboard={handleLaunchDashboard}
+        />
+      </React.Suspense>
+    );
+  }
+
+  if (isTheatre) {
+    return (
+      <React.Suspense fallback={pageFallback}>
+        <TheatrePage
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
         />

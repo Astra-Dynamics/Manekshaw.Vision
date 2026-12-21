@@ -692,7 +692,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
           onFocus={() => setIsEdgeRevealed(true)}
           onBlur={() => setIsEdgeRevealed(false)}
           aria-label={`Restore ${ASK_MANVIS_LABEL}`}
-          title={`Restore ${ASK_MANVIS_LABEL} (Ctrl+J)`}
           style={edgeTabStyle}
           className={`pointer-events-auto absolute z-30 flex items-center justify-center border transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 ${
             isLight
@@ -750,7 +749,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
               }
             }}
             aria-label={ASK_MANVIS_LABEL}
-            title={`${ASK_MANVIS_LABEL} (Ctrl+J)`}
             className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none overflow-hidden ${
               isLight
                 ? 'bg-[#eae6dc] border-[var(--border-strong)] hover:border-[var(--accent)] focus-visible:ring-[var(--focus-ring)] shadow-md'
@@ -780,7 +778,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                 setPrefs((p) => ({ ...p, viewState: 'hidden' }));
               }}
               aria-label={`Hide ${ASK_MANVIS_LABEL}`}
-              title={`Hide ${ASK_MANVIS_LABEL} to edge`}
               className={`absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full border flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 ${
                 isLight
                   ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -824,7 +821,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
         {!isMobile && (
           <div
             onPointerDown={handleResizePointerDown}
-            title="Drag to resize"
             className={`absolute w-3.5 h-3.5 z-20 ${
               prefs.edge === 'left'
                 ? 'top-0 right-0 cursor-nesw-resize'
@@ -875,7 +871,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                   setError(null);
                 }}
                 aria-label="Clear conversation"
-                title="Clear conversation"
                 className="p-1 rounded hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
               >
                 <Trash2 size={13} />
@@ -885,7 +880,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
               type="button"
               onClick={minimizeWithFocus}
               aria-label={`Minimize ${ASK_MANVIS_LABEL}`}
-              title="Minimize (Esc)"
               className="p-1 rounded hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             >
               <Minus size={14} />
@@ -894,7 +888,6 @@ export const AskManVis: React.FC<AskManVisProps> = ({
               type="button"
               onClick={() => setPrefs((p) => ({ ...p, viewState: 'hidden' }))}
               aria-label={`Hide ${ASK_MANVIS_LABEL}`}
-              title="Hide to edge"
               className="p-1 rounded hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             >
               <X size={14} />
@@ -1034,14 +1027,13 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                   }`}
                 >
                   <Radar size={10} className={isLight ? 'text-[var(--accent-text)] shrink-0' : 'text-sky-400 shrink-0'} />
-                  <span className="truncate min-w-0" title={contextLabel}>
+                  <span className="truncate min-w-0">
                     {contextLabel}
                   </span>
                   <button
                     type="button"
                     onClick={() => setContextEnabled(false)}
                     aria-label="Remove screen context"
-                    title="Stop sending screen context"
                     className="p-0.5 rounded hover:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
                   >
                     <X size={10} />

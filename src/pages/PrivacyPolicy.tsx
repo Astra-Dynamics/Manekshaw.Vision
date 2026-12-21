@@ -139,6 +139,22 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
               <li><strong>Supabase Inc.:</strong> Encrypted cloud database and session management.</li>
               <li><strong>Vercel Inc.:</strong> Global CDN edge routing and application delivery.</li>
               <li><strong>Public Data Providers:</strong> OpenStreetMap, USGS, NASA EONET (public geodata; no user identifiers transmitted).</li>
+              <li><strong>OpenAI Moderation API:</strong> Text submitted in <code>/theatre</code> rooms and threads is screened via OpenAI <code>omni-moderation-latest</code> before storage or broadcast.</li>
+              <li><strong>Cloudflare Workers:</strong> Ephemeral WebSocket broadcast for active <code>/theatre</code> rooms (no message payloads persisted on Workers).</li>
+            </ul>
+          </section>
+
+          {/* Theatre Chat & Retention */}
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
+              <span className="text-sky-400 font-mono text-sm">05b.</span> Theatre Community Chat & Retention
+            </h2>
+            <p>
+              Participation in <strong>/theatre</strong> requires selecting a unique public handle and confirming you are 18 or older. Your account email address and full name are never exposed to other Theatre members.
+            </p>
+            <ul className="space-y-1.5 list-disc list-inside text-slate-300">
+              <li><strong>Automated & Human Moderation:</strong> All messages, threads, and room metadata pass through link/PII filters, a multilingual blocklist, and OpenAI moderation. Removed content is archived in an admin-only moderation log while the public message body is cleared.</li>
+              <li><strong>Retention Windows:</strong> Live chat room messages are automatically purged after <strong>30 days</strong>, and moderation audit logs are purged after <strong>90 days</strong>. Forum threads remain visible unless deleted by the author or removed by an administrator.</li>
             </ul>
           </section>
 
