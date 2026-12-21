@@ -75,6 +75,14 @@ const SOCIAL_REGEX =
 const TECH_REGEX =
   /\b(\bai\b|artificial intelligence|llm|semiconductor|chip|cyber|ransomware|zero-day|malware|data breach|telecom|5g|6g|isro|satellite|rocket|quantum|open source|privacy bill|deepfake|linux|kernel|cloud outage)\b/i;
 
+const NICHE_ALIASES: Record<string, IntelNiche> = {
+  indian_news: 'india_news',
+  critical_cases: 'india_critical',
+  tech_more: 'tech',
+};
+
+const VALID_NICHES = new Set<string>(INTEL_NICHES.map((n) => n.id));
+
 /**
  * Resolves the active niche tags for a feed item. Uses server-tagged `item.niches`
  * when present, falling back deterministically to category + keyword classification
@@ -82,7 +90,14 @@ const TECH_REGEX =
  */
 export function resolveItemNiches(item: IntelNewsItem): IntelNiche[] {
   if (Array.isArray(item.niches) && item.niches.length > 0) {
-    return item.niches;
+    const normalized = Array.from(
+      new Set(
+        item.niches
+          .map((n) => NICHE_ALIASES[n] ?? n)
+          .filter((n): n is IntelNiche => VALID_NICHES.has(n))
+      )
+    );
+    if (normalized.length > 0) return normalized;
   }
 
   const text = `${item.title || ''} ${item.summary || ''} ${item.source || ''}`;
