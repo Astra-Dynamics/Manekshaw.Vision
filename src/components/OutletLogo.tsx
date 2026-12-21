@@ -129,7 +129,6 @@ export const OutletLogo: React.FC<OutletLogoProps> = ({
       <span
         className={`inline-flex items-center justify-center font-mono font-bold text-[9px] leading-none tracking-tighter shrink-0 ${className}`}
         style={{ width: size, height: size }}
-        title={source}
         aria-label={source}
       >
         {getMonogram(source)}
@@ -143,7 +142,6 @@ export const OutletLogo: React.FC<OutletLogoProps> = ({
     <img
       src={iconSrc}
       alt={source}
-      title={source}
       width={size}
       height={size}
       loading="lazy"

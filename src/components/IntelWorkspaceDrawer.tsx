@@ -109,7 +109,6 @@ const WorkspaceHeaderButton: React.FC<WorkspaceHeaderButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      title={title}
       className={`group relative inline-flex items-center h-[26px] px-2 rounded transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10px] shrink-0 border border-transparent ${
         active ? resolvedActiveClassName : inactiveClassName
       } ${className}`}
@@ -1042,7 +1041,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
           borderColor: isDark ? 'rgba(56, 189, 248, 0.25)' : 'var(--border-subtle)',
           boxShadow: isDark ? undefined : '-2px 0 12px rgba(31, 30, 29, 0.05)'
         }}
-        title="Expand Intel Workspace (<<)"
       >
         <div className={`w-5 h-5 rounded-[3px] flex items-center justify-center ${
           isDark
@@ -1066,7 +1064,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               ? 'bg-sky-500/10 text-sky-400 hover:bg-sky-500/20'
               : 'bg-[var(--bg-sunken)] text-[var(--accent-text)] hover:bg-[var(--accent-soft)]'
           }`}
-          title="Expand Drawer"
         >
           <ChevronLeft size={14} />
         </button>
@@ -1099,7 +1096,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
         <div
           onMouseDown={handleStartDrawerResize}
           className="absolute left-0 top-0 bottom-0 w-[6px] -translate-x-[3px] z-50 cursor-ew-resize group select-none flex items-center justify-center"
-          title="Drag left/right to resize Intel Workspace (300px - 65vw)"
         >
           {/* Glowing Highlight line */}
           <div
@@ -1177,7 +1173,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
             label={isWholePage ? 'DRAWER VIEW' : 'WHOLE PAGE'}
             active={isWholePage}
             onClick={toggleWholePage}
-            title={isWholePage ? 'Restore Drawer Mode (⤡)' : 'Expand Workspace to Whole Page (⤢)'}
             isLight={!isDark}
           />
 
@@ -1199,7 +1194,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                 : 'hover:text-[var(--sev-critical)] hover:bg-[var(--sev-critical-bg)] hover:border-[var(--sev-critical)]/30'
             }
             onClick={handleCloseAllWorkspace}
-            title="Close all tabs and clear entire Intel Workspace"
             isLight={!isDark}
           />
 
@@ -1209,7 +1203,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               icon={width >= 600 ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
               label={width >= 600 ? 'COMPACT (440px)' : 'EXPAND (680px)'}
               onClick={onToggleWidth}
-              title={width >= 600 ? 'Shrink to 440px Compact' : 'Expand to 680px Wide Canvas'}
               isLight={!isDark}
             />
           )}
@@ -1220,7 +1213,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
             label="MINIMIZE"
             onClick={onToggleMinimize}
             className={isDark ? "hover:text-amber-400" : "hover:text-[var(--accent-text)]"}
-            title="Minimize to Edge Rail (>>)"
             isLight={!isDark}
           />
 
@@ -1230,7 +1222,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
             label="CLOSE"
             onClick={onClose}
             className={isDark ? "hover:text-rose-400" : "hover:text-[var(--sev-critical)]"}
-            title="Close Workspace (×)"
             isLight={!isDark}
           />
         </div>
@@ -1336,7 +1327,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                         className={`opacity-0 group-hover:opacity-100 p-0.5 transition-opacity ${
                           isDark ? 'hover:text-rose-400' : 'hover:text-[var(--sev-critical)]'
                         }`}
-                        title="Close Tab"
                       >
                         <X size={10} />
                       </button>
@@ -1357,7 +1347,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               ? 'hover:bg-white/[0.06] text-slate-400 hover:text-sky-400'
               : 'text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--surface)] border border-transparent hover:border-[var(--border-subtle)]'
           }`}
-          title="Create New Intel Watch Tab (+)"
         >
           <Plus size={12} />
         </button>
@@ -1404,7 +1393,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               ? 'text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 hover:border-rose-500/30 cursor-pointer'
               : 'text-[var(--text-secondary)] hover:text-[var(--sev-critical)] bg-[var(--surface)] hover:bg-[var(--sev-critical-bg)] border border-[var(--border-subtle)] hover:border-[var(--sev-critical)]/30 cursor-pointer shadow-xs'
           }`}
-          title={allItems.length === 0 ? 'No elements to clear on this tab' : `Clear all elements on "${activeTab.title}"`}
         >
           <Trash2 size={10} className={isConfirmingClearTab ? 'text-white' : ''} />
           <span>{isConfirmingClearTab ? 'CONFIRM CLEAR ALL?' : 'CLEAR ALL'}</span>
@@ -1541,7 +1529,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                       className={`p-0.5 disabled:opacity-20 cursor-pointer ${
                         isDark ? 'hover:text-sky-400 text-slate-400' : 'hover:text-[var(--accent-text)] text-[var(--text-secondary)]'
                       }`}
-                      title="Move Row Up"
                     >
                       <ArrowUp size={11} />
                     </button>
@@ -1554,7 +1541,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                       className={`p-0.5 disabled:opacity-20 cursor-pointer ${
                         isDark ? 'hover:text-sky-400 text-slate-400' : 'hover:text-[var(--accent-text)] text-[var(--text-secondary)]'
                       }`}
-                      title="Move Row Down"
                     >
                       <ArrowDown size={11} />
                     </button>
@@ -1569,7 +1555,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                             ? 'bg-white/5 hover:bg-sky-500/20 hover:text-sky-300 text-slate-300'
                             : 'bg-[var(--surface)] border border-[var(--border-subtle)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] text-[var(--text-secondary)] shadow-xs'
                         }`}
-                        title="Merge with Row Below Side-by-Side"
                       >
                         <Columns size={10} />
                         <span>Merge ◫</span>
@@ -1594,7 +1579,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                             className={`w-2.5 hover:w-3.5 cursor-col-resize transition-all select-none flex items-center justify-center -mx-1 z-30 group/split shrink-0 self-stretch relative ${
                               isDark ? 'hover:bg-sky-400/25' : 'hover:bg-[var(--accent)]/20'
                             }`}
-                            title="Drag horizontally to adjust column widths (↔)"
                           >
                             {/* Glowing vertical line */}
                             <div className={`w-[2px] h-full transition-all ${
@@ -1711,7 +1695,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                     ? 'text-slate-500 hover:text-sky-300 hover:bg-white/10'
                                     : 'text-[var(--text-tertiary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)]'
                                 }`}
-                                title="Drag card to move anywhere (Notion 4-directional grip)"
                               >
                                 <span className="font-mono text-[13px] leading-none select-none tracking-[-2px] font-bold">⋮⋮</span>
                               </div>
@@ -1753,7 +1736,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                       className={`p-0.5 cursor-pointer ${
                                         isDark ? 'text-slate-400 hover:text-sky-400' : 'text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)] rounded'
                                       }`}
-                                      title="Move Column Left"
                                     >
                                       <ChevronLeft size={11} />
                                     </button>
@@ -1765,7 +1747,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                       className={`p-0.5 cursor-pointer ${
                                         isDark ? 'text-slate-400 hover:text-sky-400' : 'text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)] rounded'
                                       }`}
-                                      title="Move Column Right"
                                     >
                                       <ChevronRight size={11} />
                                     </button>
@@ -1777,7 +1758,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                     className={`p-0.5 cursor-pointer ${
                                       isDark ? 'text-slate-400 hover:text-sky-400' : 'text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)] rounded'
                                     }`}
-                                    title="Extract to Standalone Row"
                                   >
                                     <Rows size={11} />
                                   </button>
@@ -1794,7 +1774,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                       ? 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-400'
                                       : 'bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]/80 text-[var(--accent-text)] border border-[var(--accent)]/20'
                                   }`}
-                                  title="Center on Map"
                                 >
                                   <Crosshair size={10} />
                                   <span className="hidden sm:inline">Map</span>
@@ -1810,7 +1789,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                   className={`p-1 transition-colors ${
                                     isDark ? 'text-slate-400 hover:text-sky-400' : 'text-[var(--text-secondary)] hover:text-[var(--accent-text)]'
                                   }`}
-                                  title="Open External URL"
                                 >
                                   <ExternalLink size={11} />
                                 </a>
@@ -1825,7 +1803,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                     ? 'text-slate-400 hover:text-sky-300 hover:bg-white/5'
                                     : 'text-[var(--text-secondary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)]'
                                 }`}
-                                title={colCount > 1 ? "Snap to 100% Full Width Row (⤢)" : "Snap to 50% Split Side-by-Side (◫)"}
                               >
                                 {colCount > 1 ? <Maximize2 size={11} /> : <Columns size={11} />}
                               </button>
@@ -1839,7 +1816,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                     ? 'text-slate-400 hover:text-rose-400'
                                     : 'text-[var(--text-secondary)] hover:text-[var(--sev-critical)] hover:bg-[var(--sev-critical-bg)]'
                                 }`}
-                                title="Remove from Workspace"
                               >
                                 <Trash2 size={11} />
                               </button>
@@ -1987,7 +1963,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                               className={`h-full flex-1 cursor-ns-resize flex items-center justify-center group/height transition-colors ${
                                 isDark ? 'hover:bg-sky-500/20' : 'hover:bg-[var(--accent-soft)]'
                               }`}
-                              title="Drag down/up to resize card height (↕)"
                             >
                               <div className={`h-0.5 rounded-full transition-all ${
                                 isDark
@@ -2006,7 +1981,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                   ? 'hover:bg-sky-500/30 text-slate-500 hover:text-sky-300 border-white/[0.04]'
                                   : 'hover:bg-[var(--accent-soft)] text-[var(--text-tertiary)] hover:text-[var(--accent-text)] border-[var(--border-subtle)]'
                               }`}
-                              title="Drag corner to resize taller & wider (↘)"
                             >
                               <svg className="w-2.5 h-2.5 opacity-60 group-hover/corner:opacity-100 transition-opacity" viewBox="0 0 10 10" fill="none">
                                 <path d="M8 2L2 8M9 5L5 9M9 8L8 9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
