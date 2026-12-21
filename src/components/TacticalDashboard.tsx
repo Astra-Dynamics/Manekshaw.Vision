@@ -10,7 +10,7 @@ import { GlobeAnalysisPanel } from './GlobeAnalysisPanel';
 import { ChokepointImpactCard, type ChokepointDataRecord } from './ChokepointImpactCard';
 import type { AdvisoryRecord } from '../lib/geoAnalysis';
 import type { GlobeAnalysisResponse } from '../workers/globeAnalysis.worker';
-import { AuthProvider, useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 import { PlayerProvider } from '../context/PlayerContext';
 
 // Code-split / Lazy-loaded modal & heavy components
@@ -2277,11 +2277,9 @@ return (
 };
 
 export const TacticalDashboard: React.FC<TacticalDashboardProps> = (props) => (
-  <AuthProvider>
-    <PlayerProvider>
-      <TacticalDashboardInner {...props} />
-    </PlayerProvider>
-  </AuthProvider>
+  <PlayerProvider>
+    <TacticalDashboardInner {...props} />
+  </PlayerProvider>
 );
 
 export default TacticalDashboard;

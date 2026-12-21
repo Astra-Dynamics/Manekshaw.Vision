@@ -142,19 +142,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { error, user: data?.user ?? null };
   };
 
-  const signInWithGoogle = async () => {
-    if (!isSupabaseConfigured) {
-      return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
-    }
+  const saveOAuthReturnTo = () => {
     try {
-      if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/theatre')) {
-        sessionStorage.setItem('manvis_oauth_return_to', '/theatre');
-      } else if (typeof window !== 'undefined') {
+      if (typeof window === 'undefined') return;
+      const path = window.location.pathname;
+      const lower = path.toLowerCase();
+      // If initiating OAuth from /login, /signup, /auth, preserve any return path already saved (e.g. '/' or '/theatre')
+      if (['/login', '/signin', '/signup', '/auth', '/auth/callback'].includes(lower)) {
+        return;
+      }
+      if (path === '/' || lower.startsWith('/theatre') || lower.startsWith('/dashboard')) {
+        sessionStorage.setItem('manvis_oauth_return_to', path);
+      } else {
         sessionStorage.removeItem('manvis_oauth_return_to');
       }
     } catch {
       // Ignore storage errors
     }
+  };
+
+  const signInWithGoogle = async () => {
+    if (!isSupabaseConfigured) {
+      return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
+    }
+    saveOAuthReturnTo();
     const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -169,15 +180,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!isSupabaseConfigured) {
       return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
     }
-    try {
-      if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/theatre')) {
-        sessionStorage.setItem('manvis_oauth_return_to', '/theatre');
-      } else if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('manvis_oauth_return_to');
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    saveOAuthReturnTo();
     const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'github',
