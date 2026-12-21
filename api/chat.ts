@@ -9,7 +9,13 @@ export interface VercelResponse {
   status(code: number): VercelResponse;
   json(body: any): VercelResponse;
   setHeader(name: string, value: string | number | readonly string[]): VercelResponse;
+  write?(chunk: string): boolean;
   end(chunk?: any): VercelResponse;
+}
+
+interface GroundingSource {
+  title: string;
+  url: string;
 }
 
 interface ChatTurn {
@@ -142,12 +148,39 @@ async function fetchLiveManVisContext(
   }
 }
 
+function shouldUseGoogleSearch(message: string): boolean {
+  return /\b(stock|market|nifty|sensex|bse|nse|share|price|rupee|usd|inr|oil|brent|gold|gdp|inflation|economy|latest|today|current|live|breaking|news|update|happened|recent|now|2025|2026|summit|election|ceo|pm|minister|missile|test|launch)\b/i.test(
+    message
+  );
+}
+
+function extractGroundingSources(data: any): GroundingSource[] {
+  const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks;
+  if (!Array.isArray(chunks)) return [];
+  const seen = new Set<string>();
+  const out: GroundingSource[] = [];
+  for (const ch of chunks) {
+    const uri = ch?.web?.uri;
+    const title = ch?.web?.title;
+    if (typeof uri === 'string' && uri.startsWith('http') && !seen.has(uri)) {
+      seen.add(uri);
+      out.push({
+        title: typeof title === 'string' && title.trim() ? title.trim().slice(0, 60) : uri,
+        url: uri,
+      });
+    }
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+
 async function callGeminiFlash(
   apiKey: string,
   systemPrompt: string,
   history: ChatTurn[],
-  userMessage: string
-): Promise<string> {
+  userMessage: string,
+  useSearch: boolean
+): Promise<{ text: string; sources: GroundingSource[] }> {
   const contents = [
     ...history.map((t) => ({
       role: t.role === 'assistant' ? 'model' : 'user',
@@ -157,53 +190,173 @@ async function callGeminiFlash(
   ];
 
   const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  const searchVariants = useSearch ? [true, false] : [false];
   let lastErr = 'Gemini request failed';
 
-  for (const model of models) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: systemPrompt }] },
-              contents,
-              generationConfig: {
-                temperature: 0.15,
-                maxOutputTokens: 1200,
-              },
-            }),
-            signal: AbortSignal.timeout(15000),
+  for (const withSearch of searchVariants) {
+    for (const model of models) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const payload: Record<string, any> = {
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: 0.15,
+              maxOutputTokens: 1200,
+            },
+          };
+          if (withSearch) {
+            payload.tools = [{ google_search: {} }];
           }
-        );
 
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
-          if (res.status === 404) break;
-          if ((res.status === 429 || res.status >= 500) && attempt === 0) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: AbortSignal.timeout(18000),
+            }
+          );
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
+            if (res.status === 404) break;
+            if (withSearch && (res.status === 400 || res.status === 429)) break;
+            if ((res.status === 429 || res.status >= 500) && attempt === 0) {
+              await new Promise((r) => setTimeout(r, 650));
+              continue;
+            }
+            throw new Error(lastErr);
+          }
+
+          const data = await res.json();
+          const parts = data?.candidates?.[0]?.content?.parts;
+          const text = Array.isArray(parts)
+            ? parts.map((p: any) => p?.text || '').join('').trim()
+            : '';
+          if (!text) throw new Error('Empty Gemini response');
+          return { text, sources: extractGroundingSources(data) };
+        } catch (e: any) {
+          lastErr = e?.message || lastErr;
+          if (withSearch && (String(lastErr).includes('(400)') || String(lastErr).includes('(429)'))) {
+            break;
+          }
+          if (attempt === 0 && !String(lastErr).includes('Gemini error (400)') && !String(lastErr).includes('Gemini error (403)')) {
             await new Promise((r) => setTimeout(r, 650));
             continue;
           }
-          throw new Error(lastErr);
-        }
-
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (!text) throw new Error('Empty Gemini response');
-        return text;
-      } catch (e: any) {
-        lastErr = e?.message || lastErr;
-        if (attempt === 0 && !String(lastErr).includes('Gemini error (400)') && !String(lastErr).includes('Gemini error (403)')) {
-          await new Promise((r) => setTimeout(r, 650));
-          continue;
-        }
-        if (!String(lastErr).includes('Gemini error (404)')) {
-          throw e;
+          if (!String(lastErr).includes('Gemini error (404)')) {
+            throw e;
+          }
         }
       }
+    }
+  }
+
+  throw new Error(lastErr);
+}
+
+async function streamGeminiFlash(
+  apiKey: string,
+  systemPrompt: string,
+  history: ChatTurn[],
+  userMessage: string,
+  useSearch: boolean,
+  onDelta: (chunk: string) => void,
+  onSources: (sources: GroundingSource[]) => void
+): Promise<boolean> {
+  const contents = [
+    ...history.map((t) => ({
+      role: t.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: t.content }],
+    })),
+    { role: 'user', parts: [{ text: userMessage }] },
+  ];
+
+  const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  const searchVariants = useSearch ? [true, false] : [false];
+  let lastErr = 'Gemini stream failed';
+
+  for (const withSearch of searchVariants) {
+    for (const model of models) {
+      const payload: Record<string, any> = {
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: {
+          temperature: 0.15,
+          maxOutputTokens: 1200,
+        },
+      };
+      if (withSearch) {
+        payload.tools = [{ google_search: {} }];
+      }
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(22000),
+        }
+      );
+
+      if (!res.ok || !res.body) {
+        const errText = await res.text().catch(() => '');
+        lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
+        if (res.status === 404 || (withSearch && (res.status === 400 || res.status === 429))) {
+          continue;
+        }
+        throw new Error(lastErr);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let emittedAny = false;
+      const allSources = new Map<string, GroundingSource>();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const jsonStr = trimmed.slice(5).trim();
+          if (!jsonStr || jsonStr === '[DONE]') continue;
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const parts = parsed?.candidates?.[0]?.content?.parts;
+            if (Array.isArray(parts)) {
+              const chunkText = parts.map((p: any) => p?.text || '').join('');
+              if (chunkText) {
+                emittedAny = true;
+                onDelta(chunkText);
+              }
+            }
+            for (const s of extractGroundingSources(parsed)) {
+              allSources.set(s.url, s);
+            }
+          } catch {
+            // Ignore partial SSE JSON line
+          }
+        }
+      }
+
+      if (allSources.size > 0) {
+        onSources(Array.from(allSources.values()).slice(0, 4));
+      }
+
+      if (emittedAny) return true;
+      lastErr = 'Empty Gemini stream';
     }
   }
 
@@ -381,7 +534,7 @@ IN SCOPE
 - Short historical or contextual explainers needed to interpret an event. Label them BACKGROUND (not live).
 - Manekshaw.Vision features, layers, shortcuts and desk tabs. Keep these answers brief.
 
-MARKETS: Real-time quotes are not ingested. If asked about stocks or markets, say so in one line, then brief the geopolitical, sanctions, energy, defense and macro drivers from the feed and layers. Never give buy/sell/hold advice or price targets.
+MARKETS: When live Google Search grounding returns current market/index quotes or news, cite those figures with their date/time and source. If live market quotes are unavailable in the grounded context, state so in one line, then brief the geopolitical, sanctions, energy, defense and macro drivers from the feed and layers. Never give buy/sell/hold advice or price targets.
 
 OUT OF SCOPE (decline in 1-2 sentences and offer the nearest in-scope help)
 - Unrelated requests: recipes, general coding, homework, entertainment, personal, medical or legal advice.
@@ -415,11 +568,73 @@ MAP DIRECTIVES: Only when the operator asks to show, locate, fly to, filter, hig
     .filter(Boolean)
     .join('\n');
 
+  const wantsStream = req.body?.stream === true;
+  const useSearch = shouldUseGoogleSearch(userMessage);
+
+  if (wantsStream && typeof res.write === 'function') {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+
+    const writeEvent = (payload: Record<string, unknown>) => {
+      res.write?.(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    try {
+      let streamed = false;
+      if (geminiKey) {
+        try {
+          streamed = await streamGeminiFlash(
+            geminiKey,
+            systemPrompt,
+            history,
+            userMessage,
+            useSearch,
+            (chunk) => writeEvent({ type: 'delta', text: chunk }),
+            (sources) => writeEvent({ type: 'sources', sources })
+          );
+        } catch (gemErr) {
+          if (groqKey) {
+            const fallbackReply = await callGroqFallback(groqKey, systemPrompt, history, userMessage);
+            writeEvent({ type: 'delta', text: fallbackReply });
+            streamed = true;
+          } else {
+            throw gemErr;
+          }
+        }
+      } else if (groqKey) {
+        const fallbackReply = await callGroqFallback(groqKey, systemPrompt, history, userMessage);
+        writeEvent({ type: 'delta', text: fallbackReply });
+        streamed = true;
+      }
+
+      if (!streamed) {
+        writeEvent({ type: 'error', error: 'No assistant response generated.' });
+      } else {
+        writeEvent({ type: 'done', remaining: rate.remaining });
+      }
+      return res.end();
+    } catch (err: any) {
+      const msg = String(err?.message || err || '');
+      console.error('[api/chat] Stream error:', msg);
+      writeEvent({
+        type: 'error',
+        error: msg.includes('(429)')
+          ? 'Gemini rate limit reached. Please wait a few seconds and retry.'
+          : 'Assistant temporarily unavailable. Please try again shortly.',
+      });
+      return res.end();
+    }
+  }
+
   try {
     let reply = '';
+    let sources: GroundingSource[] = [];
     if (geminiKey) {
       try {
-        reply = await callGeminiFlash(geminiKey, systemPrompt, history, userMessage);
+        const out = await callGeminiFlash(geminiKey, systemPrompt, history, userMessage, useSearch);
+        reply = out.text;
+        sources = out.sources;
       } catch (gemErr) {
         if (groqKey) {
           reply = await callGroqFallback(groqKey, systemPrompt, history, userMessage);
@@ -433,6 +648,7 @@ MAP DIRECTIVES: Only when the operator asks to show, locate, fly to, filter, hig
 
     return res.status(200).json({
       reply,
+      sources,
       remaining: rate.remaining,
     });
   } catch (err: any) {
