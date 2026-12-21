@@ -96,7 +96,6 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      title={title}
       aria-label={typeof label === "string" ? label : title || "Dashboard Control"}
       className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
         theme === 'light' ? 'font-sans' : 'font-mono'
@@ -378,7 +377,6 @@ export const Header: React.FC<HeaderProps> = ({
         <a
           href="https://www.manvis.tech/"
           aria-label="Manekshaw.Vision home"
-          title="Manekshaw.Vision home"
           className={`flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 ${
             theme === 'light' ? 'focus-visible:ring-[var(--focus-ring)]' : 'focus-visible:ring-sky-400'
           } focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm`}
@@ -444,7 +442,6 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-[var(--surface)] hover:bg-[var(--bg-sunken)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
                 : 'bg-[var(--bg-surface-elevated)]/90 hover:bg-[var(--bg-surface-hover)] border border-[var(--hud-border)] hover:border-sky-500/40 font-mono'
             }`}
-            title="Operational Theater View"
           >
             <span className="font-semibold tracking-wide truncate max-w-[90px] sm:max-w-none">
               {currentTheater.label}
@@ -544,7 +541,6 @@ export const Header: React.FC<HeaderProps> = ({
               ? 'border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface)] font-sans'
               : 'border border-[var(--hud-border)] hover:border-sky-500/40 bg-[var(--bg-surface-elevated)]/90 font-mono'
           }`}
-          title="Telemetry Time Window (Hover to expand all ranges)"
         >
           {/* Resting State: Small Clock Icon + Active Range Badge */}
           <div className={`flex items-center gap-1.5 px-2.5 font-bold shrink-0 cursor-pointer ${
@@ -661,7 +657,6 @@ export const Header: React.FC<HeaderProps> = ({
               setIsEditingCoords(true);
             }
           }}
-          title="Telemetry Coordinates (Hover to expand, click to edit custom coordinates/zoom)"
         >
           {/* Resting State: 30x30px Compass Icon */}
           <div className={`flex items-center justify-center w-[30px] h-[30px] shrink-0 ${theme === 'light' ? 'text-[var(--accent-text)]' : 'text-sky-400'}`}>
@@ -715,7 +710,6 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-[var(--surface)] border-[var(--border-subtle)] shadow-xs hover:border-[var(--accent)]/50'
                 : 'bg-[var(--bg-surface-elevated)]/90 border-[var(--hud-border)] hover:border-sky-500/50 shadow-xs'
             } ${isClockOpen ? (theme === 'light' ? 'border-[var(--accent)]' : 'border-sky-500') : ''}`}
-            title={`Live Tactical Clock: ${selectedCity.city} (${selectedCity.offsetLabel}) - Click to select timezone`}
           >
             {/* Resting: Clock Icon + live ticking HH:MM:SS */}
             <div className={`flex items-center gap-1.5 px-2 font-semibold shrink-0 ${theme === 'light' ? 'text-[var(--text-primary)]' : 'text-sky-400'}`}>
@@ -806,7 +800,6 @@ export const Header: React.FC<HeaderProps> = ({
             </>
           }
           onClick={onOpenCommandPalette}
-          title="Tactical Command Palette (Cmd+K / Ctrl+K)"
         />
 
         {/* 2. Share (Desktop) */}
@@ -822,7 +815,6 @@ export const Header: React.FC<HeaderProps> = ({
           }
           label={copiedLink ? 'Link Copied!' : 'Share Dashboard'}
           onClick={handleShareLink}
-          title={copiedLink ? 'Link Copied to Clipboard!' : 'Copy Sharable Dashboard Link'}
         />
 
         {/* 3. Save (Desktop) */}
@@ -847,11 +839,6 @@ export const Header: React.FC<HeaderProps> = ({
               : 'bg-sky-500/15 border-sky-500/40 text-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.25)]'
           }
           onClick={onToggleSaveWorkspace}
-          title={
-            isWorkspaceSaved
-              ? 'Workspace Saved (Click to unsave)'
-              : 'Save Workspace for your next login'
-          }
         />
 
         {/* Divider */}
@@ -876,7 +863,6 @@ export const Header: React.FC<HeaderProps> = ({
           }
           label={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           onClick={onToggleTheme}
-          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
         />
 
         {/* Divider */}
@@ -895,7 +881,6 @@ export const Header: React.FC<HeaderProps> = ({
           }
           label={audioEnabled ? 'Audio: ON' : 'Audio: MUTE'}
           onClick={() => setAudioEnabled(!audioEnabled)}
-          title={audioEnabled ? 'Audio Pings: On' : 'Audio Pings: Muted'}
         />
 
         {/* 7. Fullscreen Toggle (Desktop) */}
@@ -905,7 +890,6 @@ export const Header: React.FC<HeaderProps> = ({
           icon={isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
           label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
           onClick={toggleFullscreen}
-          title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
         />
 
         {/* Divider */}
@@ -928,11 +912,6 @@ export const Header: React.FC<HeaderProps> = ({
           label="Intel Workstation"
           active={isWorkspaceDrawerOpen}
           onClick={onToggleWorkspaceDrawer}
-          title={
-            isWorkspaceDrawerOpen
-              ? 'Collapse Intel Workstation (Workspace Canvas)'
-              : 'Open Intel Workstation (Workspace Canvas)'
-          }
         />
 
         {/* 9. Intel Desk Toggle (Universal) */}
@@ -948,7 +927,6 @@ export const Header: React.FC<HeaderProps> = ({
           label="Intel Desk"
           active={isRightPanelOpen}
           onClick={onToggleRightPanel}
-          title={isRightPanelOpen ? 'Collapse Intelligence Desk' : 'Open Intelligence Desk'}
         />
 
         {/* 10. Mobile Overflow Button & Accessible Touch Drawer (< 640px) */}
@@ -957,7 +935,6 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="More tactical controls"
-            title="More tactical controls"
             className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md transition-all cursor-pointer ${
               isMobileMenuOpen
                 ? theme === 'light'

@@ -53,7 +53,6 @@ export const UserNav: React.FC<UserNavProps> = ({
             ? 'text-amber-700 hover:text-amber-800 hover:bg-[var(--bg-sunken)]'
             : 'text-amber-400 hover:text-amber-300 hover:bg-[var(--bg-surface-hover)]'
         }`}
-        title="Sign In / Sign Up to Manekshaw.Vision"
       >
         <span className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
           <Shield size={13} className={isLight ? 'text-amber-600' : 'text-amber-400'} />
@@ -82,7 +81,6 @@ export const UserNav: React.FC<UserNavProps> = ({
             ? (isLight ? 'text-amber-700 hover:text-amber-800 hover:bg-[var(--bg-sunken)]' : 'text-amber-400 hover:text-amber-300 hover:bg-[var(--bg-surface-hover)]')
             : (isLight ? 'text-[var(--text-primary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)]' : 'text-sky-400 hover:text-sky-300 hover:bg-[var(--bg-surface-hover)]')
         }`}
-        title={`${displayName} (${roleLabel}) - Click to view dossier`}
       >
         <span className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
           <ShieldCheck size={14} className={isAdmin ? (isLight ? 'text-amber-600' : 'text-amber-400') : (isLight ? 'text-[var(--accent-text)]' : 'text-sky-400')} />

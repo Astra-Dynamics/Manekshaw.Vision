@@ -1425,7 +1425,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
           type="button"
           onClick={handleZoomIn}
           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
-          title="Zoom In"
         >
           +
         </button>
@@ -1433,7 +1432,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
           type="button"
           onClick={handleZoomOut}
           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
-          title="Zoom Out"
         >
           −
         </button>
@@ -1446,7 +1444,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
               ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-sky-500 text-slate-950 shadow-xs')
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
           }`}
-          title={is3D ? 'Reset to 2D Planar View' : 'Switch to 3D Perspective (45° Pitch)'}
         >
           3D
         </button>
@@ -1454,7 +1451,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
           type="button"
           onClick={handleResetNorth}
           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
-          title="Reset Compass / Orient North"
         >
           <Compass size={13} />
         </button>
@@ -1464,7 +1460,6 @@ export const MapComponent: React.FC<MapComponentProps> = ({
           className={`w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-[11px] hover:bg-[var(--bg-surface-hover)] hover:scale-110 transition-all cursor-pointer ${
             theme === 'light' ? 'text-[var(--accent)] hover:text-[var(--accent-hover)]' : 'text-orange-400 hover:text-sky-300'
           }`}
-          title="Center Sovereign India (SOI) [IN] - 25.06°N, 86.35°E, Z3.5"
         >
           IN
         </button>
