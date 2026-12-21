@@ -21,7 +21,7 @@ const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ 
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
 const AuthModal = React.lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
 
-import { filterByTimeRange, getLiveHotspotsWithMeta, fetchNextFeedPage, getLiveFeedPaginationMeta } from '../services/liveFeedAdapter';
+import { filterByTimeRange, getLiveHotspotsWithMeta, fetchNextFeedPage, getLiveFeedPaginationMeta, invalidateFeedCache } from '../services/liveFeedAdapter';
 import { getCountryIntel, CountryIntelDetails } from '../data/countryIntel';
 import {
   LayerKey,
@@ -1405,8 +1405,10 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
         if (mounted) setLiveFetchFailed((prev) => ({ ...prev, hotspots: true }));
       });
 
-    // 3-minute recurring refresh for live USGS quakes and OSINT dispatches
-    const osintInterval = setInterval(() => {
+    let lastLiveRefreshAt = Date.now();
+    const refreshLiveFeeds = () => {
+      lastLiveRefreshAt = Date.now();
+      invalidateFeedCache();
       getAggregatedOsintFeed(timeRange).then((feed) => {
         if (mounted && feed && feed.length > 0) {
           setNewsFeed(feed);
@@ -1422,11 +1424,23 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
         .catch(() => {
           if (mounted) setLiveFetchFailed((prev) => ({ ...prev, hotspots: true }));
         });
-    }, 3 * 60 * 1000);
+    };
+
+    // 3-minute recurring refresh for live USGS quakes and OSINT dispatches
+    const osintInterval = setInterval(refreshLiveFeeds, 3 * 60 * 1000);
+
+    // Refresh when returning to tab if > 90s has elapsed
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastLiveRefreshAt > 90 * 1000) {
+        refreshLiveFeeds();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       mounted = false;
       clearInterval(osintInterval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [timeRange]);
 
