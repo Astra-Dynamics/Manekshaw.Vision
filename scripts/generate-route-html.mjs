@@ -38,6 +38,25 @@ const routes = [
     isLanding: true,
   },
   {
+    path: 'theatre',
+    dir: 'theatre',
+    title: 'Manekshaw.Vision — Theatre',
+    description: 'Moderated community chat rooms and analytical forum threads for signed-in Manekshaw.Vision operators.',
+    h1: 'Manekshaw.Vision Theatre — Moderated Community Chat & Forum',
+    robots: 'noindex, follow',
+    summary: `
+      <main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:monospace;color:#e2e8f0;background:#06090e;min-height:100vh;">
+        <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:24px;">
+          <a href="/" style="color:#38bdf8;text-decoration:none;font-weight:700;font-size:14px;">← RETURN TO HOMEPAGE</a>
+          <h1 style="font-size:28px;color:#fff;margin:16px 0 8px 0;">Manekshaw.Vision Theatre — Moderated Community Chat & Forum</h1>
+          <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0;">
+            Signed-in operator discussion rooms and analytical threads for regional OSINT, maritime chokepoints, and technical telemetry.
+          </p>
+        </header>
+      </main>
+    `,
+  },
+  {
     path: 'dashboard',
     dir: 'dashboard',
     title: 'Manekshaw.Vision',
