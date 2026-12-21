@@ -155,56 +155,167 @@ function shouldUseGoogleSearch(message: string): boolean {
 }
 
 function shouldFetchMarkets(message: string): boolean {
-  return /\b(stock|market|nifty|sensex|bse|nse|banknifty|equity|equities|indices|index|share|rupee|usd|inr|fx|currency|oil|brent|crude|gold|macro|economy)\b/i.test(
+  return /\b(stock|stocks|market|markets|nifty|sensex|bse|nse|banknifty|s&p|sp500|nasdaq|dow|djia|ftse|dax|nikkei|hang seng|equity|equities|indices|index|share|shares|ticker|etf|crypto|bitcoin|btc|eth|rupee|dollar|euro|yen|usd|inr|fx|forex|currency|oil|brent|wti|crude|gold|silver|macro|economy)\b/i.test(
     message
   );
 }
 
-async function fetchLiveMarketSnapshot(): Promise<string> {
-  const symbols = [
-    { symbol: '^NSEI', label: 'NIFTY 50 (NSE)' },
-    { symbol: '^BSESN', label: 'SENSEX (BSE)' },
-    { symbol: '^NSEBANK', label: 'NIFTY BANK' },
-    { symbol: 'INR=X', label: 'USD/INR' },
+async function fetchYahooQuote(symbol: string, label?: string): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=15m`,
+      {
+        headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
+        signal: AbortSignal.timeout(3000),
+      }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const meta = json?.chart?.result?.[0]?.meta;
+    const price = meta?.regularMarketPrice;
+    const prevClose = meta?.chartPreviousClose ?? meta?.previousClose;
+    const marketTime = meta?.regularMarketTime
+      ? new Date(meta.regularMarketTime * 1000).toISOString()
+      : '';
+    if (typeof price !== 'number') return null;
+    const diff = typeof prevClose === 'number' && prevClose > 0 ? price - prevClose : null;
+    const pct = diff !== null && prevClose ? (diff / prevClose) * 100 : null;
+    const changeStr =
+      diff !== null && pct !== null
+        ? ` (${diff >= 0 ? '+' : ''}${diff.toFixed(2)}, ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`
+        : '';
+    const displayLabel = label || `${meta?.shortName || meta?.longName || symbol} (${symbol})`;
+    const currency = meta?.currency ? ` ${meta.currency}` : '';
+    return `- ${displayLabel}: ${price.toLocaleString('en-US', { maximumFractionDigits: 2 })}${currency}${changeStr} [State: ${meta?.marketState || 'n/a'}, as of ${marketTime || 'latest'}]`;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchLiveMarketSnapshot(userMessage: string): Promise<string> {
+  const lower = userMessage.toLowerCase();
+
+  // Global & regional benchmark set (always include global macro + US + India + major regional benchmarks)
+  const benchmarks: { symbol: string; label: string }[] = [
+    { symbol: '^GSPC', label: 'S&P 500 (US)' },
+    { symbol: '^IXIC', label: 'NASDAQ Composite (US)' },
+    { symbol: '^DJI', label: 'Dow Jones (US)' },
+    { symbol: '^NSEI', label: 'NIFTY 50 (India)' },
+    { symbol: '^BSESN', label: 'SENSEX (India)' },
+    { symbol: '^FTSE', label: 'FTSE 100 (UK)' },
+    { symbol: '^N225', label: 'Nikkei 225 (Japan)' },
     { symbol: 'BZ=F', label: 'Brent Crude (USD/bbl)' },
     { symbol: 'GC=F', label: 'Gold (USD/oz)' },
+    { symbol: 'INR=X', label: 'USD/INR' },
   ];
 
-  const results = await Promise.allSettled(
-    symbols.map(async ({ symbol, label }) => {
-      const res = await fetch(
-        `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=15m`,
+  if (/\b(dax|germany|europe)\b/i.test(lower)) {
+    benchmarks.push({ symbol: '^GDAXI', label: 'DAX (Germany)' });
+  }
+  if (/\b(china|hong kong|hang seng|shanghai|asia)\b/i.test(lower)) {
+    benchmarks.push({ symbol: '^HSI', label: 'Hang Seng (HK)' });
+  }
+  if (/\b(crypto|bitcoin|btc|eth|ethereum)\b/i.test(lower)) {
+    benchmarks.push({ symbol: 'BTC-USD', label: 'Bitcoin (USD)' });
+    benchmarks.push({ symbol: 'ETH-USD', label: 'Ethereum (USD)' });
+  }
+
+  // Dynamic ticker/company lookup via Yahoo Finance public search for any specific entity mentioned
+  const cleanedQuery = userMessage
+    .replace(/\b(what|is|are|the|current|today|condition|status|of|about|how|doing|price|stock|market|share|shares|quote|quotes|tell|me|live)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const dynamicSymbols: { symbol: string; label: string }[] = [];
+  const marketNews: string[] = [];
+
+  if (cleanedQuery.length >= 2) {
+    try {
+      const searchRes = await fetch(
+        `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(cleanedQuery)}&quotesCount=4&newsCount=3`,
         {
           headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
           signal: AbortSignal.timeout(3000),
         }
       );
-      if (!res.ok) return null;
-      const json = await res.json();
-      const meta = json?.chart?.result?.[0]?.meta;
-      const price = meta?.regularMarketPrice;
-      const prevClose = meta?.chartPreviousClose ?? meta?.previousClose;
-      const marketTime = meta?.regularMarketTime
-        ? new Date(meta.regularMarketTime * 1000).toISOString()
-        : '';
-      if (typeof price !== 'number') return null;
-      const diff = typeof prevClose === 'number' && prevClose > 0 ? price - prevClose : null;
-      const pct = diff !== null && prevClose ? (diff / prevClose) * 100 : null;
-      const changeStr =
-        diff !== null && pct !== null
-          ? ` (${diff >= 0 ? '+' : ''}${diff.toFixed(2)}, ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`
-          : '';
-      return `- ${label}: ${price.toLocaleString('en-US', { maximumFractionDigits: 2 })}${changeStr} [Market state: ${meta?.marketState || 'n/a'}, as of ${marketTime || 'latest'}]`;
-    })
+      if (searchRes.ok) {
+        const searchJson = await searchRes.json();
+        const quotes = Array.isArray(searchJson?.quotes) ? searchJson.quotes : [];
+        for (const q of quotes) {
+          if (typeof q?.symbol === 'string' && !benchmarks.some((b) => b.symbol === q.symbol)) {
+            dynamicSymbols.push({
+              symbol: q.symbol,
+              label: `${q.shortname || q.longname || q.symbol} (${q.symbol})`,
+            });
+          }
+        }
+        const news = Array.isArray(searchJson?.news) ? searchJson.news : [];
+        for (const n of news.slice(0, 3)) {
+          if (n?.title) {
+            const ts = typeof n.providerPublishTime === 'number'
+              ? new Date(n.providerPublishTime * 1000).toISOString()
+              : '';
+            marketNews.push(`- ${n.title} (${n.publisher || 'Finance'}, ${ts})`);
+          }
+        }
+      }
+    } catch {
+      // Ignore search lookup failure; benchmark quotes still run
+    }
+  }
+
+  const allSymbols = [...dynamicSymbols.slice(0, 4), ...benchmarks];
+  const quoteResults = await Promise.allSettled(
+    allSymbols.map(({ symbol, label }) => fetchYahooQuote(symbol, label))
   );
 
-  const lines = results
+  const quoteLines = quoteResults
     .filter((r): r is PromiseFulfilledResult<string | null> => r.status === 'fulfilled')
     .map((r) => r.value)
     .filter((v): v is string => Boolean(v));
 
-  if (lines.length === 0) return '';
-  return `LIVE MARKET SNAPSHOT (Yahoo Finance):\n${lines.join('\n')}`;
+  if (quoteLines.length === 0 && marketNews.length === 0) return '';
+
+  const sections: string[] = [];
+  if (quoteLines.length > 0) {
+    sections.push(`LIVE MARKET SNAPSHOT (Yahoo Finance):\n${quoteLines.join('\n')}`);
+  }
+  if (marketNews.length > 0) {
+    sections.push(`LIVE MARKET HEADLINES (Yahoo Finance):\n${marketNews.join('\n')}`);
+  }
+  return sections.join('\n\n');
+}
+
+async function fetchLiveWebNews(userMessage: string): Promise<string> {
+  try {
+    const query = userMessage
+      .replace(/[^\w\s&+-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120);
+    if (!query) return '';
+
+    const res = await fetch(
+      `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`,
+      {
+        headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
+        signal: AbortSignal.timeout(3000),
+      }
+    );
+    if (!res.ok) return '';
+    const xml = await res.text();
+    const items = [...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi)].slice(0, 5);
+    if (items.length === 0) return '';
+
+    const lines = items.map((m) => {
+      const title = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').trim();
+      const pubDate = m[2] ? m[2].trim() : '';
+      return `- ${title}${pubDate ? ` (${pubDate})` : ''}`;
+    });
+    return `LIVE WEB NEWS HEADLINES (Google News RSS):\n${lines.join('\n')}`;
+  } catch {
+    return '';
+  }
 }
 
 function extractGroundingSources(data: any): GroundingSource[] {
@@ -537,13 +648,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const [liveContext, liveMarkets] = await Promise.all([
+  const useSearch = shouldUseGoogleSearch(userMessage);
+  const [liveContext, liveMarkets, liveWebNews] = await Promise.all([
     fetchLiveManVisContext(
       supabaseUrl,
       supabaseServiceKey || verifyKey,
       supabaseServiceKey || token
     ),
-    shouldFetchMarkets(userMessage) ? fetchLiveMarketSnapshot() : Promise.resolve(''),
+    shouldFetchMarkets(userMessage) ? fetchLiveMarketSnapshot(userMessage) : Promise.resolve(''),
+    useSearch ? fetchLiveWebNews(userMessage) : Promise.resolve(''),
   ]);
 
   const screenContextLines: string[] = [];
@@ -626,12 +739,13 @@ MAP DIRECTIVES: Only when the operator asks to show, locate, fly to, filter, hig
     liveContext ? `LIVE PLATFORM SNAPSHOT:\n${liveContext}` : '',
     '',
     liveMarkets || '',
+    '',
+    liveWebNews || '',
   ]
     .filter(Boolean)
     .join('\n');
 
   const wantsStream = req.body?.stream === true;
-  const useSearch = shouldUseGoogleSearch(userMessage);
 
   if (wantsStream && typeof res.write === 'function') {
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
