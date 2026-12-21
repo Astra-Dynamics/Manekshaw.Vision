@@ -160,34 +160,51 @@ async function callGeminiFlash(
   let lastErr = 'Gemini request failed';
 
   for (const model of models) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: {
-            temperature: 0.15,
-            maxOutputTokens: 650,
-          },
-        }),
-        signal: AbortSignal.timeout(12000),
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: {
+                temperature: 0.15,
+                maxOutputTokens: 1200,
+              },
+            }),
+            signal: AbortSignal.timeout(15000),
+          }
+        );
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
+          if (res.status === 404) break;
+          if ((res.status === 429 || res.status >= 500) && attempt === 0) {
+            await new Promise((r) => setTimeout(r, 650));
+            continue;
+          }
+          throw new Error(lastErr);
+        }
+
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!text) throw new Error('Empty Gemini response');
+        return text;
+      } catch (e: any) {
+        lastErr = e?.message || lastErr;
+        if (attempt === 0 && !String(lastErr).includes('Gemini error (400)') && !String(lastErr).includes('Gemini error (403)')) {
+          await new Promise((r) => setTimeout(r, 650));
+          continue;
+        }
+        if (!String(lastErr).includes('Gemini error (404)')) {
+          throw e;
+        }
       }
-    );
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      lastErr = `Gemini error (${res.status}): ${errText.slice(0, 180)}`;
-      if (res.status === 404) continue;
-      throw new Error(lastErr);
     }
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!text) throw new Error('Empty Gemini response');
-    return text;
   }
 
   throw new Error(lastErr);
@@ -215,7 +232,7 @@ async function callGroqFallback(
       model: 'llama-3.3-70b-versatile',
       messages,
       temperature: 0.15,
-      max_tokens: 650,
+      max_tokens: 1200,
     }),
     signal: AbortSignal.timeout(10000),
   });
@@ -355,7 +372,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     'PURPOSE: Help the signed-in operator analyze what is on screen, get concise briefings, query live OSINT dispatches/hotspots/layers, and understand Manekshaw.Vision.',
     'SCOPE: Answer questions about OSINT intel, geopolitics, defense dispatches, hotspots, strategic assets, active layers, and Manekshaw.Vision features. Politely decline unrelated off-topic requests (general coding, recipes, trivia) in 1-2 sentences.',
     'STYLE: Crisp, analytical, tactical briefing style. Cite sources/timestamps when present in the live snapshot or screen context. Never invent facts, scores, or dispatches.',
-    'MAP DIRECTIVES: Whenever the operator asks to show, locate, fly to, filter, highlight, or compare a geographic region, radius, layers, bases, GPS/GNSS jamming, or border/country telemetry, append ONE fenced JSON block at the very end of your reply using ```manvis_action ... ``` (after your Markdown text). Valid layer keys: bases, hotspots, fortifiedBorders, adizZones, nuclear, waterways, iranAttacks, natural, weather, economic, sanctions. Schema: {"flyTo":{"lon":number,"lat":number,"zoom":number,"label":string},"enableLayers":string[],"highlight":{"center":{"lon":number,"lat":number},"radiusKm":number,"keywords":string[],"countries":string[],"layerKeys":string[]},"briefing":{"title":string,"summary":string,"citations":string[]}}. Keep briefing.summary to 2 concise sentences with source citations. Example for Red Sea naval bases & GPS jamming within 500 km: lon=41.5, lat=16.5, zoom=5.2, enableLayers=["bases","hotspots","waterways"], radiusKm=500, keywords=["naval","gps","jamming"]. Example for India vs China border telemetry: lon=82.5, lat=32.5, zoom=4.6, enableLayers=["fortifiedBorders","hotspots","bases","adizZones"], countries=["India","China"], keywords=["lac","border","ladakh","aksai","arunachal","telemetry","gnss"].',
+    'MAP DIRECTIVES: Whenever the operator asks to show, locate, fly to, filter, highlight, or compare a geographic region, radius, layers, bases, GPS/GNSS jamming, or border/country telemetry, append ONE compact SINGLE-LINE fenced JSON block at the very end of your reply using ```manvis_action ... ``` (after your Markdown text; no newlines inside JSON). Valid layer keys: bases, hotspots, fortifiedBorders, adizZones, nuclear, waterways, iranAttacks, natural, weather, economic, sanctions. Schema: {"flyTo":{"lon":number,"lat":number,"zoom":number,"label":string},"enableLayers":string[],"highlight":{"center":{"lon":number,"lat":number},"radiusKm":number,"keywords":string[],"countries":string[],"layerKeys":string[]},"briefing":{"title":string,"summary":string,"citations":string[]}}. Keep briefing.summary to 2 concise sentences with source citations.',
     `CURRENT ROUTE: ${activeRoute}`,
     '',
     MANVIS_KNOWLEDGE,
@@ -388,7 +405,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       remaining: rate.remaining,
     });
   } catch (err: any) {
-    console.error('[api/chat] Error:', err?.message || err);
+    const msg = String(err?.message || err || '');
+    console.error('[api/chat] Error:', msg);
+    if (msg.includes('(429)')) {
+      return res.status(429).json({
+        error: 'Gemini rate limit reached. Please wait a few seconds and retry.',
+      });
+    }
     return res.status(502).json({
       error: 'Assistant temporarily unavailable. Please try again shortly.',
     });
