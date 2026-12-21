@@ -88,6 +88,12 @@ export const App: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  const handleNavigateTheatre = useCallback(() => {
+    window.history.pushState({}, '', '/theatre');
+    setCurrentPath('/theatre');
+    window.scrollTo(0, 0);
+  }, []);
+
   const handleNavigateHome = useCallback(() => {
     window.history.pushState({}, '', '/');
     setCurrentPath('/');
@@ -209,6 +215,7 @@ export const App: React.FC = () => {
       <div className="w-full min-h-screen overflow-y-auto bg-[#06090e]">
         <LandingPage
           onLaunchDashboard={handleLaunchDashboard}
+          onNavigateTheatre={handleNavigateTheatre}
           onOpenAuthModal={() => handleOpenAuth('signin')}
           onNavigateLogin={() => handleNavigateLogin('signin')}
         />

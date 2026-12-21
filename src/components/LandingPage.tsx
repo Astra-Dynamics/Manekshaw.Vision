@@ -29,19 +29,22 @@ import {
   HelpCircle,
   TrendingUp,
   Clock,
-  Check
+  Check,
+  MessageSquare
 } from 'lucide-react';
 const UserNav = React.lazy(() => import('./UserNav').then(m => ({ default: m.UserNav })));
 import { FAQ_DATA } from '../config/schema';
 
 interface LandingPageProps {
   onLaunchDashboard: () => void;
+  onNavigateTheatre?: () => void;
   onOpenAuthModal?: () => void;
   onNavigateLogin?: () => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onLaunchDashboard,
+  onNavigateTheatre,
   onOpenAuthModal,
   onNavigateLogin
 }) => {
@@ -308,6 +311,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   compact
                 />
               </React.Suspense>
+              <button
+                type="button"
+                onClick={onNavigateTheatre || (() => { window.location.href = '/theatre'; })}
+                className="h-[30px] px-2.5 sm:px-3 rounded-[4px] border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 hover:border-sky-400 text-sky-300 font-mono font-semibold text-[11px] tracking-wider uppercase flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <MessageSquare size={12} />
+                <span>THEATRE</span>
+              </button>
               <button
                 onClick={onLaunchDashboard}
                 className="relative group bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_16px_rgba(56,189,248,0.35)] flex items-center gap-1.5 cursor-pointer active:scale-95"
