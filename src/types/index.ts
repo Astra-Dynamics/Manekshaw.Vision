@@ -36,6 +36,8 @@ export interface MapFeatureItem {
   link?: string;
   operatorCode?: string;
   assetCategory?: 'NAVAL CSGs' | 'AIRBASES & BOMBER WINGS' | 'NUCLEAR & MISSILE SITES' | 'SPACE & RADAR ARRAYS' | string;
+  /** true when this selection is a news dispatch (not a map-layer feature). */
+  isDispatch?: boolean;
 }
 
 export interface ConflictZoneFeature {
@@ -160,6 +162,14 @@ export interface IntelNewsItem {
   stateAffiliated?: boolean;
   viaPib?: boolean;
   alsoReportedBy?: AlsoReportedSource[];
+  /** One-line event dispatch (<=110 chars). The feed shows this instead of the raw headline/excerpt. */
+  brief?: string;
+  /** Where it happened, as text. May be present even when coordinates are unknown. */
+  place?: string;
+  eventType?: string;
+  significance?: number;
+  /** Independent outlets reporting the event (>= 1). */
+  outletCount?: number;
 }
 
 export type TheaterView =

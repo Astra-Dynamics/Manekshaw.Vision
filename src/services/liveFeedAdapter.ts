@@ -175,7 +175,9 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
           try { localStorage.setItem(etagKey, etag); } catch (e) {}
         }
 
-        if (data.success && Array.isArray(data.dispatches) && data.dispatches.length > 0) {
+        // An empty list from a reachable database is a real answer (nothing key happened in this window).
+        const isEmptyButLive = data.success && Array.isArray(data.dispatches) && data.dispatches.length === 0 && data.dataSource === 'supabase';
+        if (data.success && Array.isArray(data.dispatches) && (data.dispatches.length > 0 || isEmptyButLive)) {
           const payload: CachedFeedPayload = {
             timestamp: now,
             timeRange: range,
