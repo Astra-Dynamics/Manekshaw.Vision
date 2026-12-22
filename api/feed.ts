@@ -87,6 +87,11 @@ export interface IntelNewsItem {
   stateAffiliated?: boolean;
   viaPib?: boolean;
   alsoReportedBy?: AlsoReportedSource[];
+  brief?: string;        // one-line event dispatch (<=110 chars), written by the judge step
+  place?: string;        // where it happened, as text (may exist without coordinates)
+  eventType?: string;
+  significance?: number; // 3-5 for key events
+  outletCount?: number;  // independent outlets reporting it (>=1)
 }
 
 export interface IntelHotspot {
@@ -328,225 +333,6 @@ function buildSupabaseHeaders(key: string): Record<string, string> {
   return headers;
 }
 
-// ====================================================================
-// On-Demand Live Edge Sync (Covers GitHub Actions cron delays > 25m)
-// ====================================================================
-const EDGE_SYNC_COOLDOWN_MS = 10 * 60 * 1000;
-const STALE_FEED_THRESHOLD_MS = 25 * 60 * 1000;
-let lastEdgeSyncAt = 0;
-
-const EDGE_RSS_SOURCES = [
-  { name: 'BBC News World', domain: 'bbci.co.uk', tier: 2, url: 'https://feeds.bbci.co.uk/news/world/rss.xml', dedicated: false },
-  { name: 'Al Jazeera English News', domain: 'aljazeera.com', tier: 2, url: 'https://www.aljazeera.com/xml/rss/all.xml', dedicated: false },
-  { name: 'The Guardian World News', domain: 'theguardian.com', tier: 2, url: 'https://www.theguardian.com/world/rss', dedicated: false },
-  { name: 'France 24 International', domain: 'france24.com', tier: 2, url: 'https://www.france24.com/en/rss', dedicated: false },
-  { name: 'Defense News Global Warfare', domain: 'defensenews.com', tier: 3, url: 'https://www.defensenews.com/arc/outboundfeeds/rss/category/global/?outputType=xml', dedicated: true }
-];
-
-const EDGE_NOISE = ['food waste', 'cancer care', 'recipe', 'box office', 'horoscope', 'premier league', 'world cup', 'wordle', 'tennis', 'golf'];
-const EDGE_OSINT = ['strike', 'missile', 'drone', 'military', 'army', 'navy', 'war', 'conflict', 'ceasefire', 'nato', 'pentagon', 'idf', 'iran', 'ukraine', 'russia', 'taiwan', 'china', 'india', 'sanction', 'cyber', 'tanker', 'oil', 'nuclear weapon', 'border', 'troop', 'attack', 'threat', 'security'];
-
-function stripXmlText(raw: string): string {
-  return raw
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function classifyEdgeText(text: string): { category: IntelNewsItem['category']; severity: IntelNewsItem['severity'] } {
-  const lower = text.toLowerCase();
-  let severity: IntelNewsItem['severity'] = 'low';
-  if (/(airstrike|air strike|missile strike|missile attack|drone strike|bomb attack|ballistic missile|military attack|tanker attack|kills |killed in|cyberattack halts|nuclear weapon|nuclear strike)/.test(lower)) {
-    severity = 'critical';
-  } else if (/(cyberattack|cyber threat|ransomware|missile|artillery|warship|destroyer|sanctions|clash|sabotage|adiz|air defense)/.test(lower)) {
-    severity = 'high';
-  } else if (/(patrol|exercise|deployment|summit|warning|advisory|threat|escalat)/.test(lower)) {
-    severity = 'medium';
-  }
-
-  let category: IntelNewsItem['category'] = 'geopolitical';
-  if (/(cyber|ransomware|malware|hack|cisa)/.test(lower)) category = 'cyber';
-  else if (/(earthquake|tsunami|volcano|cyclone|typhoon)/.test(lower)) category = 'natural';
-  else if (/(oil|crude|tanker|tariff|sanction|lng|semiconductor)/.test(lower)) category = 'economic';
-  else if (/(army|navy|air force|missile|strike|military|warship|nato|idf|pla|drone)/.test(lower)) category = 'military';
-
-  return { category, severity };
-}
-
-async function fetchLiveEdgeSync(supabaseUrl: string, serviceRoleKey: string): Promise<IntelNewsItem[]> {
-  const now = Date.now();
-  if (now - lastEdgeSyncAt < EDGE_SYNC_COOLDOWN_MS) return [];
-  lastEdgeSyncAt = now;
-
-  const dbRows: Record<string, any>[] = [];
-  const items: IntelNewsItem[] = [];
-  const nowIso = new Date(now).toISOString();
-
-  const addRecord = (row: Record<string, any>, uiItem: IntelNewsItem) => {
-    dbRows.push(row);
-    items.push(uiItem);
-  };
-
-  await Promise.allSettled([
-    ...EDGE_RSS_SOURCES.map(async (src) => {
-      const res = await fetch(src.url, {
-        headers: { 'User-Agent': 'ManekshawVision-OSINT-Ingest/1.0 (+https://www.manvis.tech)', Accept: 'application/rss+xml, application/xml, text/xml' },
-        signal: AbortSignal.timeout(3500)
-      });
-      if (!res.ok) return;
-      const xml = await res.text();
-      const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
-      for (const blk of blocks.slice(0, 12)) {
-        const titleMatch = blk.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-        const linkMatch = blk.match(/<link[^>]*href=["']([^"']+)["']|<link[^>]*>([\s\S]*?)<\/link>/i);
-        const descMatch = blk.match(/<(?:description|summary)[^>]*>([\s\S]*?)<\/(?:description|summary)>/i);
-        const dateMatch = blk.match(/<(?:pubDate|published|updated|dc:date)[^>]*>([\s\S]*?)<\/(?:pubDate|published|updated|dc:date)>/i);
-        const title = titleMatch ? stripXmlText(titleMatch[1]) : '';
-        const link = stripXmlText(linkMatch?.[1] || linkMatch?.[2] || '');
-        const summary = (descMatch ? stripXmlText(descMatch[1]) : title).slice(0, 280) || title;
-        const rawDate = dateMatch ? stripXmlText(dateMatch[1]) : '';
-        const ts = rawDate ? Date.parse(rawDate) : NaN;
-        if (!title || title.length < 8 || !link.startsWith('http') || link.includes('news.google.com') || isNaN(ts)) continue;
-        if (now - ts > 30 * 86400 * 1000) continue;
-
-        const combined = `${title} ${summary}`.toLowerCase();
-        if (EDGE_NOISE.some((t) => combined.includes(t))) continue;
-        if (!src.dedicated && !EDGE_OSINT.some((t) => combined.includes(t))) continue;
-
-        const pubIso = new Date(Math.min(ts, now)).toISOString();
-        const { category, severity } = classifyEdgeText(combined);
-        const id = `art_${createHash('sha256').update(link).digest('hex').slice(0, 16)}`;
-
-        addRecord(
-          {
-            id,
-            title,
-            summary,
-            source: src.name,
-            source_name: src.name,
-            source_url: link,
-            source_domain: src.domain,
-            tier: src.tier,
-            source_tier: src.tier,
-            state_funded: false,
-            published_at: pubIso,
-            category,
-            severity,
-            coordinates: [86.35, 25.06],
-            related_hotspot: null,
-            country_code: 'GLOBAL',
-            region: 'global',
-            link,
-            url: link,
-            cluster_id: null,
-            created_at: nowIso,
-            ingested_at: nowIso
-          },
-          {
-            id,
-            title,
-            summary,
-            source: src.name,
-            sourceName: src.name,
-            sourceUrl: link,
-            timeAgo: formatRelativeTime(pubIso),
-            publishedAt: pubIso,
-            category,
-            severity,
-            coordinates: [86.35, 25.06],
-            region: 'global',
-            countryCode: 'GLOBAL',
-            link
-          }
-        );
-      }
-    }),
-    (async () => {
-      const res = await fetch('https://api.adsb.lol/v2/mil', {
-        headers: { 'User-Agent': 'ManekshawVision-OSINT-Ingest/1.0 (+https://www.manvis.tech)', Accept: 'application/json' },
-        signal: AbortSignal.timeout(3500)
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      const totalMil = Array.isArray(data?.ac) ? data.ac.length : 0;
-      if (totalMil > 0) {
-        const id = `art_adsb_${Math.floor(now / 900000)}`;
-        const title = `ADSB Military Telemetry: ${totalMil} Active Military Aircraft Airborne in Global Theaters`;
-        const summary = `Real-time ADS-B transponder telemetry recorded ${totalMil} airborne military assets including airborne tankers, ISR platforms, and tactical transports.`;
-        const severity: IntelNewsItem['severity'] = totalMil > 300 ? 'high' : 'medium';
-        addRecord(
-          {
-            id,
-            title,
-            summary,
-            source: 'adsb.lol Open Transponder Network',
-            source_name: 'ADSB.lol',
-            source_url: 'https://adsb.lol',
-            source_domain: 'adsb.lol',
-            tier: 2,
-            source_tier: 2,
-            state_funded: false,
-            published_at: nowIso,
-            category: 'military',
-            severity,
-            coordinates: [86.35, 25.06],
-            related_hotspot: null,
-            country_code: 'GLOBAL',
-            region: 'global',
-            link: 'https://adsb.lol',
-            url: 'https://adsb.lol',
-            cluster_id: null,
-            created_at: nowIso,
-            ingested_at: nowIso
-          },
-          {
-            id,
-            title,
-            summary,
-            source: 'ADSB.lol',
-            sourceName: 'ADSB.lol',
-            sourceUrl: 'https://adsb.lol',
-            timeAgo: 'Just now',
-            publishedAt: nowIso,
-            category: 'military',
-            severity,
-            coordinates: [86.35, 25.06],
-            region: 'global',
-            countryCode: 'GLOBAL',
-            link: 'https://adsb.lol'
-          }
-        );
-      }
-    })()
-  ]);
-
-  if (serviceRoleKey && dbRows.length > 0) {
-    try {
-      const writeHeaders: Record<string, string> = {
-        ...buildSupabaseHeaders(serviceRoleKey),
-        'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates'
-      };
-      await fetch(`${supabaseUrl}/rest/v1/articles?on_conflict=id`, {
-        method: 'POST',
-        headers: writeHeaders,
-        body: JSON.stringify(dbRows.slice(0, 80)),
-        signal: AbortSignal.timeout(4000)
-      });
-    } catch (err) {
-      console.warn('[API/feed] Edge sync DB persist notice:', err);
-    }
-  }
-
-  return items;
-}
-
 const FEED_STOP_WORDS = new Set([
   'the','a','an','and','or','of','to','in','on','at','for','with','by','from','as',
   'is','are','was','were','be','that','this','it','its','over','after','amid','says','say',
@@ -688,6 +474,46 @@ export function dedupeFeedPage<T extends IntelNewsItem & { identityKey?: string 
   return kept.map((k) => k.item);
 }
 
+
+// ====================================================================
+// Key-event selection (kept in sync with src/lib/keyEvents.ts by a parity test;
+// API functions cannot import runtime code from src/ under "type": "module").
+// ====================================================================
+export const WINDOW_CAPS: Record<string, { max: number; perDay: number }> = {
+  '1h': { max: 8, perDay: 8 },
+  '6h': { max: 15, perDay: 15 },
+  '24h': { max: 25, perDay: 25 },
+  '7d': { max: 35, perDay: 7 },
+  '30d': { max: 40, perDay: 3 },
+};
+const TIER_BONUS: Record<string, number> = {
+  official: 6, wire: 6, specialist: 4, media: 2, analysis: 1, 'think-tank': 1, 'state-media': 0,
+};
+export function eventScore(e: { significance: number; outletCount: number; tier?: string }): number {
+  return e.significance * 10 + Math.min(Math.max(e.outletCount, 1), 4) * 8 + (TIER_BONUS[e.tier || 'media'] ?? 2);
+}
+export function selectKeyEventsInline<T extends { id: string; significance?: number; outletCount?: number; tier?: string; publishedAt?: string }>(
+  events: T[],
+  range: string
+): T[] {
+  const caps = WINDOW_CAPS[range] || WINDOW_CAPS['7d'];
+  const ranked = events
+    .filter((e) => (e.significance ?? 0) >= 3 && e.publishedAt)
+    .map((e) => ({ e, s: eventScore({ significance: e.significance!, outletCount: e.outletCount ?? 1, tier: e.tier }) }))
+    .sort((a, b) => b.s - a.s || Date.parse(b.e.publishedAt!) - Date.parse(a.e.publishedAt!));
+  const perDay = new Map<string, number>();
+  const picked: T[] = [];
+  for (const { e } of ranked) {
+    if (picked.length >= caps.max) break;
+    const day = e.publishedAt!.slice(0, 10);
+    const n = perDay.get(day) || 0;
+    if (n >= caps.perDay) continue;
+    perDay.set(day, n + 1);
+    picked.push(e);
+  }
+  return picked.sort((a, b) => Date.parse(b.publishedAt!) - Date.parse(a.publishedAt!));
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Always set CORS & Caching headers
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -732,6 +558,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
+    // Unverified community trend signals (Reddit/HN/Mastodon/GDELT) are opt-in: ?community=1
+    const includeCommunity = String(req.query?.community || '') === '1';
+
     const category = req.query?.category ? String(req.query.category).toLowerCase() : undefined;
     const hotspot = req.query?.hotspot ? String(req.query.hotspot) : undefined;
     const region = req.query?.region && req.query.region !== 'all' ? String(req.query.region).toLowerCase() : undefined;
@@ -775,14 +604,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     // Direct Native fetch against Supabase PostgREST
     if (supabaseKey) {
       try {
-        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&merged_into=is.null&order=published_at.desc,id.desc&limit=${effectiveLimit + 1}`;
-        if (beforeTs) {
-          if (beforeId) {
-            articlesUrl += `&or=(published_at.lt.${encodeURIComponent(beforeTs)},and(published_at.eq.${encodeURIComponent(beforeTs)},id.lt.${encodeURIComponent(beforeId)}))`;
-          } else {
-            articlesUrl += `&published_at=lt.${encodeURIComponent(beforeTs)}`;
-          }
-        }
+        // Key events only: the judge step (scripts/judge-key-events.ts) sets is_key_event. Selection/caps happen below.
+        let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&merged_into=is.null&is_key_event=eq.true&order=published_at.desc,id.desc&limit=1000`;
         if (category) articlesUrl += `&category=eq.${encodeURIComponent(category)}`;
         if (hotspot) articlesUrl += `&related_hotspot=eq.${encodeURIComponent(hotspot)}`;
         if (region) articlesUrl += `&region=eq.${encodeURIComponent(region)}`;
@@ -801,7 +624,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
           fetch(articlesUrl, { headers: articleHeaders }),
           fetch(clustersUrl, { headers }),
           fetch(hotspotUrl, { headers }),
-          beforeTs ? Promise.resolve(new Response('[]', { status: 200 })) : fetch(trendClustersUrl, { headers })
+          includeCommunity && !beforeTs ? fetch(trendClustersUrl, { headers }) : Promise.resolve(new Response('[]', { status: 200 }))
         ]);
 
         let artRes = artResInitial;
@@ -822,13 +645,10 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
             if (m) totalInRange = Number(m[1]);
           }
           const rawAll = await artRes.value.json();
-          if (Array.isArray(rawAll) && rawAll.length > 0) {
-            hasMore = rawAll.length > effectiveLimit;
-            const raw = hasMore ? rawAll.slice(0, effectiveLimit) : rawAll;
-            const lastRow = raw[raw.length - 1];
-            if (hasMore && lastRow?.published_at && lastRow?.id) {
-              nextCursor = `${lastRow.published_at}|${lastRow.id}`;
-            }
+          if (Array.isArray(rawAll)) {
+            // A reachable database with zero key events is a valid (empty) answer, not a reason to show demo data.
+            fetchedFromSupabase = true;
+            const raw = rawAll;
             articles = raw.map((a: any) => {
               const rawLink: string = a.link || a.url || a.source_url || '';
               const canonicalUrl = sanitizeCanonicalUrl(rawLink);
@@ -842,7 +662,12 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 id: String(a.id || Math.random().toString(36).slice(2)),
                 identityKey: a.identity_key || undefined,
                 title: a.title,
-                summary: a.summary || a.title,
+                summary: a.brief || a.summary || a.title,
+                brief: a.brief || undefined,
+                place: a.place || undefined,
+                eventType: a.event_type || undefined,
+                significance: typeof a.significance === 'number' ? a.significance : undefined,
+                outletCount: 1 + (Array.isArray(a.also_reported_by) ? a.also_reported_by.length : 0),
                 source: publisherName,
                 sourceName: publisherName,
                 sourceUrl: canonicalUrl,
@@ -856,12 +681,13 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 publishedAt: a.published_at,
                 category: a.category || 'geopolitical',
                 severity: a.severity || 'medium',
+                // Unknown location stays unknown: no pin, no country badge (never a default point in Bihar).
                 coordinates: Array.isArray(a.coordinates) && a.coordinates.length === 2
                   ? [Number(a.coordinates[0]), Number(a.coordinates[1])]
-                  : [86.35, 25.06],
+                  : undefined,
                 relatedHotspot: a.related_hotspot || undefined,
                 region: a.region || undefined,
-                countryCode: a.country_code || undefined,
+                countryCode: a.country_code && a.country_code !== 'GLOBAL' ? a.country_code : undefined,
                 link: canonicalUrl,
                 niches: Array.isArray(a.niches) && a.niches.length > 0 ? a.niches : undefined,
                 confidence: (a.confidence as IntelNewsItem['confidence']) || 'CONFIRMED',
@@ -966,20 +792,25 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
         if (hsRes.status === 'fulfilled' && hsRes.value.ok) {
           const raw = await hsRes.value.json();
           if (Array.isArray(raw) && raw.length > 0) {
-            const rowMap = new Map<string, any>();
-            raw.forEach((r: any) => rowMap.set(r.id, r));
-            hotspots = BASELINE_HOTSPOTS.map((base) => {
-              const dyn = rowMap.get(base.id);
-              if (!dyn) return base;
+            // Return every scored hotspot (the client merges them onto its own static metadata by id).
+            // Baseline text/coordinates are used when we have them; scores always come from the database.
+            hotspots = raw.map((dyn: any) => {
+              const base = BASELINE_HOTSPOTS.find((b) => b.id === dyn.id);
               return {
-                ...base,
-                escalationScore: dyn.escalation_score ?? base.escalationScore,
-                escalationTrend: dyn.escalation_trend || base.escalationTrend,
-                escalationDelta: dyn.escalation_delta || base.escalationDelta,
-                telemetry: dyn.telemetry || base.telemetry,
+                id: dyn.id,
+                name: base?.name || dyn.name || dyn.id,
+                coordinates: base?.coordinates || (Array.isArray(dyn.coordinates) ? dyn.coordinates : [0, 0]),
+                escalationScore: dyn.escalation_score ?? base?.escalationScore ?? 20,
+                escalationTrend: dyn.escalation_trend || base?.escalationTrend || 'stable',
+                escalationDelta: dyn.escalation_delta || base?.escalationDelta,
+                region: base?.region || dyn.region || undefined,
+                countryCode: base?.countryCode || dyn.country_code || undefined,
+                telemetry: dyn.telemetry || base?.telemetry,
+                description: base?.description || dyn.description || '',
+                whyItMatters: base?.whyItMatters || dyn.why_it_matters || '',
                 updated_at: dyn.updated_at || null,
                 updatedAt: dyn.updated_at || null
-              };
+              } as IntelHotspot;
             });
           } else {
             hotspotsFetchFailed = true;
@@ -995,39 +826,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       hotspotsFetchFailed = true;
     }
 
-    // On-demand edge sync if Supabase has no articles in the last 25m (e.g. GitHub cron lag)
-    const newestPubMs = articles.reduce((maxTs, item) => {
-      const t = item.publishedAt ? new Date(item.publishedAt).getTime() : 0;
-      return !isNaN(t) && t > maxTs ? t : maxTs;
-    }, 0);
-
-    if ((!fetchedFromSupabase || Date.now() - newestPubMs > STALE_FEED_THRESHOLD_MS) && !hotspot) {
-      const freshEdge = await fetchLiveEdgeSync(
-        supabaseUrl,
-        process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-      );
-      if (freshEdge.length > 0) {
-        const filteredEdge = freshEdge.filter((item) => {
-          if (item.publishedAt && new Date(item.publishedAt).getTime() < cutoffDate.getTime()) return false;
-          if (category && item.category !== category) return false;
-          if (region && item.region && item.region !== region) return false;
-          return true;
-        });
-        const existingIds = new Set(articles.map((a) => a.id));
-        const mergedNew = filteredEdge.filter((a) => !existingIds.has(a.id));
-        if (mergedNew.length > 0) {
-          articles = [...mergedNew, ...articles].sort((a, b) => {
-            const ta = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-            const tb = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-            return tb - ta;
-          });
-          fetchedFromSupabase = true;
-        }
-      }
-    }
-
     // Graceful fallback to baseline if database has 0 rows or is offline
-    if (!fetchedFromSupabase || articles.length === 0) {
+    if (!fetchedFromSupabase) {
       articles = BASELINE_DISPATCHES.filter((item) => {
         if (item.publishedAt) {
           const t = new Date(item.publishedAt).getTime();
@@ -1062,6 +862,19 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
 
     // Read-time safety net: at most one row per cluster, identityKey, canonical URL, or near-duplicate title
     articles = dedupeFeedPage(articles as Array<IntelNewsItem & { identityKey?: string | null }>);
+
+    // Key-event selection: by importance, capped per window, shown newest-first. Never padded.
+    if (fetchedFromSupabase) {
+      const rangeKey = TIME_LIMITS[timeRange] ? timeRange : '7d';
+      const community = articles.filter((a) => a.originType === 'community' || a.confidence === 'POSSIBILITY');
+      const press = articles.filter((a) => !(a.originType === 'community' || a.confidence === 'POSSIBILITY'));
+      articles = [...selectKeyEventsInline(press, rangeKey), ...community].sort(
+        (a, b) => Date.parse(b.publishedAt || '') - Date.parse(a.publishedAt || '')
+      );
+      totalInRange = articles.length;
+      hasMore = false;
+      nextCursor = null;
+    }
 
     // Compute hotspot scores map
     const hotspotScores: Record<string, { score: number; delta: number; count: number }> = {};
@@ -1106,6 +919,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     const etag = computeETag({
       count: articles.length,
       topId: articles[0]?.id || '',
+      items: articles.map((a) => [a.id, a.brief, a.significance, a.outletCount, a.coordinates?.[0] ?? null]),
       range: timeRange,
       before: rawBefore,
       limit: effectiveLimit,

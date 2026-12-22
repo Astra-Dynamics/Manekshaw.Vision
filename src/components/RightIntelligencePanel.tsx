@@ -52,7 +52,6 @@ import {
   resolveItemNiches
 } from '../config/niches';
 import { VIDEO_CATALOGUE, VideoCatalogueItem } from '../data/videoCatalogue';
-import { classifySourceTier } from '../services/osintFeedService';
 import { usePlayer } from '../context/PlayerContext';
 import { NowPlayingMiniBar } from './NowPlayingMiniBar';
 import { PersistentPlayerHost } from './PersistentPlayerHost';
@@ -105,6 +104,26 @@ export const createCanvaDragGhost = (e: React.DragEvent, tokenType: string, labe
     }
   }, 0);
 };
+
+/** Local-calendar day key used to group the feed under day headers. */
+function dayKey(iso?: string): string {
+  if (!iso) return 'unknown';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'unknown';
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function dayLabel(iso?: string): string {
+  if (!iso) return 'Earlier';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Earlier';
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (dayKey(iso) === dayKey(today.toISOString())) return 'Today';
+  if (dayKey(iso) === dayKey(yesterday.toISOString())) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+}
 
 interface RightIntelligencePanelProps {
   isOpen: boolean;
@@ -1328,277 +1347,140 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   : 'No intelligence reports match query.'}
               </div>
             ) : (
-              filteredNews.map((item) => (
-                <div
-                  key={item.id}
-                  draggable="true"
-                  onDragStart={(e) =>
-                    handleDragStartItem(e, {
-                      id: item.id,
-                      type: 'news',
-                      title: item.title,
-                      summary: item.summary,
-                      source: item.source,
-                      timestamp: item.timeAgo,
-                      severity: item.severity,
-                      coordinates: item.coordinates
-                    })
-                  }
-                  onDoubleClick={() => {
-                    if (onOpenInWorkspace) {
-                      onOpenInWorkspace({
-                        id: item.id,
-                        type: 'news',
-                        title: item.title,
-                        summary: item.summary,
-                        source: item.source,
-                        timestamp: item.timeAgo,
-                        severity: item.severity,
-                        coordinates: item.coordinates
-                      });
-                    }
-                  }}
-                  onClick={() => {
-                    if (item.coordinates) {
-                      const mappedLayer: LayerKey =
-                        item.category === 'natural' ? 'natural' :
-                        item.category === 'economic' ? 'economic' : 'hotspots';
-                      onSelectFeature({
-                        id: item.id,
-                        layer: mappedLayer,
-                        name: item.title,
-                        coordinates: item.coordinates,
-                        category: item.category,
-                        severity: item.severity,
-                        description: item.summary,
-                        source: item.source,
-                        link: (item as any).link || (item as any).sourceUrl
-                      });
-                    }
-                  }}
-                  className="palantir-feed-card cursor-pointer group relative"
-                  style={{
-                    padding: isLight ? '16px' : '16px 22px',
-                    boxSizing: 'border-box',
-                    borderBottom: isLight ? undefined : '1px solid var(--border-subtle)',
-                    background: isLight ? 'var(--surface)' : 'var(--bg-surface-elevated)'
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2 mb-[6px]">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0">
-                        <GripVertical size={13} />
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 font-bold uppercase tracking-[0.05em] ${
-                          isLight
-                            ? 'text-[11px] font-sans rounded-[6px] font-semibold'
-                            : 'text-[10px] font-mono rounded-[2px]'
-                        }`}
-                        style={{
-                          background:
-                            item.severity === 'critical'
-                              ? 'var(--badge-bg-critical)'
-                              : item.severity === 'high'
-                              ? 'var(--badge-bg-high)'
-                              : 'var(--badge-bg-info)',
-                          color:
-                            item.severity === 'critical'
-                              ? 'var(--badge-text-critical)'
-                              : item.severity === 'high'
-                              ? 'var(--badge-text-high)'
-                              : 'var(--badge-text-info)',
-                          border:
-                            item.severity === 'critical'
-                              ? '1px solid var(--badge-border-critical)'
-                              : item.severity === 'high'
-                              ? '1px solid var(--badge-border-high)'
-                              : '1px solid var(--badge-border-info)',
-                          textShadow:
-                            isLight
-                              ? 'none'
-                              : item.severity === 'critical'
-                              ? '0 0 6px rgba(244, 63, 94, 0.35)'
-                              : item.severity === 'high'
-                              ? '0 0 6px rgba(245, 158, 11, 0.35)'
-                              : 'none'
-                        }}
+              filteredNews.map((item, idx) => {
+                const showDayHeaders = timeRange !== '1h' && timeRange !== '6h';
+                const dayNow = dayKey(item.publishedAt);
+                const dayPrev = idx > 0 ? dayKey(filteredNews[idx - 1].publishedAt) : null;
+                const accent =
+                  item.severity === 'critical'
+                    ? 'var(--badge-text-critical)'
+                    : item.severity === 'high'
+                    ? 'var(--badge-text-high)'
+                    : 'var(--border-strong)';
+                const typeLabel = (item.eventType && item.eventType !== 'other' ? item.eventType : item.category) || 'update';
+                const rawUrl = (item as any).link || (item as any).sourceUrl;
+                const isBadUrl = !rawUrl
+                  || rawUrl.includes('news.google.com')
+                  || rawUrl.includes('/search?q=')
+                  || rawUrl.includes('/search?hl=')
+                  || new URL(rawUrl, 'https://x').pathname === '/'
+                  || new URL(rawUrl, 'https://x').pathname === '';
+                const publisherName = (item as any).sourceName || (item as any).source_name
+                  || (() => { try { return rawUrl ? new URL(rawUrl).hostname.replace(/^www\./, '') : item.source; } catch { return item.source; } })();
+                const brand = resolveOutletBrand(publisherName, rawUrl);
+                const others = Math.max(0, (item.outletCount ?? 1) - 1);
+                const dispatch = {
+                  id: item.id,
+                  type: 'news' as const,
+                  title: item.title,
+                  summary: item.summary,
+                  source: item.source,
+                  timestamp: item.timeAgo,
+                  severity: item.severity,
+                  coordinates: item.coordinates
+                };
+
+                return (
+                  <React.Fragment key={item.id}>
+                    {showDayHeaders && dayNow !== dayPrev && (
+                      <div
+                        className="px-[18px] pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.12em]"
+                        style={{ color: 'var(--text-muted)', background: isLight ? 'var(--bg-sunken)' : 'transparent' }}
                       >
-                        {formatHumanLabel(item.category)} • {item.severity}
-                      </span>
-
-                      {(() => {
-                        const tier = classifySourceTier(item.source);
-                        const tierBg =
-                          tier === 'OFFICIAL MOD'
-                            ? 'rgba(245, 158, 11, 0.15)'
-                            : tier === 'OSINT SENSOR'
-                            ? 'rgba(16, 185, 129, 0.15)'
-                            : tier === 'STATE MEDIA - FLAGGED'
-                            ? 'rgba(239, 68, 68, 0.15)'
-                            : 'rgba(56, 189, 248, 0.12)';
-                        const tierColor =
-                          tier === 'OFFICIAL MOD'
-                            ? '#f59e0b'
-                            : tier === 'OSINT SENSOR'
-                            ? '#10b981'
-                            : tier === 'STATE MEDIA - FLAGGED'
-                            ? '#ef4444'
-                            : '#38bdf8';
-                        const tierBorder =
-                          tier === 'OFFICIAL MOD'
-                            ? 'rgba(245, 158, 11, 0.35)'
-                            : tier === 'OSINT SENSOR'
-                            ? 'rgba(16, 185, 129, 0.35)'
-                            : tier === 'STATE MEDIA - FLAGGED'
-                            ? 'rgba(239, 68, 68, 0.35)'
-                            : 'rgba(56, 189, 248, 0.3)';
-
-                        return (
-                          <span
-                            className={`px-1.5 py-0.5 uppercase tracking-wider ${
-                              isLight
-                                ? 'text-[10px] font-sans rounded-[6px] font-semibold'
-                                : 'text-[9.5px] font-mono rounded-[2px] font-bold'
-                            }`}
-                            style={{
-                              background: tierBg,
-                              color: tierColor,
-                              border: `1px solid ${tierBorder}`
-                            }}
-                          >
-                            [{tier}]
-                          </span>
-                        );
-                      })()}
-
-                      {item.confidence === 'POSSIBILITY' && (
-                        <span
-                          className={`px-1.5 py-0.5 uppercase tracking-wider ${
-                            isLight
-                              ? 'text-[10px] font-sans rounded-[6px] font-semibold'
-                              : 'text-[9.5px] font-mono rounded-[2px] font-bold'
-                          }`}
-                          style={{
-                            background: isLight ? 'var(--sev-high-bg)' : 'rgba(245, 158, 11, 0.14)',
-                            color: isLight ? 'var(--sev-high)' : '#fbbf24',
-                            border: `1px solid ${isLight ? 'var(--badge-border-high)' : 'rgba(245, 158, 11, 0.38)'}`
-                          }}
-                        >
-                          [EMERGING POSSIBILITY]
+                        {dayLabel(item.publishedAt)}
+                      </div>
+                    )}
+                    <div
+                      draggable="true"
+                      onDragStart={(e) => handleDragStartItem(e, dispatch)}
+                      onDoubleClick={() => onOpenInWorkspace?.(dispatch)}
+                      onClick={() => {
+                        const mappedLayer: LayerKey =
+                          item.category === 'natural' ? 'natural' :
+                          item.category === 'economic' ? 'economic' : 'hotspots';
+                        onSelectFeature({
+                          id: item.id,
+                          layer: mappedLayer,
+                          isDispatch: true,
+                          name: item.title,
+                          // [0, 0] means "location unknown": the map is not recentred and the dossier hides the pin bar.
+                          coordinates: item.coordinates || [0, 0],
+                          category: item.category,
+                          severity: item.severity,
+                          description: item.summary,
+                          source: item.source,
+                          link: rawUrl
+                        });
+                      }}
+                      className="palantir-feed-card cursor-pointer group relative"
+                      style={{
+                        padding: '11px 18px 11px 15px',
+                        boxSizing: 'border-box',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        borderLeft: `3px solid ${accent}`,
+                        background: isLight ? 'var(--surface)' : 'var(--bg-surface-elevated)'
+                      }}
+                    >
+                      <div className="flex items-center gap-1.5 mb-[5px] text-[10.5px] font-mono min-w-0" style={{ color: 'var(--text-muted)' }}>
+                        <span className="uppercase tracking-[0.06em] font-semibold shrink-0" style={{ color: item.severity === 'critical' || item.severity === 'high' ? accent : undefined }}>
+                          {String(typeLabel).replace(/_/g, ' ')}
                         </span>
-                      )}
+                        {item.place && (
+                          <>
+                            <span aria-hidden>·</span>
+                            <span className="truncate min-w-0">{item.place}</span>
+                          </>
+                        )}
+                        <span className="ml-auto shrink-0">{item.timeAgo}</span>
+                      </div>
 
-                      {typeof item.trendVelocity === 'number' && item.trendVelocity >= 1.5 && (
-                        <span
-                          className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 ${
-                            isLight
-                              ? 'rounded-[6px] bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30 font-sans text-[10px] font-semibold'
-                              : 'rounded-[2px] bg-indigo-500/15 text-indigo-300 border border-indigo-400/35 font-mono text-[9px] font-bold'
-                          }`}
-                        >
-                          <Flame size={9} />
-                          <span>{item.trendVelocity.toFixed(1)}×</span>
-                        </span>
-                      )}
-
-                      {item.countryCode && (
-                        <span className={`px-1.5 py-0.5 ${isLight ? 'rounded-[6px] bg-[var(--bg-sunken)] text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans text-[10px]' : 'rounded-[2px] bg-slate-800 text-slate-300 border border-slate-700/60 font-mono text-[9px]'} font-semibold`}>
-                          {item.countryCode}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[10.5px] font-mono text-[var(--text-muted)] shrink-0">{item.timeAgo}</span>
-                  </div>
-
-                  <h3
-                    className={
-                      isLight
-                        ? "text-[14px] font-serif font-semibold group-hover:text-[var(--accent-text)] leading-[1.25] mb-[6px] tracking-tight"
-                        : "text-[13.5px] font-semibold group-hover:text-sky-500 leading-[1.35] mb-[6px] font-sans"
-                    }
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {item.title}
-                  </h3>
-
-                  <p
-                    className="text-[12px] line-clamp-2 leading-[1.5] font-sans mb-[8px]"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {item.summary}
-                  </p>
-
-                  <div
-                    className="mt-2.5 pt-2 text-[11px] font-mono"
-                    style={{
-                      borderTop: '1px solid var(--border-subtle)',
-                      color: 'var(--text-muted)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      whiteSpace: 'nowrap',
-                      gap: '8px'
-                    }}
-                  >
-                    <div className="flex items-center gap-1.5 min-w-0 max-w-[50%] overflow-hidden">
-                      {/* Outlet Logo + Brand Short Name + External Icon (Standard Box <= 50% Row Width) */}
-                      {(() => {
-                        const rawUrl = (item as any).link || (item as any).sourceUrl;
-                        const isBadUrl = !rawUrl
-                          || rawUrl.includes('news.google.com')
-                          || rawUrl.includes('/search?q=')
-                          || rawUrl.includes('/search?hl=')
-                          || new URL(rawUrl, 'https://x').pathname === '/'
-                          || new URL(rawUrl, 'https://x').pathname === '';
-                        const publisherName = (item as any).sourceName || (item as any).source_name
-                          || (() => { try { return rawUrl ? new URL(rawUrl).hostname.replace(/^www\./, '') : item.source; } catch { return item.source; } })();
-                        const brand = resolveOutletBrand(publisherName, rawUrl);
-
-                        if (isBadUrl) {
-                          return (
-                            <span
-                              className={`inline-flex items-center gap-1.5 px-2 py-1 max-w-full overflow-hidden text-[10.5px] font-medium ${
-                                isLight
-                                  ? 'rounded-lg bg-transparent text-[var(--text-secondary)] border border-[var(--border-subtle)] font-sans'
-                                  : 'rounded-[2px] bg-transparent text-sky-400 border border-[var(--border-subtle)] font-mono'
-                              }`}
-                            >
-                              <OutletLogo source={publisherName} size={14} />
-                              <span className="truncate min-w-0">{brand.label}</span>
-                            </span>
-                          );
+                      <p
+                        className={
+                          isLight
+                            ? 'text-[14px] font-serif font-semibold leading-[1.3] line-clamp-2 group-hover:text-[var(--accent-text)]'
+                            : 'text-[13.5px] font-sans font-semibold leading-[1.35] line-clamp-2 group-hover:text-sky-500'
                         }
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {item.brief || item.title}
+                      </p>
 
-                        return (
-                          <a
-                            href={rawUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={`Open article on ${publisherName}`}
-                            className={`inline-flex items-center gap-1.5 px-2 py-1 transition-colors max-w-full overflow-hidden text-[10.5px] font-medium ${
-                              isLight
-                                ? 'rounded-lg bg-transparent hover:bg-[var(--bg-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] font-sans'
-                                : 'rounded-[2px] bg-transparent hover:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-[var(--border-subtle)] hover:border-sky-500/40 font-mono'
-                            }`}
-                          >
-                            <OutletLogo source={publisherName} url={rawUrl} size={14} />
-                            <span className="truncate min-w-0">{brand.label}</span>
-                            <ExternalLink size={10} className="shrink-0" />
-                          </a>
-                        );
-                      })()}
+                      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {isBadUrl ? (
+                            <span className="inline-flex items-center gap-1.5 min-w-0 text-[10.5px]">
+                              <OutletLogo source={publisherName} size={14} />
+                              <span className="truncate">{brand.label}</span>
+                            </span>
+                          ) : (
+                            <a
+                              href={rawUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`Open article on ${publisherName}`}
+                              className="inline-flex items-center gap-1.5 min-w-0 text-[10.5px] hover:underline"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              <OutletLogo source={publisherName} url={rawUrl} size={14} />
+                              <span className="truncate">{brand.label}</span>
+                              <ExternalLink size={10} className="shrink-0" />
+                            </a>
+                          )}
+                          {others > 0 && (
+                            <span className="shrink-0 text-[10px]" title={`Also reported by ${others} other outlet${others === 1 ? '' : 's'}`}>
+                              +{others}
+                            </span>
+                          )}
+                        </div>
+                        <span className={`flex items-center gap-0.5 font-bold text-[10.5px] shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-600 dark:text-sky-400'}`}>
+                          Dossier <ChevronRight size={11} />
+                        </span>
+                      </div>
                     </div>
-
-                    <span className={`flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform font-bold text-[10.5px] shrink-0 ${
-                      isLight ? 'text-[var(--accent-text)]' : 'text-sky-600 dark:text-sky-400'
-                    }`}>
-                      Dossier <ChevronRight size={11} />
-                    </span>
-                  </div>
-                </div>
-              ))
+                  </React.Fragment>
+                );
+              })
             )}
 
             {hasMoreFeed && onLoadMoreFeed && (
@@ -2420,7 +2302,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     )}
                     {isStandardFeature && (
                       <span className={`text-[10px] font-mono px-2 py-0.5 rounded-[2px] uppercase font-bold ${isLight ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/30' : 'bg-sky-500/15 text-sky-500 border border-sky-500/30'}`}>
-                        {/^(art_|news_|base_|quake_)/.test(selectedFeature.id)
+                        {(selectedFeature as MapFeatureItem).isDispatch || /^(art_|news_|base_|quake_)/.test(selectedFeature.id)
                           ? `${formatHumanLabel((selectedFeature as MapFeatureItem).category || 'OSINT')} Dispatch`
                           : `${formatHumanLabel((selectedFeature as MapFeatureItem).layer)} Layer`}
                       </span>
@@ -2453,7 +2335,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   )}
 
                   {(() => {
-                    const isFeedDispatch = 'source' in selectedFeature && Boolean((selectedFeature as MapFeatureItem).source);
+                    const isFeedDispatch = ('isDispatch' in selectedFeature && selectedFeature.isDispatch) || ('source' in selectedFeature && Boolean((selectedFeature as MapFeatureItem).source));
                     if (isFeedDispatch) return null;
 
                     const layerKey =
@@ -2500,7 +2382,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   })()}
                 </div>
 
-                {/* Location & Coordinates Action Bar */}
+                {/* Location & Coordinates Action Bar (hidden when the location is unknown) */}
+                {(featureCoords[0] !== 0 || featureCoords[1] !== 0) && (
                 <div
                   className="p-3 rounded-[2px] border flex items-center justify-between gap-2 text-xs font-mono"
                   style={{
@@ -2530,6 +2413,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     </button>
                   </div>
                 </div>
+                )}
 
                 {/* Primary Description */}
                 <div className="space-y-1">

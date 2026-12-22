@@ -43,6 +43,15 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
         run: npx tsx scripts/ingest-feeds.ts
 
+      - name: Judge Key Events (relevance, one-line brief, geolocation)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npx tsx scripts/judge-key-events.ts
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -65,6 +74,12 @@ jobs:
         run: |
           python scripts/ingest.py
           python scripts/ingest_trends.py
+
+      - name: Score Hotspots From Key Events
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
+        run: npx tsx scripts/score-hotspots.ts
 
       - name: Refresh Globe Analysis Static Datasets
         env:

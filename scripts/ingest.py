@@ -57,7 +57,7 @@ SUPABASE_KEY = (SUPABASE_SERVICE_ROLE_KEY or os.environ.get('SUPABASE_KEY') or S
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '').strip()
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 
-RETENTION_DAYS = 30
+RETENTION_DAYS = 35  # key events power the 30D window; the TS pipeline prunes non-key articles at 14 days
 USER_AGENT = 'ManekshawVision-OSINT-Ingest/1.0 (+https://www.manvis.tech)'
 
 # Global in-memory telemetry buffers for Supabase persistence
@@ -1395,7 +1395,9 @@ def run_pipeline():
 
     # 5. Dynamic Hotspot Escalation Scores & Deltas
     hotspot_scores = []
-    if os.path.exists(GAZETTEER_FILE):
+    # scripts/score-hotspots.ts owns hotspot scores (derived from stored key events).
+    # This legacy block scored from sensor items only, so every hotspot was stuck at 65 / stable.
+    if os.environ.get('SKIP_LEGACY_RSS') != '1' and os.path.exists(GAZETTEER_FILE):
         try:
             with open(GAZETTEER_FILE, 'r', encoding='utf-8') as f:
                 gaz = json.load(f)
