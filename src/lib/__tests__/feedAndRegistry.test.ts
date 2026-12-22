@@ -332,8 +332,8 @@ describe('PIB canonicalization, English filter & DB write path', () => {
         first_seen_at: '2026-12-18T00:00:00.000Z',
         category: 'geopolitical',
         severity: 'low',
-        coordinates: [0, 0],
-        region: 'UK',
+        coordinates: [1, 1],
+        region: 'middle-east',
         country_code: 'UK',
         niches: ['geopolitics'],
         confidence: 'CONFIRMED',
@@ -353,7 +353,8 @@ describe('PIB canonicalization, English filter & DB write path', () => {
       },
       async upsertBatch(rows) {
         upsertBatchSizes.push(rows.length);
-        for (const row of rows) existingStore.set(row.id, row);
+        // PostgREST merge-duplicates: only the columns present in the payload are updated.
+        for (const row of rows) existingStore.set(row.id, { ...(existingStore.get(row.id) as ArticleDbPayload), ...row });
       },
       async pruneOlderThan() {
         return 0;
@@ -391,8 +392,14 @@ describe('PIB canonicalization, English filter & DB write path', () => {
     expect(stats).toEqual({ inserted: 1400, updated: 100, skipped: 0, deleted: 0 });
     expect(existenceChunkSizes.length).toBe(15);
     expect(Math.max(...existenceChunkSizes)).toBeLessThanOrEqual(100);
-    expect(upsertBatchSizes.length).toBe(3);
+    // 1,400 new rows in 3 batches + 1 batch of 100 updates (sent separately so judged columns are preserved)
+    expect(upsertBatchSizes.length).toBe(4);
     expect(Math.max(...upsertBatchSizes)).toBeLessThanOrEqual(500);
+    // Re-ingest must not clobber judged geo/severity/category set after the first insert
+    expect(existingStore.get('item-0')?.coordinates).toEqual([1, 1]);
+    expect(existingStore.get('item-0')?.region).toBe('middle-east');
+    // ...while brand-new rows get the full ingest payload
+    expect(existingStore.get('item-1200')?.coordinates).toEqual([0, 0]);
     expect(existingStore.get('item-0')?.published_at).toBe('2026-12-18T00:00:00.000Z');
     expect(existingStore.get('item-0')?.first_seen_at).toBe('2026-12-18T00:00:00.000Z');
     expect(existingStore.get('item-0')?.also_reported_by.length).toBe(1);

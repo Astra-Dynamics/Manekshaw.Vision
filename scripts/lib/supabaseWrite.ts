@@ -52,7 +52,9 @@ export const ArticleDbPayloadSchema = z.object({
   merged_into: z.string().nullable().optional(),
   category: z.string().min(1),
   severity: z.string().min(1),
-  coordinates: z.tuple([z.number(), z.number()]),
+  // null = location unknown. Never fall back to the publisher's home country.
+  coordinates: z.tuple([z.number(), z.number()]).nullable(),
+  related_hotspot: z.string().nullable().optional(),
   region: z.string().min(1),
   country_code: z.string().nullable(),
   niches: z.array(z.enum(INTEL_NICHE_IDS)),
@@ -81,8 +83,9 @@ export interface IngestRecordInput {
   snippetSimhash?: string | null;
   category: string;
   severity: string;
-  coordinates: [number, number];
-  countryCode?: string;
+  coordinates: [number, number] | null;
+  countryCode?: string | null;
+  relatedHotspot?: string | null;
   niches: IntelNiche[];
 }
 
@@ -106,7 +109,8 @@ export interface SupabaseWriteClient {
   fetchExistingByIdentityKeys?(keys: string[]): Promise<Map<string, ExistingArticleMeta>>;
   fetchRecentArticles?(windowHours: number): Promise<ExistingArticleMeta[]>;
   upsertBatch(rows: ArticleDbPayload[]): Promise<void>;
-  pruneOlderThan(cutoffIso: string): Promise<number>;
+  /** Deletes non-key articles older than cutoffIso, and key events older than keyCutoffIso (defaults to cutoffIso). */
+  pruneOlderThan(cutoffIso: string, keyCutoffIso?: string): Promise<number>;
 }
 
 export interface WriteStats {
@@ -185,6 +189,7 @@ export function buildArticlePayload(
     category: r.category,
     severity: r.severity,
     coordinates: r.coordinates,
+    related_hotspot: r.relatedHotspot ?? null,
     region: r.region,
     country_code: r.countryCode || null,
     niches: r.niches,
@@ -193,6 +198,9 @@ export function buildArticlePayload(
   };
   return ArticleDbPayloadSchema.parse(payload);
 }
+
+/** Columns owned by the judge step once a row exists; ingest must not overwrite them on re-ingest. */
+const PRESERVED_ON_UPDATE = ['coordinates', 'region', 'country_code', 'related_hotspot', 'category', 'severity', 'niches'] as const;
 
 export const EXISTENCE_CHUNK_SIZE = 100;
 export const UPSERT_BATCH_SIZE = 500;
@@ -233,7 +241,7 @@ async function fetchWithTransientRetry(
 export async function persistIngestRecords(
   records: IngestRecordInput[],
   client: SupabaseWriteClient | null,
-  opts: { dryRun?: boolean; retentionDays?: number; nowIso?: string } = {}
+  opts: { dryRun?: boolean; retentionDays?: number; keyRetentionDays?: number; nowIso?: string } = {}
 ): Promise<WriteStats> {
   const nowIso = opts.nowIso ?? new Date().toISOString();
   const retentionDays = opts.retentionDays ?? 14;
@@ -386,6 +394,7 @@ export async function persistIngestRecords(
   }
 
   const payloadsById = new Map<string, ArticleDbPayload>();
+  const existingIdsInBatch = new Set<string>();
   for (const r of collapsedRecords) {
     let existing =
       existingMap.get(r.id) ||
@@ -446,6 +455,7 @@ export async function persistIngestRecords(
 
     if (existing) {
       stats.updated++;
+      existingIdsInBatch.add(existing.id || r.id);
     } else {
       stats.inserted++;
     }
@@ -453,15 +463,34 @@ export async function persistIngestRecords(
     payloadsById.set(built.id, built);
   }
 
-  const payloads = Array.from(payloadsById.values());
-  for (let i = 0; i < payloads.length; i += UPSERT_BATCH_SIZE) {
-    await client.upsertBatch(payloads.slice(i, i + UPSERT_BATCH_SIZE));
+  // New rows get the full payload. Rows that already exist must not have their judged fields
+  // (geo, hotspot, category, severity, niches) overwritten by raw ingest-time guesses, so they are
+  // sent separately with those columns omitted. (PostgREST fills missing keys with NULL in mixed
+  // batches, hence two uniform batches rather than one mixed batch.)
+  const newPayloads: ArticleDbPayload[] = [];
+  const existingPayloads: ArticleDbPayload[] = [];
+  for (const [id, payload] of payloadsById) {
+    if (existingIdsInBatch.has(id)) {
+      const reduced: Record<string, unknown> = { ...payload };
+      for (const k of PRESERVED_ON_UPDATE) delete reduced[k];
+      existingPayloads.push(reduced as unknown as ArticleDbPayload);
+    } else {
+      newPayloads.push(payload);
+    }
+  }
+  for (const group of [newPayloads, existingPayloads]) {
+    for (let i = 0; i < group.length; i += UPSERT_BATCH_SIZE) {
+      await client.upsertBatch(group.slice(i, i + UPSERT_BATCH_SIZE));
+    }
   }
 
   const cutoffIso = new Date(
     Date.parse(nowIso) - retentionDays * 24 * 60 * 60 * 1000
   ).toISOString();
-  stats.deleted = await client.pruneOlderThan(cutoffIso);
+  const keyCutoffIso = new Date(
+    Date.parse(nowIso) - (opts.keyRetentionDays ?? 35) * 24 * 60 * 60 * 1000
+  ).toISOString();
+  stats.deleted = await client.pruneOlderThan(cutoffIso, keyCutoffIso);
 
   return stats;
 }
@@ -539,9 +568,11 @@ export function createRestSupabaseClient(
       }
     },
 
-    async pruneOlderThan(cutoffIso: string) {
+    async pruneOlderThan(cutoffIso: string, keyCutoffIso: string = cutoffIso) {
+      // Non-key articles expire at cutoffIso; key events (is_key_event = true) live until keyCutoffIso.
+      const filter = `or=(and(is_key_event.eq.false,published_at.lt.${encodeURIComponent(cutoffIso)}),published_at.lt.${encodeURIComponent(keyCutoffIso)})`;
       const res = await fetchWithTransientRetry(
-        `${baseUrl}/rest/v1/articles?published_at=lt.${encodeURIComponent(cutoffIso)}`,
+        `${baseUrl}/rest/v1/articles?${filter}`,
         {
           method: 'DELETE',
           headers: {

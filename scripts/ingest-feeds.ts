@@ -25,6 +25,8 @@ import {
   type IngestRecordInput,
 } from './lib/supabaseWrite';
 import type { IntelNiche } from '../src/types';
+import { classifyCategory, classifySeverity } from '../src/lib/keyEvents';
+import { loadGeoMatcher } from './lib/geo';
 import type { FeedLockEntry } from './discover-feeds';
 import {
   normalizeFeedStatus,
@@ -45,17 +47,6 @@ interface PibPageCacheEntry {
 }
 
 type PibPageCacheMap = Record<string, PibPageCacheEntry>;
-
-interface GazetteerEntry {
-  keywords?: string[];
-  coords?: [number, number];
-  lat?: number;
-  lon?: number;
-  lng?: number;
-  countryCode?: string;
-  country?: string;
-  region?: string;
-}
 
 export interface SourceHealthRecord {
   sourceId: string;
@@ -89,7 +80,8 @@ interface NormalizedArticle extends IngestRecordInput {
 }
 
 const CONCURRENCY = 8;
-const RETENTION_DAYS = 14;
+const RETENTION_DAYS = 14; // non-key articles
+const KEY_EVENT_RETENTION_DAYS = 35; // key events power the 30D window
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_PIB_PAGE_FETCHES = 20;
 
@@ -127,42 +119,6 @@ export function parsePibMinistryName(html: string): string | null {
     .trim();
 }
 
-function classifySeverity(text: string): 'critical' | 'high' | 'medium' | 'low' {
-  const lower = text.toLowerCase();
-  const criticalTerms = [
-    'intercept', 'missile strike', 'airstrike', 'ballistic', 'nuclear', 'explosion',
-    'killed', 'hypersonic', 'blockade', 'severed', 'cable cut', 'invasion', 'mass casualty',
-  ];
-  const highTerms = [
-    'incursion', 'adiz', 'deployment', 'live-fire', 'water cannon', 'sanctions',
-    'jamming', 'cyberattack', 'alert', 'combat', 'warhead', 'drills', 'destroyer', 'carrier',
-  ];
-  const mediumTerms = [
-    'patrol', 'transit', 'exercise', 'summit', 'talks', 'monitoring', 'agreement', 'statement', 'briefing',
-  ];
-  if (criticalTerms.some((t) => lower.includes(t))) return 'critical';
-  if (highTerms.some((t) => lower.includes(t))) return 'high';
-  if (mediumTerms.some((t) => lower.includes(t))) return 'medium';
-  return 'low';
-}
-
-function classifyCategory(
-  text: string,
-  sourceTopics: string[]
-): 'military' | 'geopolitical' | 'cyber' | 'economic' | 'natural' {
-  const lower = text.toLowerCase();
-  if (/cyber|ransomware|malware|ddos|hack|breach|zero-day|apt/.test(lower)) return 'cyber';
-  if (/earthquake|cyclone|flood|tsunami|wildfire|eruption|disaster/.test(lower)) return 'natural';
-  if (/tariff|sanction|oil|shipping|strait|supply chain|inflation|gdp|trade/.test(lower)) return 'economic';
-  if (/army|navy|air force|missile|drone|radar|frigate|submarine|defence|defense|troops|artillery|mod\b/.test(lower)) {
-    return 'military';
-  }
-  if (sourceTopics.includes('cyber')) return 'cyber';
-  if (sourceTopics.includes('defence')) return 'military';
-  if (sourceTopics.includes('maritime') || sourceTopics.includes('energy')) return 'economic';
-  return 'geopolitical';
-}
-
 function classifyNiches(text: string, source: NewsSource): IntelNiche[] {
   const lower = text.toLowerCase();
   const niches = new Set<IntelNiche>();
@@ -183,76 +139,6 @@ function classifyNiches(text: string, source: NewsSource): IntelNiche[] {
   }
   if (niches.size === 0) niches.add('geopolitics');
   return Array.from(niches);
-}
-
-const REGION_FALLBACK_COORDS: Record<string, [number, number]> = {
-  IN: [77.2, 28.6],
-  US: [-77.03, 38.89],
-  UK: [-0.12, 51.5],
-  EU: [4.35, 50.85],
-  FR: [2.35, 48.85],
-  DE: [13.4, 52.52],
-  UA: [30.52, 50.45],
-  RU: [37.61, 55.75],
-  CN: [116.4, 39.9],
-  JP: [139.69, 35.68],
-  KR: [126.97, 37.56],
-  TW: [121.56, 25.03],
-  IL: [35.21, 31.76],
-  IR: [51.38, 35.68],
-  QA: [51.53, 25.28],
-  SA: [46.67, 24.71],
-  AE: [54.37, 24.45],
-  AU: [149.13, -35.28],
-  SG: [103.81, 1.35],
-  GLOBAL: [20.0, 20.0],
-};
-
-function resolveGeo(
-  text: string,
-  sourceRegion: string,
-  gazetteer: GazetteerEntry[]
-): { coordinates: [number, number]; countryCode?: string } {
-  const lower = text.toLowerCase();
-  for (const entry of gazetteer) {
-    const kws = entry.keywords || [];
-    if (kws.some((kw) => kw && lower.includes(kw.toLowerCase()))) {
-      const coords: [number, number] | null = Array.isArray(entry.coords) && entry.coords.length === 2
-        ? [Number(entry.coords[0]), Number(entry.coords[1])]
-        : typeof entry.lon === 'number' && typeof entry.lat === 'number'
-        ? [entry.lon, entry.lat]
-        : typeof entry.lng === 'number' && typeof entry.lat === 'number'
-        ? [entry.lng, entry.lat]
-        : null;
-      if (coords && Number.isFinite(coords[0]) && Number.isFinite(coords[1])) {
-        return {
-          coordinates: coords,
-          countryCode: entry.countryCode || entry.country,
-        };
-      }
-    }
-  }
-  return {
-    coordinates: REGION_FALLBACK_COORDS[sourceRegion] || [20.0, 20.0],
-    countryCode: sourceRegion.length === 2 ? sourceRegion : undefined,
-  };
-}
-
-async function loadGazetteer(): Promise<GazetteerEntry[]> {
-  try {
-    const raw = await fs.readFile(path.resolve(process.cwd(), 'config', 'gazetteer.json'), 'utf8');
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed;
-    if (parsed && typeof parsed === 'object') {
-      return Object.entries(parsed).map(([name, val]) => ({
-        keywords: [name],
-        ...(val as Record<string, unknown>),
-      }));
-    }
-  } catch {
-    // optional fallback
-  }
-  return [];
 }
 
 async function runWithConcurrency<T, R>(
@@ -295,7 +181,7 @@ async function main() {
     pibCache = {};
   }
 
-  const gazetteer = await loadGazetteer();
+  const geoMatch = await loadGeoMatcher();
   const okLocks = lockEntries.filter((e) => e.status === 'ok' && e.feedUrl);
   const nowMs = Date.now();
   const cutoffMs = nowMs - RETENTION_DAYS * ONE_DAY_MS;
@@ -436,7 +322,8 @@ async function main() {
 
         const summary = sanitizeSnippet(raw.summary || title, 280) || title;
         const combined = `${title} ${summary}`;
-        const geo = resolveGeo(combined, src.region, gazetteer);
+        // Unknown location stays unknown (null). It is never replaced by the publisher's home country.
+        const geo = geoMatch(combined);
         const identity = computeItemIdentity({
           sourceId: effectiveSourceId,
           canonicalUrl,
@@ -466,6 +353,7 @@ async function main() {
           severity: classifySeverity(combined),
           coordinates: geo.coordinates,
           countryCode: geo.countryCode,
+          relatedHotspot: geo.hotspot,
           niches: classifyNiches(combined, src),
         });
         validCount++;
@@ -517,6 +405,7 @@ async function main() {
   const dbStats = await persistIngestRecords(clustered, client, {
     dryRun,
     retentionDays: RETENTION_DAYS,
+    keyRetentionDays: KEY_EVENT_RETENTION_DAYS,
     nowIso: summary.generatedAt,
   });
 
