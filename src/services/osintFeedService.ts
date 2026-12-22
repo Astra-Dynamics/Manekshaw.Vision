@@ -143,20 +143,21 @@ export function matchGeolocation(text: string): { coords: [number, number]; coun
 
 // Extract source tier badge
 export function classifySourceTier(sourceName: string): string {
-  const lower = sourceName.toLowerCase();
-  if (lower.includes('centcom') || lower.includes('nato') || lower.includes('pentagon') || lower.includes('ministry') || lower.includes('navy') || lower.includes('army') || lower.includes('mnd') || lower.includes('idf') || lower.includes('iaea') || lower.includes('cisa') || lower.includes('usgs')) {
+  const has = (...words: string[]) =>
+    new RegExp(`(?<![a-z0-9])(?:${words.join('|')})(?![a-z0-9])`, 'i').test(sourceName);
+  if (has('centcom', 'nato', 'pentagon', 'ministry', 'navy', 'army', 'mnd', 'idf', 'iaea', 'cisa', 'usgs', 'pib')) {
     return 'OFFICIAL MOD';
   }
-  if (lower.includes('reuters') || lower.includes('ap') || lower.includes('associated press') || lower.includes('bloomberg') || lower.includes('bbc') || lower.includes('afp')) {
-    return 'TIER-1 WIRE';
-  }
-  if (lower.includes('telecom') || lower.includes('lloyd') || lower.includes('ukmto') || lower.includes('ais') || lower.includes('sensor')) {
-    return 'OSINT SENSOR';
-  }
-  if (lower.includes('tass') || lower.includes('rt') || lower.includes('cgtn') || lower.includes('xinhua') || lower.includes('global times') || lower.includes('irna')) {
+  if (has('tass', 'rt', 'cgtn', 'xinhua', 'global times', 'irna')) {
     return 'STATE MEDIA - FLAGGED';
   }
-  return 'TIER-1 WIRE';
+  if (has('reuters', 'ap', 'associated press', 'bloomberg', 'bbc', 'afp')) {
+    return 'TIER-1 WIRE';
+  }
+  if (has('telecom', 'lloyd', 'ukmto', 'ais', 'sensor')) {
+    return 'OSINT SENSOR';
+  }
+  return 'OSINT WIRE';
 }
 
 /**
@@ -225,41 +226,18 @@ export async function getAggregatedOsintFeed(timeRange: string = '7d'): Promise<
     const cached = sessionStorage.getItem(cacheKey);
     if (cached) {
       const { data, timestamp } = JSON.parse(cached);
-      if (Date.now() - timestamp < OSINT_CACHE_TTL && Array.isArray(data) && data.length > 0) {
+      if (Date.now() - timestamp < OSINT_CACHE_TTL && Array.isArray(data)) {
         return data;
       }
     }
   } catch (e) {}
 
-  // Fetch live earthquakes
-  const quakes = await fetchLiveUsgsQuakes();
-
-  // Combine live quakes + live feed dispatches
-  let liveDispatches = await getLiveIntelDispatches(timeRange);
-  if (!liveDispatches || liveDispatches.length === 0) {
-    liveDispatches = BREAKING_INTEL_DISPATCHES;
-  }
-  const merged: IntelNewsItem[] = [...quakes, ...liveDispatches];
-
-  // Prefer real-time items with recent timestamps, then sort by severity and newest timestamp
-  const now = Date.now();
-  const recencyBucket = (ts: number) => {
-    if (!ts) return 0;
-    const ageHours = (now - ts) / 3600000;
-    if (ageHours <= 24) return 3;
-    if (ageHours <= 72) return 2;
-    return 1;
-  };
-  const sorted = merged.sort((a, b) => {
+  // The feed is the server's curated key events, newest first. Earthquakes live on their own map layer,
+  // and the hardcoded demo corpus is only used by liveFeedAdapter when the API is unreachable.
+  const liveDispatches = await getLiveIntelDispatches(timeRange);
+  const sorted = [...(liveDispatches || [])].sort((a, b) => {
     const aTime = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
     const bTime = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-    const bucketDiff = recencyBucket(bTime) - recencyBucket(aTime);
-    if (bucketDiff !== 0) return bucketDiff;
-
-    const sevRank = { critical: 3, high: 2, medium: 1, low: 0 };
-    const sevDiff = (sevRank[b.severity] || 0) - (sevRank[a.severity] || 0);
-    if (sevDiff !== 0) return sevDiff;
-
     return bTime - aTime;
   });
 
