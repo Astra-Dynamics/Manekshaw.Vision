@@ -669,7 +669,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                                 <span className="font-semibold opacity-75">Status:</span>
                                 <span className="font-mono">{mark.status} ({mark.text})</span>
                                 <span className="font-semibold opacity-75">Provider:</span>
-                                {reg.provenance === 'upstream' && reg.sourceUrl ? (
+                                {reg.provenance === 'upstream' && reg.sourceUrl && !reg.sourceUrl.includes('/api/') ? (
                                   <a
                                     href={reg.sourceUrl}
                                     target="_blank"

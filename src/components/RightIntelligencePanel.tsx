@@ -2453,6 +2453,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   )}
 
                   {(() => {
+                    const isFeedDispatch = 'source' in selectedFeature && Boolean((selectedFeature as MapFeatureItem).source);
+                    if (isFeedDispatch) return null;
+
                     const layerKey =
                       'layer' in selectedFeature
                         ? selectedFeature.layer
@@ -2464,18 +2467,22 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         ? 'hotspots'
                         : undefined;
                     const reg = layerKey ? LAYER_REGISTRY_MAP[layerKey] : undefined;
-                    if (!reg) return null;
+                    if (!reg || reg.kind === 'ingested') return null;
                     const eventDate =
                       ('details' in selectedFeature && selectedFeature.details?.date) ||
                       ('timestamp' in selectedFeature && selectedFeature.timestamp) ||
                       reg.asOfDate;
+                    const isExternalSource =
+                      reg.provenance === 'upstream' &&
+                      reg.sourceUrl &&
+                      !reg.sourceUrl.includes('/api/');
                     return (
                       <div className="pt-1.5 mt-1 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[var(--text-muted)]">
                         <span>
                           {reg.kind === 'archive' ? 'ARCHIVE' : reg.kind === 'static-sourced' ? 'STATIC REFERENCE' : reg.kind.toUpperCase()}
                           {eventDate ? ` • ${String(eventDate)}` : ''}
                         </span>
-                        {reg.sourceUrl && (
+                        {isExternalSource ? (
                           <a
                             href={reg.sourceUrl}
                             target="_blank"
@@ -2485,6 +2492,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             <span>{reg.provider}</span>
                             <ExternalLink size={9} />
                           </a>
+                        ) : (
+                          <span>{reg.provider}</span>
                         )}
                       </div>
                     );
