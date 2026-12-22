@@ -1389,7 +1389,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
 
     // Initial Live OSINT Feed & Hotspots fetch (re-runs when timeRange changes)
     getAggregatedOsintFeed(timeRange).then((feed) => {
-      if (mounted && feed && feed.length > 0) {
+      if (mounted && feed) {
         setNewsFeed(feed);
         setFeedMeta(getLiveFeedPaginationMeta(timeRange));
       }
@@ -1410,7 +1410,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       lastLiveRefreshAt = Date.now();
       invalidateFeedCache();
       getAggregatedOsintFeed(timeRange).then((feed) => {
-        if (mounted && feed && feed.length > 0) {
+        if (mounted && feed) {
           setNewsFeed(feed);
           setFeedMeta(getLiveFeedPaginationMeta(timeRange));
         }
@@ -1450,7 +1450,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
         getAggregatedOsintFeed(timeRange),
         getLiveHotspotsWithMeta(timeRange)
       ]);
-      if (feed && feed.length > 0) {
+      if (feed) {
         setNewsFeed(feed);
         setFeedMeta(getLiveFeedPaginationMeta(timeRange));
       }
@@ -1792,8 +1792,9 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     setSelectedFeature({
       id: alert.id,
       layer: 'hotspots',
+      isDispatch: true,
       name: alert.title,
-      coordinates: alert.coordinates || [0, 0],
+      coordinates: alert.coordinates || [0, 0], // [0,0] = unknown: handled as "don't recenter"
       category: alert.category,
       severity: alert.severity,
       description: alert.summary,
@@ -1960,7 +1961,7 @@ return (
             setMapZoom(newZoom);
           }
         }}
-        alerts={filteredNewsFeed.length > 0 ? filteredNewsFeed : newsFeed}
+        alerts={filteredNewsFeed}
         onSelectAlert={handleSelectAlert}
         onOpenAuthModal={() => handleOpenAuth('signin')}
         onNavigateLogin={() => handleNavigateLogin('signin')}
@@ -2139,7 +2140,7 @@ return (
             setMapZoom(4.5);
           }}
           advisories={advisoriesData}
-          news={filteredNewsFeed.length > 0 ? filteredNewsFeed : newsFeed}
+          news={filteredNewsFeed}
           isStale={isChokepointStale}
           onClose={() => setSelectedChokepoint(null)}
           theme={theme}
