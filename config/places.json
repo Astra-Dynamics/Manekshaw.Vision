@@ -1,0 +1,1046 @@
+[
+ {
+  "name": "Kyiv",
+  "aliases": [
+   "kyiv",
+   "kiev"
+  ],
+  "coords": [
+   30.52,
+   50.45
+  ],
+  "iso2": "UA",
+  "capital": true
+ },
+ {
+  "name": "Kharkiv",
+  "aliases": [
+   "kharkiv",
+   "kharkov"
+  ],
+  "coords": [
+   36.23,
+   49.99
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Odesa",
+  "aliases": [
+   "odesa",
+   "odessa"
+  ],
+  "coords": [
+   30.73,
+   46.48
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Zaporizhzhia",
+  "aliases": [
+   "zaporizhzhia",
+   "zaporozhye",
+   "zaporizhia"
+  ],
+  "coords": [
+   35.14,
+   47.84
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Dnipro",
+  "aliases": [
+   "dnipro",
+   "dnipropetrovsk"
+  ],
+  "coords": [
+   35.05,
+   48.46
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Kherson",
+  "aliases": [
+   "kherson"
+  ],
+  "coords": [
+   32.62,
+   46.64
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Donetsk",
+  "aliases": [
+   "donetsk"
+  ],
+  "coords": [
+   37.8,
+   48.02
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Luhansk",
+  "aliases": [
+   "luhansk",
+   "lugansk"
+  ],
+  "coords": [
+   39.3,
+   48.57
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Pokrovsk",
+  "aliases": [
+   "pokrovsk"
+  ],
+  "coords": [
+   37.18,
+   48.28
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Sumy",
+  "aliases": [
+   "sumy"
+  ],
+  "coords": [
+   34.8,
+   50.91
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Mariupol",
+  "aliases": [
+   "mariupol"
+  ],
+  "coords": [
+   37.55,
+   47.1
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Sevastopol",
+  "aliases": [
+   "sevastopol"
+  ],
+  "coords": [
+   33.52,
+   44.62
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Crimea",
+  "aliases": [
+   "crimea"
+  ],
+  "coords": [
+   34.1,
+   45.3
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Lviv",
+  "aliases": [
+   "lviv"
+  ],
+  "coords": [
+   24.03,
+   49.84
+  ],
+  "iso2": "UA",
+  "capital": false
+ },
+ {
+  "name": "Moscow",
+  "aliases": [
+   "moscow"
+  ],
+  "coords": [
+   37.62,
+   55.75
+  ],
+  "iso2": "RU",
+  "capital": true
+ },
+ {
+  "name": "St Petersburg",
+  "aliases": [
+   "st petersburg",
+   "saint petersburg"
+  ],
+  "coords": [
+   30.34,
+   59.93
+  ],
+  "iso2": "RU",
+  "capital": false
+ },
+ {
+  "name": "Kursk",
+  "aliases": [
+   "kursk"
+  ],
+  "coords": [
+   36.19,
+   51.73
+  ],
+  "iso2": "RU",
+  "capital": false
+ },
+ {
+  "name": "Belgorod",
+  "aliases": [
+   "belgorod"
+  ],
+  "coords": [
+   36.59,
+   50.6
+  ],
+  "iso2": "RU",
+  "capital": false
+ },
+ {
+  "name": "Bryansk",
+  "aliases": [
+   "bryansk"
+  ],
+  "coords": [
+   34.36,
+   53.25
+  ],
+  "iso2": "RU",
+  "capital": false
+ },
+ {
+  "name": "Minsk",
+  "aliases": [
+   "minsk"
+  ],
+  "coords": [
+   27.57,
+   53.9
+  ],
+  "iso2": "BY",
+  "capital": true
+ },
+ {
+  "name": "Gaza",
+  "aliases": [
+   "gaza",
+   "gaza city",
+   "gaza strip"
+  ],
+  "coords": [
+   34.45,
+   31.5
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Rafah",
+  "aliases": [
+   "rafah"
+  ],
+  "coords": [
+   34.25,
+   31.29
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Khan Younis",
+  "aliases": [
+   "khan younis",
+   "khan yunis"
+  ],
+  "coords": [
+   34.3,
+   31.35
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "West Bank",
+  "aliases": [
+   "west bank"
+  ],
+  "coords": [
+   35.25,
+   32.0
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Nablus",
+  "aliases": [
+   "nablus",
+   "balata"
+  ],
+  "coords": [
+   35.26,
+   32.22
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Jenin",
+  "aliases": [
+   "jenin"
+  ],
+  "coords": [
+   35.3,
+   32.46
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Ramallah",
+  "aliases": [
+   "ramallah"
+  ],
+  "coords": [
+   35.2,
+   31.9
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Hebron",
+  "aliases": [
+   "hebron"
+  ],
+  "coords": [
+   35.1,
+   31.53
+  ],
+  "iso2": "PS",
+  "capital": false
+ },
+ {
+  "name": "Jerusalem",
+  "aliases": [
+   "jerusalem"
+  ],
+  "coords": [
+   35.22,
+   31.77
+  ],
+  "iso2": "IL",
+  "capital": true
+ },
+ {
+  "name": "Tel Aviv",
+  "aliases": [
+   "tel aviv"
+  ],
+  "coords": [
+   34.78,
+   32.08
+  ],
+  "iso2": "IL",
+  "capital": false
+ },
+ {
+  "name": "Beirut",
+  "aliases": [
+   "beirut"
+  ],
+  "coords": [
+   35.5,
+   33.89
+  ],
+  "iso2": "LB",
+  "capital": true
+ },
+ {
+  "name": "Damascus",
+  "aliases": [
+   "damascus"
+  ],
+  "coords": [
+   36.29,
+   33.51
+  ],
+  "iso2": "SY",
+  "capital": true
+ },
+ {
+  "name": "Aleppo",
+  "aliases": [
+   "aleppo"
+  ],
+  "coords": [
+   37.16,
+   36.2
+  ],
+  "iso2": "SY",
+  "capital": false
+ },
+ {
+  "name": "Baghdad",
+  "aliases": [
+   "baghdad"
+  ],
+  "coords": [
+   44.37,
+   33.31
+  ],
+  "iso2": "IQ",
+  "capital": true
+ },
+ {
+  "name": "Basra",
+  "aliases": [
+   "basra"
+  ],
+  "coords": [
+   47.78,
+   30.51
+  ],
+  "iso2": "IQ",
+  "capital": false
+ },
+ {
+  "name": "Tehran",
+  "aliases": [
+   "tehran"
+  ],
+  "coords": [
+   51.39,
+   35.69
+  ],
+  "iso2": "IR",
+  "capital": true
+ },
+ {
+  "name": "Sanaa",
+  "aliases": [
+   "sanaa",
+   "sana'a"
+  ],
+  "coords": [
+   44.21,
+   15.35
+  ],
+  "iso2": "YE",
+  "capital": false
+ },
+ {
+  "name": "Hodeidah",
+  "aliases": [
+   "hodeidah",
+   "hudaydah",
+   "hodeida"
+  ],
+  "coords": [
+   42.95,
+   14.8
+  ],
+  "iso2": "YE",
+  "capital": false
+ },
+ {
+  "name": "Aden",
+  "aliases": [
+   "aden"
+  ],
+  "coords": [
+   45.03,
+   12.78
+  ],
+  "iso2": "YE",
+  "capital": false
+ },
+ {
+  "name": "Riyadh",
+  "aliases": [
+   "riyadh"
+  ],
+  "coords": [
+   46.68,
+   24.71
+  ],
+  "iso2": "SA",
+  "capital": true
+ },
+ {
+  "name": "Doha",
+  "aliases": [
+   "doha"
+  ],
+  "coords": [
+   51.53,
+   25.29
+  ],
+  "iso2": "QA",
+  "capital": true
+ },
+ {
+  "name": "Kabul",
+  "aliases": [
+   "kabul"
+  ],
+  "coords": [
+   69.17,
+   34.53
+  ],
+  "iso2": "AF",
+  "capital": true
+ },
+ {
+  "name": "Kandahar",
+  "aliases": [
+   "kandahar"
+  ],
+  "coords": [
+   65.71,
+   31.61
+  ],
+  "iso2": "AF",
+  "capital": false
+ },
+ {
+  "name": "New Delhi",
+  "aliases": [
+   "new delhi",
+   "delhi"
+  ],
+  "coords": [
+   77.21,
+   28.61
+  ],
+  "iso2": "IN",
+  "capital": true
+ },
+ {
+  "name": "Mumbai",
+  "aliases": [
+   "mumbai"
+  ],
+  "coords": [
+   72.88,
+   19.08
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Kolkata",
+  "aliases": [
+   "kolkata",
+   "calcutta"
+  ],
+  "coords": [
+   88.36,
+   22.57
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Asansol",
+  "aliases": [
+   "asansol"
+  ],
+  "coords": [
+   86.98,
+   23.68
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Srinagar",
+  "aliases": [
+   "srinagar"
+  ],
+  "coords": [
+   74.8,
+   34.08
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Jammu",
+  "aliases": [
+   "jammu"
+  ],
+  "coords": [
+   74.86,
+   32.73
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Leh",
+  "aliases": [
+   "leh",
+   "ladakh"
+  ],
+  "coords": [
+   77.58,
+   34.15
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Imphal",
+  "aliases": [
+   "imphal",
+   "manipur"
+  ],
+  "coords": [
+   93.94,
+   24.82
+  ],
+  "iso2": "IN",
+  "capital": false
+ },
+ {
+  "name": "Islamabad",
+  "aliases": [
+   "islamabad"
+  ],
+  "coords": [
+   73.05,
+   33.69
+  ],
+  "iso2": "PK",
+  "capital": true
+ },
+ {
+  "name": "Karachi",
+  "aliases": [
+   "karachi"
+  ],
+  "coords": [
+   67.0,
+   24.86
+  ],
+  "iso2": "PK",
+  "capital": false
+ },
+ {
+  "name": "Lahore",
+  "aliases": [
+   "lahore"
+  ],
+  "coords": [
+   74.34,
+   31.55
+  ],
+  "iso2": "PK",
+  "capital": false
+ },
+ {
+  "name": "Peshawar",
+  "aliases": [
+   "peshawar"
+  ],
+  "coords": [
+   71.58,
+   34.01
+  ],
+  "iso2": "PK",
+  "capital": false
+ },
+ {
+  "name": "Quetta",
+  "aliases": [
+   "quetta",
+   "balochistan"
+  ],
+  "coords": [
+   66.99,
+   30.18
+  ],
+  "iso2": "PK",
+  "capital": false
+ },
+ {
+  "name": "Dhaka",
+  "aliases": [
+   "dhaka"
+  ],
+  "coords": [
+   90.41,
+   23.81
+  ],
+  "iso2": "BD",
+  "capital": true
+ },
+ {
+  "name": "Colombo",
+  "aliases": [
+   "colombo"
+  ],
+  "coords": [
+   79.86,
+   6.93
+  ],
+  "iso2": "LK",
+  "capital": true
+ },
+ {
+  "name": "Kathmandu",
+  "aliases": [
+   "kathmandu"
+  ],
+  "coords": [
+   85.32,
+   27.72
+  ],
+  "iso2": "NP",
+  "capital": true
+ },
+ {
+  "name": "Beijing",
+  "aliases": [
+   "beijing"
+  ],
+  "coords": [
+   116.41,
+   39.9
+  ],
+  "iso2": "CN",
+  "capital": true
+ },
+ {
+  "name": "Taipei",
+  "aliases": [
+   "taipei"
+  ],
+  "coords": [
+   121.56,
+   25.03
+  ],
+  "iso2": "TW",
+  "capital": true
+ },
+ {
+  "name": "Seoul",
+  "aliases": [
+   "seoul"
+  ],
+  "coords": [
+   126.98,
+   37.57
+  ],
+  "iso2": "KR",
+  "capital": true
+ },
+ {
+  "name": "Pyongyang",
+  "aliases": [
+   "pyongyang"
+  ],
+  "coords": [
+   125.75,
+   39.02
+  ],
+  "iso2": "KP",
+  "capital": true
+ },
+ {
+  "name": "Tokyo",
+  "aliases": [
+   "tokyo"
+  ],
+  "coords": [
+   139.69,
+   35.69
+  ],
+  "iso2": "JP",
+  "capital": true
+ },
+ {
+  "name": "Manila",
+  "aliases": [
+   "manila"
+  ],
+  "coords": [
+   120.98,
+   14.6
+  ],
+  "iso2": "PH",
+  "capital": true
+ },
+ {
+  "name": "Khartoum",
+  "aliases": [
+   "khartoum"
+  ],
+  "coords": [
+   32.53,
+   15.5
+  ],
+  "iso2": "SD",
+  "capital": false
+ },
+ {
+  "name": "El Fasher",
+  "aliases": [
+   "el fasher",
+   "el-fasher"
+  ],
+  "coords": [
+   25.35,
+   13.63
+  ],
+  "iso2": "SD",
+  "capital": false
+ },
+ {
+  "name": "Port Sudan",
+  "aliases": [
+   "port sudan"
+  ],
+  "coords": [
+   37.22,
+   19.62
+  ],
+  "iso2": "SD",
+  "capital": false
+ },
+ {
+  "name": "Mogadishu",
+  "aliases": [
+   "mogadishu"
+  ],
+  "coords": [
+   45.34,
+   2.05
+  ],
+  "iso2": "SO",
+  "capital": false
+ },
+ {
+  "name": "Tripoli",
+  "aliases": [
+   "tripoli"
+  ],
+  "coords": [
+   13.19,
+   32.89
+  ],
+  "iso2": "LY",
+  "capital": false
+ },
+ {
+  "name": "Addis Ababa",
+  "aliases": [
+   "addis ababa"
+  ],
+  "coords": [
+   38.75,
+   9.03
+  ],
+  "iso2": "ET",
+  "capital": true
+ },
+ {
+  "name": "Goma",
+  "aliases": [
+   "goma"
+  ],
+  "coords": [
+   29.22,
+   -1.68
+  ],
+  "iso2": "CD",
+  "capital": false
+ },
+ {
+  "name": "Bamako",
+  "aliases": [
+   "bamako"
+  ],
+  "coords": [
+   -8.0,
+   12.64
+  ],
+  "iso2": "ML",
+  "capital": false
+ },
+ {
+  "name": "Ouagadougou",
+  "aliases": [
+   "ouagadougou"
+  ],
+  "coords": [
+   -1.52,
+   12.37
+  ],
+  "iso2": "BF",
+  "capital": false
+ },
+ {
+  "name": "Niamey",
+  "aliases": [
+   "niamey"
+  ],
+  "coords": [
+   2.11,
+   13.51
+  ],
+  "iso2": "NE",
+  "capital": false
+ },
+ {
+  "name": "Belgrade",
+  "aliases": [
+   "belgrade"
+  ],
+  "coords": [
+   20.46,
+   44.82
+  ],
+  "iso2": "RS",
+  "capital": true
+ },
+ {
+  "name": "Warsaw",
+  "aliases": [
+   "warsaw"
+  ],
+  "coords": [
+   21.01,
+   52.23
+  ],
+  "iso2": "PL",
+  "capital": true
+ },
+ {
+  "name": "Brussels",
+  "aliases": [
+   "brussels"
+  ],
+  "coords": [
+   4.35,
+   50.85
+  ],
+  "iso2": "BE",
+  "capital": true
+ },
+ {
+  "name": "Washington",
+  "aliases": [
+   "washington",
+   "washington dc",
+   "washington, d.c."
+  ],
+  "coords": [
+   -77.04,
+   38.91
+  ],
+  "iso2": "US",
+  "capital": true
+ },
+ {
+  "name": "New York",
+  "aliases": [
+   "new york",
+   "united nations headquarters"
+  ],
+  "coords": [
+   -74.0,
+   40.71
+  ],
+  "iso2": "US",
+  "capital": false
+ },
+ {
+  "name": "London",
+  "aliases": [
+   "london"
+  ],
+  "coords": [
+   -0.13,
+   51.51
+  ],
+  "iso2": "GB",
+  "capital": true
+ },
+ {
+  "name": "Paris",
+  "aliases": [
+   "paris"
+  ],
+  "coords": [
+   2.35,
+   48.86
+  ],
+  "iso2": "FR",
+  "capital": true
+ },
+ {
+  "name": "Berlin",
+  "aliases": [
+   "berlin"
+  ],
+  "coords": [
+   13.4,
+   52.52
+  ],
+  "iso2": "DE",
+  "capital": true
+ },
+ {
+  "name": "Ankara",
+  "aliases": [
+   "ankara"
+  ],
+  "coords": [
+   32.85,
+   39.93
+  ],
+  "iso2": "TR",
+  "capital": true
+ },
+ {
+  "name": "Istanbul",
+  "aliases": [
+   "istanbul"
+  ],
+  "coords": [
+   28.98,
+   41.01
+  ],
+  "iso2": "TR",
+  "capital": false
+ }
+]

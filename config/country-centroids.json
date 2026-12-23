@@ -1,0 +1,1346 @@
+[
+ {
+  "name": "Afghanistan",
+  "iso2": "AF",
+  "coords": [
+   66.02,
+   33.87
+  ]
+ },
+ {
+  "name": "Albania",
+  "iso2": "AL",
+  "coords": [
+   20.05,
+   41.06
+  ]
+ },
+ {
+  "name": "Algeria",
+  "iso2": "DZ",
+  "coords": [
+   2.66,
+   28.17
+  ]
+ },
+ {
+  "name": "Angola",
+  "iso2": "AO",
+  "coords": [
+   17.56,
+   -12.34
+  ]
+ },
+ {
+  "name": "Antarctica",
+  "iso2": "AQ",
+  "coords": [
+   20.93,
+   -80.57
+  ]
+ },
+ {
+  "name": "Argentina",
+  "iso2": "AR",
+  "coords": [
+   -65.15,
+   -35.17
+  ]
+ },
+ {
+  "name": "Armenia",
+  "iso2": "AM",
+  "coords": [
+   44.95,
+   40.27
+  ]
+ },
+ {
+  "name": "Australia",
+  "iso2": "AU",
+  "coords": [
+   134.35,
+   -25.58
+  ]
+ },
+ {
+  "name": "Austria",
+  "iso2": "AT",
+  "coords": [
+   14.17,
+   47.6
+  ]
+ },
+ {
+  "name": "Azerbaijan",
+  "iso2": "AZ",
+  "coords": [
+   47.55,
+   40.37
+  ]
+ },
+ {
+  "name": "Bangladesh",
+  "iso2": "BD",
+  "coords": [
+   90.16,
+   23.88
+  ]
+ },
+ {
+  "name": "Belarus",
+  "iso2": "BY",
+  "coords": [
+   28.05,
+   53.59
+  ]
+ },
+ {
+  "name": "Belgium",
+  "iso2": "BE",
+  "coords": [
+   4.6,
+   50.64
+  ]
+ },
+ {
+  "name": "Belize",
+  "iso2": "BZ",
+  "coords": [
+   -88.7,
+   17.21
+  ]
+ },
+ {
+  "name": "Benin",
+  "iso2": "BJ",
+  "coords": [
+   2.34,
+   9.65
+  ]
+ },
+ {
+  "name": "Bhutan",
+  "iso2": "BT",
+  "coords": [
+   90.41,
+   27.42
+  ]
+ },
+ {
+  "name": "Bolivia",
+  "iso2": "BO",
+  "coords": [
+   -64.68,
+   -16.71
+  ]
+ },
+ {
+  "name": "Bosnia and Herzegovina",
+  "iso2": "BA",
+  "coords": [
+   17.74,
+   44.16
+  ]
+ },
+ {
+  "name": "Botswana",
+  "iso2": "BW",
+  "coords": [
+   23.8,
+   -22.16
+  ]
+ },
+ {
+  "name": "Brazil",
+  "iso2": "BR",
+  "coords": [
+   -53.13,
+   -10.82
+  ]
+ },
+ {
+  "name": "Brunei",
+  "iso2": "BN",
+  "coords": [
+   114.52,
+   4.5
+  ]
+ },
+ {
+  "name": "Bulgaria",
+  "iso2": "BG",
+  "coords": [
+   25.27,
+   42.77
+  ]
+ },
+ {
+  "name": "Burkina Faso",
+  "iso2": "BF",
+  "coords": [
+   -1.79,
+   12.24
+  ]
+ },
+ {
+  "name": "Burundi",
+  "iso2": "BI",
+  "coords": [
+   29.94,
+   -3.37
+  ]
+ },
+ {
+  "name": "Cambodia",
+  "iso2": "KH",
+  "coords": [
+   104.91,
+   12.71
+  ]
+ },
+ {
+  "name": "Cameroon",
+  "iso2": "CM",
+  "coords": [
+   12.7,
+   5.7
+  ]
+ },
+ {
+  "name": "Canada",
+  "iso2": "CA",
+  "coords": [
+   -102.38,
+   57.96
+  ]
+ },
+ {
+  "name": "Central African Republic",
+  "iso2": "CF",
+  "coords": [
+   20.49,
+   6.56
+  ]
+ },
+ {
+  "name": "Chad",
+  "iso2": "TD",
+  "coords": [
+   18.64,
+   15.32
+  ]
+ },
+ {
+  "name": "Chile",
+  "iso2": "CL",
+  "coords": [
+   -71.3,
+   -35.72
+  ]
+ },
+ {
+  "name": "China",
+  "iso2": "CN",
+  "coords": [
+   103.82,
+   36.62
+  ]
+ },
+ {
+  "name": "Colombia",
+  "iso2": "CO",
+  "coords": [
+   -73.11,
+   3.93
+  ]
+ },
+ {
+  "name": "Costa Rica",
+  "iso2": "CR",
+  "coords": [
+   -84.08,
+   9.89
+  ]
+ },
+ {
+  "name": "Croatia",
+  "iso2": "HR",
+  "coords": [
+   16.48,
+   45.16
+  ]
+ },
+ {
+  "name": "Cuba",
+  "iso2": "CU",
+  "coords": [
+   -78.83,
+   21.62
+  ]
+ },
+ {
+  "name": "Cyprus",
+  "iso2": "CY",
+  "coords": [
+   33.04,
+   34.92
+  ]
+ },
+ {
+  "name": "Czechia",
+  "iso2": "CZ",
+  "coords": [
+   15.33,
+   49.72
+  ]
+ },
+ {
+  "name": "Democratic Republic of the Congo",
+  "iso2": "CD",
+  "coords": [
+   23.64,
+   -2.87
+  ]
+ },
+ {
+  "name": "Denmark",
+  "iso2": "DK",
+  "coords": [
+   9.3,
+   56.07
+  ]
+ },
+ {
+  "name": "Djibouti",
+  "iso2": "DJ",
+  "coords": [
+   42.61,
+   11.75
+  ]
+ },
+ {
+  "name": "Dominican Republic",
+  "iso2": "DO",
+  "coords": [
+   -70.58,
+   18.93
+  ]
+ },
+ {
+  "name": "East Timor",
+  "iso2": "TL",
+  "coords": [
+   125.87,
+   -8.83
+  ]
+ },
+ {
+  "name": "Ecuador",
+  "iso2": "EC",
+  "coords": [
+   -78.38,
+   -1.44
+  ]
+ },
+ {
+  "name": "Egypt",
+  "iso2": "EG",
+  "coords": [
+   29.88,
+   26.51
+  ]
+ },
+ {
+  "name": "El Salvador",
+  "iso2": "SV",
+  "coords": [
+   -89.04,
+   13.74
+  ]
+ },
+ {
+  "name": "Equatorial Guinea",
+  "iso2": "GQ",
+  "coords": [
+   10.44,
+   1.58
+  ]
+ },
+ {
+  "name": "Eritrea",
+  "iso2": "ER",
+  "coords": [
+   38.82,
+   15.33
+  ]
+ },
+ {
+  "name": "Estonia",
+  "iso2": "EE",
+  "coords": [
+   25.81,
+   58.66
+  ]
+ },
+ {
+  "name": "eSwatini",
+  "iso2": "SZ",
+  "coords": [
+   31.5,
+   -26.61
+  ]
+ },
+ {
+  "name": "Ethiopia",
+  "iso2": "ET",
+  "coords": [
+   39.61,
+   8.61
+  ]
+ },
+ {
+  "name": "Fiji",
+  "iso2": "FJ",
+  "coords": [
+   177.99,
+   -17.84
+  ]
+ },
+ {
+  "name": "Finland",
+  "iso2": "FI",
+  "coords": [
+   26.32,
+   64.49
+  ]
+ },
+ {
+  "name": "France",
+  "iso2": "FR",
+  "coords": [
+   2.49,
+   46.61
+  ]
+ },
+ {
+  "name": "Gabon",
+  "iso2": "GA",
+  "coords": [
+   11.79,
+   -0.62
+  ]
+ },
+ {
+  "name": "Georgia",
+  "iso2": "GE",
+  "coords": [
+   43.4,
+   42.21
+  ]
+ },
+ {
+  "name": "Germany",
+  "iso2": "DE",
+  "coords": [
+   10.39,
+   51.07
+  ]
+ },
+ {
+  "name": "Ghana",
+  "iso2": "GH",
+  "coords": [
+   -1.24,
+   7.91
+  ]
+ },
+ {
+  "name": "Greece",
+  "iso2": "GR",
+  "coords": [
+   22.59,
+   39.5
+  ]
+ },
+ {
+  "name": "Greenland",
+  "iso2": "GL",
+  "coords": [
+   -41.34,
+   74.8
+  ]
+ },
+ {
+  "name": "Guatemala",
+  "iso2": "GT",
+  "coords": [
+   -90.37,
+   15.67
+  ]
+ },
+ {
+  "name": "Guinea",
+  "iso2": "GN",
+  "coords": [
+   -10.93,
+   10.4
+  ]
+ },
+ {
+  "name": "Guinea-Bissau",
+  "iso2": "GW",
+  "coords": [
+   -14.98,
+   12.03
+  ]
+ },
+ {
+  "name": "Guyana",
+  "iso2": "GY",
+  "coords": [
+   -59.01,
+   4.82
+  ]
+ },
+ {
+  "name": "Haiti",
+  "iso2": "HT",
+  "coords": [
+   -72.27,
+   19
+  ]
+ },
+ {
+  "name": "Honduras",
+  "iso2": "HN",
+  "coords": [
+   -86.68,
+   14.78
+  ]
+ },
+ {
+  "name": "Hungary",
+  "iso2": "HU",
+  "coords": [
+   19.38,
+   47.14
+  ]
+ },
+ {
+  "name": "Iceland",
+  "iso2": "IS",
+  "coords": [
+   -18.67,
+   65.03
+  ]
+ },
+ {
+  "name": "India",
+  "iso2": "IN",
+  "coords": [
+   79.45,
+   23.41
+  ]
+ },
+ {
+  "name": "Indonesia",
+  "iso2": "ID",
+  "coords": [
+   114.02,
+   -0.19
+  ]
+ },
+ {
+  "name": "Iran",
+  "iso2": "IR",
+  "coords": [
+   54.22,
+   32.59
+  ]
+ },
+ {
+  "name": "Iraq",
+  "iso2": "IQ",
+  "coords": [
+   43.73,
+   33.05
+  ]
+ },
+ {
+  "name": "Ireland",
+  "iso2": "IE",
+  "coords": [
+   -8.13,
+   53.14
+  ]
+ },
+ {
+  "name": "Israel",
+  "iso2": "IL",
+  "coords": [
+   35,
+   31.52
+  ]
+ },
+ {
+  "name": "Italy",
+  "iso2": "IT",
+  "coords": [
+   12.1,
+   43.59
+  ]
+ },
+ {
+  "name": "Ivory Coast",
+  "iso2": "CI",
+  "coords": [
+   -5.56,
+   7.62
+  ]
+ },
+ {
+  "name": "Jamaica",
+  "iso2": "JM",
+  "coords": [
+   -77.24,
+   18.14
+  ]
+ },
+ {
+  "name": "Japan",
+  "iso2": "JP",
+  "coords": [
+   138.04,
+   36.63
+  ]
+ },
+ {
+  "name": "Jordan",
+  "iso2": "JO",
+  "coords": [
+   36.75,
+   31.24
+  ]
+ },
+ {
+  "name": "Kazakhstan",
+  "iso2": "KZ",
+  "coords": [
+   67.24,
+   48.16
+  ]
+ },
+ {
+  "name": "Kenya",
+  "iso2": "KE",
+  "coords": [
+   37.81,
+   0.56
+  ]
+ },
+ {
+  "name": "Kosovo",
+  "iso2": "XK",
+  "coords": [
+   20.78,
+   42.48
+  ]
+ },
+ {
+  "name": "Kuwait",
+  "iso2": "KW",
+  "coords": [
+   47.58,
+   29.29
+  ]
+ },
+ {
+  "name": "Kyrgyzstan",
+  "iso2": "KG",
+  "coords": [
+   74.5,
+   41.45
+  ]
+ },
+ {
+  "name": "Laos",
+  "iso2": "LA",
+  "coords": [
+   103.64,
+   18.65
+  ]
+ },
+ {
+  "name": "Latvia",
+  "iso2": "LV",
+  "coords": [
+   24.79,
+   56.85
+  ]
+ },
+ {
+  "name": "Lebanon",
+  "iso2": "LB",
+  "coords": [
+   35.88,
+   33.9
+  ]
+ },
+ {
+  "name": "Lesotho",
+  "iso2": "LS",
+  "coords": [
+   28.2,
+   -29.57
+  ]
+ },
+ {
+  "name": "Liberia",
+  "iso2": "LR",
+  "coords": [
+   -9.29,
+   6.4
+  ]
+ },
+ {
+  "name": "Libya",
+  "iso2": "LY",
+  "coords": [
+   18.01,
+   27.03
+  ]
+ },
+ {
+  "name": "Lithuania",
+  "iso2": "LT",
+  "coords": [
+   23.86,
+   55.31
+  ]
+ },
+ {
+  "name": "Luxembourg",
+  "iso2": "LU",
+  "coords": [
+   6.08,
+   49.7
+  ]
+ },
+ {
+  "name": "Madagascar",
+  "iso2": "MG",
+  "coords": [
+   46.72,
+   -19.38
+  ]
+ },
+ {
+  "name": "Malawi",
+  "iso2": "MW",
+  "coords": [
+   34.26,
+   -13.08
+  ]
+ },
+ {
+  "name": "Malaysia",
+  "iso2": "MY",
+  "coords": [
+   114.7,
+   3.56
+  ]
+ },
+ {
+  "name": "Mali",
+  "iso2": "ML",
+  "coords": [
+   -3.55,
+   17.32
+  ]
+ },
+ {
+  "name": "Mauritania",
+  "iso2": "MR",
+  "coords": [
+   -10.36,
+   20.25
+  ]
+ },
+ {
+  "name": "Mexico",
+  "iso2": "MX",
+  "coords": [
+   -102.51,
+   23.94
+  ]
+ },
+ {
+  "name": "Moldova",
+  "iso2": "MD",
+  "coords": [
+   28.45,
+   47.2
+  ]
+ },
+ {
+  "name": "Mongolia",
+  "iso2": "MN",
+  "coords": [
+   103.02,
+   46.82
+  ]
+ },
+ {
+  "name": "Montenegro",
+  "iso2": "ME",
+  "coords": [
+   19.28,
+   42.72
+  ]
+ },
+ {
+  "name": "Morocco",
+  "iso2": "MA",
+  "coords": [
+   -8.38,
+   29.87
+  ]
+ },
+ {
+  "name": "Mozambique",
+  "iso2": "MZ",
+  "coords": [
+   35.52,
+   -17.31
+  ]
+ },
+ {
+  "name": "Myanmar",
+  "iso2": "MM",
+  "coords": [
+   96.51,
+   21.29
+  ]
+ },
+ {
+  "name": "Namibia",
+  "iso2": "NA",
+  "coords": [
+   17.21,
+   -22.15
+  ]
+ },
+ {
+  "name": "Nepal",
+  "iso2": "NP",
+  "coords": [
+   83.95,
+   28.21
+  ]
+ },
+ {
+  "name": "Netherlands",
+  "iso2": "NL",
+  "coords": [
+   5.66,
+   52.28
+  ]
+ },
+ {
+  "name": "New Caledonia",
+  "iso2": "NC",
+  "coords": [
+   165.54,
+   -21.39
+  ]
+ },
+ {
+  "name": "New Zealand",
+  "iso2": "NZ",
+  "coords": [
+   170.46,
+   -44.02
+  ]
+ },
+ {
+  "name": "Nicaragua",
+  "iso2": "NI",
+  "coords": [
+   -84.99,
+   12.83
+  ]
+ },
+ {
+  "name": "Niger",
+  "iso2": "NE",
+  "coords": [
+   9.36,
+   17.4
+  ]
+ },
+ {
+  "name": "Nigeria",
+  "iso2": "NG",
+  "coords": [
+   8.06,
+   9.59
+  ]
+ },
+ {
+  "name": "North Korea",
+  "iso2": "KP",
+  "coords": [
+   127.18,
+   40.09
+  ]
+ },
+ {
+  "name": "North Macedonia",
+  "iso2": "MK",
+  "coords": [
+   21.69,
+   41.61
+  ]
+ },
+ {
+  "name": "Norway",
+  "iso2": "NO",
+  "coords": [
+   14.31,
+   64.41
+  ]
+ },
+ {
+  "name": "Oman",
+  "iso2": "OM",
+  "coords": [
+   56.11,
+   20.56
+  ]
+ },
+ {
+  "name": "Pakistan",
+  "iso2": "PK",
+  "coords": [
+   69.28,
+   29.94
+  ]
+ },
+ {
+  "name": "Palestine",
+  "iso2": "PS",
+  "coords": [
+   35.22,
+   31.87
+  ]
+ },
+ {
+  "name": "Panama",
+  "iso2": "PA",
+  "coords": [
+   -79.95,
+   8.5
+  ]
+ },
+ {
+  "name": "Papua New Guinea",
+  "iso2": "PG",
+  "coords": [
+   144.15,
+   -6.56
+  ]
+ },
+ {
+  "name": "Paraguay",
+  "iso2": "PY",
+  "coords": [
+   -58.45,
+   -23.19
+  ]
+ },
+ {
+  "name": "Peru",
+  "iso2": "PE",
+  "coords": [
+   -74.39,
+   -9.16
+  ]
+ },
+ {
+  "name": "Philippines",
+  "iso2": "PH",
+  "coords": [
+   121.23,
+   16.26
+  ]
+ },
+ {
+  "name": "Poland",
+  "iso2": "PL",
+  "coords": [
+   19.4,
+   52.12
+  ]
+ },
+ {
+  "name": "Portugal",
+  "iso2": "PT",
+  "coords": [
+   -7.98,
+   39.73
+  ]
+ },
+ {
+  "name": "Puerto Rico",
+  "iso2": "PR",
+  "coords": [
+   -66.55,
+   18.19
+  ]
+ },
+ {
+  "name": "Qatar",
+  "iso2": "QA",
+  "coords": [
+   51.18,
+   25.34
+  ]
+ },
+ {
+  "name": "Republic of Serbia",
+  "iso2": "RS",
+  "coords": [
+   20.84,
+   44.17
+  ]
+ },
+ {
+  "name": "Republic of the Congo",
+  "iso2": "CG",
+  "coords": [
+   15.2,
+   -0.84
+  ]
+ },
+ {
+  "name": "Romania",
+  "iso2": "RO",
+  "coords": [
+   24.96,
+   45.86
+  ]
+ },
+ {
+  "name": "Russia",
+  "iso2": "RU",
+  "coords": [
+   99.08,
+   61.69
+  ]
+ },
+ {
+  "name": "Rwanda",
+  "iso2": "RW",
+  "coords": [
+   29.9,
+   -2
+  ]
+ },
+ {
+  "name": "Saudi Arabia",
+  "iso2": "SA",
+  "coords": [
+   44.54,
+   24.12
+  ]
+ },
+ {
+  "name": "Senegal",
+  "iso2": "SN",
+  "coords": [
+   -14.53,
+   14.3
+  ]
+ },
+ {
+  "name": "Sierra Leone",
+  "iso2": "SL",
+  "coords": [
+   -11.79,
+   8.54
+  ]
+ },
+ {
+  "name": "Slovakia",
+  "iso2": "SK",
+  "coords": [
+   19.55,
+   48.73
+  ]
+ },
+ {
+  "name": "Slovenia",
+  "iso2": "SI",
+  "coords": [
+   14.87,
+   46.14
+  ]
+ },
+ {
+  "name": "Somalia",
+  "iso2": "SO",
+  "coords": [
+   45.69,
+   4.73
+  ]
+ },
+ {
+  "name": "South Africa",
+  "iso2": "ZA",
+  "coords": [
+   25.17,
+   -29
+  ]
+ },
+ {
+  "name": "South Korea",
+  "iso2": "KR",
+  "coords": [
+   127.88,
+   36.46
+  ]
+ },
+ {
+  "name": "South Sudan",
+  "iso2": "SS",
+  "coords": [
+   30.3,
+   7.24
+  ]
+ },
+ {
+  "name": "Spain",
+  "iso2": "ES",
+  "coords": [
+   -3.57,
+   40.38
+  ]
+ },
+ {
+  "name": "Sri Lanka",
+  "iso2": "LK",
+  "coords": [
+   80.69,
+   7.6
+  ]
+ },
+ {
+  "name": "Sudan",
+  "iso2": "SD",
+  "coords": [
+   29.94,
+   15.97
+  ]
+ },
+ {
+  "name": "Suriname",
+  "iso2": "SR",
+  "coords": [
+   -55.93,
+   4.17
+  ]
+ },
+ {
+  "name": "Sweden",
+  "iso2": "SE",
+  "coords": [
+   16.72,
+   62.84
+  ]
+ },
+ {
+  "name": "Switzerland",
+  "iso2": "CH",
+  "coords": [
+   8.26,
+   46.83
+  ]
+ },
+ {
+  "name": "Syria",
+  "iso2": "SY",
+  "coords": [
+   38.5,
+   35.01
+  ]
+ },
+ {
+  "name": "Taiwan",
+  "iso2": "TW",
+  "coords": [
+   120.95,
+   23.77
+  ]
+ },
+ {
+  "name": "Tajikistan",
+  "iso2": "TJ",
+  "coords": [
+   71.14,
+   38.58
+  ]
+ },
+ {
+  "name": "Thailand",
+  "iso2": "TH",
+  "coords": [
+   101.03,
+   15.1
+  ]
+ },
+ {
+  "name": "Togo",
+  "iso2": "TG",
+  "coords": [
+   0.94,
+   8.61
+  ]
+ },
+ {
+  "name": "Tunisia",
+  "iso2": "TN",
+  "coords": [
+   9.54,
+   34.11
+  ]
+ },
+ {
+  "name": "Turkey",
+  "iso2": "TR",
+  "coords": [
+   35.41,
+   39
+  ]
+ },
+ {
+  "name": "Turkmenistan",
+  "iso2": "TM",
+  "coords": [
+   59.39,
+   39.12
+  ]
+ },
+ {
+  "name": "Uganda",
+  "iso2": "UG",
+  "coords": [
+   32.36,
+   1.29
+  ]
+ },
+ {
+  "name": "Ukraine",
+  "iso2": "UA",
+  "coords": [
+   31.38,
+   49.03
+  ]
+ },
+ {
+  "name": "United Arab Emirates",
+  "iso2": "AE",
+  "coords": [
+   54.38,
+   23.91
+  ]
+ },
+ {
+  "name": "United Kingdom",
+  "iso2": "GB",
+  "coords": [
+   -2.48,
+   53.98
+  ]
+ },
+ {
+  "name": "United Republic of Tanzania",
+  "iso2": "TZ",
+  "coords": [
+   34.81,
+   -6.29
+  ]
+ },
+ {
+  "name": "United States of America",
+  "iso2": "US",
+  "coords": [
+   -99.12,
+   39.51
+  ]
+ },
+ {
+  "name": "Uruguay",
+  "iso2": "UY",
+  "coords": [
+   -56.02,
+   -32.8
+  ]
+ },
+ {
+  "name": "Uzbekistan",
+  "iso2": "UZ",
+  "coords": [
+   63.14,
+   41.74
+  ]
+ },
+ {
+  "name": "Venezuela",
+  "iso2": "VE",
+  "coords": [
+   -66.18,
+   7.13
+  ]
+ },
+ {
+  "name": "Vietnam",
+  "iso2": "VN",
+  "coords": [
+   106.35,
+   16.61
+  ]
+ },
+ {
+  "name": "Western Sahara",
+  "iso2": "EH",
+  "coords": [
+   -12.22,
+   24.17
+  ]
+ },
+ {
+  "name": "Yemen",
+  "iso2": "YE",
+  "coords": [
+   47.54,
+   15.93
+  ]
+ },
+ {
+  "name": "Zambia",
+  "iso2": "ZM",
+  "coords": [
+   27.78,
+   -13.46
+  ]
+ },
+ {
+  "name": "Zimbabwe",
+  "iso2": "ZW",
+  "coords": [
+   29.86,
+   -19.01
+  ]
+ }
+]

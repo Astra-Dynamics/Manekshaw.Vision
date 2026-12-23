@@ -148,7 +148,7 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
     }
 
     try {
-      let res = await fetch(`/api/feed?range=${encodeURIComponent(range)}`, { headers });
+      let res = await fetch(`/api/feed?range=${encodeURIComponent(range)}&tz=${-new Date().getTimezoneOffset()}`, { headers });
 
       if (res.status === 304) {
         if (cachedBase) {
@@ -164,7 +164,7 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
           return refreshed;
         }
         // Cache vanished before 304 arrived — re-fetch unconditionally without If-None-Match
-        res = await fetch(`/api/feed?range=${encodeURIComponent(range)}`, { headers: { Accept: 'application/json' } });
+        res = await fetch(`/api/feed?range=${encodeURIComponent(range)}&tz=${-new Date().getTimezoneOffset()}`, { headers: { Accept: 'application/json' } });
       }
 
       if (res.ok) {

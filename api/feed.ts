@@ -92,6 +92,8 @@ export interface IntelNewsItem {
   eventType?: string;
   significance?: number; // 3-5 for key events
   outletCount?: number;  // independent outlets reporting it (>=1)
+  score?: number;        // raw importance (niche views sort by it)
+  rankInDay?: number;    // position in the day's region/category-diversified order (the All view sorts by it)
 }
 
 export interface IntelHotspot {
@@ -479,39 +481,156 @@ export function dedupeFeedPage<T extends IntelNewsItem & { identityKey?: string 
 // Key-event selection (kept in sync with src/lib/keyEvents.ts by a parity test;
 // API functions cannot import runtime code from src/ under "type": "module").
 // ====================================================================
-export const WINDOW_CAPS: Record<string, { max: number; perDay: number }> = {
-  '1h': { max: 8, perDay: 8 },
-  '6h': { max: 15, perDay: 15 },
-  '24h': { max: 25, perDay: 25 },
-  '7d': { max: 35, perDay: 7 },
-  '30d': { max: 40, perDay: 3 },
-};
 const TIER_BONUS: Record<string, number> = {
   official: 6, wire: 6, specialist: 4, media: 2, analysis: 1, 'think-tank': 1, 'state-media': 0,
 };
 export function eventScore(e: { significance: number; outletCount: number; tier?: string }): number {
   return e.significance * 10 + Math.min(Math.max(e.outletCount, 1), 4) * 8 + (TIER_BONUS[e.tier || 'media'] ?? 2);
 }
-export function selectKeyEventsInline<T extends { id: string; significance?: number; outletCount?: number; tier?: string; publishedAt?: string }>(
+export const DIGEST_DEPTH_PER_DAY: Record<string, number> = { '1h': 12, '6h': 20, '24h': 24, '7d': 18, '30d': 10 };
+export const DIGEST_TOTAL_CAP: Record<string, number> = { '1h': 12, '6h': 30, '24h': 48, '7d': 130, '30d': 260 };
+const REGION_PENALTY = 7;
+const CATEGORY_PENALTY = 4;
+const NICHE_MIN_PER_DAY = 3;
+
+/** Calendar day (YYYY-MM-DD) of an instant in the viewer's timezone (minutes east of UTC). */
+export function localDayKey(iso: string, tzMinutes: number): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return 'unknown';
+  return new Date(t + tzMinutes * 60000).toISOString().slice(0, 10);
+}
+
+export interface DigestInput {
+  id: string;
+  significance?: number;
+  outletCount?: number;
+  tier?: string;
+  publishedAt?: string;
+  region?: string;
+  category?: string;
+  niches?: string[];
+}
+
+/**
+ * Builds the pool the feed shows, one day at a time (the viewer's local days):
+ *  - events with significance >= 3 only;
+ *  - each day: the top events by score, picked greedily with a penalty for regions and categories already
+ *    chosen that day, so "All" is a worldwide mix across categories rather than whatever one region published most;
+ *  - plus the best few events of every niche that day, so a niche filter has its own top stories;
+ *  - `rankInDay` is the position in that diversified order, `score` the raw importance (niche views sort by it).
+ * The total is capped per window (breadth first: every day's best before any day's tenth). Output is newest first.
+ */
+export function selectDigest<T extends DigestInput>(
   events: T[],
-  range: string
-): T[] {
-  const caps = WINDOW_CAPS[range] || WINDOW_CAPS['7d'];
-  const ranked = events
-    .filter((e) => (e.significance ?? 0) >= 3 && e.publishedAt)
-    .map((e) => ({ e, s: eventScore({ significance: e.significance!, outletCount: e.outletCount ?? 1, tier: e.tier }) }))
-    .sort((a, b) => b.s - a.s || Date.parse(b.e.publishedAt!) - Date.parse(a.e.publishedAt!));
-  const perDay = new Map<string, number>();
-  const picked: T[] = [];
-  for (const { e } of ranked) {
-    if (picked.length >= caps.max) break;
-    const day = e.publishedAt!.slice(0, 10);
-    const n = perDay.get(day) || 0;
-    if (n >= caps.perDay) continue;
-    perDay.set(day, n + 1);
-    picked.push(e);
+  range: string,
+  tzMinutes = 0
+): Array<T & { score: number; rankInDay: number }> {
+  const depth = DIGEST_DEPTH_PER_DAY[range] ?? 18;
+  const cap = DIGEST_TOTAL_CAP[range] ?? 130;
+
+  const byDay = new Map<string, Array<{ e: T; score: number }>>();
+  for (const e of events) {
+    if ((e.significance ?? 0) < 3 || !e.publishedAt) continue;
+    const day = localDayKey(e.publishedAt, tzMinutes);
+    const score = eventScore({ significance: e.significance as number, outletCount: e.outletCount ?? 1, tier: e.tier });
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day)!.push({ e, score });
   }
-  return picked.sort((a, b) => Date.parse(b.publishedAt!) - Date.parse(a.publishedAt!));
+
+  const all: Array<T & { score: number; rankInDay: number }> = [];
+  for (const list of byDay.values()) {
+    list.sort((a, b) => b.score - a.score || Date.parse(b.e.publishedAt as string) - Date.parse(a.e.publishedAt as string));
+    const remaining = [...list];
+    const regionCount = new Map<string, number>();
+    const categoryCount = new Map<string, number>();
+    const nicheCount = new Map<string, number>();
+    let rank = 0;
+
+    const take = (idx: number) => {
+      const [it] = remaining.splice(idx, 1);
+      const r = it.e.region || 'global';
+      const c = it.e.category || 'other';
+      regionCount.set(r, (regionCount.get(r) || 0) + 1);
+      categoryCount.set(c, (categoryCount.get(c) || 0) + 1);
+      for (const n of it.e.niches || []) nicheCount.set(n, (nicheCount.get(n) || 0) + 1);
+      all.push({ ...it.e, score: it.score, rankInDay: rank++ });
+    };
+
+    while (rank < depth && remaining.length) {
+      let best = 0;
+      let bestValue = -Infinity;
+      remaining.forEach((it, i) => {
+        const v = it.score - REGION_PENALTY * (regionCount.get(it.e.region || 'global') || 0) - CATEGORY_PENALTY * (categoryCount.get(it.e.category || 'other') || 0);
+        if (v > bestValue) { bestValue = v; best = i; }
+      });
+      take(best);
+    }
+
+    const niches = [...new Set(remaining.flatMap((it) => it.e.niches || []))].sort();
+    for (const n of niches) {
+      while ((nicheCount.get(n) || 0) < NICHE_MIN_PER_DAY) {
+        const idx = remaining.findIndex((it) => (it.e.niches || []).includes(n));
+        if (idx < 0) break;
+        take(idx);
+      }
+    }
+  }
+
+  const capped = all.length > cap
+    ? [...all].sort((a, b) => a.rankInDay - b.rankInDay || b.score - a.score).slice(0, cap)
+    : all;
+  return capped.sort((a, b) => Date.parse(b.publishedAt as string) - Date.parse(a.publishedAt as string));
+}
+
+
+// ====================================================================
+// Judged-field helpers (kept in sync with scripts/lib/keyEventWrite.ts by a parity test)
+// ====================================================================
+export function severityFromSignificance(sig: number): 'critical' | 'high' | 'medium' | 'low' {
+  return sig >= 5 ? 'critical' : sig === 4 ? 'high' : sig === 3 ? 'medium' : 'low';
+}
+export function categoryFromEventType(eventType: string | null | undefined, fallback: string): string {
+  switch (eventType) {
+    case 'strike': case 'clash': case 'deployment': return 'military';
+    case 'diplomacy': return 'geopolitical';
+    case 'sanctions': return 'economic';
+    case 'cyber': return 'cyber';
+    case 'disaster': return 'natural';
+    default: return fallback;
+  }
+}
+
+const EXCERPT_STOP = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'are', 'was', 'were', 'has', 'have', 'its', 'but', 'not', 'after', 'over', 'into']);
+function wordSet(t: string): Set<string> {
+  return new Set(t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w.length > 2 && !EXCERPT_STOP.has(w)));
+}
+/**
+ * The dossier's "Situation briefing": the article's own excerpt, cleaned, if it adds anything beyond the headline.
+ * Returns '' when the excerpt is empty, tiny, or basically the headline again.
+ */
+export function cleanExcerpt(raw: unknown, title: string): string {
+  if (typeof raw !== 'string') return '';
+  let t = raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;|&#34;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*(?:\[…\]|\[\.\.\.\]|…|\.\.\.)\s*$/u, '')
+    .replace(/\s*(?:Read more|Continue reading|The post .* appeared first on .*)\.?$/i, '')
+    .trim();
+  if (t.length < 40) return '';
+  // Drop a trailing cut-off fragment: end at the last full sentence when the excerpt was truncated mid-sentence.
+  if (!/[.!?”"']$/.test(t)) {
+    const cut = Math.max(t.lastIndexOf('. '), t.lastIndexOf('! '), t.lastIndexOf('? '));
+    if (cut > 30) t = t.slice(0, cut + 1);
+  }
+  const a = wordSet(title);
+  const b = wordSet(t);
+  if (a.size && b.size) {
+    let shared = 0;
+    for (const w of a) if (b.has(w)) shared++;
+    if (shared / Math.min(a.size, b.size) >= 0.85) return ''; // same words as the headline: no new information
+  }
+  return t.length > 420 ? t.slice(0, 420).replace(/\s+\S*$/, '') : t;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -531,6 +650,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     // Parse query params safely
     const timeRange = String(req.query?.range || req.query?.timeRange || '7d').toLowerCase();
+    // Viewer's timezone (minutes east of UTC) so "Today" and "Yesterday" match their calendar.
+    const tzMinutes = Math.max(-840, Math.min(840, Number.parseInt(String(req.query?.tz ?? '0'), 10) || 0));
     const durationMs = TIME_LIMITS[timeRange] || TIME_LIMITS['7d'];
     const cutoffDate = new Date(Date.now() - durationMs);
     const cutoffIso = cutoffDate.toISOString();
@@ -662,7 +783,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 id: String(a.id || Math.random().toString(36).slice(2)),
                 identityKey: a.identity_key || undefined,
                 title: a.title,
-                summary: a.brief || a.summary || a.title,
+                // Briefing = the article's own excerpt when it adds information; otherwise the one-line brief.
+                summary: cleanExcerpt(a.summary, a.title) || a.brief || a.summary || a.title,
                 brief: a.brief || undefined,
                 place: a.place || undefined,
                 eventType: a.event_type || undefined,
@@ -679,8 +801,9 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 alsoReportedBy: Array.isArray(a.also_reported_by) ? a.also_reported_by : undefined,
                 timeAgo: formatRelativeTime(a.published_at),
                 publishedAt: a.published_at,
-                category: a.category || 'geopolitical',
-                severity: a.severity || 'medium',
+                // Judged rows: category follows the event type and severity follows significance (not keyword guesses).
+                category: typeof a.significance === 'number' ? categoryFromEventType(a.event_type, a.category || 'geopolitical') : (a.category || 'geopolitical'),
+                severity: typeof a.significance === 'number' ? severityFromSignificance(a.significance) : (a.severity || 'medium'),
                 // Unknown location stays unknown: no pin, no country badge (never a default point in Bihar).
                 coordinates: Array.isArray(a.coordinates) && a.coordinates.length === 2
                   ? [Number(a.coordinates[0]), Number(a.coordinates[1])]
@@ -868,7 +991,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       const rangeKey = TIME_LIMITS[timeRange] ? timeRange : '7d';
       const community = articles.filter((a) => a.originType === 'community' || a.confidence === 'POSSIBILITY');
       const press = articles.filter((a) => !(a.originType === 'community' || a.confidence === 'POSSIBILITY'));
-      articles = [...selectKeyEventsInline(press, rangeKey), ...community].sort(
+      articles = [...selectDigest(press, rangeKey, tzMinutes), ...community].sort(
         (a, b) => Date.parse(b.publishedAt || '') - Date.parse(a.publishedAt || '')
       );
       totalInRange = articles.length;
