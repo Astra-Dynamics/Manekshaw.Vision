@@ -14,7 +14,7 @@ jobs:
   ingest:
     name: Ingest, Classify & Cluster Defense OSINT
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 8
 
     steps:
       - name: Checkout Repository
@@ -37,57 +37,13 @@ jobs:
           restore-keys: |
             feed-http-cache-
 
-      - name: Temp v2 live verification (Steps 4-8)
+      - name: Temp v2 cluster dry-run
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          echo "=== STEP 4: TINY GROQ & GEMINI PROBES ==="
-          node -e '
-          (async () => {
-            const gModels = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + process.env.GROQ_API_KEY } }).then(r => r.json());
-            const gIds = (gModels.data || []).filter(m => m.active !== false && !/whisper|tts|orpheus|guard|safeguard|embed/i.test(m.id)).map(m => m.id);
-            console.log("Groq active models:", gIds.slice(0, 12));
-            for (const m of gIds.slice(0, 4)) {
-              const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-                method: "POST",
-                headers: { Authorization: "Bearer " + process.env.GROQ_API_KEY, "Content-Type": "application/json" },
-                body: JSON.stringify({ model: m, temperature: 0, max_tokens: 40, messages: [{ role: "user", content: "Reply with exact JSON array: [{\"ok\":true}]" }] })
-              });
-              console.log("Groq probe", m, r.status, (await r.text()).slice(0, 180));
-              if (r.ok) break;
-            }
-            const mList = await fetch("https://generativelanguage.googleapis.com/v1beta/models", { headers: { "x-goog-api-key": process.env.GEMINI_API_KEY } }).then(r => r.json());
-            const mIds = (mList.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
-            console.log("Gemini active models:", mIds.filter(id => /flash/i.test(id)).slice(0, 12));
-            for (const m of ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash", ...mIds.filter(id => /flash/i.test(id))].slice(0, 5)) {
-              const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-                body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with exact JSON array: [{\"ok\":true}]" }] }], generationConfig: { temperature: 0, responseMimeType: "application/json" } })
-              });
-              console.log("Gemini probe", m, r.status, (await r.text()).slice(0, 180));
-              if (r.ok) break;
-            }
-          })();
-          '
-          echo "=== STEP 5a: REJUDGE DRY RUN ==="
-          npx tsx scripts/judge-key-events.ts --rejudge-key-events --dry-run
-          echo "=== STEP 5b: REJUDGE REAL ==="
-          npx tsx scripts/judge-key-events.ts --rejudge-key-events
-          echo "=== STEP 6: DRAIN BACKLOG (UP TO 8 PASSES) ==="
-          for i in 1 2 3 4 5 6 7 8; do
-            echo "--- Drain pass $i ---"
-            npx tsx scripts/judge-key-events.ts
-          done
-          echo "=== STEP 7a: CLUSTER DRY RUN ==="
-          npx tsx scripts/cluster-key-events.ts --dry-run
-          echo "=== STEP 7b: CLUSTER REAL ==="
-          npx tsx scripts/cluster-key-events.ts
-          echo "=== STEP 8: SCORE HOTSPOTS ==="
-          npx tsx scripts/score-hotspots.ts
+        run: npx tsx scripts/cluster-key-events.ts --dry-run
 
       - name: Run 128-Source Registry Feed Ingestion
         env:

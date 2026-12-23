@@ -74,8 +74,8 @@ function retryAfter(res: Response): number | null {
   return Number.isFinite(v) && v > 0 ? v : null;
 }
 
-const GROQ_PREFERRED = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'];
-const GEMINI_PREFERRED = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+const GROQ_PREFERRED = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
+const GEMINI_PREFERRED = ['gemini-3.5-flash-lite'];
 const BATCH_SIZE = 10;
 
 function userPayload(items: JudgeInput[]): string {
