@@ -41,6 +41,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
+          NODE_OPTIONS: --max-http-header-size=32768
         run: npx tsx scripts/ingest-feeds.ts
 
       - name: Judge Key Events (relevance, one-line brief, geolocation)
