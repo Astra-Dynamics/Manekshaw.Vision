@@ -908,6 +908,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
       {/* 2. Modern Segmented Tab Bar */}
       <div
+        className="min-w-0"
         style={{
           padding: '6px 8px',
           borderBottom: '1px solid var(--border-subtle)',
