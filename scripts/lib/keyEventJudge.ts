@@ -74,8 +74,8 @@ function retryAfter(res: Response): number | null {
   return Number.isFinite(v) && v > 0 ? v : null;
 }
 
-const GROQ_PREFERRED = ['openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'openai/gpt-oss-120b'];
-const GEMINI_PREFERRED = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+const GROQ_PREFERRED = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'];
+const GEMINI_PREFERRED = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.5-flash'];
 const BATCH_SIZE = 10;
 
 function userPayload(items: JudgeInput[]): string {
@@ -193,6 +193,7 @@ export function createLlmClient(env: JudgeEnv) {
   const f = env.fetchImpl ?? fetch;
   const sleep = env.sleep ?? realSleep;
   let groqModels: string[] | null = null;
+  const deadModels = new Set<string>();
   const fails = { groq: env.groqKey ? 0 : PROVIDER_FAILS_BEFORE_SKIP, gemini: env.geminiKey ? 0 : PROVIDER_FAILS_BEFORE_SKIP };
 
   async function tryModels(
@@ -203,6 +204,7 @@ export function createLlmClient(env: JudgeEnv) {
     user: string
   ): Promise<string | null> {
     for (const model of models) {
+      if (deadModels.has(`${provider}:${model}`)) continue;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const raw = await call(model, system, user, env, f);
@@ -214,6 +216,9 @@ export function createLlmClient(env: JudgeEnv) {
             env.log?.(`${provider} ${model} rate limited, waiting ${wait}s`);
             await sleep(wait * 1000);
             continue; // retry the same model once
+          }
+          if (e instanceof ProviderHttpError && (e.status === 404 || e.status === 429)) {
+            deadModels.add(`${provider}:${model}`);
           }
           env.log?.(`${provider} ${model}: ${(e as Error).message}`);
           break;
