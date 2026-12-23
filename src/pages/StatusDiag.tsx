@@ -12,8 +12,11 @@ import {
   ShieldCheck, 
   ExternalLink,
   Layers,
-  Radio
+  Radio,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { ThemeMode } from '../types';
 import {
   LAYER_REGISTRY,
   computeLayerFreshness,
@@ -29,7 +32,8 @@ import { fetchWeatherAlerts } from '../services/weatherAlerts';
 interface StatusDiagProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
-  theme?: 'dark' | 'light';
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 interface StreamDiagItem {
@@ -50,7 +54,8 @@ interface StreamDiagItem {
 export const StatusDiag: React.FC<StatusDiagProps> = ({
   onNavigateHome,
   onNavigateDashboard,
-  theme = 'dark'
+  theme = 'dark',
+  onToggleTheme
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [feedStatus, setFeedStatus] = useState<'healthy' | 'degraded' | 'syncing'>('syncing');
@@ -202,43 +207,49 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
   const cardBg = isDark ? 'bg-[#090d16] border-slate-800' : 'bg-white border-slate-200';
 
   return (
-    <div className={`min-h-screen w-full font-mono text-xs select-text ${isDark ? 'bg-[#06090e] text-slate-200' : 'bg-slate-50 text-slate-800'}`}>
+    <div className="min-h-screen w-full font-mono text-xs select-text bg-[var(--bg-app)] text-[var(--text-primary)] transition-colors">
       {/* Top Telemetry Header */}
-      <header className={`sticky top-0 z-50 px-6 py-3 border-b flex items-center justify-between backdrop-blur-md ${isDark ? 'bg-[#090d16]/90 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
+      <header className="sticky top-0 z-50 px-6 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
             onClick={onNavigateDashboard}
-            className={`px-3 py-1.5 rounded flex items-center gap-2 border font-semibold tracking-wide transition-all ${
-              isDark 
-                ? 'bg-slate-900 border-slate-700 text-sky-400 hover:bg-slate-800 hover:border-sky-500' 
-                : 'bg-slate-100 border-slate-300 text-sky-600 hover:bg-slate-200'
-            }`}
+            className="px-3 py-1.5 rounded-lg flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--accent-text)] hover:border-[var(--accent)] font-semibold tracking-wide transition-colors cursor-pointer"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeft size={14} strokeWidth={1.75} />
             <span>RETURN TO DASHBOARD</span>
           </button>
           <div className="flex items-center gap-2">
-            <Radio size={16} className="text-sky-400 animate-pulse" />
-            <span className="font-bold tracking-wider text-sm">MANVIS OSINT ENGINE // STATUS & TELEMETRY</span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30">
+            <Radio size={15} strokeWidth={1.75} className="text-[var(--accent-text)] animate-pulse" />
+            <span className="font-bold tracking-wider text-sm text-[var(--text-primary)]">MANVIS OSINT ENGINE // STATUS &amp; TELEMETRY</span>
+            <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--border-accent)]">
               STAGE 3 VERIFIED
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={14} strokeWidth={1.75} /> : <Moon size={14} strokeWidth={1.75} />}
+            </button>
+          )}
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`px-2.5 py-1 rounded border text-[11px] flex items-center gap-1.5 transition-all ${
-              autoRefresh 
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' 
-                : 'bg-slate-800 border-slate-700 text-slate-400'
+            className={`px-2.5 py-1.5 rounded-lg border text-[11px] flex items-center gap-1.5 transition-colors cursor-pointer ${
+              autoRefresh
+                ? 'bg-[var(--sev-ok-bg)] border-[var(--badge-border-ok)] text-[var(--sev-ok)]'
+                : 'bg-[var(--surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
             }`}
           >
-            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+            <RefreshCw size={12} strokeWidth={1.75} className={loading ? 'animate-spin' : ''} />
             <span>{autoRefresh ? 'AUTO-REFRESH: ON (60s)' : 'AUTO-REFRESH: PAUSED'}</span>
           </button>
-          <div className={`px-2.5 py-1 rounded border text-[11px] font-mono ${isDark ? 'bg-slate-900 border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-300 text-slate-600'}`}>
+          <div className="px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-secondary)] text-[11px] font-mono">
             LAST SYNC: {lastSyncTime}
           </div>
         </div>

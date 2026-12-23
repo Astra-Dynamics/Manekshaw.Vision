@@ -87,9 +87,7 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
   theme = 'dark'
 }) => {
   const defaultActive =
-    theme === 'light'
-      ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold border border-[var(--accent)]/30'
-      : 'bg-sky-500 text-slate-950 font-bold shadow-[0_0_8px_rgba(56,189,248,0.35)]';
+    'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold border border-[var(--accent)]/30';
   const resolvedActive = activeClassName || defaultActive;
 
   return (
@@ -97,14 +95,10 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
       type="button"
       onClick={onClick}
       aria-label={typeof label === "string" ? label : title || "Dashboard Control"}
-      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
-        theme === 'light' ? 'font-sans' : 'font-mono'
-      } text-[11px] shrink-0 border border-transparent ${
+      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-sans text-[11px] shrink-0 border border-transparent ${
         active
           ? resolvedActive
-          : theme === 'light'
-          ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
-          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
       } ${className}`}
     >
       <span className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
@@ -364,11 +358,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`w-full min-h-11 sm:h-11 px-2 sm:px-3 py-1 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 select-none relative backdrop-blur-xl shrink-0 transition-colors ${
-        theme === 'light'
-          ? 'bg-[var(--bg-panel)] border-b border-[var(--border-subtle)] shadow-none'
-          : 'bg-[var(--hud-bg)] border-b border-[var(--hud-border)] shadow-xs'
-      }`}
+      className="w-full min-h-11 sm:h-11 px-2 sm:px-3 py-1 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 select-none relative shrink-0 transition-colors bg-[var(--bg-panel)] border-b border-[var(--border-subtle)]"
       style={{ zIndex: 2000 }}
     >
       {/* 1. Left Cluster: Emblem, Theater Selector, Time Range */}
@@ -377,9 +367,7 @@ export const Header: React.FC<HeaderProps> = ({
         <a
           href="https://www.manvis.tech/"
           aria-label="Manekshaw.Vision home"
-          className={`flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 ${
-            theme === 'light' ? 'focus-visible:ring-[var(--focus-ring)]' : 'focus-visible:ring-sky-400'
-          } focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm`}
+          className="flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm"
           style={{ WebkitUserDrag: 'auto', userSelect: 'none' } as React.CSSProperties}
           onClick={(e) => {
             // Same-tab navigation via the app router; preserve browser default for Ctrl/Cmd/middle-click

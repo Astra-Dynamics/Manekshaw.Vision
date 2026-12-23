@@ -319,9 +319,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
   return (
     <div
-      className={`z-20 select-none overflow-hidden flex flex-col animate-fade-in shadow-2xl relative cq-panel ${
-        isLight ? 'font-sans' : 'font-mono text-xs'
-      }`}
+      className="z-20 select-none overflow-hidden flex flex-col animate-fade-in relative cq-panel font-sans"
       style={{
         position: 'absolute',
         top: '84px',
@@ -330,12 +328,10 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         maxWidth: 'calc(100vw - 56px)',
         height: dockHeight ? `${dockHeight}px` : undefined,
         maxHeight: dockHeight ? `${dockHeight}px` : 'calc(100vh - 110px)',
-        background: isLight ? 'var(--surface)' : 'rgba(13, 19, 30, 0.88)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: isLight ? '12px' : '6px',
-        boxShadow: isLight ? 'var(--shadow-md)' : '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+        background: 'var(--surface)',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: '12px',
+        boxShadow: 'var(--shadow-md)',
         boxSizing: 'border-box',
         transition: isResizing !== 'none' ? 'none' : 'width 0.15s ease, height 0.15s ease'
       }}
@@ -343,25 +339,23 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       {/* 1. Header Bar: Title, Active Counter & Minimize */}
       <div
         onClick={() => setIsOpen(false)}
-        className={`flex items-center justify-between cursor-pointer transition-colors ${
-          isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
-        }`}
+        className="flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--bg-sunken)]"
         style={{
-          padding: isLight ? '8px 12px' : '6px 10px',
-          background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
-          borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)'
+          padding: '8px 12px',
+          background: 'var(--bg-panel)',
+          borderBottom: '1px solid var(--border-subtle)'
         }}
       >
-        <div className={`flex items-center ${isLight ? 'gap-2' : 'gap-1.5'}`}>
-          <span className={isLight ? "text-[13px] font-serif font-semibold text-[var(--text-primary)]" : "text-[10.5px] font-bold tracking-wider text-slate-200"}>
+        <div className="flex items-center gap-2">
+          <span className="text-[13px] font-serif font-semibold text-[var(--text-primary)]">
             TACTICAL LAYERS
           </span>
           <span
-            className={`text-[9.5px] px-1.5 py-0.2 rounded font-bold ${isLight ? 'font-sans' : 'font-mono'}`}
+            className="text-[9.5px] px-1.5 py-0.2 rounded font-bold font-sans"
             style={{
-              background: isLight ? 'var(--accent-soft)' : 'rgba(14, 165, 233, 0.1)',
-              color: isLight ? 'var(--accent-text)' : '#38BDF8',
-              border: isLight ? '1px solid rgba(198, 97, 63, 0.25)' : '1px solid rgba(56, 189, 248, 0.25)'
+              background: 'var(--accent-soft)',
+              color: 'var(--accent-text)',
+              border: '1px solid var(--border-accent)'
             }}
           >
             {activeCount}/{totalLayers}

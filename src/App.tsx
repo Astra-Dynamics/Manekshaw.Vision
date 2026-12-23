@@ -17,9 +17,35 @@ const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then(m => (
 export const App: React.FC = () => {
   // Routing State: '/' for Landing Page, '/dashboard' for live map
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname);
-  const [theme] = useState<ThemeMode>(() => {
-    return (localStorage.getItem('manvis_theme_mode') as ThemeMode) || 'dark';
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    const urlTheme = new URLSearchParams(window.location.search).get('theme');
+    if (urlTheme === 'light' || urlTheme === 'dark') return urlTheme;
+    const saved = localStorage.getItem('manvis_theme_mode') || localStorage.getItem('manvis_theme');
+    return saved === 'light' ? 'light' : 'dark';
   });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+      document.body.classList.add('dark-theme');
+      document.body.classList.remove('light-theme');
+    } else {
+      root.classList.add('light');
+      root.classList.remove('dark');
+      document.body.classList.add('light-theme');
+      document.body.classList.remove('dark-theme');
+    }
+    try {
+      localStorage.setItem('manvis_theme_mode', theme);
+      localStorage.setItem('manvis_theme', theme);
+    } catch {}
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [authReturnTo, setAuthReturnTo] = useState<string>(() => {
@@ -149,18 +175,18 @@ export const App: React.FC = () => {
   }, []);
 
   const pageFallback = (
-    <div className="w-full min-h-screen bg-[#06090e] flex items-center justify-center font-mono text-xs text-sky-400">
+    <div className="w-full min-h-screen bg-[var(--bg-app)] flex items-center justify-center font-mono text-xs text-[var(--accent-text)]">
       <div className="flex flex-col items-center gap-2">
-        <div className="w-8 h-8 rounded-full border-2 border-sky-400/20 border-t-sky-400 animate-spin" />
+        <div className="w-8 h-8 rounded-full border-2 border-[var(--accent)]/20 border-t-[var(--accent)] animate-spin" />
         <span>LOADING SECTOR MODULE...</span>
       </div>
     </div>
   );
 
   const dashboardFallback = (
-    <div className="w-full h-full min-h-screen bg-[#06090e] flex items-center justify-center font-mono text-xs text-sky-400">
+    <div className="w-full h-full min-h-screen bg-[var(--bg-app)] flex items-center justify-center font-mono text-xs text-[var(--accent-text)]">
       <div className="flex flex-col items-center gap-2">
-        <div className="w-8 h-8 rounded-full border-2 border-sky-400/20 border-t-sky-400 animate-spin" />
+        <div className="w-8 h-8 rounded-full border-2 border-[var(--accent)]/20 border-t-[var(--accent)] animate-spin" />
         <span>INITIALIZING TACTICAL VECTOR TILES & TELEMETRY...</span>
       </div>
     </div>
@@ -175,6 +201,8 @@ export const App: React.FC = () => {
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
           onAuthSuccess={handleAuthSuccess}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       </React.Suspense>
     );
@@ -186,6 +214,8 @@ export const App: React.FC = () => {
         <PrivacyPolicy
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       </React.Suspense>
     );
@@ -197,6 +227,8 @@ export const App: React.FC = () => {
         <TermsOfService
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       </React.Suspense>
     );
@@ -209,6 +241,7 @@ export const App: React.FC = () => {
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
           theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       </React.Suspense>
     );
@@ -220,6 +253,8 @@ export const App: React.FC = () => {
         <AboutPage
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       </React.Suspense>
     );
@@ -243,6 +278,8 @@ export const App: React.FC = () => {
         <NotFoundPage
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
       </React.Suspense>
     );
@@ -250,12 +287,14 @@ export const App: React.FC = () => {
 
   if (!isDashboard) {
     return (
-      <div className="w-full min-h-screen overflow-y-auto bg-[#06090e]">
+      <div className="w-full min-h-screen overflow-y-auto bg-[var(--bg-app)]">
         <LandingPage
           onLaunchDashboard={handleLaunchDashboard}
           onNavigateTheatre={handleNavigateTheatre}
           onOpenAuthModal={() => handleOpenAuth('signin')}
           onNavigateLogin={() => handleNavigateLogin('signin')}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
         />
         <React.Suspense fallback={null}>
           {isAuthModalOpen && (
@@ -275,6 +314,8 @@ export const App: React.FC = () => {
       <TacticalDashboard
         onNavigateHome={handleNavigateHome}
         onNavigateLogin={handleNavigateLogin}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
     </React.Suspense>
   );

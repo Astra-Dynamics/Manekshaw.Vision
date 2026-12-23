@@ -783,8 +783,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         }}
       >
         <div className="flex items-center gap-2">
-          <Radio size={14} className={isLight ? "text-[var(--accent-text)]" : "text-sky-500"} />
-          <h2 className={isLight ? "text-[13px] font-serif font-semibold text-[var(--text-primary)]" : "hud-micro-header"} style={{ color: 'var(--text-primary)' }}>
+          <Radio size={14} className="text-[var(--accent-text)]" />
+          <h2 className="text-[13px] font-serif font-semibold text-[var(--text-primary)]">
             INTELLIGENCE DESK
           </h2>
         </div>

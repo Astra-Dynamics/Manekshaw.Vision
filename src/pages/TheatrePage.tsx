@@ -21,14 +21,19 @@ import {
   WifiOff,
   Loader2,
   Lock,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
 import { AuthModal } from '../components/AuthModal';
+import { ThemeMode } from '../types';
 
 interface TheatrePageProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 interface TheatreProfile {
@@ -154,6 +159,8 @@ const TheatreRulesContent: React.FC = () => (
 const TheatreInner: React.FC<TheatrePageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
+  theme = 'dark',
+  onToggleTheme,
 }) => {
   const { user, loading: authLoading, isAdmin, signOut } = useAuth();
 
@@ -1122,35 +1129,45 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   }
 
   return (
-    <div className="h-screen w-full bg-[#06090e] text-slate-100 flex flex-col overflow-hidden">
+    <div className="h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col overflow-hidden transition-colors">
       {/* Top Header */}
-      <header className="h-12 px-3 sm:px-4 border-b border-white/[0.08] bg-[#070b14] flex items-center justify-between shrink-0 gap-2">
+      <header className="h-12 px-3 sm:px-4 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] flex items-center justify-between shrink-0 gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setMobileRoomsOpen((v) => !v)}
-            className="md:hidden p-1.5 rounded border border-slate-800 text-slate-300 cursor-pointer"
+            className="md:hidden p-1.5 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] cursor-pointer"
             aria-label="Toggle rooms"
           >
-            <Menu size={16} />
+            <Menu size={16} strokeWidth={1.75} />
           </button>
           <button
             onClick={onNavigateDashboard}
-            className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={13} strokeWidth={1.75} />
             <span>DASHBOARD</span>
           </button>
-          <span className="text-xs font-mono font-bold tracking-wider text-sky-400 truncate">
+          <span className="text-xs font-mono font-bold tracking-wider text-[var(--accent-text)] truncate">
             MANVIS // THEATRE
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={13} strokeWidth={1.75} /> : <Moon size={13} strokeWidth={1.75} />}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowRulesModal(true)}
-            className="px-2 py-1 rounded border border-slate-800 hover:border-slate-600 text-[11px] font-mono text-slate-300 flex items-center gap-1 cursor-pointer"
+            className="px-2 py-1 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface)] text-[11px] font-mono text-[var(--text-secondary)] flex items-center gap-1 cursor-pointer"
           >
             <BookOpen size={12} />
             <span className="hidden sm:inline">Rules</span>

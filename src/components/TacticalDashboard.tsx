@@ -74,6 +74,8 @@ import { getAggregatedOsintFeed } from '../services/osintFeedService';
 export interface TacticalDashboardProps {
   onNavigateHome: () => void;
   onNavigateLogin?: (mode?: 'signin' | 'signup') => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 const ALL_LAYER_KEYS: LayerKey[] = LAYER_REGISTRY.map((entry) => entry.id as LayerKey);
@@ -158,7 +160,12 @@ export const getSavedWorkspaceConfig = (userId?: string) => {
 
 
 
-const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHome, onNavigateLogin }) => {
+const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({
+  onNavigateHome,
+  onNavigateLogin,
+  theme: propTheme,
+  onToggleTheme: propOnToggleTheme
+}) => {
 
   const { user } = useAuth();
   const savedWorkspaceKey = user?.id ? `manvis_saved_workspace_${user.id}` : 'manvis_saved_workspace_guest';
@@ -459,15 +466,18 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     });
   }, []);
 
-  // Theme Management (Always load in Dark Mode by default)
-  const [theme, setTheme] = useState<ThemeMode>(() => {
+  // Theme Management (Synced with App-level theme when provided)
+  const [localTheme, setLocalTheme] = useState<ThemeMode>(() => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const urlTheme = urlParams.get('theme') as ThemeMode | null;
       if (urlTheme === 'light' || urlTheme === 'dark') return urlTheme;
+      const saved = localStorage.getItem('manvis_theme_mode') || localStorage.getItem('manvis_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
     } catch {}
     return 'dark';
   });
+  const theme = propTheme ?? localTheme;
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -483,12 +493,17 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       document.body.classList.remove('dark-theme');
     }
     try {
+      localStorage.setItem('manvis_theme_mode', theme);
       localStorage.setItem('manvis_theme', theme);
     } catch {}
   }, [theme]);
 
   const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    if (propOnToggleTheme) {
+      propOnToggleTheme();
+    } else {
+      setLocalTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    }
   };
 
   // Keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
@@ -2028,17 +2043,15 @@ return (
             <div
               className={`w-[2px] h-full transition-all ${
                 isDraggingAnyResizer
-                  ? 'bg-[#38BDF8] shadow-[0_0_12px_#38BDF8]'
-                  : 'bg-transparent group-hover:bg-[#38BDF8]/60 group-hover:shadow-[0_0_8px_#38BDF8]'
+                  ? 'bg-[var(--accent)]'
+                  : 'bg-transparent group-hover:bg-[var(--accent)]/60'
               }`}
             />
             <div
               className={`absolute top-1/2 -translate-y-1/2 -left-3.5 w-3.5 h-8 rounded-l-md rounded-r-none border-r-0 flex items-center justify-center transition-all ${
                 isDraggingAnyResizer
-                  ? 'bg-sky-500 text-slate-950 shadow-[0_0_12px_#38BDF8]'
-                  : theme === 'light'
-                  ? 'bg-white text-slate-600 border border-slate-300 shadow-sm group-hover:border-sky-500 group-hover:text-sky-600'
-                  : 'bg-slate-900/95 text-slate-400 border border-slate-700/80 group-hover:border-sky-400 group-hover:text-sky-300'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                  : 'bg-[var(--surface)] text-[var(--text-tertiary)] border border-[var(--border-strong)] shadow-sm group-hover:border-[var(--accent)] group-hover:text-[var(--accent-text)]'
               }`}
             >
               <GripVertical size={11} />
@@ -2276,13 +2289,7 @@ return (
       {/* 7. History HUD Notification (Ctrl+Z / Ctrl+Y Feedback) */}
       {historyToast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none select-none transition-all duration-300">
-          <div
-            className={`px-4 py-1.5 rounded-full font-mono text-[11px] font-bold tracking-wide flex items-center gap-2 shadow-2xl backdrop-blur-md border ${
-              theme === 'light'
-                ? 'bg-slate-900/90 text-white border-slate-700 shadow-slate-900/25'
-                : 'bg-[#0A101D]/90 text-sky-400 border-sky-500/40 shadow-[0_0_20px_rgba(56,189,248,0.3)]'
-            }`}
-          >
+          <div className="px-4 py-1.5 rounded-full font-mono text-[11px] font-semibold tracking-wide flex items-center gap-2 shadow-lg border bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border-strong)]">
             <span>{historyToast}</span>
           </div>
         </div>

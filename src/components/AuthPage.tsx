@@ -7,8 +7,11 @@ import {
   CheckCircle2,
   ArrowLeft,
   ChevronRight,
-  Shield
+  Shield,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { ThemeMode } from '../types';
 import { useAuth } from '../context/AuthContext';
 import {
   PasswordRequirements,
@@ -22,13 +25,17 @@ interface AuthPageProps {
   onNavigateDashboard: () => void;
   onAuthSuccess?: () => void;
   initialMode?: 'signin' | 'signup' | 'forgot';
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 const AuthPageInner: React.FC<AuthPageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
   onAuthSuccess,
-  initialMode = 'signin'
+  initialMode = 'signin',
+  theme = 'dark',
+  onToggleTheme
 }) => {
   const { signIn, signUp, signInWithGoogle, signInWithGithub, resetPassword, isConfigured } = useAuth();
   const handleCompleteAuth = onAuthSuccess || onNavigateDashboard;
@@ -145,21 +152,31 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 font-sans">
+    <div className="min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col justify-between selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)] font-sans transition-colors">
       {/* Top Bar with back link */}
-      <header className="w-full px-6 py-4 flex items-center justify-between">
+      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-panel)]">
         <button
           onClick={onNavigateHome}
-          className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white transition-colors cursor-pointer group"
+          className="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer group"
         >
-          <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowLeft size={14} strokeWidth={1.75} className="group-hover:-translate-x-0.5 transition-transform" />
           <span>BACK TO HOME</span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={14} strokeWidth={1.75} /> : <Moon size={14} strokeWidth={1.75} />}
+            </button>
+          )}
           <button
             onClick={onNavigateDashboard}
-            className="text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors"
+            className="text-xs font-mono text-[var(--text-primary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)]"
           >
             VIEW DASHBOARD
           </button>
@@ -169,7 +186,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
       {/* Main Centered Sign-in / Sign-up Card */}
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-8">
         <div
-          className={`w-full bg-[#0c121e] border border-slate-800/90 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 ${
+          className={`w-full bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl shadow-md transition-all duration-300 ${
             mode === 'signup'
               ? 'max-w-[440px] md:max-w-[840px] p-6 sm:p-8 md:p-9'
               : 'max-w-[440px] p-8 sm:p-10'

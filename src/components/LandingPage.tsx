@@ -1,1103 +1,757 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Shield,
-  Radio,
   ArrowRight,
-  ExternalLink,
-  Flame,
-  Globe2,
-  Zap,
-  Activity,
-  Layers,
-  Award,
-  ChevronRight,
-  ChevronDown,
-  Compass,
-  Radar,
-  Lock,
-  Cpu,
-  MapPin,
-  Eye,
-  CheckCircle2,
-  Sparkles,
-  Terminal,
-  Flag,
-  Crosshair,
-  Server,
-  Share2,
-  AlertTriangle,
-  HelpCircle,
-  TrendingUp,
-  Clock,
+  ArrowUpRight,
   Check,
-  MessageSquare
+  Compass,
+  Menu,
+  Moon,
+  Plus,
+  Radio,
+  Sun,
+  X
 } from 'lucide-react';
-const UserNav = React.lazy(() => import('./UserNav').then(m => ({ default: m.UserNav })));
+import { ThemeMode } from '../types';
 import { FAQ_DATA } from '../config/schema';
+import './LandingPage.css';
+
+const UserNav = React.lazy(() => import('./UserNav').then((m) => ({ default: m.UserNav })));
 
 interface LandingPageProps {
   onLaunchDashboard: () => void;
   onNavigateTheatre?: () => void;
   onOpenAuthModal?: () => void;
   onNavigateLogin?: () => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
+}
+
+type TheaterId = 'indo' | 'mideast' | 'europe' | 'asia';
+
+const LIVE_TICKERS: Array<{ category: string; text: string }> = [
+  { category: 'MILITARY', text: 'PLA Eastern Theater exercises detected near Taiwan Strait median line' },
+  { category: 'CYBER', text: 'Red Sea subsea telecommunication cable consortium reports stable telemetry' },
+  { category: 'SEISMIC', text: 'USGS detects M5.4 seismic anomaly along Pacific Ring of Fire' },
+  { category: 'DEFENSE', text: 'Indian Army surveillance deployed along LAC northern sectors' },
+  { category: 'MARITIME', text: 'Strait of Hormuz commercial maritime convoy operating under heightened naval watch' },
+  { category: 'RADAR', text: 'Active GNSS spoofing detected over Eastern Mediterranean airspace' }
+];
+
+const THEATERS: Array<{
+  id: TheaterId;
+  code: string;
+  label: string;
+  status: string;
+  dotClass: string;
+  name: string;
+  coords: string;
+  description: string;
+  layers: string[];
+}> = [
+  {
+    id: 'indo',
+    code: 'T-01',
+    label: 'Indo-Pacific',
+    status: 'High alert',
+    dotClass: 'status-dot--alert',
+    name: 'Indo-Pacific & Northern Borders',
+    coords: '34.08° N, 74.79° E',
+    description:
+      'Continuous surveillance across Jammu & Kashmir (LoC, AGPL), Ladakh (LAC western sector), Arunachal Pradesh, and the Siliguri Corridor — with unbroken Survey of India border adherence.',
+    layers: ['Fortified frontlines', 'Military bases', 'Nuclear sites', 'Strategic deployments']
+  },
+  {
+    id: 'mideast',
+    code: 'T-02',
+    label: 'Middle East',
+    status: 'Elevated risk',
+    dotClass: 'status-dot--elevated',
+    name: 'Middle East & Levant Basin',
+    coords: '29.31° N, 47.48° E',
+    description:
+      'Ballistic missile trajectory reporting, counter-battery operations, naval carrier task groups in the Arabian Sea, and transit monitoring through the Strait of Hormuz and Bab el-Mandeb.',
+    layers: ['Missile reporting', 'Maritime chokepoints', 'Intel hotspots', 'Frontlines']
+  },
+  {
+    id: 'europe',
+    code: 'T-03',
+    label: 'Eastern Europe',
+    status: 'Active warzone',
+    dotClass: 'status-dot--conflict',
+    name: 'Eastern Europe & Black Sea',
+    coords: '48.37° N, 31.16° E',
+    description:
+      'Dynamic frontline polygons, mechanized operations across the Donbas, electronic-warfare jamming corridors over the Baltic, and NATO air-policing alerts.',
+    layers: ['Frontlines & wars', 'Electronic warfare', 'Grid disruption', 'Sanctions regimes']
+  },
+  {
+    id: 'asia',
+    code: 'T-04',
+    label: 'East Asia',
+    status: 'Strategic watch',
+    dotClass: 'status-dot--watch',
+    name: 'East Asia & Taiwan Strait',
+    coords: '23.69° N, 120.96° E',
+    description:
+      "Air Defense Identification Zone monitoring, First Island Chain naval deployments, and vulnerability tracking across the region's semiconductor centers.",
+    layers: ['ADIZ air defense', 'Naval task forces', 'Economic centers', 'Subsea cables']
+  }
+];
+
+const CAPABILITIES = [
+  {
+    num: '01',
+    tag: 'FRONTLINES',
+    title: 'Kinetic frontlines & active conflicts',
+    copy: 'Maps active combat zones, fortified border demarcations — LoC, LAC, AGPL, DMZ — and reported strike coordinates across global flashpoints.'
+  },
+  {
+    num: '02',
+    tag: 'DETERRENCE',
+    title: 'Strategic garrisons & nuclear posture',
+    copy: 'Tracks major airbases, naval ports, known nuclear facilities, and sovereign Air Defense Identification Zones.'
+  },
+  {
+    num: '03',
+    tag: 'SPECTRUM',
+    title: 'Electronic warfare & GNSS interference',
+    copy: 'Visualizes reported GPS and GLONASS interference zones, spoofing corridors, and airspace advisories across contested regions.'
+  },
+  {
+    num: '04',
+    tag: 'MARITIME',
+    title: 'Maritime chokepoints & infrastructure',
+    copy: 'Monitors strategic shipping lanes — Hormuz, Malacca, Bab el-Mandeb, Suez — subsea cable routes, and major connectivity disruptions.'
+  },
+  {
+    num: '05',
+    tag: 'DOSSIERS',
+    title: 'Country dossiers & instability scoring',
+    copy: 'National security profiles with a Country Instability Index, armed-forces posture, nuclear status, defense spending, and alliance ties.'
+  },
+  {
+    num: '06',
+    tag: 'HAZARDS',
+    title: 'Live hazard & seismic feeds',
+    copy: 'Direct telemetry from USGS seismic sensors, NASA EONET volcanic and wildfire detection, and NOAA severe-weather watches.'
+  }
+];
+
+function formatUtcClock(date: Date): string {
+  const hh = String(date.getUTCHours()).padStart(2, '0');
+  const mm = String(date.getUTCMinutes()).padStart(2, '0');
+  const ss = String(date.getUTCSeconds()).padStart(2, '0');
+  return `UTC ${hh}:${mm}:${ss}`;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onLaunchDashboard,
   onNavigateTheatre,
   onOpenAuthModal,
-  onNavigateLogin
+  onNavigateLogin,
+  theme = 'dark',
+  onToggleTheme
 }) => {
-  const [activeTheaterTab, setActiveTheaterTab] = useState<'indo' | 'mideast' | 'europe' | 'asia'>('indo');
+  const [activeTheater, setActiveTheater] = useState<TheaterId>('indo');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [scrolledPastTop, setScrolledPastTop] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [utcClock, setUtcClock] = useState(() => formatUtcClock(new Date()));
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const onScroll = () => setScrolledPastTop(window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-    const handleScroll = () => {
-      setScrolledPastTop(window.scrollY >= 50);
+    const clockTimer = window.setInterval(() => {
+      setUtcClock(formatUtcClock(new Date()));
+    }, 1000);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false);
     };
+    const onResize = () => {
+      if (window.innerWidth > 760) setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      window.clearInterval(clockTimer);
+    };
   }, []);
 
-  const liveTickers = [
-    'MILITARY • PLA Eastern Theater exercises detected near Taiwan Strait median line',
-    'CYBER • Red Sea subsea telecommunication cable consortium reports stable telemetry',
-    'SEISMIC • USGS detects M5.4 seismic anomaly along Pacific Ring of Fire',
-    'DEFENSE • Indian Army surveillance deployed along LAC northern sectors',
-    'MARITIME • Strait of Hormuz commercial maritime convoy operating under heightened naval watch',
-    'RADAR • Active GNSS spoofing detected over Eastern Mediterranean airspace'
-  ];
-
-  const theaters = [
-    {
-      id: 'indo',
-      name: 'Indo-Pacific & Northern Borders',
-      coordinates: '34.08°N, 74.79°E',
-      status: 'HIGH ALERT',
-      statusColor: 'text-rose-400 bg-rose-500/15 border-rose-500/30',
-      description:
-        'Continuous surveillance across Jammu & Kashmir (LoC, AGPL), Ladakh (LAC Western Sector), Arunachal Pradesh, and the vital Siliguri Corridor with 100% Survey of India unbroken border adherence.',
-      keyLayers: ['Fortified Frontlines', 'Military Bases', 'Nuclear Sites', 'Strategic Deployments']
-    },
-    {
-      id: 'mideast',
-      name: 'Middle East & Levant Basin',
-      coordinates: '29.31°N, 47.48°E',
-      status: 'ELEVATED RISK',
-      statusColor: 'text-amber-400 bg-amber-500/15 border-amber-500/30',
-      description:
-        'Ballistic missile trajectory reporting, counter-battery operations, naval carrier task groups in the Arabian Sea, and strategic chokepoint transit monitoring through the Strait of Hormuz and Bab el-Mandeb.',
-      keyLayers: ['Middle East Strikes', 'Maritime Chokepoints', 'Intel Hotspots', 'Frontlines']
-    },
-    {
-      id: 'europe',
-      name: 'Eastern Europe & Black Sea',
-      coordinates: '48.37°N, 31.16°E',
-      status: 'ACTIVE WARZONE',
-      statusColor: 'text-red-400 bg-red-500/15 border-red-500/30',
-      description:
-        'Dynamic frontline warfare polygons, mechanized combat operations across the Donbas, electronic warfare jamming corridors over the Baltic Sea, and NATO air policing alerts.',
-      keyLayers: ['Frontlines & Wars', 'Electronic Warfare', 'Grid Disruption', 'Sanctions Regimes']
-    },
-    {
-      id: 'asia',
-      name: 'East Asia & Taiwan Strait',
-      coordinates: '23.69°N, 120.96°E',
-      status: 'STRATEGIC WATCH',
-      statusColor: 'text-cyan-400 bg-cyan-500/15 border-cyan-500/30',
-      description:
-        'Air Defense Identification Zone (ADIZ) sovereign airspace monitoring, First Island Chain naval deployments, and semiconductor manufacturing center vulnerability index tracking.',
-      keyLayers: ['ADIZ Air Defense', 'Naval Task Forces', 'Economic Centers', 'Subsea Cables']
-    }
-  ];
-
-  const capabilities = [
-    {
-      icon: <Flame className="text-rose-500" size={20} />,
-      title: 'Kinetic Frontlines & Active Conflicts',
-      tag: 'KINETIC',
-      description:
-        'Maps active combat zones, fortified border demarcations (LOC, LAC, AGPL, DMZ), and reported strike coordinates across global flashpoints.',
-      accent: 'border-rose-500/30 hover:border-rose-500/60'
-    },
-    {
-      icon: <Shield className="text-amber-500" size={20} />,
-      title: 'Strategic Garrisons & Nuclear Deterrence',
-      tag: 'STRATEGIC',
-      description:
-        'Tracks major airbases, naval ports, known nuclear facilities, and sovereign Air Defense Identification Zones (ADIZ).',
-      accent: 'border-amber-500/30 hover:border-amber-500/60'
-    },
-    {
-      icon: <Radio className="text-cyan-400" size={20} />,
-      title: 'Electronic Warfare & GNSS Jamming',
-      tag: 'ELECTRONIC',
-      description:
-        'Visualizes reported GPS/GLONASS interference zones, spoofing corridors, and airspace advisories across contested regions.',
-      accent: 'border-cyan-500/30 hover:border-cyan-500/60'
-    },
-    {
-      icon: <Zap className="text-emerald-400" size={20} />,
-      title: 'Maritime Chokepoints & Grid Outages',
-      tag: 'INFRASTRUCTURE',
-      description:
-        'Monitors strategic shipping lanes (Hormuz, Malacca, Bab el-Mandeb, Suez), subsea cable routes, and major connectivity disruptions.',
-      accent: 'border-emerald-500/30 hover:border-emerald-500/60'
-    },
-    {
-      icon: <Activity className="text-purple-400" size={20} />,
-      title: 'Country Dossiers & Instability Scoring (CII)',
-      tag: 'INTELLIGENCE',
-      description:
-        'Comprehensive national security profiles featuring the Country Instability Index (CII), active armed forces posture, nuclear status, defense spending, and bilateral treaty alliances.',
-      accent: 'border-purple-500/30 hover:border-purple-500/60'
-    },
-    {
-      icon: <Globe2 className="text-sky-400" size={20} />,
-      title: 'Real-Time Hazard & Seismic Feeds',
-      tag: 'ENVIRONMENT',
-      description:
-        'Direct telemetry integration with real-time USGS seismic feeds, NASA EONET volcanic and wildfire satellite sensors, and NOAA severe atmospheric watches.',
-      accent: 'border-sky-500/30 hover:border-sky-500/60'
-    }
-  ];
-
-  const faqs = [
-    {
-      q: 'What is Manekshaw.Vision (ManVis)?',
-      a: 'Manekshaw.Vision is an independent, sovereign geospatial intelligence (GEOINT) and situational awareness platform. It aggregates physical conflict data, strategic military garrisons, electronic warfare signals, and critical infrastructure telemetry onto an interactive, high-contrast tactical map.'
-    },
-    {
-      q: 'How does it differ from consumer mapping platforms like Google Maps?',
-      a: 'Commercial map services are built for consumer navigation and frequently show broken, dashed, or contested territorial lines depending on the visitor’s country of access. Manekshaw.Vision is built from the ground up to strictly honor the official unbroken territorial integrity of India as mandated by the Survey of India (SOI), while providing tactical defense overlays (ADIZ, EW jamming, carrier groups) not found in consumer maps.'
-    },
-    {
-      q: 'How frequently is tactical intelligence updated?',
-      a: 'Telemetry feeds—including USGS real-time seismic sensors, NASA EONET events, NOAA weather warnings, and defense dispatch bulletins—refresh automatically every few minutes directly in your browser.'
-    },
-    {
-      q: 'Is an account or installation required to use the Dashboard?',
-      a: 'No. The entire platform runs directly inside your web browser using WebGL client-side rendering. There is no sign-up wall, no tracking, and zero installation required.'
-    },
-    {
-      q: 'Who developed Manekshaw.Vision?',
-      a: 'Manekshaw.Vision (ManVis) was architected and built by Team Astra Dynamics (ADYN)—a four-member high school engineering team exploring what happens when modern AI workflows, live open-source intelligence (OSINT) feeds, and WebGL cartography are combined into a single browser-native interface, dedicated to Field Marshal Sir Sam Manekshaw.'
-    }
-  ];
+  const currentTheater = THEATERS.find((t) => t.id === activeTheater) ?? THEATERS[0];
 
   return (
-    <div className="w-full min-h-screen bg-[#06090e] text-[#F8FAFC] font-sans selection:bg-sky-500 selection:text-slate-950 overflow-x-hidden relative">
-      {/* Background Decorative Tactical Grid */}
-      <div
-        className="fixed inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.15) 1px, transparent 1px), linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px)`,
-          backgroundSize: '40px 40px, 80px 80px, 80px 80px'
-        }}
-      />
+    <div className="mv-landing">
+      <a className="skip-link" href="#platform">Skip to content</a>
 
-      {/* Ambient Gradient Glows */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-sky-600/10 blur-[140px] pointer-events-none rounded-full" />
-      <div className="fixed top-[600px] right-0 w-[500px] h-[400px] bg-rose-600/8 blur-[160px] pointer-events-none rounded-full" />
+      <header className={`site-header${scrolledPastTop ? ' is-scrolled' : ''}`}>
+        <div className="container header-inner">
+          <a className="brand" href="#platform" aria-label="Manekshaw.Vision home">
+            <Compass className="brand-mark" size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span className="brand-word">MANEKSHAW<span className="brand-dot">.</span>VISION</span>
+            <span className="brand-tag">GEOINT</span>
+          </a>
 
-      {/* RAZOR-THIN 48px FROSTED-GLASS HEADER & AUTO-HIDING LIVE DISPATCHES */}
-      <header
-        className="fixed top-0 left-0 right-0 w-full z-[1000] transition-all duration-300"
-        style={{
-          boxShadow: scrolledPastTop ? '0 10px 30px -10px rgba(0, 0, 0, 0.8)' : 'none'
-        }}
-      >
-        {/* 1. Primary Nav Row (Strict 48px Height) */}
-        <div
-          className="w-full transition-all duration-200 relative z-30"
-          style={{
-            background: scrolledPastTop ? 'rgba(6, 9, 16, 0.85)' : 'rgba(6, 9, 16, 0.65)',
-            backdropFilter: 'saturate(180%) blur(20px)',
-            WebkitBackdropFilter: 'saturate(180%) blur(20px)',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.07)'
-          }}
-        >
-          <div
-            style={{
-              height: '48px',
-              padding: '0 24px',
-              maxWidth: '1400px',
-              margin: '0 auto',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between'
-            }}
-          >
-            {/* Single Crisp Horizontal Brand Lockup – real <a> for drag-to-tab-bar support */}
-            <a
-              href="https://www.manvis.tech/"
-              aria-label="Manekshaw.Vision home"
-              title="Manekshaw.Vision home"
-              className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm"
-              style={{ textDecoration: 'none' } as React.CSSProperties}
-              onDragStart={(e) => {
-                const url = 'https://www.manvis.tech/';
-                e.dataTransfer.setData('text/uri-list', url);
-                e.dataTransfer.setData('text/plain', url);
-                const ghost = document.createElement('div');
-                ghost.style.cssText = 'position:fixed;top:-999px;left:-999px;background:#0EA5E9;color:#05080F;font-family:monospace;font-size:11px;font-weight:700;padding:3px 8px;border-radius:3px;white-space:nowrap;';
-                ghost.textContent = 'MANEKSHAW.VISION';
-                document.body.appendChild(ghost);
-                e.dataTransfer.setDragImage(ghost, 60, 10);
-                setTimeout(() => document.body.removeChild(ghost), 0);
-              }}
-            >
-              <div className="relative flex items-center justify-center w-6 h-6 rounded bg-sky-500/10 border border-sky-500/30 text-sky-400 shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.25)]">
-                <Radio size={13} className="animate-pulse" />
-                <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_4px_#10b981]" />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="font-mono font-bold tracking-wider text-[14px] text-white leading-none">
-                  MANEKSHAW<span className="text-sky-400">.VISION</span>
-                </span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30 leading-none">
-                  GEOINT
-                </span>
-              </div>
-            </a>
-
-            {/* Slim Navigation Links */}
-            <nav
-              className="hidden md:flex items-center font-mono text-[#94A3B8]"
-              style={{ fontSize: '11px', letterSpacing: '0.08em', gap: '24px' }}
-            >
-              <a href="#platform" className="hover:text-[#F8FAFC] transition-colors">
-                PLATFORM
-              </a>
-              <a href="#theaters" className="hover:text-[#F8FAFC] transition-colors">
-                THEATERS
-              </a>
-              <a href="#capabilities" className="hover:text-[#F8FAFC] transition-colors">
-                CAPABILITIES
-              </a>
-              <a href="#dedication" className="hover:text-amber-400 transition-colors flex items-center gap-1">
-                <Award size={12} className="text-amber-400" />
-                DEDICATION
-              </a>
-              <a href="#team" className="hover:text-[#F8FAFC] transition-colors">
-                ASTRA DYNAMICS
-              </a>
-              <a href="#faq" className="hover:text-[#F8FAFC] transition-colors">
-                FAQ
-              </a>
-            </nav>
-
-            {/* Compact CTA Buttons */}
-            <div className="flex items-center gap-2.5">
-              <React.Suspense
-                fallback={
-                  <button
-                    onClick={onNavigateLogin}
-                    className="group relative inline-flex items-center h-[30px] px-2 rounded-md font-mono text-[11px] text-amber-400 hover:text-amber-300 cursor-pointer"
-                    title="Sign In / Sign Up to Manekshaw.Vision"
-                  >
-                    <Shield size={13} className="text-amber-400" />
-                  </button>
-                }
-              >
-                <UserNav
-                  onOpenAuthModal={onOpenAuthModal || (() => {})}
-                  onNavigateLogin={onNavigateLogin}
-                  compact
-                />
-              </React.Suspense>
-              <button
-                type="button"
-                onClick={onNavigateTheatre || (() => { window.location.href = '/theatre'; })}
-                className="h-[30px] px-2.5 sm:px-3 rounded-[4px] border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 hover:border-sky-400 text-sky-300 font-mono font-semibold text-[11px] tracking-wider uppercase flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <MessageSquare size={12} />
-                <span>THEATRE</span>
-              </button>
-              <button
-                onClick={onLaunchDashboard}
-                className="relative group bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold tracking-wider uppercase transition-all shadow-[0_0_16px_rgba(56,189,248,0.35)] flex items-center gap-1.5 cursor-pointer active:scale-95"
-                style={{
-                  height: '30px',
-                  padding: '0 12px',
-                  fontSize: '11px',
-                  borderRadius: '4px'
+          <nav className={`nav${mobileNavOpen ? ' is-open' : ''}`} id="primaryNav" aria-label="Primary">
+            <a href="#platform" onClick={() => setMobileNavOpen(false)}>Platform</a>
+            <a href="#capabilities" onClick={() => setMobileNavOpen(false)}>Capabilities</a>
+            <a href="#theaters" onClick={() => setMobileNavOpen(false)}>Theaters</a>
+            {onNavigateTheatre && (
+              <a
+                href="/theatre"
+                onClick={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+                    e.preventDefault();
+                    setMobileNavOpen(false);
+                    onNavigateTheatre();
+                  }
                 }}
               >
-                <Radar size={12} className="animate-spin text-slate-950" style={{ animationDuration: '6s' }} />
-                <span>OPEN DASHBOARD</span>
-                <ArrowRight size={11} className="group-hover:translate-x-0.5 transition-transform" />
+                Theatre
+              </a>
+            )}
+            <a href="#dedication" onClick={() => setMobileNavOpen(false)}>Dedication</a>
+            <a href="#team" onClick={() => setMobileNavOpen(false)}>Team</a>
+            <a href="#faq" onClick={() => setMobileNavOpen(false)}>FAQ</a>
+          </nav>
+
+          <div className="header-actions">
+            {onToggleTheme && (
+              <button
+                type="button"
+                className="theme-btn"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {theme === 'dark' ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
               </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Live Dispatches Ticker Sub-Bar (Auto-Hides on Scroll >= 50px) */}
-        <div
-          className="w-full relative z-10"
-          style={{
-            height: scrolledPastTop ? '0px' : '28px',
-            maxHeight: scrolledPastTop ? '0px' : '28px',
-            opacity: scrolledPastTop ? 0 : 1,
-            overflow: 'hidden',
-            pointerEvents: scrolledPastTop ? 'none' : 'auto',
-            background: 'rgba(4, 7, 13, 0.85)',
-            backdropFilter: 'saturate(180%) blur(16px)',
-            WebkitBackdropFilter: 'saturate(180%) blur(16px)',
-            borderBottom: scrolledPastTop ? 'none' : '1px solid rgba(56, 189, 248, 0.16)',
-            boxShadow: '0 10px 30px -10px rgba(0, 0, 0, 0.6)',
-            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
-          }}
-        >
-          <div
-            style={{
-              height: '28px',
-              padding: '0 24px',
-              maxWidth: '1400px',
-              margin: '0 auto',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '14px',
-              fontSize: '10.5px'
-            }}
-            className="font-mono"
-          >
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/25 text-[9.5px] font-bold tracking-wider shrink-0 uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-              LIVE DISPATCHES
-            </div>
-
-            <div className="flex-1 overflow-hidden relative">
-              <div className="flex items-center gap-8 animate-marquee whitespace-nowrap text-[10.5px] text-[#94A3B8]">
-                {liveTickers.map((t, idx) => (
-                  <span key={idx} className="flex items-center gap-2">
-                    <span className="text-sky-400">●</span> {t}
-                  </span>
-                ))}
-              </div>
-            </div>
+            )}
+            {(onOpenAuthModal || onNavigateLogin) && (
+              <React.Suspense fallback={null}>
+                <UserNav onOpenAuthModal={onOpenAuthModal} onNavigateLogin={onNavigateLogin} />
+              </React.Suspense>
+            )}
+            <button type="button" className="btn btn-outline btn-sm" onClick={onLaunchDashboard}>
+              <span>Open dashboard</span>
+              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              className="nav-toggle"
+              type="button"
+              aria-expanded={mobileNavOpen}
+              aria-controls="primaryNav"
+              aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileNavOpen((v) => !v)}
+            >
+              {mobileNavOpen ? <X size={16} strokeWidth={1.75} /> : <Menu size={16} strokeWidth={1.75} />}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* 3. HERO SECTION */}
-      <section id="platform" className="relative pt-28 sm:pt-32 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
-          {/* Sovereign Live Status Pill */}
-          <div
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] bg-white/[0.04] border border-white/10 text-xs font-mono text-[#94A3B8] shadow-inner"
-            style={{ marginBottom: '16px' }}
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
-            <span className="text-slate-200 font-semibold tracking-wider uppercase text-[10.5px]">
-              SOVEREIGN GEOSPATIAL INTELLIGENCE PLATFORM
-            </span>
-            <span className="text-white/20">•</span>
-            <span className="text-sky-400 font-bold text-[10.5px]">v1.5 LIVE</span>
-          </div>
-
-          {/* Main Headline */}
-          <h1
-            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white"
-            style={{ marginBottom: '22px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-          >
-            Real-Time Defense Intelligence <br className="hidden md:inline" />
-            & Global Situational Awareness
-          </h1>
-
-          {/* Subheading - Refactored to 2 balanced, elegant lines on desktop */}
-          <p
-            className="text-base sm:text-lg font-sans font-normal text-center mx-auto"
-            style={{
-              marginTop: 0,
-              marginBottom: '36px',
-              lineHeight: 1.65,
-              color: '#94A3B8',
-              maxWidth: '880px',
-              textWrap: 'balance'
-            }}
-          >
-            An open-source geospatial intelligence monitor mapping active frontlines, military installations,
-            <br className="hidden md:inline" />{' '}
-            ADIZ perimeters, GNSS interference zones, and critical maritime chokepoints in real time.
-          </p>
-
-          {/* Dual Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={onLaunchDashboard}
-              className="w-full sm:w-auto px-8 py-4 rounded-[3px] bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold text-sm tracking-wider uppercase transition-all shadow-[0_0_30px_rgba(56,189,248,0.45)] hover:shadow-[0_0_40px_rgba(56,189,248,0.6)] flex items-center justify-center gap-2.5 cursor-pointer group"
-            >
-              <Compass size={17} className="text-slate-950 group-hover:rotate-45 transition-transform" />
-              <span>Launch Live Dashboard</span>
-              <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-
-            <a
-              href="#dedication"
-              className="w-full sm:w-auto px-6 py-4 rounded-[3px] bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10 hover:border-amber-400/50 font-mono font-medium text-xs tracking-wider uppercase transition-all flex items-center justify-center gap-2"
-            >
-              <Award size={15} className="text-amber-400" />
-              <span>Dedication to Sir Sam</span>
-            </a>
-          </div>
-
-          {/* Telemetry Metric Badges */}
-          <div className="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto w-full">
-            <div className="p-3.5 rounded-[2px] bg-white/[0.02] border border-white/[0.08] text-center font-mono">
-              <div className="text-lg sm:text-xl font-bold text-sky-400">16</div>
-              <div className="text-[10px] text-[#64748B] uppercase tracking-wider mt-0.5 font-semibold">
-                ACTIVE DATA LAYERS
-              </div>
-            </div>
-            <div className="p-3.5 rounded-[2px] bg-white/[0.02] border border-white/[0.08] text-center font-mono">
-              <div className="text-lg sm:text-xl font-bold text-emerald-400">LIVE</div>
-              <div className="text-[10px] text-[#64748B] uppercase tracking-wider mt-0.5 font-semibold">
-                OSINT & SENSOR FEEDS
-              </div>
-            </div>
-            <div className="p-3.5 rounded-[2px] bg-white/[0.02] border border-white/[0.08] text-center font-mono">
-              <div className="text-lg sm:text-xl font-bold text-amber-400">195</div>
-              <div className="text-[10px] text-[#64748B] uppercase tracking-wider mt-0.5 font-semibold">
-                COUNTRY DOSSIERS
-              </div>
-            </div>
-            <div className="p-3.5 rounded-[2px] bg-white/[0.02] border border-white/[0.08] text-center font-mono">
-              <div className="text-lg sm:text-xl font-bold text-purple-400">100% SOI</div>
-              <div className="text-[10px] text-[#64748B] uppercase tracking-wider mt-0.5 font-semibold">
-                BORDER COMPLIANT
-              </div>
-            </div>
-          </div>
+      {/* MOVING UPDATES TICKER */}
+      <div className="ticker-strip" role="region" aria-label="Live telemetry dispatches">
+        <div className="ticker-label">
+          <Radio size={13} strokeWidth={1.75} aria-hidden="true" />
+          <span>Live Feed</span>
         </div>
-
-        {/* Tactical UI Dashboard Mockup Showcase (Using Screenshot from MV Logo) */}
-        <div 
-          onClick={onLaunchDashboard}
-          className="mt-14 relative rounded-[6px] border border-white/10 bg-[#090D15] p-2 sm:p-2.5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden group cursor-pointer"
-        >
-          <span className="bracket-tl" />
-          <span className="bracket-tr" />
-          <span className="bracket-bl" />
-          <span className="bracket-br" />
-
-          {/* Top Mock Window Bar */}
-          <div className="flex items-center justify-between px-3 py-2 bg-slate-950/80 border-b border-white/[0.06] rounded-t-[4px] text-[11px] font-mono text-[#94A3B8]">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
-              <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
-              <span className="ml-2 font-semibold text-slate-300">manvis.tech/dashboard</span>
-            </div>
-            <div className="flex items-center gap-3 text-[10px]">
-              <span className="text-emerald-400 flex items-center gap-1 font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> TELEMETRY ACTIVE
+        <div className="ticker-track-wrap">
+          <div className="animate-marquee">
+            {[...LIVE_TICKERS, ...LIVE_TICKERS].map((item, idx) => (
+              <span className="ticker-item" key={`${item.category}-${idx}`}>
+                <span className="ticker-cat">{item.category}</span>
+                <span>{item.text}</span>
+                <span className="ticker-sep" aria-hidden="true">•</span>
               </span>
-              <span className="hidden sm:inline-block">THEATER: GLOBAL / INDIA</span>
-            </div>
-          </div>
-
-          {/* Actual Dashboard Screenshot (Screenshot 3 from MV Logo) */}
-          <div className="relative w-full rounded-b-[4px] overflow-hidden bg-slate-950">
-            <img
-              src="/screenshot-3.png"
-              alt="Manekshaw.Vision Live Tactical Dashboard"
-              className="w-full h-auto object-cover rounded-b-[4px] transition-transform duration-500 group-hover:scale-[1.01]"
-            />
-            {/* Hover overlay hint */}
-            <div className="absolute inset-0 bg-slate-950/10 group-hover:bg-slate-950/40 backdrop-blur-[0px] group-hover:backdrop-blur-[1px] transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
-              <div className="px-6 py-3 rounded-[3px] bg-sky-500 text-slate-950 font-mono font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-[0_0_30px_rgba(56,189,248,0.6)] transform translate-y-2 group-hover:translate-y-0 transition-all">
-                <Radar size={15} />
-                <span>Launch Live Interactive Dashboard</span>
-                <ArrowRight size={14} />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* 4. THEATER INTELLIGENCE EXPLORER */}
-      <section id="theaters" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08]">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono font-bold tracking-wider uppercase"
-            style={{ marginBottom: '16px' }}
-          >
-            <Compass size={13} />
-            <span>OPERATIONAL THEATERS</span>
-          </div>
-          <h2
-            className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-center"
-            style={{ marginBottom: '16px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-          >
-            Multi-Theater Surveillance Matrix
-          </h2>
-          {/* Operational Theaters Subtitle - 1 Single Clean Line */}
-          <p
-            className="text-sm sm:text-base font-sans leading-relaxed text-center mx-auto whitespace-normal lg:whitespace-nowrap"
-            style={{
-              marginTop: 0,
-              marginBottom: '36px',
-              lineHeight: 1.6,
-              color: '#94A3B8',
-              maxWidth: '1000px'
-            }}
-          >
-            Pre-configured regional viewports tracking border demarcations, naval corridors, and kinetic flashpoints.
-          </p>
-        </div>
-
-        {/* Interactive Theater Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-8 font-mono text-xs">
-          {theaters.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTheaterTab(t.id as any)}
-              className={`px-4 py-2 rounded-[2px] border transition-all cursor-pointer font-bold ${
-                activeTheaterTab === t.id
-                  ? 'bg-sky-500 text-slate-950 border-sky-400 shadow-[0_0_15px_rgba(56,189,248,0.35)]'
-                  : 'bg-white/[0.03] text-slate-300 border-white/10 hover:border-white/20'
-              }`}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-
-        {/* Selected Theater Showcase Card */}
-        {theaters
-          .filter((t) => t.id === activeTheaterTab)
-          .map((t) => (
-            <div
-              key={t.id}
-              className="rounded-[4px] border border-white/10 bg-[#090E17] p-6 sm:p-8 relative overflow-hidden shadow-2xl"
-            >
-              <span className="bracket-tl" />
-              <span className="bracket-tr" />
-              <span className="bracket-bl" />
-              <span className="bracket-br" />
-
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-6 border-b border-white/[0.08]">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-xl sm:text-2xl font-bold text-white">{t.name}</h3>
-                    <span className={`px-2 py-0.5 rounded-[2px] font-mono text-[10px] font-bold border uppercase ${t.statusColor}`}>
-                      {t.status}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Read-Only Technical Coordinates Badge (Replaced Bulky Button) */}
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-slate-950/80 border border-white/10 font-mono text-xs text-sky-400 shadow-inner">
-                  <span className="text-[#64748B] text-[10px] uppercase font-bold tracking-wider">SECTOR COORDS:</span>
-                  <span>{t.coordinates}</span>
-                </div>
-              </div>
-
-              <div className="pt-6">
-                <p
-                  className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed font-sans"
-                  style={{ marginBottom: '24px' }}
-                >
-                  {t.description}
+      <main>
+        {/* HERO */}
+        <section className="hero" id="platform">
+          <div className="hero-grid-bg" aria-hidden="true" />
+          <div className="container">
+            <div className="hero-layout">
+              <div>
+                <p className="eyebrow">
+                  <span className="eyebrow-code">00 //</span>
+                  Open-source geospatial intelligence
                 </p>
-
-                <div>
-                  <span
-                    className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] block font-semibold"
-                    style={{ marginBottom: '12px' }}
-                  >
-                    ACTIVE SENSOR OVERLAYS FOR THIS SECTOR:
+                <h1 className="hero-title">See the world<br />as it is.</h1>
+                <p className="hero-lede">
+                  Manekshaw.Vision maps active frontlines, military installations,
+                  air-defense zones, and maritime chokepoints from verified open
+                  sources — in one calm, browser-native view.
+                </p>
+                <div className="hero-actions">
+                  <button type="button" className="btn btn-primary" onClick={onLaunchDashboard}>
+                    <span>Launch live dashboard</span>
+                    <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <a className="btn btn-ghost" href="#capabilities">Read the architecture</a>
+                </div>
+                <div className="hero-meta">
+                  <span className="status-pill">
+                    <span className="status-dot" aria-hidden="true" />
+                    Telemetry online
                   </span>
-                  <div className="flex flex-wrap gap-2">
-                    {t.keyLayers.map((layer, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2.5 py-1 rounded-[2px] bg-white/[0.03] text-slate-200 border border-white/10 font-mono text-[11px]"
-                      >
-                        ⚡ {layer}
-                      </span>
-                    ))}
+                  <span className="meta-sep" aria-hidden="true">/</span>
+                  <span>{utcClock}</span>
+                  <span className="meta-sep" aria-hidden="true">/</span>
+                  <span>Zero sign-up</span>
+                </div>
+              </div>
+
+              <aside className="posture-card" aria-label="Operational posture summary">
+                <div className="posture-head">
+                  <span className="posture-label">SYSTEM POSTURE</span>
+                  <span className="posture-badge">LIVE</span>
+                </div>
+                <dl className="posture-list">
+                  <div className="posture-row">
+                    <dt>Theaters watched</dt>
+                    <dd>04 active</dd>
                   </div>
+                  <div className="posture-row">
+                    <dt>Country dossiers</dt>
+                    <dd>195 profiles</dd>
+                  </div>
+                  <div className="posture-row">
+                    <dt>Tactical layers</dt>
+                    <dd>16 overlays</dd>
+                  </div>
+                  <div className="posture-row">
+                    <dt>Boundary standard</dt>
+                    <dd>SOI statutory</dd>
+                  </div>
+                  <div className="posture-row">
+                    <dt>Primary feeds</dt>
+                    <dd>USGS · NASA · ACLED · FIRMS</dd>
+                  </div>
+                </dl>
+                <div className="posture-foot">
+                  <span>Client-side WebGL</span>
+                  <span>No tracking</span>
+                </div>
+              </aside>
+            </div>
+
+            <figure className="viewport-frame">
+              <div className="viewport-bar">
+                <div className="viewport-bar-left">
+                  <span className="viewport-led" aria-hidden="true" />
+                  <span>manvis.tech/dashboard</span>
+                </div>
+                <div className="viewport-bar-right">
+                  <span className="viewport-tag">GLOBAL / INDIA</span>
+                  <span className="viewport-tag">16 LAYERS</span>
+                </div>
+              </div>
+              <div className="viewport-media">
+                <img
+                  className="viewport-img"
+                  src="/screenshot-3.webp"
+                  width="1917"
+                  height="911"
+                  alt="The Manekshaw.Vision live tactical map showing fortified frontlines, bases, ADIZ perimeters, and conflict overlays."
+                />
+              </div>
+              <figcaption className="viewport-caption">
+                <span>FIG 01 —</span> Fortified frontlines, ADIZ perimeters, GNSS interference corridors, and maritime chokepoints read together.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* CAPABILITIES */}
+        <section className="section" id="capabilities">
+          <div className="container">
+            <div className="section-header-split">
+              <div>
+                <p className="eyebrow"><span className="eyebrow-code">01 //</span>Capabilities</p>
+                <h2 className="section-title">Six layers, one reading surface.</h2>
+              </div>
+              <p className="section-lede">
+                Static defense infrastructure and live hazard telemetry, composed onto
+                a single map so the operational picture holds together without noise.
+              </p>
+            </div>
+
+            <div className="cap-grid">
+              {CAPABILITIES.map((cap) => (
+                <article className="cap-card" key={cap.num}>
+                  <div className="cap-top">
+                    <span className="cap-num">{cap.num}</span>
+                    <span className="cap-tag">{cap.tag}</span>
+                  </div>
+                  <h3 className="cap-title">{cap.title}</h3>
+                  <p className="cap-copy">{cap.copy}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* THEATERS */}
+        <section className="section section-surface" id="theaters">
+          <div className="container">
+            <div className="section-header-split">
+              <div>
+                <p className="eyebrow"><span className="eyebrow-code">02 //</span>Operational theaters</p>
+                <h2 className="section-title">Read a region in one panel.</h2>
+              </div>
+              <p className="section-lede">
+                Pre-configured viewports for the theaters that matter, with active layers surfaced cleanly.
+              </p>
+            </div>
+
+            <div className="theater-shell">
+              <div className="theater-tabs" role="tablist" aria-label="Operational theaters">
+                {THEATERS.map((theater) => (
+                  <button
+                    key={theater.id}
+                    type="button"
+                    role="tab"
+                    id={`tab-${theater.id}`}
+                    aria-selected={activeTheater === theater.id}
+                    aria-controls={`panel-${theater.id}`}
+                    className="theater-tab"
+                    onClick={() => setActiveTheater(theater.id)}
+                  >
+                    <span className="tab-code">{theater.code}</span>
+                    <span className="tab-label">{theater.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div
+                className="theater-panel"
+                id={`panel-${currentTheater.id}`}
+                role="tabpanel"
+                aria-labelledby={`tab-${currentTheater.id}`}
+              >
+                <div>
+                  <p className="theater-status">
+                    <span className={`status-dot ${currentTheater.dotClass}`} aria-hidden="true" />
+                    {currentTheater.status}
+                  </p>
+                  <h3 className="theater-name">{currentTheater.name}</h3>
+                  <p className="theater-coords">{currentTheater.coords}</p>
+                </div>
+                <div className="theater-body">
+                  <p>{currentTheater.description}</p>
+                  <ul className="chip-list" aria-label="Active layers">
+                    {currentTheater.layers.map((layer) => (
+                      <li className="chip" key={layer}>{layer}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
-          ))}
-      </section>
-
-      {/* 5. CAPABILITIES GRID */}
-      <section id="capabilities" className="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08]">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono font-bold tracking-wider uppercase"
-            style={{ marginBottom: '16px' }}
-          >
-            <Layers size={13} />
-            <span>CORE CAPABILITIES</span>
           </div>
-          <h2
-            className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-center"
-            style={{ marginBottom: '16px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-          >
-            Six Dimensions of Global Telemetry
-          </h2>
-          <p
-            className="text-sm sm:text-base font-sans leading-relaxed text-center mx-auto whitespace-normal lg:whitespace-nowrap"
-            style={{
-              marginTop: 0,
-              marginBottom: '36px',
-              lineHeight: 1.6,
-              color: '#94A3B8',
-              maxWidth: '1000px'
-            }}
-          >
-            Six integrated data pipelines combining static defense infrastructure with live hazard and conflict feeds.
-          </p>
-        </div>
+        </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {capabilities.map((cap, idx) => (
-            <div
-              key={idx}
-              className={`p-6 rounded-[3px] bg-[#0A0E17] border ${cap.accent} transition-all duration-300 relative group overflow-hidden shadow-lg`}
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-10 h-10 rounded-[2px] bg-white/[0.03] border border-white/10 flex items-center justify-center">
-                  {cap.icon}
-                </div>
-                <span className="px-2 py-0.5 rounded-[2px] font-mono text-[10px] font-bold border border-white/10 bg-white/5 text-[#94A3B8] uppercase">
-                  {cap.tag}
-                </span>
+        {/* SOI STANDARD */}
+        <section className="standard" aria-labelledby="standard-title">
+          <div className="container standard-grid">
+            <div>
+              <p className="eyebrow"><span className="eyebrow-code">03 //</span>Cartographic standard</p>
+              <h2 className="standard-title" id="standard-title">
+                The map does not redraw India to suit a visitor's location.
+              </h2>
+            </div>
+            <div className="standard-body">
+              <p>
+                Commercial mapping engines still dash Jammu &amp; Kashmir and Arunachal
+                Pradesh depending on where you connect from. Manekshaw.Vision renders
+                unbroken national boundaries, compliant with the statutory cartographic
+                standards of the Survey of India.
+              </p>
+              <p className="standard-badge">
+                <Check size={14} strokeWidth={2} aria-hidden="true" />
+                SOI-verified · unbroken boundaries
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* DEDICATION */}
+        <section className="section" id="dedication">
+          <div className="container">
+            <div className="section-header-split">
+              <div>
+                <p className="eyebrow"><span className="eyebrow-code">04 //</span>A noble dedication</p>
+                <h2 className="section-title">In honor of Sam Manekshaw.</h2>
               </div>
-
-              <h3 className="text-base font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">
-                {cap.title}
-              </h3>
-
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                {cap.description}
+              <p className="section-lede">
+                Prepared before acting, decisive when it counts, and watching over the horizon without theatrics.
               </p>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* 6. SOVEREIGN CARTOGRAPHIC STANDARDS BANNER */}
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="rounded-[4px] border border-sky-500/30 bg-sky-950/20 p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-          <span className="bracket-tl" />
-          <span className="bracket-tr" />
-          <span className="bracket-bl" />
-          <span className="bracket-br" />
-
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-[2px] bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-              <Flag size={24} />
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                Official Survey of India (SOI) Border Integrity
-              </h3>
-              <p className="text-xs sm:text-sm text-[#94A3B8] max-w-2xl leading-relaxed mt-2">
-                Unlike international commercial mapping engines that alter Jammu & Kashmir or Arunachal Pradesh into dashed lines depending on user IP geolocation, Manekshaw.Vision enforces unbroken sovereign national borders strictly compliant with the statutory cartographic standards of the Republic of India.
-              </p>
-            </div>
-          </div>
-
-          {/* Read-Only Cartographic Standard Badge (Replaced Bulky Button) */}
-          <div className="px-3.5 py-2.5 rounded-[2px] bg-sky-500/10 border border-sky-500/30 text-sky-300 font-mono text-[10.5px] sm:text-[11px] font-bold tracking-wider shrink-0 flex items-center gap-2 shadow-inner">
-            <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-            <span>CARTOGRAPHIC STANDARD: SOI-VERIFIED // UNBROKEN BOUNDARIES</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. NOBLE DEDICATION TO SIR SAM MANEKSHAW */}
-      <section id="dedication" className="relative py-20 bg-gradient-to-b from-[#06090e] via-[#0A0E17] to-[#06090e] border-y border-white/[0.08]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header with refined spacing and alignment */}
-          <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
-            <div
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono font-bold tracking-wider uppercase"
-              style={{ marginBottom: '16px' }}
-            >
-              <Award size={13} className="text-amber-400" />
-              <span>A NOBLE DEDICATION</span>
-            </div>
-            <h2
-              className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-center"
-              style={{ marginBottom: '16px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-            >
-              In Eternal Reverence to Field Marshal Sam Manekshaw
-            </h2>
-            <p
-              className="text-sm sm:text-base font-sans leading-relaxed text-center mx-auto"
-              style={{
-                marginTop: 0,
-                marginBottom: '36px',
-                lineHeight: 1.6,
-                color: '#FDE68A',
-                maxWidth: '780px',
-                textWrap: 'balance'
-              }}
-            >
-              Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008)
-            </p>
-          </div>
-
-          {/* Hero Tribute Card with Sir Sam Portrait */}
-          <div className="relative rounded-[4px] border border-amber-500/25 bg-[#0D131F]/90 p-6 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden">
-            <span className="bracket-tl" style={{ borderColor: '#f59e0b' }} />
-            <span className="bracket-tr" style={{ borderColor: '#f59e0b' }} />
-            <span className="bracket-bl" style={{ borderColor: '#f59e0b' }} />
-            <span className="bracket-br" style={{ borderColor: '#f59e0b' }} />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left: Framed Portrait of Sir Sam Manekshaw */}
-              <div className="lg:col-span-5 flex flex-col items-center">
-                <div
-                  className="relative w-56 sm:w-64 rounded-[4px] overflow-hidden border-2 border-amber-500/40 shadow-[0_0_35px_rgba(245,158,11,0.25)] bg-slate-950 group"
-                  style={{ aspectRatio: '317 / 391' }}
-                >
+            <div className="dedication-grid">
+              <figure className="portrait">
+                <div className="portrait-frame">
                   <img
                     src="/logo.webp"
-                    alt="Field Marshal Sir Sam Manekshaw"
-                    width={317}
-                    height={391}
-                    fetchPriority="high"
-                    className="w-full h-full object-contain filter contrast-105 group-hover:scale-105 transition-transform duration-500"
+                    width="317"
+                    height="391"
+                    alt="Portrait of Field Marshal Sam Manekshaw."
+                    loading="lazy"
                   />
                 </div>
+                <figcaption className="portrait-caption">
+                  Field Marshal Sam Manekshaw, MC
+                  <span>1914 — 2008</span>
+                </figcaption>
+              </figure>
 
-                {/* Military Honors Badges */}
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[10px]">
-                  <span className="px-2 py-0.5 rounded-[2px] bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold uppercase tracking-wider">
-                    First Field Marshal of India
-                  </span>
-                  <span className="px-2 py-0.5 rounded-[2px] bg-white/[0.04] text-slate-300 border border-white/10">
-                    Military Cross (MC)
-                  </span>
-                  <span className="px-2 py-0.5 rounded-[2px] bg-white/[0.04] text-slate-300 border border-white/10">
-                    Padma Vibhushan
-                  </span>
-                  <span className="px-2 py-0.5 rounded-[2px] bg-white/[0.04] text-slate-300 border border-white/10">
-                    1971 Liberation War
-                  </span>
-                </div>
-              </div>
-
-              {/* Right: Dedication Narrative & Inspiring Words */}
-              <div className="lg:col-span-7 space-y-6">
-                {/* Quote Box */}
-                <div className="p-5 rounded-[2px] bg-amber-500/[0.06] border-l-4 border-amber-500 border border-amber-500/20 font-sans">
-                  <p className="text-sm sm:text-base italic text-amber-100 font-medium leading-relaxed">
+              <div>
+                <blockquote className="quote">
+                  <p>
                     “Professional knowledge and professional competence are the main attributes of leadership. Unless you know, and the men you command know that you know your job, you will never be a leader.”
                   </p>
-                  <p className="text-right text-xs font-mono text-amber-400 font-bold mt-2">
-                    — Field Marshal Sam Manekshaw
-                  </p>
-                </div>
-
-                {/* Tribute Text */}
-                <div className="space-y-4 text-xs sm:text-sm text-[#94A3B8] leading-relaxed font-sans">
+                  <cite>— Field Marshal Sam Manekshaw</cite>
+                </blockquote>
+                <div className="dedication-text">
                   <p>
-                    Known affectionately as <strong className="text-white">“Sam Bahadur”</strong> (Sam the Brave), Field Marshal Sam Manekshaw stands as one of the greatest military strategists in modern history. As Chief of the Army Staff during the 1971 Indo-Pakistani War, his masterclass in operational planning and combined-arms doctrine culminated in the historic unconditional surrender of Pakistani forces in just 13 days—leading to the creation of Bangladesh.
+                    Known as <strong>“Sam Bahadur”</strong> — Sam the Brave — he served
+                    four decades and five wars. As Chief of the Army Staff in 1971, his
+                    planning and combined-arms doctrine led to the unconditional surrender
+                    of Pakistani forces in thirteen days, and to the birth of Bangladesh.
                   </p>
                   <p>
-                    His career spanned four decades and five wars, marked not only by tactical brilliance but by an uncompromising moral spine. When pressurized to launch premature offensives, he stood resolute in his strategic counsel, ensuring total preparation before decisive action.
-                  </p>
-                  <p className="pt-2 border-t border-white/[0.08] text-slate-200 font-medium">
-                    <strong className="text-sky-400">Manekshaw.Vision (ManVis)</strong> was conceived and developed in proud dedication to his enduring ethos—celebrating uncompromised sovereign preparedness, decisive intelligence, and steadfast vigilance over our borders and global strategic horizons.
+                    Manekshaw.Vision is built in his ethos: grounded in verifiable facts,
+                    calm under pressure, and free of spectacle.
                   </p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 8. TEAM ASTRA DYNAMICS (ADYN) - ORIGIN DOSSIER CARD */}
-      <section id="team" className="py-20 bg-[#070B12] border-t border-white/[0.08] relative">
-        <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Header */}
-          <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
-            <div
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono font-bold tracking-wider uppercase"
-              style={{ marginBottom: '16px' }}
-            >
-              <Cpu size={13} />
-              <span>ENGINEERING ORIGINS</span>
+        {/* TEAM */}
+        <section className="section section-surface" id="team">
+          <div className="container">
+            <div className="section-header-split">
+              <div>
+                <p className="eyebrow"><span className="eyebrow-code">05 //</span>Engineering origins</p>
+                <h2 className="section-title">Built by Team Astra Dynamics.</h2>
+              </div>
+              <p className="section-lede">
+                Four students, one open repo. Read every line if you like.
+              </p>
             </div>
-            <h2
-              className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-center"
-              style={{ marginBottom: '16px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-            >
-              Built by Team Astra Dynamics
-            </h2>
-            <p
-              className="text-sm sm:text-base font-sans leading-relaxed text-center mx-auto"
-              style={{
-                marginTop: 0,
-                marginBottom: '36px',
-                lineHeight: 1.6,
-                color: '#94A3B8',
-                maxWidth: '780px',
-                textWrap: 'balance'
-              }}
-            >
-              The high school engineering team and sovereign intelligence project behind Manekshaw.Vision.
-            </p>
-          </div>
 
-          {/* 2-Column Engineering Lab / Origin Dossier Card */}
-          <div
-            className="rounded-[4px] border border-sky-500/20 bg-[#090E17] shadow-2xl relative overflow-hidden"
-            style={{
-              backgroundImage: 'radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px)',
-              backgroundSize: '24px 24px'
-            }}
-          >
-            <span className="bracket-tl" />
-            <span className="bracket-tr" />
-            <span className="bracket-bl" />
-            <span className="bracket-br" />
+            <div className="team-grid">
+              <div className="team-identity">
+                <div className="team-logo">
+                  <img src="/adyn-logo.webp" width="203" height="304" alt="Team Astra Dynamics mark." loading="lazy" />
+                </div>
+                <p className="team-name">Astra Dynamics <span>ADYN</span></p>
+                <p className="team-role">Student engineering collective</p>
+              </div>
 
-            <div className="flex flex-col md:flex-row items-stretch">
-              {/* Left Column (30% width) - Left-Aligned Identity & Spec Block */}
-              <div className="md:w-[32%] shrink-0 border-b md:border-b-0 md:border-r border-white/[0.08] p-6 sm:p-8 flex flex-col items-start text-left bg-slate-950/40">
-                {/* Tactical Blue Framed Wrapper Around ADYN Logo */}
-                <div
-                  className="group transition-all duration-300"
-                  style={{
-                    padding: '14px',
-                    background: 'radial-gradient(circle at center, rgba(14, 165, 233, 0.12) 0%, rgba(10, 15, 26, 0.95) 100%)',
-                    border: '1px solid rgba(56, 189, 248, 0.25)',
-                    borderRadius: '6px',
-                    boxShadow: '0 0 28px rgba(14, 165, 233, 0.22), inset 0 0 16px rgba(56, 189, 248, 0.08)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: '20px'
-                  }}
+              <div className="team-copy">
+                <p>
+                  Manekshaw.Vision started as a school AI project. We wanted to see how much one small team could do with public news feeds, live streams and a map: bring the reporting into one place so you don't need ten tabs to follow what's happening.
+                </p>
+                <p>
+                  It's named after Field Marshal Sam Manekshaw, India's first Field Marshal.
+                </p>
+
+                <dl className="spec">
+                  <div className="spec-row"><dt>Team</dt><dd>Astra Dynamics</dd></div>
+                  <div className="spec-row"><dt>Started as</dt><dd>A Class XII school AI project</dd></div>
+                  <div className="spec-row"><dt>Built with</dt><dd>React, Vite, TypeScript</dd></div>
+                  <div className="spec-row"><dt>Source</dt><dd>Open on GitHub</dd></div>
+                </dl>
+
+                <a
+                  className="text-link"
+                  href="https://github.com/Astra-Dynamics/Manekshaw.Vision"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <img
-                    src="/adyn-logo.webp"
-                    alt="Team Astra Dynamics (ADYN) Monogram"
-                    width={145}
-                    height={145}
-                    loading="lazy"
-                    style={{
-                      width: '145px',
-                      height: 'auto',
-                      display: 'block',
-                      borderRadius: '2px',
-                      objectFit: 'contain'
-                    }}
-                    className="transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-
-                <span className="font-mono font-bold text-base tracking-wider text-white text-left">
-                  ASTRA DYNAMICS
-                </span>
-                <span className="text-[10px] font-mono text-sky-400 uppercase tracking-widest font-semibold mt-1 mb-5 text-left">
-                  STUDENT AI & GEOINT COLLECTIVE
-                </span>
-
-                <div className="w-full h-px bg-white/[0.08] mb-5" />
-
-                {/* Clean Vertical Spec Stack (Left-Aligned) */}
-                <div className="w-full space-y-3.5 text-left font-mono text-[11px]">
-                  <div className="flex flex-col">
-                    <span className="text-[9.5px] text-[#64748B] uppercase font-bold tracking-wider">COLLECTIVE:</span>
-                    <span className="text-slate-200 font-medium">Team Astra Dynamics</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[9.5px] text-[#64748B] uppercase font-bold tracking-wider">INITIATIVE:</span>
-                    <span className="text-slate-200 font-medium">Sovereign Defense Telemetry</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[9.5px] text-[#64748B] uppercase font-bold tracking-wider">COMPETITION:</span>
-                    <span className="text-slate-200 font-medium">WRO Future Engineers 2026</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[9.5px] text-[#64748B] uppercase font-bold tracking-wider">ARCHITECTURE:</span>
-                    <span className="text-slate-200 font-medium">Sovereign WebGL OSINT Engine</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column (70% width) - Editorial Typography & Authentic Engineering Copy */}
-              <div className="flex-1 p-6 sm:p-10 flex flex-col justify-center">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-sky-400 font-bold">
-                    LAB BRIEFING // MISSION
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                    Engineered by Team Astra Dynamics
-                  </h3>
-                </div>
-
-                {/* Clear divider spacing */}
-                <div className="w-full h-px bg-white/[0.08]" style={{ marginTop: '16px', marginBottom: '20px' }} />
-
-                {/* Distinct Paragraphs with guaranteed 18px vertical gap */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  <p style={{ margin: 0, lineHeight: 1.6, fontSize: '13.5px', color: '#94A3B8' }} className="font-sans">
-                    Manekshaw.Vision (ManVis) was architected and built by <strong className="text-white">Team Astra Dynamics (ADYN)</strong>—a four-member high school engineering team exploring what happens when modern AI workflows, live open-source intelligence (OSINT) feeds, and WebGL cartography are combined into a single browser-native interface.
-                  </p>
-                  <p style={{ margin: 0, lineHeight: 1.6, fontSize: '13.5px', color: '#94A3B8' }} className="font-sans">
-                    What began as an experimental school AI project evolved into a full-scale geospatial monitor. We built ManVis to prove that clean, sovereign situational awareness doesn't require enterprise bloat—and dedicated the platform to the enduring legacy of India's First Field Marshal, Sam Manekshaw.
-                  </p>
-                </div>
-
-                <div className="w-full h-px bg-white/[0.04]" style={{ marginTop: '20px', marginBottom: '14px' }} />
-
-                <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] text-[#64748B]">
-                  <span>STATUS: ACTIVE RESEARCH</span>
-                  <span>•</span>
-                  <span>LOCATION: NEW DELHI, INDIA</span>
-                  <span>•</span>
-                  <span>WEBGL // REACT // OSINT STACK</span>
-                </div>
+                  <span>View the source on GitHub</span>
+                  <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 9. INTERACTIVE FAQ ACCORDION */}
-      <section id="faq" className="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto border-t border-white/[0.08]">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-mono font-bold tracking-wider uppercase"
-            style={{ marginBottom: '16px' }}
-          >
-            <HelpCircle size={13} />
-            <span>FREQUENTLY ASKED QUESTIONS</span>
-          </div>
-          <h2
-            className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-center"
-            style={{ marginBottom: '16px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-          >
-            Understanding the Platform
-          </h2>
-          <p
-            className="text-sm sm:text-base font-sans leading-relaxed text-center mx-auto whitespace-normal lg:whitespace-nowrap"
-            style={{
-              marginTop: 0,
-              marginBottom: '36px',
-              lineHeight: 1.6,
-              color: '#94A3B8',
-              maxWidth: '1000px'
-            }}
-          >
-            Key operational details on cartographic compliance, OSINT feed latency, and platform architecture.
-          </p>
-        </div>
+        {/* FAQ */}
+        <section className="section" id="faq">
+          <div className="container faq-grid">
+            <div className="faq-head">
+              <p className="eyebrow"><span className="eyebrow-code">06 //</span>Questions</p>
+              <h2 className="section-title">Understanding the platform.</h2>
+              <p className="section-lede">Cartographic compliance, feed latency, and how the system is built.</p>
+            </div>
 
-        <div className="space-y-3">
-          {FAQ_DATA.map((faq, idx) => {
-            const isOpen = openFaqIndex === idx;
-            return (
-              <div
-                key={idx}
-                className="rounded-[3px] border border-white/[0.08] bg-[#0A0E17] overflow-hidden transition-colors"
-              >
-                <button
-                  onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                  className="w-full p-4 sm:p-5 flex items-center justify-between text-left text-sm font-semibold text-white hover:text-sky-400 transition-colors cursor-pointer"
-                >
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    size={16}
-                    className={`text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-sky-400' : ''}`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-[#94A3B8] leading-relaxed border-t border-white/[0.04] pt-3 font-sans">
-                    {faq.answer}
+            <div className="faq-list">
+              {FAQ_DATA.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div className="faq-item" key={item.question}>
+                    <h3>
+                      <button
+                        className="faq-question"
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={`faq-${idx + 1}`}
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      >
+                        <span>{item.question}</span>
+                        <Plus size={16} strokeWidth={1.75} className="faq-icon" aria-hidden="true" />
+                      </button>
+                    </h3>
+                    {isOpen && (
+                      <div className="faq-answer" id={`faq-${idx + 1}`}>
+                        <p>{item.answer}</p>
+                      </div>
+                    )}
                   </div>
-                )}
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="cta-section">
+          <div className="container">
+            <div className="cta">
+              <div>
+                <p className="eyebrow"><span className="eyebrow-code">07 //</span>Live deployment</p>
+                <h2 className="cta-title">Enter the command center.</h2>
+                <p className="cta-lede">Free, browser-native, and live now. No account, no tracking.</p>
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <button type="button" className="btn btn-primary" onClick={onLaunchDashboard}>
+                <span>Open the live dashboard</span>
+                <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
 
-      {/* 10. CALL TO ACTION BANNER */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center">
-        <div className="p-8 sm:p-14 rounded-[4px] border border-sky-500/30 bg-gradient-to-r from-sky-950/40 via-slate-900/60 to-sky-950/40 backdrop-blur-xl relative shadow-[0_0_50px_rgba(56,189,248,0.15)] flex flex-col items-center justify-center text-center">
-          <span className="bracket-tl" />
-          <span className="bracket-tr" />
-          <span className="bracket-bl" />
-          <span className="bracket-br" />
+      <footer className="site-footer">
+        <div className="container">
+          <div className="footer-top">
+            <div className="footer-brand">
+              <span className="brand-word">MANEKSHAW<span className="brand-dot">.</span>VISION</span>
+              <p>Open-source situational awareness.<br />Built by Team Astra Dynamics, New Delhi.</p>
+            </div>
+            <nav className="footer-nav" aria-label="Footer">
+              <a href="#platform">Platform</a>
+              <a href="#capabilities">Capabilities</a>
+              <a href="#theaters">Theaters</a>
+              <a href="#dedication">Dedication</a>
+              <a href="#faq">FAQ</a>
+              <a href="/about">About</a>
+              <a href="/status">Status</a>
+              <a href="/privacy">Privacy</a>
+              <a href="/terms">Terms</a>
+              <a href="https://github.com/Astra-Dynamics/Manekshaw.Vision" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </nav>
+          </div>
 
-          <h3
-            className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-center"
-            style={{ marginBottom: '16px', lineHeight: 1.15, letterSpacing: '-0.02em' }}
-          >
-            Enter the Sovereign Command Center
-          </h3>
-          <p
-            className="text-sm sm:text-base font-sans leading-relaxed text-center mx-auto whitespace-normal lg:whitespace-nowrap"
-            style={{
-              marginTop: 0,
-              marginBottom: '28px',
-              lineHeight: 1.6,
-              color: '#94A3B8',
-              maxWidth: '1000px'
-            }}
-          >
-            Free, real-time, and fully operational in your browser—no sign-up wall, zero tracking.
+          <p className="footer-disclaimer">
+            Manekshaw.Vision aggregates open-source information from public sources. It is
+            not operational intelligence and must not be used for operational decisions.
+            Data may be delayed, incomplete, or wrong. Indian boundary demarcations strictly
+            adhere to official Survey of India (SOI) statutory standards. Not affiliated with
+            any government, armed forces, or defense agency.
           </p>
 
-          <button
-            onClick={onLaunchDashboard}
-            className="px-8 py-4 rounded-[3px] bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold text-sm tracking-wider uppercase transition-all shadow-[0_0_30px_rgba(56,189,248,0.5)] hover:shadow-[0_0_45px_rgba(56,189,248,0.7)] inline-flex items-center gap-2 cursor-pointer group"
-          >
-            <span>LAUNCH MANEKSHAW.VISION DASHBOARD</span>
-            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-          </button>
+          <div className="footer-bottom">
+            <span>© 2026 Manekshaw.Vision</span>
+            <span>Built for clarity, grounded in peace</span>
+          </div>
         </div>
-      </section>
 
-      {/* 11. FOOTER */}
-      <footer className="border-t border-white/[0.08] py-10 px-4 sm:px-6 lg:px-8 bg-[#04060A] text-xs font-mono text-[#64748B]">
-        <div className="max-w-7xl mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="font-bold text-slate-200">MANEKSHAW.VISION</span>
-              <span>•</span>
-              <a href="/about#team" className="text-sky-400 hover:underline">Built by Team Astra Dynamics</a>
-              
-            </div>
+        {/* PEACE HORIZON: Atmospheric Tree & Flowing Grass */}
+        <div className="peace-horizon" aria-hidden="true">
+          <p className="peace-caption">We watch the horizon so the quiet may endure.</p>
+          <svg
+            className="peace-svg"
+            viewBox="0 0 1200 120"
+            preserveAspectRatio="xMidYMax slice"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Horizon ground */}
+            <path
+              d="M0 106 Q 300 94, 600 102 T 1200 104 L 1200 120 L 0 120 Z"
+              fill="currentColor"
+              style={{ color: 'var(--bg-panel)' }}
+            />
+            <path
+              d="M0 106 Q 300 94, 600 102 T 1200 104"
+              stroke="currentColor"
+              strokeWidth="1"
+              style={{ color: 'var(--border-subtle)' }}
+            />
 
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <a href="/about" className="text-slate-400 hover:text-sky-400 transition-colors">About</a>
-              <span>•</span>
-              <a href="/methodology" className="text-slate-400 hover:text-sky-400 transition-colors">Methodology</a>
-              <span>•</span>
-              <a href="/privacy" className="text-slate-400 hover:text-sky-400 transition-colors">Privacy</a>
-              <span>•</span>
-              <a href="/terms" className="text-slate-400 hover:text-sky-400 transition-colors">Terms</a>
-              <span>•</span>
-              <a href="/status" className="text-slate-400 hover:text-sky-400 transition-colors">Data Status</a>
-              <span>•</span>
-              <a href="https://github.com/Astra-Dynamics/Manekshaw.Vision" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-sky-400 transition-colors">GitHub</a>
-            </div>
-          </div>
+            {/* Calm Tree Silhouette */}
+            <g transform="translate(566, 12)">
+              {/* Trunk & Branches */}
+              <path
+                d="M34 92 C34 74, 33 62, 34 46 M34 62 C27 54, 21 48, 17 41 M34 56 C41 48, 47 43, 52 36 M34 46 C31 38, 28 32, 27 25"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                style={{ color: 'var(--text-tertiary)' }}
+              />
+              {/* Organic Canopy */}
+              <g className="tree-canopy">
+                <ellipse cx="34" cy="27" rx="22" ry="15" fill="currentColor" opacity="0.16" style={{ color: 'var(--sev-ok)' }} />
+                <ellipse cx="22" cy="34" rx="14" ry="11" fill="currentColor" opacity="0.14" style={{ color: 'var(--accent)' }} />
+                <ellipse cx="47" cy="33" rx="14" ry="10" fill="currentColor" opacity="0.14" style={{ color: 'var(--sev-ok)' }} />
+                <circle cx="34" cy="24" r="11" fill="currentColor" opacity="0.12" style={{ color: 'var(--text-secondary)' }} />
+              </g>
+            </g>
 
-          <div className="pt-4 border-t border-white/[0.04] text-[11px] text-[#475569]">
-            <p className="text-center sm:text-left leading-relaxed">
-              Manekshaw.Vision aggregates open-source information from public sources. It is not operational intelligence and must not be used for operational decisions. Data may be delayed, incomplete or wrong. Indian boundary demarcations strictly adhere to official Survey of India (SOI) statutory standards.
-            </p>
-          </div>
+            {/* Flowing Grass Blades — Wave A */}
+            <g className="grass-wave-a" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" style={{ color: 'var(--text-tertiary)', opacity: 0.45 }}>
+              <path d="M90 106 Q 94 92, 99 84" />
+              <path d="M104 106 Q 107 95, 111 88" />
+              <path d="M210 101 Q 214 89, 219 80" />
+              <path d="M222 101 Q 225 91, 228 84" />
+              <path d="M350 98 Q 354 86, 358 78" />
+              <path d="M470 101 Q 474 90, 478 83" />
+              <path d="M532 102 Q 535 90, 540 82" />
+              <path d="M668 102 Q 672 90, 676 83" />
+              <path d="M760 100 Q 765 88, 770 80" />
+              <path d="M890 102 Q 894 90, 899 82" />
+              <path d="M1030 104 Q 1034 92, 1038 84" />
+              <path d="M1115 104 Q 1119 93, 1124 86" />
+            </g>
+
+            {/* Flowing Grass Blades — Wave B */}
+            <g className="grass-wave-b" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" style={{ color: 'var(--sev-ok)', opacity: 0.35 }}>
+              <path d="M145 104 Q 148 92, 152 85" />
+              <path d="M275 99 Q 279 88, 283 81" />
+              <path d="M415 99 Q 418 88, 422 80" />
+              <path d="M582 103 Q 585 93, 588 86" />
+              <path d="M622 103 Q 626 92, 630 85" />
+              <path d="M715 101 Q 719 90, 723 82" />
+              <path d="M830 101 Q 834 90, 838 83" />
+              <path d="M960 103 Q 964 91, 968 84" />
+              <path d="M1070 104 Q 1074 93, 1078 86" />
+            </g>
+          </svg>
         </div>
       </footer>
     </div>

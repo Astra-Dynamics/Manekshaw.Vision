@@ -1,31 +1,46 @@
 import React from 'react';
-import { ArrowLeft, Shield, Lock, Eye, FileText, CheckCircle2, Mail, ExternalLink, Globe } from 'lucide-react';
+import { ArrowLeft, Shield, Lock, FileText, CheckCircle2, Sun, Moon } from 'lucide-react';
+import { ThemeMode } from '../types';
 
 interface PrivacyPolicyProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
   onNavigateHome,
   onNavigateDashboard,
+  theme = 'dark',
+  onToggleTheme
 }) => {
   return (
-    <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-slate-950">
+    <div className="min-h-screen w-full bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col font-sans selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)] transition-colors">
       {/* Top Header */}
-      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/[0.06] bg-[#070b14]/80 backdrop-blur-md sticky top-0 z-40">
+      <header className="w-full px-6 py-3.5 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-panel)] sticky top-0 z-40">
         <button
           onClick={onNavigateHome}
-          className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white transition-colors cursor-pointer group"
+          className="flex items-center gap-2 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer group"
         >
-          <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowLeft size={14} strokeWidth={1.75} className="group-hover:-translate-x-0.5 transition-transform" />
           <span>BACK TO HOME</span>
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={14} strokeWidth={1.75} /> : <Moon size={14} strokeWidth={1.75} />}
+            </button>
+          )}
           <button
             onClick={onNavigateDashboard}
-            className="text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors cursor-pointer px-3 py-1.5 rounded border border-slate-800 hover:border-slate-700 bg-slate-900/60"
+            className="text-xs font-mono text-[var(--text-primary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] hover:border-[var(--accent)]"
           >
             VIEW DASHBOARD
           </button>
@@ -35,28 +50,28 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
       {/* Main Content Area */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-10 sm:py-14">
         {/* Title & Metadata */}
-        <div className="mb-10 pb-8 border-b border-slate-800">
-          <div className="flex items-center gap-2.5 text-sky-400 mb-3 font-mono text-xs tracking-wider uppercase">
-            <Shield size={16} />
+        <div className="mb-10 pb-8 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-2.5 text-[var(--accent-text)] mb-3 font-mono text-xs tracking-wider uppercase">
+            <Shield size={16} strokeWidth={1.75} />
             <span>ASTRA DYNAMICS • LEGAL & COMPLIANCE</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+          <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-tight mb-3">
             Privacy Policy
           </h1>
-          <p className="text-sm text-slate-400 font-mono">
-            Platform: <strong className="text-slate-200">Manekshaw.Vision</strong> (manvis.tech) • Effective Date: November 2026
+          <p className="text-sm text-[var(--text-secondary)] font-mono">
+            Platform: <strong className="text-[var(--text-primary)]">Manekshaw.Vision</strong> (manvis.tech) • Effective Date: November 2026
           </p>
         </div>
 
         {/* Policy Body */}
-        <div className="space-y-10 text-sm leading-relaxed text-slate-300">
+        <div className="space-y-10 text-sm leading-relaxed text-[var(--text-secondary)]">
           {/* Section 1 */}
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <span className="text-sky-400 font-mono text-sm">01.</span> Overview & Scope
+            <h2 className="text-lg font-semibold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <span className="text-[var(--accent-text)] font-mono text-sm">01.</span> Overview & Scope
             </h2>
             <p>
-              This Privacy Policy explains how <strong>Astra Dynamics</strong> ("we", "us", or "our") collects, uses, protects, and discloses personal information when you access or interact with <strong>Manekshaw.Vision</strong> accessible at <a href="https://manvis.tech" className="text-sky-400 hover:underline">https://manvis.tech</a> (the "Platform").
+              This Privacy Policy explains how <strong className="text-[var(--text-primary)]">Astra Dynamics</strong> ("we", "us", or "our") collects, uses, protects, and discloses personal information when you access or interact with <strong className="text-[var(--text-primary)]">Manekshaw.Vision</strong> accessible at <a href="https://manvis.tech" className="text-[var(--accent-text)] hover:underline">https://manvis.tech</a> (the "Platform").
             </p>
             <p>
               Manekshaw.Vision is a sovereign geopolitical situational awareness, open-source intelligence (OSINT), and defense monitoring command center. We adhere to high standards of operational security, user privacy, and data sovereignty.
@@ -139,22 +154,6 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = ({
               <li><strong>Supabase Inc.:</strong> Encrypted cloud database and session management.</li>
               <li><strong>Vercel Inc.:</strong> Global CDN edge routing and application delivery.</li>
               <li><strong>Public Data Providers:</strong> OpenStreetMap, USGS, NASA EONET (public geodata; no user identifiers transmitted).</li>
-              <li><strong>OpenAI Moderation API:</strong> Text submitted in <code>/theatre</code> rooms and threads is screened via OpenAI <code>omni-moderation-latest</code> before storage or broadcast.</li>
-              <li><strong>Cloudflare Workers:</strong> Ephemeral WebSocket broadcast for active <code>/theatre</code> rooms (no message payloads persisted on Workers).</li>
-            </ul>
-          </section>
-
-          {/* Theatre Chat & Retention */}
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <span className="text-sky-400 font-mono text-sm">05b.</span> Theatre Community Chat & Retention
-            </h2>
-            <p>
-              Participation in <strong>/theatre</strong> requires selecting a unique public handle and confirming you are 18 or older. Your account email address and full name are never exposed to other Theatre members.
-            </p>
-            <ul className="space-y-1.5 list-disc list-inside text-slate-300">
-              <li><strong>Automated & Human Moderation:</strong> All messages, threads, and room metadata pass through link/PII filters, a multilingual blocklist, and OpenAI moderation. Removed content is archived in an admin-only moderation log while the public message body is cleared.</li>
-              <li><strong>Retention Windows:</strong> Live chat room messages are automatically purged after <strong>30 days</strong>, and moderation audit logs are purged after <strong>90 days</strong>. Forum threads remain visible unless deleted by the author or removed by an administrator.</li>
             </ul>
           </section>
 
