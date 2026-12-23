@@ -338,6 +338,7 @@ describe('PIB canonicalization, English filter & DB write path', () => {
         niches: ['geopolitics'],
         confidence: 'CONFIRMED',
         origin_type: 'press',
+        merged_into: i === 0 ? 'lead-article' : null,
       });
     }
 
@@ -398,6 +399,8 @@ describe('PIB canonicalization, English filter & DB write path', () => {
     // Re-ingest must not clobber judged geo/severity/category set after the first insert
     expect(existingStore.get('item-0')?.coordinates).toEqual([1, 1]);
     expect(existingStore.get('item-0')?.region).toBe('middle-east');
+    // ...and a cluster merge made after the first insert survives re-ingest
+    expect(existingStore.get('item-0')?.merged_into).toBe('lead-article');
     // ...while brand-new rows get the full ingest payload
     expect(existingStore.get('item-1200')?.coordinates).toEqual([0, 0]);
     expect(existingStore.get('item-0')?.published_at).toBe('2026-12-18T00:00:00.000Z');

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  trendIsReliable,
   classifyCategory, classifySeverity, headlineBrief, ruleGate, ruleSignificance, sanitizeBrief,
-  selectKeyEvents, hotspotScoreAt, hotspotTrend, wordRe,
+  selectDigest, localDayKey, hotspotScoreAt, hotspotTrend, wordRe,
 } from '../keyEvents';
 
 describe('whole-word classification', () => {
@@ -56,42 +57,72 @@ describe('relevance gate', () => {
 describe('briefs', () => {
   it('strips outlet suffix and caps length without ellipsis', () => {
     const b = headlineBrief('Live updates: Israel and Hamas trade fire across Gaza border as mediators push for a longer ceasefire deal this week - Reuters');
-    expect(b.length).toBeLessThanOrEqual(110);
+    expect(b.length).toBeLessThanOrEqual(95);
     expect(b.endsWith('…')).toBe(false);
     expect(b).not.toMatch(/Reuters/);
   });
   it('rejects bad LLM briefs', () => {
     expect(sanitizeBrief('Too short')).toBeNull();
     expect(sanitizeBrief('x'.repeat(200))).toBeNull();
+    expect(sanitizeBrief('Russia strikes central Zaporizhzhia with glide bombs, injuring ten people, damaging a school and cutting power')).toBeNull(); // 101 chars: too long for the feed row
     expect(sanitizeBrief('Russia strikes Zaporizhzhia with glide bombs, injuring ten...')).toBeNull();
     expect(sanitizeBrief('Russia strikes central Zaporizhzhia with glide bombs; ten injured')).not.toBeNull();
   });
 });
 
-describe('selection', () => {
-  const now = Date.now();
-  const mk = (i: number, hoursAgo: number, sig = 4, outlets = 1) => ({
-    id: `e${i}`, significance: sig, outletCount: outlets, tier: 'media',
-    publishedAt: new Date(now - hoursAgo * 3600000).toISOString(),
+describe('digest selection', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  const mk = (i: number, hoursAgo: number, over: Record<string, unknown> = {}) => ({
+    id: `e${i}`, significance: 4, outletCount: 1, tier: 'media', region: 'india', category: 'military', niches: [] as string[],
+    publishedAt: new Date(now - hoursAgo * 3600000).toISOString(), ...over,
   });
-  it('respects window caps and never pads', () => {
-    const many = Array.from({ length: 100 }, (_, i) => mk(i, (i % 5) + 1));
-    expect(selectKeyEvents(many, '6h').length).toBe(15);
-    expect(selectKeyEvents(many.slice(0, 4), '6h').length).toBe(4);
+
+  it('drops anything below significance 3 and returns newest first with score and rank', () => {
+    const out = selectDigest([mk(1, 1, { significance: 2 }), mk(2, 3), mk(3, 1)], '24h');
+    expect(out.map((e) => e.id)).toEqual(['e3', 'e2']);
+    expect(out[0]).toHaveProperty('score');
+    expect(out[0]).toHaveProperty('rankInDay');
   });
-  it('drops low-significance items', () => {
-    expect(selectKeyEvents([mk(1, 1, 2), mk(2, 1, 1)], '24h')).toHaveLength(0);
+
+  it('All is a worldwide mix: one region cannot fill a day', () => {
+    const india = Array.from({ length: 12 }, (_, i) => mk(i, 1 + i * 0.1, { significance: 5, region: 'india' }));
+    const others = [
+      mk(100, 2, { region: 'europe', category: 'military' }), mk(101, 2, { region: 'middle-east', category: 'geopolitical' }),
+      mk(102, 2, { region: 'americas', category: 'economic' }), mk(103, 2, { region: 'indo-pacific', category: 'cyber' }),
+      mk(104, 2, { region: 'africa', category: 'natural' }),
+    ];
+    const out = selectDigest([...india, ...others], '6h');
+    const top = [...out].sort((a, b) => a.rankInDay - b.rankInDay).slice(0, 8);
+    const regions = new Set(top.map((e) => e.region));
+    expect(regions.size).toBeGreaterThanOrEqual(5);
+    expect(top.filter((e) => e.region === 'india').length).toBeLessThanOrEqual(3);
   });
-  it('per-day cap spreads a 30d window and output is newest-first', () => {
-    const items = Array.from({ length: 60 }, (_, i) => mk(i, 1 + (i % 2) * 3)); // two days only
-    const out = selectKeyEvents(items, '30d');
-    const days = new Set(out.map((e) => e.publishedAt.slice(0, 10)));
-    expect(out.length).toBeLessThanOrEqual(3 * days.size);
-    for (let i = 1; i < out.length; i++) expect(Date.parse(out[i - 1].publishedAt)).toBeGreaterThanOrEqual(Date.parse(out[i].publishedAt));
+
+  it('every niche keeps its own top stories even when other niches outscore it', () => {
+    const loud = Array.from({ length: 30 }, (_, i) => mk(i, 1 + i * 0.05, { significance: 5, niches: ['geopolitics'] }));
+    const tech = Array.from({ length: 5 }, (_, i) => mk(200 + i, 3, { significance: 3, niches: ['tech'], region: 'americas', category: 'cyber' }));
+    const out = selectDigest([...loud, ...tech], '6h');
+    expect(out.filter((e) => e.niches?.includes('tech')).length).toBeGreaterThanOrEqual(3);
   });
-  it('multi-outlet events outrank single-outlet ones at equal significance', () => {
-    const out = selectKeyEvents([mk(1, 5, 4, 1), mk(2, 6, 4, 4)], '24h');
-    expect(out.map((e) => e.id).sort()).toEqual(['e1', 'e2']);
+
+  it('groups by the viewer\'s local day', () => {
+    // 20:00 UTC on the 21st is already the 22nd in IST (+330)
+    expect(localDayKey('2026-12-21T20:00:00Z', 330)).toBe('2026-12-22');
+    expect(localDayKey('2026-12-21T20:00:00Z', 0)).toBe('2026-12-21');
+    expect(localDayKey('nonsense', 0)).toBe('unknown');
+  });
+
+  it('per-day depth and total cap keep breadth: every day\'s best before any day\'s deepest', () => {
+    const items = Array.from({ length: 400 }, (_, i) => mk(i, (i % 7) * 24 + (i % 24) * 0.9, { significance: 3 + (i % 3) }));
+    const out = selectDigest(items, '7d');
+    expect(out.length).toBeLessThanOrEqual(130);
+    const days = new Set(out.map((e) => localDayKey(e.publishedAt, 0)));
+    expect(days.size).toBeGreaterThanOrEqual(6);
+    for (const d of days) expect(out.some((e) => localDayKey(e.publishedAt, 0) === d && e.rankInDay === 0)).toBe(true);
+  });
+
+  it('never pads: a quiet window stays small', () => {
+    expect(selectDigest([mk(1, 1), mk(2, 2)], '30d')).toHaveLength(2);
   });
 });
 
@@ -110,5 +141,14 @@ describe('hotspot scoring', () => {
     expect(hotspotTrend(nowScore - before)).toBe('escalating');
     expect(hotspotTrend(0)).toBe('stable');
     expect(hotspotTrend(-8)).toBe('de-escalating');
+  });
+});
+
+describe('trend reliability', () => {
+  it('suppresses trends while yesterday is mostly unjudged (the live backfill case)', () => {
+    expect(trendIsReliable(1500, 46)).toBe(false);
+    expect(trendIsReliable(1500, 850)).toBe(false);
+    expect(trendIsReliable(1500, 1400)).toBe(true);
+    expect(trendIsReliable(5, 5)).toBe(false);
   });
 });

@@ -170,6 +170,10 @@ export interface IntelNewsItem {
   significance?: number;
   /** Independent outlets reporting the event (>= 1). */
   outletCount?: number;
+  /** Raw importance from the server (niche views sort by it). */
+  score?: number;
+  /** Position in the day's region/category-balanced order (the All view sorts by it). */
+  rankInDay?: number;
 }
 
 export type TheaterView =

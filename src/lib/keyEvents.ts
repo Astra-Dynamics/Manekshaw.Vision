@@ -139,8 +139,8 @@ export function ruleSignificance(title: string, summary = ''): number {
 
 const OUTLET_SUFFIX = /\s*(?:\||-|–|—|:)\s*(?:NDTV|Reuters|PTI|ANI|AFP|AP|The Hindu|Hindustan Times|HT|Times of India|TOI|Economic Times|Indian Express|The Indian Express|BBC|BBC News|Al Jazeera|DW|France 24|Scroll\.in|Scroll|ThePrint|PIB|Business Standard|India Today|The Guardian)\s*$/i;
 
-/** Cleaned headline used as the brief when the LLM is unavailable. Max 110 chars, no trailing ellipsis. */
-export function headlineBrief(title: string, max = 110): string {
+/** Cleaned headline used as a display fallback. Max 95 chars (fits two to three lines in the feed), no ellipsis. */
+export function headlineBrief(title: string, max = 95): string {
   let t = title
     .replace(/\s+/g, ' ')
     .replace(/^(?:live\s+updates?|live|watch|video|breaking|exclusive|just\s+in)\s*[:|\-–—]\s*/i, '')
@@ -149,11 +149,11 @@ export function headlineBrief(title: string, max = 110): string {
   if (t.length <= max) return t;
   const cut = t.slice(0, max);
   const lastSpace = cut.lastIndexOf(' ');
-  return (lastSpace > 60 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-–—\s]+$/, '');
+  return (lastSpace > 50 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\-–—\s]+$/, '');
 }
 
 /** Validate an LLM brief. Returns a clean string or null if it should be rejected. */
-export function sanitizeBrief(raw: unknown, max = 120): string | null {
+export function sanitizeBrief(raw: unknown, max = 100): string | null {
   if (typeof raw !== 'string') return null;
   const t = raw.replace(/\s+/g, ' ').replace(/^["'“]|["'”]$/g, '').trim();
   if (t.length < 15 || t.length > max) return null;
@@ -165,14 +165,6 @@ export function sanitizeBrief(raw: unknown, max = 120): string | null {
 /* ------------------------------------------------------------------ */
 /* Selection                                                           */
 /* ------------------------------------------------------------------ */
-
-export const WINDOW_CAPS: Record<string, { max: number; perDay: number }> = {
-  '1h': { max: 8, perDay: 8 },
-  '6h': { max: 15, perDay: 15 },
-  '24h': { max: 25, perDay: 25 },
-  '7d': { max: 35, perDay: 7 },
-  '30d': { max: 40, perDay: 3 },
-};
 
 const TIER_BONUS: Record<string, number> = {
   official: 6, wire: 6, specialist: 4, media: 2, analysis: 1, 'think-tank': 1, 'state-media': 0,
@@ -194,28 +186,99 @@ export function eventScore(e: Pick<ScorableEvent, 'significance' | 'outletCount'
   );
 }
 
-/**
- * Pick the most important events for a window, never padding to reach the cap.
- * Selection is by score (with a per-day cap for long windows); the result is returned newest-first.
- */
-export function selectKeyEvents<T extends ScorableEvent>(events: T[], range: string): T[] {
-  const caps = WINDOW_CAPS[range] || WINDOW_CAPS['7d'];
-  const ranked = events
-    .filter((e) => e.significance >= 3)
-    .map((e) => ({ e, s: eventScore(e) }))
-    .sort((a, b) => b.s - a.s || Date.parse(b.e.publishedAt) - Date.parse(a.e.publishedAt));
+export const DIGEST_DEPTH_PER_DAY: Record<string, number> = { '1h': 12, '6h': 20, '24h': 24, '7d': 18, '30d': 10 };
+export const DIGEST_TOTAL_CAP: Record<string, number> = { '1h': 12, '6h': 30, '24h': 48, '7d': 130, '30d': 260 };
+const REGION_PENALTY = 7;
+const CATEGORY_PENALTY = 4;
+const NICHE_MIN_PER_DAY = 3;
 
-  const perDay = new Map<string, number>();
-  const picked: T[] = [];
-  for (const { e } of ranked) {
-    if (picked.length >= caps.max) break;
-    const day = e.publishedAt.slice(0, 10);
-    const n = perDay.get(day) || 0;
-    if (n >= caps.perDay) continue;
-    perDay.set(day, n + 1);
-    picked.push(e);
+/** Calendar day (YYYY-MM-DD) of an instant in the viewer's timezone (minutes east of UTC). */
+export function localDayKey(iso: string, tzMinutes: number): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return 'unknown';
+  return new Date(t + tzMinutes * 60000).toISOString().slice(0, 10);
+}
+
+export interface DigestInput {
+  id: string;
+  significance?: number;
+  outletCount?: number;
+  tier?: string;
+  publishedAt?: string;
+  region?: string;
+  category?: string;
+  niches?: string[];
+}
+
+/**
+ * Builds the pool the feed shows, one day at a time (the viewer's local days):
+ *  - events with significance >= 3 only;
+ *  - each day: the top events by score, picked greedily with a penalty for regions and categories already
+ *    chosen that day, so "All" is a worldwide mix across categories rather than whatever one region published most;
+ *  - plus the best few events of every niche that day, so a niche filter has its own top stories;
+ *  - `rankInDay` is the position in that diversified order, `score` the raw importance (niche views sort by it).
+ * The total is capped per window (breadth first: every day's best before any day's tenth). Output is newest first.
+ */
+export function selectDigest<T extends DigestInput>(
+  events: T[],
+  range: string,
+  tzMinutes = 0
+): Array<T & { score: number; rankInDay: number }> {
+  const depth = DIGEST_DEPTH_PER_DAY[range] ?? 18;
+  const cap = DIGEST_TOTAL_CAP[range] ?? 130;
+
+  const byDay = new Map<string, Array<{ e: T; score: number }>>();
+  for (const e of events) {
+    if ((e.significance ?? 0) < 3 || !e.publishedAt) continue;
+    const day = localDayKey(e.publishedAt, tzMinutes);
+    const score = eventScore({ significance: e.significance as number, outletCount: e.outletCount ?? 1, tier: e.tier });
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day)!.push({ e, score });
   }
-  return picked.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+
+  const all: Array<T & { score: number; rankInDay: number }> = [];
+  for (const list of byDay.values()) {
+    list.sort((a, b) => b.score - a.score || Date.parse(b.e.publishedAt as string) - Date.parse(a.e.publishedAt as string));
+    const remaining = [...list];
+    const regionCount = new Map<string, number>();
+    const categoryCount = new Map<string, number>();
+    const nicheCount = new Map<string, number>();
+    let rank = 0;
+
+    const take = (idx: number) => {
+      const [it] = remaining.splice(idx, 1);
+      const r = it.e.region || 'global';
+      const c = it.e.category || 'other';
+      regionCount.set(r, (regionCount.get(r) || 0) + 1);
+      categoryCount.set(c, (categoryCount.get(c) || 0) + 1);
+      for (const n of it.e.niches || []) nicheCount.set(n, (nicheCount.get(n) || 0) + 1);
+      all.push({ ...it.e, score: it.score, rankInDay: rank++ });
+    };
+
+    while (rank < depth && remaining.length) {
+      let best = 0;
+      let bestValue = -Infinity;
+      remaining.forEach((it, i) => {
+        const v = it.score - REGION_PENALTY * (regionCount.get(it.e.region || 'global') || 0) - CATEGORY_PENALTY * (categoryCount.get(it.e.category || 'other') || 0);
+        if (v > bestValue) { bestValue = v; best = i; }
+      });
+      take(best);
+    }
+
+    const niches = [...new Set(remaining.flatMap((it) => it.e.niches || []))].sort();
+    for (const n of niches) {
+      while ((nicheCount.get(n) || 0) < NICHE_MIN_PER_DAY) {
+        const idx = remaining.findIndex((it) => (it.e.niches || []).includes(n));
+        if (idx < 0) break;
+        take(idx);
+      }
+    }
+  }
+
+  const capped = all.length > cap
+    ? [...all].sort((a, b) => a.rankInDay - b.rankInDay || b.score - a.score).slice(0, cap)
+    : all;
+  return capped.sort((a, b) => Date.parse(b.publishedAt as string) - Date.parse(a.publishedAt as string));
 }
 
 /* ------------------------------------------------------------------ */
@@ -253,4 +316,14 @@ export function hotspotTrend(delta: number): 'escalating' | 'stable' | 'de-escal
 export function formatDelta(delta: number): string {
   if (delta === 0) return '— 0';
   return `${delta > 0 ? '▲ +' : '▼ -'}${Math.abs(delta)}`;
+}
+
+/**
+ * A 24h trend compares today's score with yesterday's. That is only meaningful if yesterday's articles were
+ * actually judged; during a backfill, yesterday looks empty and every hotspot appears to escalate.
+ */
+export const TREND_MIN_COVERAGE = 0.6;
+export function trendIsReliable(totalYesterday: number, judgedYesterday: number): boolean {
+  if (totalYesterday < 20) return false; // too little data to say anything
+  return judgedYesterday / totalYesterday >= TREND_MIN_COVERAGE;
 }
