@@ -87,9 +87,7 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
   theme = 'dark'
 }) => {
   const defaultActive =
-    theme === 'light'
-      ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold border border-[var(--accent)]/30'
-      : 'bg-sky-500 text-slate-950 font-bold shadow-[0_0_8px_rgba(56,189,248,0.35)]';
+    'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold border border-[var(--accent)]/30';
   const resolvedActive = activeClassName || defaultActive;
 
   return (
@@ -97,14 +95,10 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
       type="button"
       onClick={onClick}
       aria-label={typeof label === "string" ? label : title || "Dashboard Control"}
-      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
-        theme === 'light' ? 'font-sans' : 'font-mono'
-      } text-[11px] shrink-0 border border-transparent ${
+      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-sans text-[11px] shrink-0 border border-transparent ${
         active
           ? resolvedActive
-          : theme === 'light'
-          ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
-          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
       } ${className}`}
     >
       <span className="shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
@@ -364,11 +358,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`w-full min-h-11 sm:h-11 px-2 sm:px-3 py-1 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 select-none relative backdrop-blur-xl shrink-0 transition-colors ${
-        theme === 'light'
-          ? 'bg-[var(--bg-panel)] border-b border-[var(--border-subtle)] shadow-none'
-          : 'bg-[var(--hud-bg)] border-b border-[var(--hud-border)] shadow-xs'
-      }`}
+      className="w-full min-h-11 sm:h-11 px-2 sm:px-3 py-1 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 select-none relative shrink-0 transition-colors bg-[var(--bg-panel)] border-b border-[var(--border-subtle)]"
       style={{ zIndex: 2000 }}
     >
       {/* 1. Left Cluster: Emblem, Theater Selector, Time Range */}
@@ -377,9 +367,7 @@ export const Header: React.FC<HeaderProps> = ({
         <a
           href="https://www.manvis.tech/"
           aria-label="Manekshaw.Vision home"
-          className={`flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 ${
-            theme === 'light' ? 'focus-visible:ring-[var(--focus-ring)]' : 'focus-visible:ring-sky-400'
-          } focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm`}
+          className="flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent rounded-sm"
           style={{ WebkitUserDrag: 'auto', userSelect: 'none' } as React.CSSProperties}
           onClick={(e) => {
             // Same-tab navigation via the app router; preserve browser default for Ctrl/Cmd/middle-click
@@ -437,16 +425,12 @@ export const Header: React.FC<HeaderProps> = ({
         <div ref={theaterDropdownRef} className="relative">
           <button
             onClick={() => setIsTheaterOpen(!isTheaterOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-[var(--text-primary)] transition-all cursor-pointer ${
-              theme === 'light'
-                ? 'bg-[var(--surface)] hover:bg-[var(--bg-sunken)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
-                : 'bg-[var(--bg-surface-elevated)]/90 hover:bg-[var(--bg-surface-hover)] border border-[var(--hud-border)] hover:border-sky-500/40 font-mono'
-            }`}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-[var(--text-primary)] transition-all cursor-pointer bg-[var(--surface)] hover:bg-[var(--bg-sunken)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans"
           >
             <span className="font-semibold tracking-wide truncate max-w-[90px] sm:max-w-none">
               {currentTheater.label}
             </span>
-            <span className={`text-[9px] ${theme === 'light' ? 'text-[var(--text-tertiary)]' : 'text-sky-400'}`}>
+            <span className="text-[9px] text-[var(--text-tertiary)]">
               {isTheaterOpen ? '▲' : '▼'}
             </span>
           </button>
@@ -456,23 +440,19 @@ export const Header: React.FC<HeaderProps> = ({
               className="absolute left-0 top-full mt-1.5 animate-fade-in"
               style={{
                 zIndex: 3000,
-                backgroundColor: theme === 'dark' ? '#0B101B' : 'var(--surface)',
-                border: theme === 'dark' ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid var(--border-subtle)',
-                borderRadius: theme === 'dark' ? '4px' : '8px',
+                backgroundColor: 'var(--surface)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '8px',
                 padding: '6px',
                 minWidth: '170px',
-                boxShadow: theme === 'dark'
-                  ? '0 20px 40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05)'
-                  : 'var(--shadow-md)'
+                boxShadow: 'var(--shadow-md)'
               }}
             >
               <div
-                className={`px-2 py-1 text-[9px] font-bold uppercase tracking-wider mb-1 ${
-                  theme === 'light' ? 'font-sans' : 'font-mono'
-                }`}
+                className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider mb-1 font-sans"
                 style={{
-                  color: theme === 'dark' ? '#64748B' : 'var(--text-tertiary)',
-                  borderBottom: theme === 'dark' ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid var(--border-subtle)'
+                  color: 'var(--text-tertiary)',
+                  borderBottom: '1px solid var(--border-subtle)'
                 }}
               >
                 Select Theater
@@ -489,18 +469,12 @@ export const Header: React.FC<HeaderProps> = ({
                     className="transition-colors"
                     style={{
                       padding: '7px 12px',
-                      borderRadius: theme === 'dark' ? '3px' : '6px',
-                      fontFamily: theme === 'dark' ? 'monospace' : 'var(--font-sans)',
+                      borderRadius: '6px',
+                      fontFamily: 'var(--font-sans)',
                       fontSize: '11.5px',
-                      color: isSelected
-                        ? theme === 'dark' ? '#38BDF8' : 'var(--accent-text)'
-                        : theme === 'dark' ? '#CBD5E1' : 'var(--text-primary)',
-                      backgroundColor: isSelected
-                        ? theme === 'dark' ? 'rgba(14, 165, 233, 0.2)' : 'var(--accent-soft)'
-                        : 'transparent',
-                      border: isSelected
-                        ? theme === 'dark' ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid rgba(198, 97, 63, 0.3)'
-                        : '1px solid transparent',
+                      color: isSelected ? 'var(--accent-text)' : 'var(--text-primary)',
+                      backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
+                      border: isSelected ? '1px solid var(--border-accent)' : '1px solid transparent',
                       fontWeight: isSelected ? 600 : 400,
                       display: 'flex',
                       alignItems: 'center',
@@ -509,20 +483,20 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     onMouseEnter={(e) => {
                       if (!isSelected) {
-                        e.currentTarget.style.backgroundColor = theme === 'dark' ? 'rgba(56, 189, 248, 0.12)' : 'var(--bg-sunken)';
-                        e.currentTarget.style.color = theme === 'dark' ? '#F8FAFC' : 'var(--text-primary)';
+                        e.currentTarget.style.backgroundColor = 'var(--bg-sunken)';
+                        e.currentTarget.style.color = 'var(--text-primary)';
                       }
                     }}
                     onMouseLeave={(e) => {
                       if (!isSelected) {
                         e.currentTarget.style.backgroundColor = 'transparent';
-                        e.currentTarget.style.color = theme === 'dark' ? '#CBD5E1' : 'var(--text-secondary)';
+                        e.currentTarget.style.color = 'var(--text-secondary)';
                       }
                     }}
                   >
                     <span>{th.label}</span>
                     {isSelected && (
-                      <span className={`text-[10px] ${theme === 'dark' ? 'text-sky-400' : 'text-[var(--accent-text)]'}`}>●</span>
+                      <span className="text-[10px] text-[var(--accent-text)]">●</span>
                     )}
                   </div>
                 );
@@ -536,23 +510,17 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* 1.3 Left-Side Time Range Selector (Hover-Expandable Micro-Pill) */}
         <div
-          className={`relative group/timerange hidden sm:flex items-center h-[30px] rounded-md transition-all duration-250 ease-out overflow-hidden select-none text-[10px] ${
-            theme === 'light'
-              ? 'border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface)] font-sans'
-              : 'border border-[var(--hud-border)] hover:border-sky-500/40 bg-[var(--bg-surface-elevated)]/90 font-mono'
-          }`}
+          className="relative group/timerange hidden sm:flex items-center h-[30px] rounded-md transition-all duration-250 ease-out overflow-hidden select-none text-[10px] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface)] font-sans"
         >
           {/* Resting State: Small Clock Icon + Active Range Badge */}
-          <div className={`flex items-center gap-1.5 px-2.5 font-bold shrink-0 cursor-pointer ${
-            theme === 'light' ? 'text-[var(--accent-text)]' : 'text-sky-400'
-          }`}>
-            <Clock size={11} className={theme === 'light' ? 'text-[var(--accent-text)] shrink-0' : 'text-sky-400 shrink-0'} />
+          <div className="flex items-center gap-1.5 px-2.5 font-bold shrink-0 cursor-pointer text-[var(--accent-text)]">
+            <Clock size={11} className="text-[var(--accent-text)] shrink-0" />
             <span className="uppercase tracking-wider">{timeRange}</span>
           </div>
 
           {/* On Hover: Smoothly expand horizontally to reveal all 5 range buttons */}
           <div className="max-w-0 opacity-0 group-hover/timerange:delay-200 group-hover/timerange:max-w-[200px] group-hover/timerange:opacity-100 transition-all duration-250 ease-out delay-0 overflow-hidden flex items-center gap-[2px] pr-1.5">
-            <div className={`w-[1px] h-3.5 mx-0.5 opacity-80 ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
+            <div className="w-[1px] h-3.5 mx-0.5 opacity-80 bg-[var(--border-subtle)]" />
             {timeRanges.map((tr) => {
               const isActive = timeRange.toLowerCase() === tr.toLowerCase();
               return (
@@ -563,14 +531,10 @@ export const Header: React.FC<HeaderProps> = ({
                     e.stopPropagation();
                     onSelectTimeRange(tr);
                   }}
-                  className={`px-1.5 py-0.5 rounded-[2px] uppercase font-semibold transition-all cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded-[4px] uppercase font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? theme === 'light'
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold border border-[var(--accent)]/30'
-                        : 'bg-sky-500/20 text-sky-400 font-bold border border-sky-500/40 shadow-xs'
-                      : theme === 'light'
-                        ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] border border-transparent'
-                        : 'text-[var(--text-secondary)] hover:text-sky-300 hover:bg-white/5 border border-transparent'
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold border border-[var(--accent)]/30'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] border border-transparent'
                   }`}
                 >
                   {tr}
@@ -733,19 +697,18 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Clean Solid-Background Timezone Dropdown */}
           {isClockOpen && (
             <div
-              className="absolute right-0 top-full mt-1.5 animate-fade-in font-mono text-[11px] rounded-md border shadow-2xl p-1 min-w-[210px] z-[3000]"
+              className="absolute right-0 top-full mt-1.5 animate-fade-in font-sans text-[11px] rounded-lg border p-1 min-w-[210px] z-[3000]"
               style={{
-                backgroundColor: theme === 'dark' ? '#0B101B' : 'var(--surface)',
-                borderColor: theme === 'dark' ? 'rgba(56, 189, 248, 0.3)' : 'var(--border-subtle)',
-                boxShadow: theme === 'dark' ? undefined : 'var(--shadow-md)',
-                borderRadius: theme === 'dark' ? '6px' : '8px'
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border-subtle)',
+                boxShadow: 'var(--shadow-md)'
               }}
             >
               <div
                 className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider mb-1"
                 style={{
-                  color: theme === 'dark' ? '#64748B' : 'var(--text-tertiary)',
-                  borderBottom: theme === 'dark' ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid var(--border-subtle)'
+                  color: 'var(--text-tertiary)',
+                  borderBottom: '1px solid var(--border-subtle)'
                 }}
               >
                 Select Strategic Timezone
@@ -759,16 +722,10 @@ export const Header: React.FC<HeaderProps> = ({
                       setSelectedCityId(c.id);
                       setIsClockOpen(false);
                     }}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded cursor-pointer transition-colors"
+                    className="flex items-center justify-between px-2.5 py-1.5 rounded-md cursor-pointer transition-colors"
                     style={{
-                      backgroundColor: isSelected
-                        ? theme === 'dark' ? 'rgba(14, 165, 233, 0.18)' : 'var(--accent-soft)'
-                        : 'transparent',
-                      color: isSelected
-                        ? theme === 'dark' ? '#38BDF8' : 'var(--accent-text)'
-                        : theme === 'dark'
-                        ? '#CBD5E1'
-                        : 'var(--text-primary)',
+                      backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
+                      color: isSelected ? 'var(--accent-text)' : 'var(--text-primary)',
                       fontWeight: isSelected ? 600 : 400
                     }}
                   >
@@ -783,20 +740,16 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* 4. Right-Side Utility & Workstation Dock (Responsive with Mobile Overflow) */}
-      <div className={`flex items-center gap-0.5 p-0.5 rounded-md border text-[11px] shrink-0 relative z-50 ${
-        theme === 'light'
-          ? 'border-[var(--border-subtle)] bg-[var(--surface)] shadow-xs font-sans'
-          : 'border-[var(--hud-border)] bg-[var(--bg-surface-elevated)]/80 shadow-xs font-mono'
-      }`}>
+      <div className="flex items-center gap-0.5 p-0.5 rounded-md border text-[11px] shrink-0 relative z-50 border-[var(--border-subtle)] bg-[var(--surface)] shadow-xs font-sans">
         {/* 1. Search (Desktop) */}
         <HoverExpandButton
           theme={theme}
           className="hidden sm:inline-flex"
-          icon={<Search size={13} className={theme === 'light' ? 'text-[var(--text-secondary)]' : 'text-sky-400'} />}
+          icon={<Search size={13} className="text-[var(--text-secondary)]" />}
           label={
             <>
               <span>Search</span>
-              <kbd className={`px-1 py-0.2 rounded text-[9px] ${theme === 'light' ? 'bg-black/5 text-[var(--text-secondary)]' : 'bg-white/10 text-slate-300'}`}>⌘K</kbd>
+              <kbd className="px-1 py-0.2 rounded text-[9px] bg-[var(--bg-sunken)] text-[var(--text-secondary)]">⌘K</kbd>
             </>
           }
           onClick={onOpenCommandPalette}
@@ -808,9 +761,9 @@ export const Header: React.FC<HeaderProps> = ({
           className="hidden sm:inline-flex"
           icon={
             copiedLink ? (
-              <Check size={13} className="text-emerald-500" />
+              <Check size={13} className="text-[var(--sev-ok)]" />
             ) : (
-              <Share2 size={13} className={theme === 'light' ? 'text-[var(--text-secondary)]' : 'text-sky-400'} />
+              <Share2 size={13} className="text-[var(--text-secondary)]" />
             )
           }
           label={copiedLink ? 'Link Copied!' : 'Share Dashboard'}
@@ -826,23 +779,18 @@ export const Header: React.FC<HeaderProps> = ({
               size={13}
               className={
                 isWorkspaceSaved
-                  ? theme === 'light' ? 'fill-[var(--accent-text)] text-[var(--accent-text)]' : 'fill-sky-400 text-sky-400'
-                  : theme === 'light' ? 'text-[var(--text-secondary)]' : 'text-sky-400'
+                  ? 'fill-[var(--accent-text)] text-[var(--accent-text)]'
+                  : 'text-[var(--text-secondary)]'
               }
             />
           }
           label={isWorkspaceSaved ? 'Saved (Unsave)' : 'Save Dashboard'}
           active={isWorkspaceSaved}
-          activeClassName={
-            theme === 'light'
-              ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--accent-text)] font-semibold'
-              : 'bg-sky-500/15 border-sky-500/40 text-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.25)]'
-          }
           onClick={onToggleSaveWorkspace}
         />
 
         {/* Divider */}
-        <div className={`w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
+        <div className="w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block bg-[var(--border-subtle)]" />
 
         {/* 4. Operator Profile / Auth Shield (Universal) */}
         <UserNav
@@ -866,7 +814,7 @@ export const Header: React.FC<HeaderProps> = ({
         />
 
         {/* Divider */}
-        <div className={`w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
+        <div className="w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block bg-[var(--border-subtle)]" />
 
         {/* 6. Audio Toggle (Desktop) */}
         <HoverExpandButton
@@ -874,9 +822,9 @@ export const Header: React.FC<HeaderProps> = ({
           className="hidden sm:inline-flex"
           icon={
             audioEnabled ? (
-              <Volume2 size={13} className="text-emerald-500" />
+              <Volume2 size={13} className="text-[var(--sev-ok)]" />
             ) : (
-              <VolumeX size={13} className="text-slate-400" />
+              <VolumeX size={13} className="text-[var(--text-tertiary)]" />
             )
           }
           label={audioEnabled ? 'Audio: ON' : 'Audio: MUTE'}
@@ -893,7 +841,7 @@ export const Header: React.FC<HeaderProps> = ({
         />
 
         {/* Divider */}
-        <div className={`w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
+        <div className="w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block bg-[var(--border-subtle)]" />
 
         {/* 8. Four-Square Grid (Intel Workstation - Desktop) */}
         <HoverExpandButton
@@ -904,8 +852,8 @@ export const Header: React.FC<HeaderProps> = ({
               size={13}
               className={
                 isWorkspaceDrawerOpen
-                  ? theme === 'light' ? 'text-[var(--accent-text)]' : 'text-slate-950'
-                  : theme === 'light' ? 'text-[var(--text-secondary)]' : 'text-sky-400'
+                  ? 'text-[var(--accent-text)]'
+                  : 'text-[var(--text-secondary)]'
               }
             />
           }
@@ -919,9 +867,9 @@ export const Header: React.FC<HeaderProps> = ({
           theme={theme}
           icon={
             isRightPanelOpen ? (
-              <PanelRightClose size={13} className={theme === 'light' ? 'text-[var(--accent-text)]' : 'text-slate-950'} />
+              <PanelRightClose size={13} className="text-[var(--accent-text)]" />
             ) : (
-              <PanelRightOpen size={13} className={theme === 'light' ? 'text-[var(--text-secondary)]' : 'text-sky-400'} />
+              <PanelRightOpen size={13} className="text-[var(--text-secondary)]" />
             )
           }
           label="Intel Desk"
@@ -937,12 +885,8 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="More tactical controls"
             className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md transition-all cursor-pointer ${
               isMobileMenuOpen
-                ? theme === 'light'
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/40'
-                  : 'bg-sky-500/20 text-sky-400 border border-sky-500/40 shadow-xs'
-                : theme === 'light'
-                ? 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] border border-transparent'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] border border-transparent'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/40'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)] border border-transparent'
             }`}
           >
             <MoreHorizontal size={15} />
@@ -950,16 +894,16 @@ export const Header: React.FC<HeaderProps> = ({
 
           {isMobileMenuOpen && (
             <div
-              className="absolute right-0 top-full mt-2 w-64 rounded-lg shadow-2xl p-2 z-[3100] animate-fade-in font-mono text-xs border"
+              className="absolute right-0 top-full mt-2 w-64 rounded-lg shadow-2xl p-2 z-[3100] animate-fade-in font-sans text-xs border"
               style={{
-                backgroundColor: theme === 'dark' ? '#0B101B' : 'var(--surface)',
-                borderColor: theme === 'dark' ? 'rgba(56, 189, 248, 0.3)' : 'var(--border-subtle)',
-                color: theme === 'dark' ? '#E2E8F0' : 'var(--text-primary)'
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-primary)'
               }}
             >
-              <div className="px-2 py-1 text-[10px] uppercase font-bold text-slate-400 border-b border-white/10 mb-1 flex items-center justify-between">
+              <div className="px-2 py-1 text-[10px] uppercase font-bold text-[var(--text-tertiary)] border-b border-[var(--border-subtle)] mb-1 flex items-center justify-between">
                 <span>TACTICAL CONTROLS</span>
-                <span className="text-[9px] text-sky-400">MOBILE OPS</span>
+                <span className="text-[9px] text-[var(--accent-text)]">MOBILE OPS</span>
               </div>
 
               {/* Share */}

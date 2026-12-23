@@ -9,6 +9,9 @@
 :root, .dark, body.dark-theme {
   /* Dark Theme (Palantir Gotham Command Center - Default) */
   --bg-app: #06090e;
+  --bg-panel: #0F1218;
+  --bg-sunken: #151922;
+  --surface: #131720;
   --bg-canvas: #06090e;
   --bg-surface: #080b11;
   --bg-surface-elevated: #0d121c;
@@ -22,12 +25,24 @@
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-medium: rgba(255, 255, 255, 0.14);
   --border-strong: rgba(255, 255, 255, 0.22);
-  --border-accent: rgba(56, 189, 248, 0.4);
+  --border-accent: rgba(96, 165, 250, 0.4);
 
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
   --text-muted: #64748b;
   --text-faint: #475569;
+
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-text: #60A5FA;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --on-accent: #FFFFFF;
+  --focus-ring: rgba(59, 130, 246, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --sev-ok: #4ADE80;
+  --sev-ok-bg: rgba(34, 197, 94, 0.14);
 
   --badge-bg-critical: rgba(244, 63, 94, 0.12);
   --badge-text-critical: #f43f5e;
