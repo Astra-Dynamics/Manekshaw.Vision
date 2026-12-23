@@ -800,11 +800,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
           onBlur={() => setIsEdgeRevealed(false)}
           aria-label={`Restore ${ASK_MANVIS_LABEL}`}
           style={edgeTabStyle}
-          className={`pointer-events-auto absolute z-30 flex items-center justify-center border transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 ${
-            isLight
-              ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--accent-text)] focus-visible:ring-[var(--focus-ring)] shadow-sm'
-              : 'bg-[#0B101B]/95 border-sky-500/40 text-sky-400 focus-visible:ring-sky-400 shadow-md'
-          } ${
+          className={`pointer-events-auto absolute z-30 flex items-center justify-center border transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 bg-[var(--surface)] border-[var(--border-strong)] text-[var(--accent-text)] focus-visible:ring-[var(--focus-ring)] shadow-md ${
             isVerticalEdge
               ? isEdgeRevealed
                 ? 'w-9 h-11 rounded-l-md'
@@ -856,11 +852,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
               }
             }}
             aria-label={ASK_MANVIS_LABEL}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none overflow-hidden ${
-              isLight
-                ? 'bg-[#eae6dc] border-[var(--border-strong)] hover:border-[var(--accent)] focus-visible:ring-[var(--focus-ring)] shadow-md'
-                : 'bg-[#eae6dc] border-sky-400/60 hover:border-sky-300 focus-visible:ring-sky-400 shadow-[0_6px_20px_rgba(0,0,0,0.55)]'
-            }`}
+            className="w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none overflow-hidden bg-[#eae6dc] border-[var(--border-strong)] hover:border-[var(--accent)] focus-visible:ring-[var(--focus-ring)] shadow-md"
           >
             <img
               src={ASK_MANVIS_LOGO}
@@ -885,11 +877,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
                 setPrefs((p) => ({ ...p, viewState: 'hidden' }));
               }}
               aria-label={`Hide ${ASK_MANVIS_LABEL}`}
-              className={`absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full border flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 ${
-                isLight
-                  ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white focus-visible:ring-sky-400'
-              }`}
+              className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full border flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:ring-[var(--focus-ring)]"
             >
               <X size={10} />
             </button>
@@ -918,11 +906,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
           isMobile
             ? 'absolute left-2 right-2 bottom-2 h-[75vh] max-h-[calc(100%-16px)]'
             : 'absolute'
-        } z-40 rounded-[6px] border flex-col overflow-hidden transition-opacity duration-150 motion-reduce:transition-none ${
-          isLight
-            ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] shadow-xl'
-            : 'bg-[#0B101B]/95 border-sky-500/35 text-slate-100 shadow-[0_12px_36px_rgba(0,0,0,0.65)] backdrop-blur-md'
-        }`}
+        } z-40 rounded-xl border flex-col overflow-hidden transition-opacity duration-150 motion-reduce:transition-none bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] shadow-xl`}
       >
         {/* Corner Resize Handle (desktop only) */}
         {!isMobile && (
@@ -941,19 +925,13 @@ export const AskManVis: React.FC<AskManVisProps> = ({
         {/* Draggable Window Header */}
         <div
           onPointerDown={handleWindowHeaderPointerDown}
-          className={`px-3.5 py-2.5 border-b flex items-center justify-between shrink-0 ${
+          className={`px-3.5 py-2.5 border-b flex items-center justify-between shrink-0 bg-[var(--bg-panel)] border-[var(--border-subtle)] ${
             isMobile ? '' : 'cursor-grab active:cursor-grabbing'
-          } ${
-            isLight
-              ? 'bg-[var(--bg-panel)] border-[var(--border-subtle)]'
-              : 'bg-[#070b14] border-sky-500/20'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 overflow-hidden bg-[#eae6dc] ${
-                isLight ? 'border-[var(--border-strong)]' : 'border-sky-400/45'
-              }`}
+              className="w-6 h-6 rounded-full border flex items-center justify-center shrink-0 overflow-hidden bg-[#eae6dc] border-[var(--border-strong)]"
             >
               <img
                 src={ASK_MANVIS_LOGO}

@@ -128,7 +128,7 @@ export const GlobeAnalysisPanel: React.FC<GlobeAnalysisPanelProps> = ({
         }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Crosshair size={15} className="text-sky-400 shrink-0" />
+          <Crosshair size={15} className="text-[var(--accent-text)] shrink-0" />
           <div className="min-w-0">
             <h2 className="text-xs font-mono font-bold uppercase tracking-wider truncate">
               Click-to-Analyze
@@ -171,7 +171,7 @@ export const GlobeAnalysisPanel: React.FC<GlobeAnalysisPanelProps> = ({
             value={radiusKm}
             onChange={(e) => onChangeRadiusKm(Number(e.target.value))}
             aria-label="Geodesic risk circle radius in kilometers"
-            className="w-full accent-sky-500 cursor-pointer"
+            className="w-full accent-[var(--accent)] cursor-pointer"
           />
           <div className="flex justify-between text-[9.5px] font-mono text-[var(--text-muted)]">
             <span>50 km</span>

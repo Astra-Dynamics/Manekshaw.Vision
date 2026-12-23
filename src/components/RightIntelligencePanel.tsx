@@ -818,11 +818,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <span
-                  className={`text-[9.5px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                    isLight
-                      ? 'bg-[var(--accent)] text-white'
-                      : 'bg-sky-500/20 text-sky-300 border border-sky-500/35'
-                  }`}
+                  className="text-[9.5px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent)] text-[var(--on-accent)]"
                 >
                   ASK MANVIS BRIEF
                 </span>
@@ -870,13 +866,9 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       hotspots.find((h) => h.id === pin.id);
                     if (feat) onSelectFeature(feat);
                   }}
-                  className={`inline-flex items-center gap-1 max-w-full px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer ${
-                    isLight
-                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)]'
-                      : 'bg-slate-900/80 border-slate-700 text-slate-200 hover:border-sky-400 hover:text-sky-300'
-                  }`}
+                  className="inline-flex items-center gap-1 max-w-full px-1.5 py-0.5 rounded text-[10px] font-mono border transition-colors cursor-pointer bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:border-[var(--accent)]"
                 >
-                  <MapPin size={9} className="shrink-0 text-sky-400" />
+                  <MapPin size={9} className="shrink-0 text-[var(--accent-text)]" />
                   <span className="truncate max-w-[150px]">{pin.name}</span>
                   {pin.distanceKm !== undefined && (
                     <span className="opacity-65 shrink-0">{pin.distanceKm}km</span>
@@ -892,11 +884,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               {askBriefing.citations.map((cit) => (
                 <span
                   key={cit}
-                  className={`px-1.5 py-0.5 rounded border ${
-                    isLight
-                      ? 'bg-[var(--surface)] border-[var(--border-subtle)]'
-                      : 'bg-slate-950/60 border-slate-800'
-                  }`}
+                  className="px-1.5 py-0.5 rounded border bg-[var(--surface)] border-[var(--border-subtle)]"
                 >
                   {cit}
                 </span>
@@ -931,33 +919,21 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   tabRefs.current[tab.id] = el;
                 }}
                 onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 snap-start px-3 py-1.5 whitespace-nowrap rounded-[2px] text-center transition-all relative font-medium ${
+                className={`shrink-0 snap-start px-3 py-1.5 whitespace-nowrap rounded-md text-center transition-all relative font-medium ${
                   isActive
                     ? 'font-semibold shadow-xs'
                     : 'hover:bg-[var(--bg-surface-hover)]'
                 }`}
                 style={{
-                  background: isActive
-                    ? isLight
-                      ? 'var(--accent-soft)'
-                      : 'rgba(14, 165, 233, 0.15)'
-                    : 'transparent',
-                  color: isActive
-                    ? isLight
-                      ? 'var(--accent-text)'
-                      : '#0284c7'
-                    : 'var(--text-secondary)',
-                  border: isActive
-                    ? isLight
-                      ? '1px solid rgba(198, 97, 63, 0.3)'
-                      : '1px solid rgba(14, 165, 233, 0.4)'
-                    : '1px solid transparent',
+                  background: isActive ? 'var(--accent-soft)' : 'transparent',
+                  color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
+                  border: isActive ? '1px solid var(--border-accent)' : '1px solid transparent',
                   fontSize: '11.5px'
                 }}
               >
                 <span>{tab.label}</span>
                 {tab.id === 'dossier' && selectedFeature && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5 shadow-[0_0_6px_#10b981]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sev-ok)] absolute -top-0.5 -right-0.5" />
                 )}
               </button>
             );
@@ -974,11 +950,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           background: 'var(--bg-surface-subtle)'
         }}
       >
-        <div className={`flex-1 min-w-[230px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-elevated)] border transition-colors shadow-2xs ${
-          isLight
-            ? 'border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]'
-            : 'border-[var(--border-subtle)] focus-within:border-sky-500'
-        }`}>
+        <div className="flex-1 min-w-[230px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)] transition-colors shadow-2xs">
           <Search size={13} className="text-[var(--text-muted)] shrink-0" />
           <input
             type="text"
@@ -991,7 +963,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="text-slate-500 hover:text-slate-300 p-0.5 cursor-pointer shrink-0"
+              className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] p-0.5 cursor-pointer shrink-0"
             >
               <X size={12} />
             </button>
@@ -1002,11 +974,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           <select
             value={selectedSeverity}
             onChange={(e) => setSelectedSeverity(e.target.value)}
-            className={`w-[110px] shrink-0 bg-[var(--bg-surface-elevated)] border rounded-lg px-2 py-1.5 text-[11px] focus:outline-none cursor-pointer ${
-              isLight
-                ? 'border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] font-sans'
-                : 'border-[var(--border-subtle)] focus:border-sky-500 font-mono'
-            }`}
+            className="w-[110px] shrink-0 bg-[var(--bg-surface-elevated)] border border-[var(--border-strong)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)] rounded-lg px-2 py-1.5 text-[11px] font-sans focus:outline-none cursor-pointer"
             style={{ color: 'var(--text-secondary)' }}
           >
             <option value="all">All Levels</option>
@@ -1409,11 +1377,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       }}
                       className="palantir-feed-card cursor-pointer group relative"
                       style={{
-                        padding: '11px 18px 11px 15px',
-                        boxSizing: 'border-box',
-                        borderBottom: '1px solid var(--border-subtle)',
                         borderLeft: `3px solid ${accent}`,
-                        background: isLight ? 'var(--surface)' : 'var(--bg-surface-elevated)'
+                        background: 'var(--surface)'
                       }}
                     >
                       <div className="flex items-center gap-1.5 mb-[5px] text-[10.5px] font-mono min-w-0" style={{ color: 'var(--text-muted)' }}>
@@ -1672,24 +1637,18 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       }
                     }}
                     onClick={() => onSelectFeature(hs)}
-                    className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all' : ''}`}
-                    style={isLight ? undefined : {
-                      padding: '16px 20px',
-                      boxSizing: 'border-box',
-                      borderBottom: '1px solid var(--border-subtle)',
-                      background: 'var(--bg-surface-elevated)'
-                    }}
+                    className="palantir-feed-card cursor-pointer group rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all"
                   >
                     {/* Header Row 1: Icon + Full Name */}
                     <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                       <span
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--text-tertiary)] cursor-grab shrink-0 -ml-1 mt-0.5"
                       >
                         <GripVertical size={13} />
                       </span>
                       <Flame size={14} className="text-orange-500 shrink-0 animate-pulse mt-0.5" />
                       <span
-                        className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-orange-400 ${isLight ? 'font-serif' : 'font-sans'}`}
+                        className="flex-1 min-w-0 text-base font-serif font-semibold leading-tight break-words group-hover:text-[var(--accent-text)]"
                         style={{ color: 'var(--text-primary)' }}
                       >
                         {hs.name}
@@ -1888,22 +1847,16 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     }
                   }}
                   onClick={() => onSelectFeature(c)}
-                  className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all' : ''}`}
-                  style={isLight ? undefined : {
-                    padding: '16px 20px',
-                    boxSizing: 'border-box',
-                    borderBottom: '1px solid var(--border-subtle)',
-                    background: 'var(--bg-surface-elevated)'
-                  }}
+                  className="palantir-feed-card cursor-pointer group rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all"
                 >
                   <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                     <span
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--text-tertiary)] cursor-grab shrink-0 -ml-1 mt-0.5"
                     >
                       <GripVertical size={13} />
                     </span>
                     <span
-                      className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-rose-400 ${isLight ? 'font-serif' : 'font-sans'}`}
+                      className="flex-1 min-w-0 text-base font-serif font-semibold leading-tight break-words group-hover:text-[var(--accent-text)]"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {c.name}
@@ -2085,34 +2038,28 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         }
                       }}
                       onClick={() => onSelectFeature(f)}
-                      className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all' : ''}`}
-                      style={isLight ? undefined : {
-                        padding: '16px 20px',
-                        boxSizing: 'border-box',
-                        borderBottom: '1px solid var(--border-subtle)',
-                        background: 'var(--bg-surface-elevated)'
-                      }}
+                      className="palantir-feed-card cursor-pointer group rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all"
                     >
                       {/* Top Header Row 1: Icon + Full Name */}
                       <div className="flex items-start gap-1.5 mb-1.5 min-w-0">
                         <span
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-500 cursor-grab shrink-0 -ml-1 mt-0.5"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--text-tertiary)] cursor-grab shrink-0 -ml-1 mt-0.5"
                         >
                           <GripVertical size={13} />
                         </span>
                         {isNaval ? (
-                          <Anchor size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0 mt-1`} />
+                          <Anchor size={13} className="text-[var(--accent-text)] shrink-0 mt-1" />
                         ) : isAir ? (
-                          <Plane size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-cyan-400'} shrink-0 mt-1`} />
+                          <Plane size={13} className="text-[var(--accent-text)] shrink-0 mt-1" />
                         ) : isNuclear ? (
-                          <Activity size={13} className="text-rose-400 shrink-0 mt-1" />
+                          <Activity size={13} className="text-[var(--sev-critical)] shrink-0 mt-1" />
                         ) : isSpace ? (
-                          <Target size={13} className="text-amber-400 shrink-0 mt-1" />
+                          <Target size={13} className="text-[var(--sev-high)] shrink-0 mt-1" />
                         ) : (
-                          <Shield size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0 mt-1`} />
+                          <Shield size={13} className="text-[var(--accent-text)] shrink-0 mt-1" />
                         )}
                         <span
-                          className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words ${isLight ? 'font-serif group-hover:text-[var(--accent-text)]' : 'font-sans group-hover:text-sky-400'}`}
+                          className="flex-1 min-w-0 text-base font-serif font-semibold leading-tight break-words group-hover:text-[var(--accent-text)]"
                           style={{ color: 'var(--text-primary)' }}
                         >
                           {f.name}
