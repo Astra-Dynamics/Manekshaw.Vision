@@ -1302,7 +1302,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       <div className="flex-1 overflow-y-auto feed-scrollbar">
         {/* 1. Feed Tab */}
         {activeTab === 'feed' && (
-          <div className={isLight ? "cq-bento-grid p-3 bg-[var(--bg-panel)]" : "cq-bento-grid"}>
+          <div className="cq-bento-grid p-3 bg-[var(--bg-panel)]">
             {filteredNews.length === 0 ? (
               <div className="text-center py-16 px-4 text-xs text-[var(--text-muted)] font-mono">
                 {!searchQuery && selectedSeverity === 'all' && timeRange
@@ -1347,8 +1347,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   <React.Fragment key={item.id}>
                     {showDayHeaders && dayNow !== dayPrev && (
                       <div
-                        className="px-[18px] pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.12em]"
-                        style={{ color: 'var(--text-muted)', background: isLight ? 'var(--bg-sunken)' : 'transparent' }}
+                        className="px-2 pt-2.5 pb-1.5 text-[10px] font-mono uppercase tracking-[0.12em]"
+                        style={{ color: 'var(--text-muted)' }}
                       >
                         {dayLabel(item.publishedAt)}
                       </div>
@@ -1377,10 +1377,14 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       }}
                       className="palantir-feed-card cursor-pointer group relative"
                       style={{
-                        borderLeft: `3px solid ${accent}`,
                         background: 'var(--surface)'
                       }}
                     >
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-0 bottom-0 w-[3px]"
+                        style={{ backgroundColor: accent }}
+                      />
                       <div className="flex items-center gap-1.5 mb-[5px] text-[10.5px] font-mono min-w-0" style={{ color: 'var(--text-muted)' }}>
                         <span className="uppercase tracking-[0.06em] font-semibold shrink-0" style={{ color: item.severity === 'critical' || item.severity === 'high' ? accent : undefined }}>
                           {String(typeLabel).replace(/_/g, ' ')}
@@ -1395,11 +1399,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       </div>
 
                       <p
-                        className={
-                          isLight
-                            ? 'text-[14px] font-serif font-semibold leading-[1.3] line-clamp-3 group-hover:text-[var(--accent-text)]'
-                            : 'text-[13.5px] font-sans font-semibold leading-[1.35] line-clamp-3 group-hover:text-sky-500'
-                        }
+                        className="text-[14px] font-serif font-semibold leading-[1.3] line-clamp-3 group-hover:text-[var(--accent-text)]"
                         style={{ color: 'var(--text-primary)' }}
                       >
                         {item.brief || item.title}
@@ -1433,7 +1433,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             </span>
                           )}
                         </div>
-                        <span className={`flex items-center gap-0.5 font-bold text-[10.5px] shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-600 dark:text-sky-400'}`}>
+                        <span className="flex items-center gap-0.5 font-bold text-[10.5px] shrink-0 text-[var(--accent-text)]">
                           Dossier <ChevronRight size={11} />
                         </span>
                       </div>
@@ -1449,11 +1449,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setRevealedDays((n) => n + 1)}
-                    className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
-                      isLight
-                        ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
-                        : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
-                    }`}
+                    className="px-4 py-2 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]"
                   >
                     VIEW MORE · {feedView.nextDay.label.toUpperCase()}
                   </button>
@@ -1461,11 +1457,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setFeedDepth((d) => d + FEED_STEP)}
-                    className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
-                      isLight
-                        ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
-                        : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
-                    }`}
+                    className="px-4 py-2 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]"
                   >
                     LOAD MORE · {Math.min(FEED_STEP, feedView.hiddenInShown)} OF {feedView.hiddenInShown} STORIES
                   </button>

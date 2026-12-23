@@ -7,41 +7,41 @@
 }
 
 :root, .dark, body.dark-theme {
-  /* Dark Theme — Refined Obsidian Editorial with Warm Terracotta Accents (Parity with Light Mode) */
-  --bg-app: #0D0E11;
-  --bg-panel: #13151A;
-  --bg-sunken: #191C23;
-  --surface: #16181E;
+  /* Dark Theme — Crisp Obsidian & Steel-Cobalt (Zero brownish/terracotta tint, 100% Light/Dark structural parity) */
+  --bg-app: #090B0F;
+  --bg-panel: #0F1218;
+  --bg-sunken: #151922;
+  --surface: #131720;
 
   /* Legacy aliases */
-  --bg-canvas: #0D0E11;
-  --bg-surface: #13151A;
-  --bg-surface-elevated: #181B22;
-  --bg-surface-hover: #1F232C;
-  --bg-surface-subtle: #191C23;
-  --hud-bg: #13151A;
+  --bg-canvas: #090B0F;
+  --bg-surface: #0F1218;
+  --bg-surface-elevated: #161B26;
+  --bg-surface-hover: #1C2230;
+  --bg-surface-subtle: #11151E;
+  --hud-bg: #0F1218;
   --hud-border: rgba(255, 255, 255, 0.08);
-  --hud-border-active: rgba(217, 119, 87, 0.45);
-  --hud-glow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  --hud-border-active: rgba(96, 165, 250, 0.45);
+  --hud-glow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
 
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-medium: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-accent: #D97757;
+  --border-accent: rgba(96, 165, 250, 0.4);
 
-  --text-primary: #F3F2EE;
-  --text-secondary: #A8A7A1;
-  --text-tertiary: #7C7B75;
-  --text-muted: #7C7B75;
-  --text-faint: #575652;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+  --text-muted: #64748B;
+  --text-faint: #475569;
 
-  --accent: #D97757;
-  --accent-hover: #E28567;
-  --accent-text: #E69175;
-  --accent-soft: rgba(217, 119, 87, 0.15);
-  --on-accent: #111113;
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-text: #60A5FA;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --on-accent: #FFFFFF;
 
-  --focus-ring: rgba(217, 119, 87, 0.45);
+  --focus-ring: rgba(59, 130, 246, 0.4);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -287,14 +287,16 @@ body {
 
 /* Feed item cards — unified geometry across Light & Dark */
 .palantir-feed-card {
-  padding: 16px !important;
+  position: relative;
+  overflow: hidden;
+  padding: 14px 16px 14px 18px !important;
   box-sizing: border-box !important;
   border: 1px solid var(--border-subtle);
   background: var(--surface);
   transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   border-radius: 12px !important;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .palantir-feed-card:hover {
   background: var(--surface);

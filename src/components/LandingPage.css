@@ -179,47 +179,56 @@
   border-radius: 8px;
 }
 
-/* ---------- Moving Updates Ticker ---------- */
+/* ---------- Moving Updates Ticker (Matches Dashboard AlertTicker) ---------- */
 .mv-landing .ticker-strip {
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
+  background: var(--bg-surface-subtle, var(--bg-sunken));
   height: 36px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
+  gap: 12px;
   overflow: hidden;
   position: relative;
 }
 
 .mv-landing .ticker-label {
   flex-shrink: 0;
-  height: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 16px;
-  background: var(--bg-sunken);
-  border-right: 1px solid var(--border-subtle);
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--sev-critical-bg);
+  border: 1px solid var(--badge-border-critical);
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: var(--sev-critical);
   z-index: 2;
+}
+
+.mv-landing .ticker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sev-critical);
 }
 
 .mv-landing .ticker-track-wrap {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 
 .mv-landing .ticker-item {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 24px;
+  gap: 8px;
+  padding: 0 18px;
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -228,16 +237,38 @@
 
 .mv-landing .ticker-cat {
   font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
   padding: 1px 6px;
   border-radius: 4px;
-  background: var(--bg-sunken);
-  border: 1px solid var(--border-subtle);
+  text-transform: uppercase;
+}
+
+.mv-landing .ticker-cat--critical {
+  background: var(--sev-critical-bg);
+  color: var(--sev-critical);
+  border: 1px solid var(--badge-border-critical);
+}
+
+.mv-landing .ticker-cat--high {
+  background: var(--sev-high-bg);
+  color: var(--sev-high);
+  border: 1px solid var(--badge-border-high);
+}
+
+.mv-landing .ticker-cat--info {
+  background: var(--sev-info-bg);
+  color: var(--sev-info);
+  border: 1px solid var(--badge-border-info);
+}
+
+.mv-landing .ticker-headline {
+  font-weight: 600;
   color: var(--text-primary);
 }
 
-.mv-landing .ticker-sep {
+.mv-landing .ticker-meta {
+  font-size: 10px;
   color: var(--text-tertiary);
 }
 

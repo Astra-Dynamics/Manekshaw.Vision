@@ -65,7 +65,7 @@ export const UNIFIED_LAYER_COLORS: Record<LayerKey, CategoryHuePair> = {
 export function getLayerColor(layerId: LayerKey | string, theme: ThemeMode = 'dark'): string {
   const pair = UNIFIED_LAYER_COLORS[layerId as LayerKey];
   if (!pair) {
-    return theme === 'light' ? '#C6613F' : '#D97757';
+    return theme === 'light' ? '#C6613F' : '#60A5FA';
   }
   return theme === 'light' ? pair.light : pair.dark;
 }

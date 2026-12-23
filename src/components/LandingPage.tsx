@@ -7,7 +7,6 @@ import {
   Menu,
   Moon,
   Plus,
-  Radio,
   Sun,
   X
 } from 'lucide-react';
@@ -28,13 +27,13 @@ interface LandingPageProps {
 
 type TheaterId = 'indo' | 'mideast' | 'europe' | 'asia';
 
-const LIVE_TICKERS: Array<{ category: string; text: string }> = [
-  { category: 'MILITARY', text: 'PLA Eastern Theater exercises detected near Taiwan Strait median line' },
-  { category: 'CYBER', text: 'Red Sea subsea telecommunication cable consortium reports stable telemetry' },
-  { category: 'SEISMIC', text: 'USGS detects M5.4 seismic anomaly along Pacific Ring of Fire' },
-  { category: 'DEFENSE', text: 'Indian Army surveillance deployed along LAC northern sectors' },
-  { category: 'MARITIME', text: 'Strait of Hormuz commercial maritime convoy operating under heightened naval watch' },
-  { category: 'RADAR', text: 'Active GNSS spoofing detected over Eastern Mediterranean airspace' }
+const LIVE_TICKERS: Array<{ category: string; tone: 'critical' | 'high' | 'info'; text: string; age: string }> = [
+  { category: 'MILITARY', tone: 'critical', text: 'PLA Eastern Theater exercises detected near Taiwan Strait median line', age: '14m ago' },
+  { category: 'CYBER', tone: 'info', text: 'Red Sea subsea telecommunication cable consortium reports stable telemetry', age: '28m ago' },
+  { category: 'SEISMIC', tone: 'high', text: 'USGS detects M5.4 seismic anomaly along Pacific Ring of Fire', age: '42m ago' },
+  { category: 'DEFENSE', tone: 'critical', text: 'Indian Army surveillance deployed along LAC northern sectors', age: '1h ago' },
+  { category: 'MARITIME', tone: 'info', text: 'Strait of Hormuz commercial maritime convoy operating under heightened naval watch', age: '1h ago' },
+  { category: 'RADAR', tone: 'high', text: 'Active GNSS spoofing detected over Eastern Mediterranean airspace', age: '2h ago' }
 ];
 
 const THEATERS: Array<{
@@ -257,19 +256,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </header>
 
-      {/* MOVING UPDATES TICKER */}
+      {/* MOVING UPDATES TICKER (Matches Dashboard AlertTicker) */}
       <div className="ticker-strip" role="region" aria-label="Live telemetry dispatches">
         <div className="ticker-label">
-          <Radio size={13} strokeWidth={1.75} aria-hidden="true" />
-          <span>Live Feed</span>
+          <span className="ticker-dot animate-pulse" aria-hidden="true" />
+          <span>DISPATCH</span>
         </div>
         <div className="ticker-track-wrap">
           <div className="animate-marquee">
             {[...LIVE_TICKERS, ...LIVE_TICKERS].map((item, idx) => (
               <span className="ticker-item" key={`${item.category}-${idx}`}>
-                <span className="ticker-cat">{item.category}</span>
-                <span>{item.text}</span>
-                <span className="ticker-sep" aria-hidden="true">•</span>
+                <span className={`ticker-cat ticker-cat--${item.tone}`}>{item.category}</span>
+                <span className="ticker-headline">{item.text}</span>
+                <span className="ticker-meta">{item.age} ›</span>
               </span>
             ))}
           </div>

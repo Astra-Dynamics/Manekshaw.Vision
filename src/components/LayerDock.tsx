@@ -319,7 +319,9 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
   return (
     <div
-      className="z-20 select-none overflow-hidden flex flex-col animate-fade-in relative cq-panel font-sans"
+      className={`z-20 select-none overflow-hidden flex flex-col animate-fade-in shadow-2xl relative cq-panel ${
+        isLight ? 'font-sans' : 'font-mono text-xs'
+      }`}
       style={{
         position: 'absolute',
         top: '84px',
@@ -328,10 +330,12 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         maxWidth: 'calc(100vw - 56px)',
         height: dockHeight ? `${dockHeight}px` : undefined,
         maxHeight: dockHeight ? `${dockHeight}px` : 'calc(100vh - 110px)',
-        background: 'var(--surface)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '12px',
-        boxShadow: 'var(--shadow-md)',
+        background: isLight ? 'var(--surface)' : 'rgba(13, 19, 30, 0.88)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        border: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.08)',
+        borderRadius: isLight ? '12px' : '6px',
+        boxShadow: isLight ? 'var(--shadow-md)' : '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
         boxSizing: 'border-box',
         transition: isResizing !== 'none' ? 'none' : 'width 0.15s ease, height 0.15s ease'
       }}
@@ -339,32 +343,34 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       {/* 1. Header Bar: Title, Active Counter & Minimize */}
       <div
         onClick={() => setIsOpen(false)}
-        className="flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--bg-sunken)]"
+        className={`flex items-center justify-between cursor-pointer transition-colors ${
+          isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
+        }`}
         style={{
-          padding: '8px 12px',
-          background: 'var(--bg-panel)',
-          borderBottom: '1px solid var(--border-subtle)'
+          padding: isLight ? '8px 12px' : '6px 10px',
+          background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
+          borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)'
         }}
       >
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] font-serif font-semibold text-[var(--text-primary)]">
+        <div className={`flex items-center ${isLight ? 'gap-2' : 'gap-1.5'}`}>
+          <span className={isLight ? "text-[13px] font-serif font-semibold text-[var(--text-primary)]" : "text-[10.5px] font-bold tracking-wider text-slate-200"}>
             TACTICAL LAYERS
           </span>
           <span
-            className="text-[9.5px] px-1.5 py-0.2 rounded font-bold font-sans"
+            className={`text-[9.5px] px-1.5 py-0.2 rounded font-bold ${isLight ? 'font-sans' : 'font-mono'}`}
             style={{
-              background: 'var(--accent-soft)',
-              color: 'var(--accent-text)',
-              border: '1px solid var(--border-accent)'
+              background: isLight ? 'var(--accent-soft)' : 'rgba(14, 165, 233, 0.1)',
+              color: isLight ? 'var(--accent-text)' : '#38BDF8',
+              border: isLight ? '1px solid rgba(198, 97, 63, 0.25)' : '1px solid rgba(56, 189, 248, 0.25)'
             }}
           >
             {activeCount}/{totalLayers}
           </span>
         </div>
 
-        <div className="flex items-center gap-1 text-[var(--text-tertiary)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sev-ok)]" />
-          <ChevronUp size={12} className="hover:text-[var(--text-primary)]" />
+        <div className="flex items-center gap-1 text-slate-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]" />
+          <ChevronUp size={12} className={isLight ? 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]' : 'hover:text-white'} />
         </div>
       </div>
 
@@ -372,24 +378,32 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       <div
         className="space-y-1.5"
         style={{
-          padding: '8px 12px',
-          borderBottom: '1px solid var(--border-subtle)',
-          background: 'var(--surface)'
+          padding: isLight ? '8px 12px' : '6px 10px',
+          borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)',
+          background: isLight ? 'var(--surface)' : undefined
         }}
       >
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-colors border-[var(--border-strong)] bg-[var(--surface)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]">
-          <Search size={11} className="text-[var(--text-tertiary)] shrink-0" />
+        <div
+          className={`flex items-center gap-1.5 ${isLight ? 'px-2.5 py-1.5 rounded-lg' : 'px-2 py-1 rounded'} border transition-colors ${
+            isLight
+              ? 'border-[var(--border-strong)] bg-[var(--surface)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]'
+              : 'border-white/10 bg-white/[0.03] focus-within:border-sky-500/50'
+          }`}
+        >
+          <Search size={11} className={isLight ? 'text-[var(--text-tertiary)] shrink-0' : 'text-slate-400 shrink-0'} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter matrix..."
-            className="w-full bg-transparent border-none focus:outline-none font-sans text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+            className={`w-full bg-transparent border-none focus:outline-none ${
+              isLight ? 'font-sans text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]' : 'font-mono text-[10.5px] text-slate-200 placeholder:text-slate-500'
+            }`}
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] shrink-0 ml-1"
+              className={`${isLight ? 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]' : 'text-slate-400 hover:text-white'} shrink-0 ml-1`}
             >
               <X size={10} />
             </button>
@@ -397,7 +411,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         </div>
 
         {/* Quick Bulk Action Links */}
-        <div className="flex items-center justify-between text-[10px] px-0.5 text-[var(--text-tertiary)] font-sans">
+        <div className={`flex items-center justify-between text-[10px] px-0.5 ${isLight ? 'text-[var(--text-tertiary)] font-sans' : 'text-slate-400 font-mono'}`}>
           <span className="uppercase tracking-wider font-semibold">Bulk:</span>
           <div className="flex items-center gap-1.5">
             <button
@@ -409,7 +423,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                   }
                 }
               }}
-              className="text-[var(--accent-text)] hover:text-[var(--accent-hover)] transition-colors uppercase font-bold cursor-pointer"
+              className={`${isLight ? 'text-[var(--accent-text)] hover:text-[var(--accent-hover)]' : 'hover:text-emerald-400'} transition-colors uppercase font-bold cursor-pointer`}
             >
               Select All
             </button>
@@ -423,7 +437,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                   }
                 }
               }}
-              className="text-[var(--sev-critical)] hover:opacity-80 transition-colors uppercase font-bold cursor-pointer"
+              className={`${isLight ? 'text-[var(--sev-critical)] hover:opacity-80' : 'hover:text-rose-400'} transition-colors uppercase font-bold cursor-pointer`}
             >
               Clear All
             </button>
@@ -432,10 +446,12 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
         {/* Single compact legend line */}
         <div
-          className="flex items-center gap-1.5 text-[10px] font-sans leading-tight pt-0.5 whitespace-nowrap text-[var(--text-secondary)]"
+          className={`flex items-center gap-1.5 text-[10px] font-sans leading-tight pt-0.5 whitespace-nowrap ${
+            isLight ? 'text-slate-600' : 'text-slate-400'
+          }`}
           data-testid="layer-legend"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sev-ok)] shrink-0" aria-hidden="true" />
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
           <span>live · date = static reference · Archive = historical</span>
         </div>
       </div>
@@ -464,20 +480,26 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                 {/* Category Header with single-line guarantee (nowrap) */}
                 <div
                   onClick={() => toggleCategoryCollapse(cat.id)}
-                  className="flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--bg-sunken)]"
+                  className={`flex items-center justify-between cursor-pointer transition-colors ${
+                    isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.03]'
+                  }`}
                   style={{
                     padding: '5px 12px',
                     boxSizing: 'border-box',
-                    background: 'var(--bg-sunken)',
-                    borderTop: '1px solid var(--border-subtle)',
-                    borderBottom: '1px solid var(--border-subtle)',
+                    background: isLight ? 'var(--bg-sunken)' : 'rgba(255, 255, 255, 0.04)',
+                    borderTop: isLight ? '1px solid var(--border-subtle)' : undefined,
+                    borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.04)',
                     whiteSpace: 'nowrap'
                   }}
                 >
                   <div className="flex items-center gap-1.5 min-w-0 pr-1">
                     <span className="text-[11px] shrink-0">{cat.icon}</span>
                     <span
-                      className="truncate uppercase text-[11px] font-sans font-semibold tracking-[0.06em] text-[var(--text-tertiary)]"
+                      className={`truncate uppercase ${
+                        isLight
+                          ? 'text-[11px] font-sans font-semibold tracking-[0.06em] text-[var(--text-tertiary)]'
+                          : 'text-[9.5px] font-mono font-bold tracking-wider text-slate-200'
+                      }`}
                       style={{ whiteSpace: 'nowrap' }}
                     >
                       {cat.title}
@@ -485,10 +507,21 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-[9.5px] px-1.5 py-0.2 rounded font-semibold font-sans bg-[var(--surface)] text-[var(--text-tertiary)] border border-[var(--border-subtle)]">
+                    <span
+                      className={`text-[9.5px] px-1.5 py-0.2 rounded font-semibold ${
+                        isLight
+                          ? 'font-sans bg-[var(--surface)] text-[var(--text-tertiary)] border border-[var(--border-subtle)]'
+                          : 'font-mono font-bold'
+                      }`}
+                      style={{
+                        backgroundColor: isLight ? undefined : `${cat.accentColor}18`,
+                        color: isLight ? undefined : cat.accentColor,
+                        border: isLight ? undefined : `1px solid ${cat.accentColor}33`
+                      }}
+                    >
                       {catActiveCount}/{catAvailable.length}
                     </span>
-                    <span className="text-[9px] text-[var(--text-tertiary)]">
+                    <span className={`text-[9px] ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>
                       {isCatCollapsed ? '▶' : '▼'}
                     </span>
                   </div>
@@ -496,7 +529,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
                 {/* Category Layer Rows with tight padding */}
                 {!isCatCollapsed && (
-                  <div className="divide-y divide-[var(--border-subtle)]">
+                  <div className={isLight ? 'divide-y divide-[var(--border-subtle)]' : 'divide-y divide-white/[0.03]'}>
                     {cat.layers.map((layer) => {
                       const reg = LAYER_REGISTRY.find((r) => r.id === layer.id)!;
                       const rt = runtimeStates?.[layer.id];
@@ -505,7 +538,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                       const isActive = !isDisabled && !!activeLayers[layer.id];
                       const count = counts[layer.id];
                       const isInfoOpen = infoExpandedId === layer.id;
-                      const layerColor = getLayerColor(layer.id, isLight ? 'light' : 'dark');
+                      const layerColor = isLight ? getLayerColor(layer.id, 'light') : layer.color;
                       const isDimmed = isDisabled || mark.isStale || !isActive;
                       const dateMeta = formatPopoverDateLabel(reg, rt?.lastUpdated);
 
@@ -533,8 +566,10 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                                 onToggleLayer(layer.id);
                               }
                             }}
-                            className={`flex items-center justify-between gap-2 min-h-[32px] py-1 px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] hover:bg-[var(--bg-sunken)] ${
+                            className={`flex items-center justify-between gap-2 min-h-[32px] py-1 px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                               isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+                            } ${
+                              isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
                             } ${isDimmed ? 'opacity-60' : 'bg-transparent'}`}
                           >
                             {/* Left: Checkbox + Colour Dot + Short Name */}
@@ -542,8 +577,8 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                               <div
                                 className="w-3.5 h-3.5 rounded-[3px] flex items-center justify-center shrink-0 border"
                                 style={{
-                                  backgroundColor: isActive ? layerColor : 'var(--surface)',
-                                  borderColor: isActive ? layerColor : 'var(--border-strong)'
+                                  backgroundColor: isActive ? layerColor : (isLight ? 'var(--surface)' : 'rgba(255, 255, 255, 0.05)'),
+                                  borderColor: isActive ? layerColor : (isLight ? 'var(--border-strong)' : 'rgba(255, 255, 255, 0.18)')
                                 }}
                               >
                                 {isActive && <Check size={9} strokeWidth={3.5} className="text-white" />}
@@ -555,8 +590,10 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                               />
 
                               <span
-                                className={`whitespace-nowrap text-[12px] font-sans ${
-                                  isActive ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)]'
+                                className={`whitespace-nowrap ${
+                                  isLight
+                                    ? `text-[12px] font-sans ${isActive ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-secondary)]'}`
+                                    : `text-[11px] font-sans ${isActive ? 'text-slate-100 font-medium' : 'text-slate-300'}`
                                 }`}
                               >
                                 {reg.shortName}
@@ -670,12 +707,12 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
       {/* 4. Footer Branding */}
       <div
-        className="flex items-center justify-between text-[9px] shrink-0 font-sans"
+        className={`flex items-center justify-between text-[9px] shrink-0 ${isLight ? 'font-sans' : 'font-mono'}`}
         style={{
-          padding: '5px 12px',
-          background: 'var(--bg-panel)',
-          borderTop: '1px solid var(--border-subtle)',
-          color: 'var(--text-tertiary)'
+          padding: isLight ? '5px 12px' : '4px 10px',
+          background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
+          borderTop: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.04)',
+          color: isLight ? 'var(--text-tertiary)' : '#38bdf8'
         }}
       >
         <span className="truncate">© MANEKSHAW.VISION</span>
@@ -689,7 +726,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
               Data Status
             </button>
           )}
-          <span style={{ color: 'var(--text-tertiary)' }}>GEOINT v1.5</span>
+          <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v1.5</span>
         </div>
       </div>
 
@@ -702,8 +739,8 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         <div
           className={`w-[2px] h-full ml-auto transition-all ${
             isResizing === 'x' || isResizing === 'corner'
-              ? 'bg-[var(--accent)]'
-              : 'bg-transparent group-hover:bg-[var(--accent)]/60'
+              ? 'bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
+              : 'bg-transparent group-hover:bg-[#38BDF8]/60'
           }`}
         />
       </div>
@@ -711,13 +748,13 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       {/* Bottom Edge (↕) */}
       <div
         onMouseDown={(e) => handleStartResize('y', e)}
-        className="absolute left-0 right-0 bottom-0 h-[6px] translate-y-[1px] cursor-ns-resize select-none z-30 group"
+        className="absolute left-0 right-0 bottom-0 h-[6px] -translate-y-[1px] cursor-ns-resize select-none z-30 group"
       >
         <div
           className={`h-[2px] w-full mt-auto transition-all ${
             isResizing === 'y' || isResizing === 'corner'
-              ? 'bg-[var(--accent)]'
-              : 'bg-transparent group-hover:bg-[var(--accent)]/60'
+              ? 'bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
+              : 'bg-transparent group-hover:bg-[#38BDF8]/60'
           }`}
         />
       </div>
@@ -734,8 +771,8 @@ export const LayerDock: React.FC<LayerDockProps> = ({
           fill="none"
           className={`transition-all ${
             isResizing === 'corner'
-              ? 'text-[var(--accent-text)] scale-110'
-              : 'text-[var(--text-tertiary)] group-hover:text-[var(--accent-text)]'
+              ? 'text-sky-400 scale-110 drop-shadow-[0_0_6px_#38BDF8]'
+              : 'text-slate-500 group-hover:text-sky-400'
           }`}
         >
           <path d="M7 1L1 7M7 4L4 7M7 7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
