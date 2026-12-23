@@ -13,6 +13,7 @@ import { PlayerProvider } from '../context/PlayerContext';
 const MapComponent = React.lazy(() => import('./MapComponent').then(m => ({ default: m.MapComponent })));
 const CountryBriefModal = React.lazy(() => import('./CountryBriefModal').then(m => ({ default: m.CountryBriefModal })));
 const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette })));
+const ManVisToolbar = React.lazy(() => import('./ManVisToolbar').then(m => ({ default: m.ManVisToolbar })));
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
 const AuthModal = React.lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
 
@@ -459,6 +460,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     return 'dark';
   });
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [isManVisToolbarOpen, setIsManVisToolbarOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -487,6 +489,9 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsCommandPaletteOpen((prev) => !prev);
+      } else if (e.altKey && (e.key === '/' || e.code === 'Slash')) {
+        e.preventDefault();
+        setIsManVisToolbarOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -1946,6 +1951,16 @@ return (
             theme={theme}
             onToggleTheme={handleToggleTheme}
             onToggleLayer={handleToggleLayer}
+          />
+        )}
+      </React.Suspense>
+
+      {/* 5b. ManVis Floating Toolbar (Alt+/) */}
+      <React.Suspense fallback={null}>
+        {isManVisToolbarOpen && (
+          <ManVisToolbar
+            isOpen={isManVisToolbarOpen}
+            onClose={() => setIsManVisToolbarOpen(false)}
           />
         )}
       </React.Suspense>

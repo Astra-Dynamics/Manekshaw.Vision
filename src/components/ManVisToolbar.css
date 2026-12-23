@@ -1,0 +1,324 @@
+.mv-vercel-toolbar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+.mv-vercel-toolbar {
+  position: fixed;
+  z-index: 9999;
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(520px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0a;
+  color: #ededed;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  pointer-events: auto;
+  overflow: hidden;
+  user-select: none;
+}
+
+.mv-vercel-toolbar *,
+.mv-vercel-toolbar *::before,
+.mv-vercel-toolbar *::after {
+  box-sizing: border-box;
+}
+
+/* Header & Drag Handle */
+.mv-vt-header {
+  padding: 12px 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0a0a0a;
+}
+
+.mv-vt-drag-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  cursor: grab;
+}
+
+.mv-vt-drag-bar:active {
+  cursor: grabbing;
+}
+
+.mv-vt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #a1a1aa;
+  background: #171717;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.mv-vt-status-toast {
+  font-size: 11px;
+  color: #34d399;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.mv-vt-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+
+.mv-vt-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #ededed;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.mv-vt-input::placeholder {
+  color: #71717a;
+}
+
+.mv-vt-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a1a1aa;
+  background: #171717;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.mv-vt-kbd:hover {
+  color: #ededed;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Scrollable Body */
+.mv-vt-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 8px 12px;
+  background: #0a0a0a;
+}
+
+.mv-vt-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.mv-vt-body::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+.mv-vt-body::-webkit-scrollbar-thumb {
+  background: #71717a;
+  border-radius: 4px;
+}
+
+/* Top Branch / Context Row */
+.mv-vt-context-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 12px;
+  border-radius: 8px;
+}
+
+.mv-vt-context-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mv-vt-green-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #34d399;
+  flex-shrink: 0;
+}
+
+.mv-vt-context-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #ededed;
+  line-height: 1.3;
+}
+
+.mv-vt-context-sub {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  color: #71717a;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.mv-vt-avatars {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.mv-vt-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1.5px solid #0a0a0a;
+  background: #18181b;
+  color: #ededed;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mv-vt-avatar + .mv-vt-avatar {
+  margin-left: -6px;
+}
+
+.mv-vt-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Section Labels */
+.mv-vt-section-label {
+  padding: 10px 10px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #71717a;
+}
+
+/* Shortcuts Circular Row */
+.mv-vt-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 10px;
+  overflow-x: auto;
+}
+
+.mv-vt-shortcuts::-webkit-scrollbar {
+  display: none;
+}
+
+.mv-vt-shortcut-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d4d4d8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mv-vt-shortcut-btn:hover,
+.mv-vt-shortcut-btn.is-active {
+  background: #1f1f1f;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.mv-vt-shortcut-pill {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: #ffffff;
+  border: 1.5px solid #0a0a0a;
+}
+
+.mv-vt-shortcut-pill--red {
+  background: #b91c1c;
+}
+
+.mv-vt-shortcut-pill--blue {
+  background: #2563eb;
+}
+
+/* Command Items */
+.mv-vt-item {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.mv-vt-item:hover,
+.mv-vt-item.is-selected {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.mv-vt-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mv-vt-item-icon {
+  color: #a1a1aa;
+  flex-shrink: 0;
+}
+
+.mv-vt-item:hover .mv-vt-item-icon,
+.mv-vt-item.is-selected .mv-vt-item-icon {
+  color: #ffffff;
+}
+
+.mv-vt-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #71717a;
+}
