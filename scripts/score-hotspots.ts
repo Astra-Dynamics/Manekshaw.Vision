@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { formatDelta, hotspotScoreAt, hotspotTrend } from '../src/lib/keyEvents';
+import { formatDelta, hotspotScoreAt, hotspotTrend, trendIsReliable } from '../src/lib/keyEvents';
 
 async function main() {
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '');
@@ -34,13 +34,30 @@ async function main() {
   const events = (await res.json()) as Array<{ related_hotspot: string; significance: number; published_at: string; link: string }>;
 
   const now = Date.now();
+
+  // Is yesterday's data judged well enough to show a trend? (See trendIsReliable.)
+  const countIn = async (extra: string): Promise<number> => {
+    const from = new Date(now - 48 * 3600000).toISOString();
+    const to = new Date(now - 24 * 3600000).toISOString();
+    const r = await fetch(
+      `${supabaseUrl}/rest/v1/articles?select=id&merged_into=is.null&published_at=gte.${encodeURIComponent(from)}&published_at=lt.${encodeURIComponent(to)}${extra}`,
+      { headers: { ...headers, Prefer: 'count=exact', Range: '0-0' } }
+    );
+    const m = (r.headers.get('content-range') || '').match(/\/(\d+)$/);
+    return m ? Number(m[1]) : 0;
+  };
+  const totalYesterday = await countIn('');
+  const judgedYesterday = await countIn('&judged_at=not.is.null');
+  const trendOk = trendIsReliable(totalYesterday, judgedYesterday);
+  console.log(`score-hotspots: yesterday judged ${judgedYesterday}/${totalYesterday} -> trend ${trendOk ? 'shown' : 'suppressed'}`);
+
   const rows = Object.entries(hotspots).map(([id, h]) => {
     const mine = events
       .filter((e) => e.related_hotspot === id)
       .map((e) => ({ significance: e.significance, publishedAt: e.published_at }));
     const cur = hotspotScoreAt(mine, now);
     const prev = hotspotScoreAt(mine, now - 24 * 3600000);
-    const delta = cur.score - prev.score;
+    const delta = trendOk ? cur.score - prev.score : 0;
     const crit = mine.filter((e) => e.significance >= 5).length;
     const links = events.filter((e) => e.related_hotspot === id).slice(0, 4).map((e) => e.link);
     const nowIso = new Date(now).toISOString();
@@ -56,7 +73,7 @@ async function main() {
       delta,
       region: h.region || h.theater || null,
       country_code: h.countryCode || h.country || null,
-      telemetry: { activeReports: cur.count, criticalAlerts: crit, window: '7d' },
+      telemetry: { activeReports: cur.count, criticalAlerts: crit, window: '7d', trendReliable: trendOk },
       description: cur.count > 0 ? `${cur.count} key event${cur.count === 1 ? '' : 's'} reported in the last 7 days.` : 'No key events reported in the last 7 days.',
       why_it_matters: h.whyItMatters || 'Strategic defence, chokepoint security or border integrity.',
       contributing_links: links,

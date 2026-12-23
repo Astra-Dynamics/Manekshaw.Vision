@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { FEED_STEP, buildFeedView, dayKey, dayLabel } from '../lib/feedReveal';
 import {
   Search,
   Flame,
@@ -104,26 +105,6 @@ export const createCanvaDragGhost = (e: React.DragEvent, tokenType: string, labe
     }
   }, 0);
 };
-
-/** Local-calendar day key used to group the feed under day headers. */
-function dayKey(iso?: string): string {
-  if (!iso) return 'unknown';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'unknown';
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
-
-function dayLabel(iso?: string): string {
-  if (!iso) return 'Earlier';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return 'Earlier';
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (dayKey(iso) === dayKey(today.toISOString())) return 'Today';
-  if (dayKey(iso) === dayKey(yesterday.toISOString())) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-}
 
 interface RightIntelligencePanelProps {
   isOpen: boolean;
@@ -433,6 +414,19 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       return true;
     });
   }, [baseFilteredNews, selectedNiches, confidenceFilter, originFilter]);
+
+  // ---- Feed reveal: Today first; "View more" opens earlier days, then deeper stories (see src/lib/feedReveal.ts) ----
+  const [revealedDays, setRevealedDays] = useState(1);
+  const [feedDepth, setFeedDepth] = useState(FEED_STEP);
+  useEffect(() => {
+    setRevealedDays(1);
+    setFeedDepth(FEED_STEP);
+  }, [timeRange, selectedNiches, selectedSeverity, searchQuery, confidenceFilter, originFilter, currentTheater]);
+
+  const feedView = useMemo(
+    () => buildFeedView(filteredNews, { revealedDays, depth: feedDepth, nicheView: selectedNiches.length > 0 || searchQuery.trim() !== '' }),
+    [filteredNews, revealedDays, feedDepth, selectedNiches, searchQuery]
+  );
 
   const filteredVideos = useMemo(() => {
     const filtered = VIDEO_CATALOGUE.filter((item) => {
@@ -914,6 +908,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
       {/* 2. Modern Segmented Tab Bar */}
       <div
+        className="min-w-0"
         style={{
           padding: '6px 8px',
           borderBottom: '1px solid var(--border-subtle)',
@@ -1347,10 +1342,10 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   : 'No intelligence reports match query.'}
               </div>
             ) : (
-              filteredNews.map((item, idx) => {
-                const showDayHeaders = timeRange !== '1h' && timeRange !== '6h';
+              feedView.items.map((item, idx) => {
+                const showDayHeaders = true;
                 const dayNow = dayKey(item.publishedAt);
-                const dayPrev = idx > 0 ? dayKey(filteredNews[idx - 1].publishedAt) : null;
+                const dayPrev = idx > 0 ? dayKey(feedView.items[idx - 1].publishedAt) : null;
                 const accent =
                   item.severity === 'critical'
                     ? 'var(--badge-text-critical)'
@@ -1437,8 +1432,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       <p
                         className={
                           isLight
-                            ? 'text-[14px] font-serif font-semibold leading-[1.3] line-clamp-2 group-hover:text-[var(--accent-text)]'
-                            : 'text-[13.5px] font-sans font-semibold leading-[1.35] line-clamp-2 group-hover:text-sky-500'
+                            ? 'text-[14px] font-serif font-semibold leading-[1.3] line-clamp-3 group-hover:text-[var(--accent-text)]'
+                            : 'text-[13.5px] font-sans font-semibold leading-[1.35] line-clamp-3 group-hover:text-sky-500'
                         }
                         style={{ color: 'var(--text-primary)' }}
                       >
@@ -1481,6 +1476,45 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   </React.Fragment>
                 );
               })
+            )}
+
+            {filteredNews.length > 0 && (
+              <div className="pt-3 pb-5 flex flex-col items-center gap-1.5">
+                {feedView.nextDay ? (
+                  <button
+                    type="button"
+                    onClick={() => setRevealedDays((n) => n + 1)}
+                    className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                      isLight
+                        ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
+                        : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
+                    }`}
+                  >
+                    VIEW MORE · {feedView.nextDay.label.toUpperCase()}
+                  </button>
+                ) : feedView.hiddenInShown > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setFeedDepth((d) => d + FEED_STEP)}
+                    className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                      isLight
+                        ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
+                        : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
+                    }`}
+                  >
+                    LOAD MORE · {Math.min(FEED_STEP, feedView.hiddenInShown)} OF {feedView.hiddenInShown} STORIES
+                  </button>
+                ) : (
+                  <span className="text-[10px] font-mono text-[var(--text-muted)] text-center px-6">
+                    That's every key event in the last {(timeRange || '7d').toUpperCase()}{timeRange !== '30d' ? '. Switch to a longer window for more.' : '.'}
+                  </span>
+                )}
+                {(feedView.nextDay || feedView.hiddenInShown > 0) && (
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                    Showing {feedView.items.length} of {filteredNews.length} key events
+                  </span>
+                )}
+              </div>
             )}
 
             {hasMoreFeed && onLoadMoreFeed && (
@@ -1970,28 +2004,6 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   </div>
                 </div>
               ))
-            )}
-
-            {hasMoreFeed && onLoadMoreFeed && (
-              <div className="pt-2 pb-4 flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={onLoadMoreFeed}
-                  disabled={isLoadingMoreFeed}
-                  className={`px-4 py-2 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
-                    isLight
-                      ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
-                      : 'bg-slate-900 border-slate-700 text-sky-400 hover:border-sky-500/60 hover:bg-slate-800'
-                  }`}
-                >
-                  {isLoadingMoreFeed ? 'LOADING OLDER DISPATCHES...' : 'LOAD OLDER DISPATCHES'}
-                </button>
-                {typeof totalInRange === 'number' && (
-                  <span className="text-[10px] font-mono text-[var(--text-muted)]">
-                    Showing {filteredNews.length} of {totalInRange} in {timeRange}
-                  </span>
-                )}
-              </div>
             )}
           </div>
         )}

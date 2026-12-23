@@ -200,7 +200,7 @@ export function buildArticlePayload(
 }
 
 /** Columns owned by the judge step once a row exists; ingest must not overwrite them on re-ingest. */
-const PRESERVED_ON_UPDATE = ['coordinates', 'region', 'country_code', 'related_hotspot', 'category', 'severity', 'niches'] as const;
+const PRESERVED_ON_UPDATE = ['coordinates', 'region', 'country_code', 'related_hotspot', 'category', 'severity', 'niches', 'merged_into'] as const;
 
 export const EXISTENCE_CHUNK_SIZE = 100;
 export const UPSERT_BATCH_SIZE = 500;

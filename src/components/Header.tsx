@@ -364,7 +364,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className={`w-full h-11 px-3 flex items-center justify-between select-none relative backdrop-blur-xl shrink-0 transition-colors ${
+      className={`w-full min-h-11 sm:h-11 px-2 sm:px-3 py-1 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-1 select-none relative backdrop-blur-xl shrink-0 transition-colors ${
         theme === 'light'
           ? 'bg-[var(--bg-panel)] border-b border-[var(--border-subtle)] shadow-none'
           : 'bg-[var(--hud-bg)] border-b border-[var(--hud-border)] shadow-xs'
@@ -372,7 +372,7 @@ export const Header: React.FC<HeaderProps> = ({
       style={{ zIndex: 2000 }}
     >
       {/* 1. Left Cluster: Emblem, Theater Selector, Time Range */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
         {/* Brand Emblem – real <a> so drag-to-tab-bar, middle-click, Ctrl+click, right-click all work natively */}
         <a
           href="https://www.manvis.tech/"

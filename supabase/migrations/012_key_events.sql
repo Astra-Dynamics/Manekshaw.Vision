@@ -22,6 +22,10 @@ CREATE INDEX IF NOT EXISTS idx_articles_unjudged
   ON public.articles (published_at DESC)
   WHERE judged_at IS NULL AND merged_into IS NULL;
 
+-- The return columns of the old functions differ between environments, so replace them cleanly.
+DROP FUNCTION IF EXISTS public.prune_old_intel(INTEGER);
+DROP FUNCTION IF EXISTS public.prune_old_intel();
+
 -- Key events are kept 35 days (powers the 30D window); everything else 14 days.
 CREATE OR REPLACE FUNCTION public.prune_old_intel(retention_days INTEGER)
 RETURNS TABLE (pruned_articles INTEGER, pruned_clusters INTEGER) AS $$
