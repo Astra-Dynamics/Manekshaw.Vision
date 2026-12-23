@@ -97,13 +97,45 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
               justifyContent: 'space-between',
               cursor: 'pointer',
               userSelect: 'none',
-              borderRadius: '6px 6px 0 0',
-              borderTop: isActive ? '1px solid var(--border-subtle)' : '1px solid transparent',
-              borderLeft: isActive ? '1px solid var(--border-subtle)' : '1px solid transparent',
-              borderRight: isActive ? '1px solid var(--border-subtle)' : '1px solid transparent',
-              borderBottom: isActive ? '2px solid var(--accent)' : 'none',
-              background: isActive ? 'var(--surface)' : 'transparent',
-              boxShadow: isActive ? 'var(--shadow-sm)' : 'none'
+              borderRadius: isDark ? '5px 5px 0 0' : '6px 6px 0 0',
+              borderTop: isActive
+                ? isDark
+                  ? '1.5px solid #38BDF8'
+                  : '1px solid var(--border-subtle)'
+                : isDark
+                ? '1px solid rgba(255, 255, 255, 0.07)'
+                : '1px solid transparent',
+              borderLeft: isActive
+                ? isDark
+                  ? '1px solid rgba(56, 189, 248, 0.35)'
+                  : '1px solid var(--border-subtle)'
+                : isDark
+                ? '1px solid rgba(255, 255, 255, 0.07)'
+                : '1px solid transparent',
+              borderRight: isActive
+                ? isDark
+                  ? '1px solid rgba(56, 189, 248, 0.35)'
+                  : '1px solid var(--border-subtle)'
+                : isDark
+                ? '1px solid rgba(255, 255, 255, 0.07)'
+                : '1px solid transparent',
+              borderBottom: isActive
+                ? isDark
+                  ? '1px solid #0B0F17'
+                  : '2px solid var(--accent)'
+                : 'none',
+              background: isActive
+                ? isDark
+                  ? 'linear-gradient(180deg, rgba(14, 165, 233, 0.14) 0%, rgba(11, 15, 23, 0.98) 100%)'
+                  : 'var(--surface)'
+                : isDark
+                ? 'rgba(15, 23, 42, 0.45)'
+                : 'transparent',
+              boxShadow: isActive
+                ? isDark
+                  ? '0 -2px 10px rgba(56, 189, 248, 0.15)'
+                  : 'var(--shadow-sm)'
+                : 'none'
             }}
           >
             {/* Left Cluster: Status dot + Title */}
@@ -115,7 +147,8 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                     width: '5px',
                     height: '5px',
                     borderRadius: '50%',
-                    backgroundColor: 'var(--accent)'
+                    backgroundColor: isDark ? '#38BDF8' : 'var(--accent)',
+                    boxShadow: isDark ? '0 0 6px #38BDF8' : 'none'
                   }}
                 />
               )}
@@ -129,18 +162,26 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                   onBlur={() => handleSaveRename(tab.id)}
                   onKeyDown={(e) => handleKeyDown(e, tab.id)}
                   onClick={(e) => e.stopPropagation()}
-                  className="text-[11px] font-semibold bg-transparent outline-none w-full border-b px-0.5 font-sans border-[var(--accent)] text-[var(--text-primary)]"
+                  className={`text-[11px] font-semibold bg-transparent outline-none w-full border-b px-0.5 ${
+                    isDark ? 'font-mono border-sky-400 text-white' : 'font-sans border-[var(--accent)] text-[var(--text-primary)]'
+                  }`}
                   style={{
-                    color: 'var(--accent-text)',
+                    color: isDark ? '#38BDF8' : 'var(--accent-text)',
                     lineHeight: '14px'
                   }}
                 />
               ) : (
                 <span
-                  className="text-[11px] truncate tracking-wide font-sans"
+                  className={`text-[11px] truncate tracking-wide ${isDark ? 'font-mono' : 'font-sans'}`}
                   style={{
                     fontWeight: isActive ? 600 : 500,
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)'
+                    color: isActive
+                      ? isDark
+                        ? '#38BDF8'
+                        : 'var(--text-primary)'
+                      : isDark
+                      ? '#64748B'
+                      : 'var(--text-secondary)'
                   }}
                 >
                   {tab.title}
@@ -197,8 +238,8 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
           justifyContent: 'center'
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'var(--accent)';
-          e.currentTarget.style.color = 'var(--accent-text)';
+          e.currentTarget.style.borderColor = isDark ? '#38BDF8' : 'var(--accent)';
+          e.currentTarget.style.color = isDark ? '#38BDF8' : 'var(--accent-text)';
           e.currentTarget.style.background = isDark ? 'rgba(56, 189, 248, 0.08)' : 'var(--accent-soft)';
         }}
         onMouseLeave={(e) => {
