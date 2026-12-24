@@ -11,10 +11,14 @@ import { ChokepointImpactCard, type ChokepointDataRecord } from './ChokepointImp
 import type { AdvisoryRecord } from '../lib/geoAnalysis';
 import type { GlobeAnalysisResponse } from '../workers/globeAnalysis.worker';
 import { useAuth } from '../context/AuthContext';
+import { useZoneAlerts } from './zones/useZoneAlerts';
+import { shapeCentroid, zoneBBox, type ZoneShape } from '../lib/geofence';
+import type { DrawMode } from '../lib/zoneDrawing';
 import { PlayerProvider } from '../context/PlayerContext';
 
 // Code-split / Lazy-loaded modal & heavy components
 const MapComponent = React.lazy(() => import('./MapComponent').then(m => ({ default: m.MapComponent })));
+const ZonesPanel = React.lazy(() => import('./zones/ZonesPanel').then(m => ({ default: m.ZonesPanel })));
 const AskManVis = React.lazy(() => import('./AskManVis').then(m => ({ default: m.AskManVis })));
 const CountryBriefModal = React.lazy(() => import('./CountryBriefModal').then(m => ({ default: m.CountryBriefModal })));
 const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette })));
@@ -309,6 +313,29 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     setIsAuthModalOpen(true);
   };
 
+  // ---- Draw-a-Zone (alert zones) ----
+  const [zonesOpen, setZonesOpen] = useState(false);
+  const [zoneDrawMode, setZoneDrawMode] = useState<DrawMode | null>(null);
+  const [draftZone, setDraftZone] = useState<ZoneShape | null>(null);
+  const zoneAlerts = useZoneAlerts(Boolean(user));
+  const handleStartZoneDraw = useCallback((mode: DrawMode) => {
+    setDraftZone(null);
+    setZoneDrawMode(mode);
+  }, []);
+  const handleZoneDrawn = useCallback((shape: ZoneShape) => {
+    setZoneDrawMode(null);
+    setDraftZone(shape);
+    setZonesOpen(true);
+  }, []);
+  const handleCancelZoneDraw = useCallback(() => setZoneDrawMode(null), []);
+  const handleToggleZones = useCallback(() => {
+    setZonesOpen((open) => {
+      if (open) setZoneDrawMode(null);
+      return !open;
+    });
+  }, []);
+
+
   // -------------------------------------------------------------
   // Multi-Tab Tactical Workspace State
   // -------------------------------------------------------------
@@ -353,6 +380,13 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     if (initialSavedConfig?.mapZoom) return initialSavedConfig.mapZoom;
     return initialZoom;
   });
+
+  const handleFlyToZone = useCallback((shape: ZoneShape) => {
+    const [minLon, minLat, maxLon, maxLat] = zoneBBox(shape);
+    const span = Math.max(maxLon - minLon, (maxLat - minLat) * 1.4, 0.2);
+    setMapCenter(shapeCentroid(shape));
+    setMapZoom(Math.max(2, Math.min(9, Math.log2(360 / span) - 0.6)));
+  }, []);
 
   const [currentView, setCurrentView] = useState<TheaterView>(() => {
     if (initialSavedConfig?.currentView) return initialSavedConfig.currentView;
@@ -1868,6 +1902,12 @@ return (
             onSelectCountry={handleSelectCountry}
             onViewChange={handleMapViewChange}
             onFocusDefault={handleFocusDefault}
+            zones={zoneAlerts.zones}
+            zoneDrawMode={zoneDrawMode}
+            onZoneDrawn={handleZoneDrawn}
+            onZoneDrawCancel={handleCancelZoneDraw}
+            zonesPanelOpen={zonesOpen}
+            onToggleZonesPanel={handleToggleZones}
           />
         </React.Suspense>
       </div>
@@ -2264,6 +2304,23 @@ return (
 
       {/* 6. Operator Authentication Modal */}
       <React.Suspense fallback={null}>
+        {zonesOpen && (
+          <React.Suspense fallback={null}>
+            <ZonesPanel
+              open={zonesOpen}
+              onClose={() => { setZonesOpen(false); setZoneDrawMode(null); }}
+              signedIn={Boolean(user)}
+              onSignIn={() => handleOpenAuth('signin')}
+              api={zoneAlerts}
+              drawMode={zoneDrawMode}
+              onStartDraw={handleStartZoneDraw}
+              onCancelDraw={handleCancelZoneDraw}
+              draftShape={draftZone}
+              onDiscardDraft={() => setDraftZone(null)}
+              onFlyTo={handleFlyToZone}
+            />
+          </React.Suspense>
+        )}
         {isAuthModalOpen && (
           <AuthModal
             isOpen={isAuthModalOpen}
