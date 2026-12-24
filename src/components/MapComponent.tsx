@@ -1729,23 +1729,23 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       {zoneLayer.draw && (
         <div
-          className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92%] flex items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
+          className="absolute top-[84px] left-[52px] right-3 md:left-1/2 md:right-auto md:-translate-x-1/2 md:max-w-[92%] z-30 flex flex-wrap items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
           role="status"
           aria-live="polite"
         >
           <Hexagon size={13} className="shrink-0 text-amber-400" />
           <span className={zoneLayer.draw.error ? 'text-red-400' : ''}>{zoneLayer.status}</span>
           {zoneLayer.canUndo && (
-            <button type="button" onClick={zoneLayer.undo} className="ml-1 inline-flex items-center gap-1 rounded border border-[var(--hud-border)] px-1.5 py-0.5 hover:bg-[var(--bg-surface-hover)]" title="Undo last point (Backspace)">
+            <button type="button" onClick={zoneLayer.undo} className="ml-1 inline-flex items-center gap-1 rounded border border-[var(--hud-border)] min-h-[40px] md:min-h-0 px-2.5 md:px-1.5 py-1.5 md:py-0.5 hover:bg-[var(--bg-surface-hover)]" title="Undo last point (Backspace)">
               <Undo2 size={11} /> Undo
             </button>
           )}
           {zoneLayer.canFinish && (
-            <button type="button" onClick={zoneLayer.finish} className="inline-flex items-center gap-1 rounded border border-amber-400/60 bg-amber-400/15 px-1.5 py-0.5 text-amber-300 hover:bg-amber-400/25" title="Close the zone (Enter)">
+            <button type="button" onClick={zoneLayer.finish} className="inline-flex items-center gap-1 rounded border border-amber-400/60 bg-amber-400/15 min-h-[40px] md:min-h-0 px-2.5 md:px-1.5 py-1.5 md:py-0.5 text-amber-500 hover:bg-amber-400/25" title="Close the zone (Enter)">
               <Check size={11} /> Finish
             </button>
           )}
-          <button type="button" onClick={() => onZoneDrawCancel?.()} className="inline-flex items-center gap-1 rounded border border-[var(--hud-border)] px-1.5 py-0.5 hover:bg-[var(--bg-surface-hover)]" title="Cancel (Esc)">
+          <button type="button" onClick={() => onZoneDrawCancel?.()} className="inline-flex items-center gap-1 rounded border border-[var(--hud-border)] min-h-[40px] md:min-h-0 px-2.5 md:px-1.5 py-1.5 md:py-0.5 hover:bg-[var(--bg-surface-hover)]" title="Cancel (Esc)">
             <X size={11} /> Cancel
           </button>
         </div>

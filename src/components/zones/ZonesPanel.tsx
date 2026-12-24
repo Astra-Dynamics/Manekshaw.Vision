@@ -32,8 +32,8 @@ function kindSummary(z: SavedZone): string {
     .join(' · ');
 }
 
-const btn = 'inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-mono transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-[var(--hud-border)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]';
-const btnPrimary = 'inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-mono font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-amber-400/60 bg-amber-400/15 text-amber-500 hover:bg-amber-400/25';
+const btn = 'inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-mono transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-[var(--hud-border)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70';
+const btnPrimary = 'inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-mono font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-amber-400/60 bg-amber-400/15 text-amber-500 hover:bg-amber-400/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70';
 
 export const ZonesPanel: React.FC<Props> = ({ open, onClose, signedIn, onSignIn, api, drawMode, onStartDraw, onCancelDraw, draftShape, onDiscardDraft, onFlyTo }) => {
   const { zones, channels } = api;
@@ -130,7 +130,7 @@ export const ZonesPanel: React.FC<Props> = ({ open, onClose, signedIn, onSignIn,
         </div>
         {!connected && <p className="mt-1 text-[11px] text-[var(--text-muted)]">{meta.hint}</p>}
         {connected && <p className="mt-1 text-[11px] text-[var(--text-secondary)] break-all">{c!.label}</p>}
-        {connected && c!.last_error && <p className="mt-1 text-[11px] text-amber-400">{c!.last_error}</p>}
+        {connected && c!.last_error && <p role="alert" className="mt-1 text-[11px] text-amber-500">{c!.last_error}</p>}
 
         {!connected && kind === 'email' && (
           <button type="button" className={`${btn} mt-2`} disabled={busy === 'email'} onClick={connectEmail}>{busy === 'email' ? <Loader2 size={11} className="animate-spin" /> : null} Connect my email</button>
@@ -172,14 +172,14 @@ export const ZonesPanel: React.FC<Props> = ({ open, onClose, signedIn, onSignIn,
 
   return (
     <aside
-      className="fixed left-[60px] top-[84px] bottom-4 z-40 w-[340px] max-w-[calc(100vw-72px)] overflow-y-auto rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] shadow-2xl"
+      className={`fixed inset-x-0 bottom-0 z-40 w-full max-h-[70dvh] rounded-t-xl rounded-b-none md:inset-x-auto md:left-[60px] md:top-[84px] md:bottom-4 md:w-[340px] md:max-w-[calc(100vw-72px)] md:max-h-none md:rounded-md overflow-y-auto border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] shadow-2xl ${drawMode ? 'max-md:hidden' : ''}`}
       aria-label="Alert Zones"
     >
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2.5">
         <Hexagon size={15} className="text-amber-400" />
         <h2 className="text-xs font-mono font-semibold tracking-wider text-[var(--text-primary)]">ALERT ZONES</h2>
         <span className="ml-1 text-[10px] font-mono text-[var(--text-muted)]">{signedIn ? `${zones.length}/${ZONE_LIMITS.maxZonesPerUser}` : ''}</span>
-        <button type="button" onClick={onClose} className="ml-auto rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]" aria-label="Close"><X size={14} /></button>
+        <button type="button" onClick={onClose} className="ml-auto rounded p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70" aria-label="Close"><X size={14} /></button>
       </header>
 
       <div className="space-y-4 p-3">
@@ -255,7 +255,7 @@ export const ZonesPanel: React.FC<Props> = ({ open, onClose, signedIn, onSignIn,
                     <button
                       type="button" role="switch" aria-checked={z.enabled} aria-label={`${z.enabled ? 'Pause' : 'Resume'} ${z.name}`}
                       onClick={() => run(`z-${z.id}`, () => api.toggleZone(z.id, !z.enabled))}
-                      className={`relative h-4 w-7 rounded-full transition-colors ${z.enabled ? 'bg-amber-400' : 'bg-slate-600'}`}
+                      className={`relative h-4 w-7 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70 ${z.enabled ? 'bg-amber-400' : 'bg-slate-600'}`}
                     ><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${z.enabled ? 'left-3.5' : 'left-0.5'}`} /></button>
                   </div>
                   <p className="mt-1 text-[10px] font-mono text-[var(--text-muted)]">{describeShape(z.shape)}</p>
