@@ -2022,7 +2022,7 @@ return (
 
       {/* 3. Floating Modular HUD Panels */}
       {/* Left: Categorized Layer Matrix */}
-      {isLayerDockOpen && (
+      {isLayerDockOpen && !zonesOpen && (
         <LayerDock
           activeLayers={activeLayers}
           onToggleLayer={handleToggleLayer}

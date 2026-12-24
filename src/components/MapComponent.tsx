@@ -1652,14 +1652,14 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
       <div className="absolute top-[84px] left-3 z-10 flex flex-col gap-1 p-1 rounded-lg hud-panel shadow-2xl select-none">
         <button
           type="button"
-          onClick={handleZoomIn}
+          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomIn(); }}
           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
         >
           +
         </button>
         <button
           type="button"
-          onClick={handleZoomOut}
+          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomOut(); }}
           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
         >
           −
@@ -1667,7 +1667,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
         <button
           type="button"
-          onClick={handleToggle3D}
+          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleToggle3D(); }}
           className={`w-7 h-7 rounded-md flex items-center justify-center text-[10px] font-mono font-bold transition-colors ${
             is3D
               ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-sky-500 text-slate-950 shadow-xs')
@@ -1678,14 +1678,14 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         </button>
         <button
           type="button"
-          onClick={handleResetNorth}
+          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleResetNorth(); }}
           className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
         >
           <Compass size={13} />
         </button>
         <button
           type="button"
-          onClick={handleFocusIndia}
+          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleFocusIndia(); }}
           className={`w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-[11px] hover:bg-[var(--bg-surface-hover)] hover:scale-110 transition-all cursor-pointer ${
             theme === 'light' ? 'text-[var(--accent)] hover:text-[var(--accent-hover)]' : 'text-orange-400 hover:text-sky-300'
           }`}
@@ -1695,7 +1695,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
         <button
           type="button"
-          onClick={() => setAnalyzeMode((prev) => !prev)}
+          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); setAnalyzeMode((prev) => !prev); }}
           aria-pressed={analyzeMode}
           className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
             analyzeMode
