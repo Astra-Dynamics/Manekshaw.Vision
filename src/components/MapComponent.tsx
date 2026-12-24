@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Compass, Crosshair } from 'lucide-react';
+import { Compass, Crosshair, Hexagon, Undo2, Check, X } from 'lucide-react';
 import {
   LayerKey,
   MapFeatureItem,
@@ -16,6 +16,12 @@ import { FORTIFIED_BORDERS } from '../data/fortifiedBorders';
 import { getFlagEmoji } from '../data/countryIntel';
 import { getLayerColor, getHotspotEscalationColor } from '../utils/categoryColors';
 import { buildGeodesicCircleRings, clampLat, normalizeLon } from '../lib/geoAnalysis';
+import { useZoneMapLayer } from './zones/useZoneMapLayer';
+import type { ZoneShape } from '../lib/geofence';
+import type { DrawMode } from '../lib/zoneDrawing';
+import type { SavedZone } from '../services/zones';
+
+const EMPTY_ZONES: SavedZone[] = [];
 
 
 interface MapComponentProps {
@@ -37,6 +43,13 @@ interface MapComponentProps {
   onSelectCountry?: (country: { code: string; name: string }) => void;
   onViewChange: (center: [number, number], zoom: number) => void;
   onFocusDefault?: () => void;
+  /** Draw-a-Zone */
+  zones?: SavedZone[];
+  zoneDrawMode?: DrawMode | null;
+  onZoneDrawn?: (shape: ZoneShape) => void;
+  onZoneDrawCancel?: () => void;
+  zonesPanelOpen?: boolean;
+  onToggleZonesPanel?: () => void;
 }
 
 export const MapComponent: React.FC<MapComponentProps> = React.memo(({
@@ -57,7 +70,13 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
   onSelectFeature,
   onSelectCountry,
   onViewChange,
-  onFocusDefault
+  onFocusDefault,
+  zones = EMPTY_ZONES,
+  zoneDrawMode = null,
+  onZoneDrawn,
+  onZoneDrawCancel,
+  zonesPanelOpen = false,
+  onToggleZonesPanel
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -69,6 +88,17 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
   const lastHoveredCountryRef = useRef<string>('');
   const [mapLoaded, setMapLoaded] = useState(false);
   const [is3D, setIs3D] = useState(false);
+  // Draw-a-Zone: while true, every other map click handler stands down.
+  const drawingRef = useRef(false);
+  const zoneLayer = useZoneMapLayer({
+    mapRef,
+    mapLoaded,
+    zones,
+    drawMode: zoneDrawMode,
+    drawingRef,
+    onDrawn: (shape) => onZoneDrawn?.(shape),
+    onCancel: () => onZoneDrawCancel?.()
+  });
 
   // Tactical Warm Light Blueprint / Daylight Cartographic Palette for Light Mode ONLY
   const applyLightModeBasemapStyling = (map: maplibregl.Map) => {
@@ -1028,6 +1058,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       // Click on point
       map.on('click', 'points-core', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
 
@@ -1043,6 +1074,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       // Click on conflict polygons
       map.on('click', 'conflicts-fill', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
         const match = conflicts.find((c) => c.id === p.id);
@@ -1051,6 +1083,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       // Click on ADIZ polygons
       map.on('click', 'adiz-fill', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
         const match = ADIZ_ZONES.find((a) => a.id === p.id);
@@ -1059,6 +1092,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       // Click on Fortified Borders
       map.on('click', 'fortified-borders-line', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
         const match = FORTIFIED_BORDERS.find((b) => b.id === p.id);
@@ -1144,6 +1178,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       // Click on Country (Opens World Monitor Country Intelligence Dossier unless Point Analysis Mode / Alt+Click)
       map.on('click', 'country-interactive', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
         if (analyzeModeRef.current || e.originalEvent.altKey) return;
         const hitLayers = ['points-core', 'conflicts-fill', 'adiz-fill', 'gps-jamming-fill', 'fortified-borders-line', 'chokepoints-impact-ring', 'chokepoints-impact-core'].filter((id) =>
           Boolean(map.getLayer(id))
@@ -1268,6 +1303,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
           map.getCanvas().style.cursor = '';
         });
         map.on('click', 'natural-clusters', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
           const f = map.queryRenderedFeatures(e.point, { layers: ['natural-clusters'] });
           if (!f.length) return;
           const clusterId = f[0].properties.cluster_id;
@@ -1311,6 +1347,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
           if (popupRef.current) popupRef.current.remove();
         });
         map.on('click', 'natural-unclustered', (e) => {
+        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
           if (!e.features || e.features.length === 0) return;
           const p = e.features[0].properties;
           const orig = features.find((x) => x.id === p.id);
@@ -1448,6 +1485,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
       pointerStart = { x: e.point.x, y: e.point.y };
     };
     const onMapClick = (e: maplibregl.MapMouseEvent) => {
+      if (drawingRef.current) return; // Draw-a-Zone is active
       if (pointerStart) {
         const dx = e.point.x - pointerStart.x;
         const dy = e.point.y - pointerStart.y;
@@ -1672,7 +1710,46 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         >
           <Crosshair size={13} />
         </button>
+        <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
+        <button
+          type="button"
+          onClick={() => onToggleZonesPanel?.()}
+          aria-pressed={zonesPanelOpen}
+          className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+            zonesPanelOpen
+              ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-amber-400 text-slate-950 shadow-xs')
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+          }`}
+          title="Alert Zones: draw an area and get notified about earthquakes, conflict events and GPS interference inside it"
+          aria-label="Alert Zones"
+        >
+          <Hexagon size={13} />
+        </button>
       </div>
+
+      {zoneLayer.draw && (
+        <div
+          className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92%] flex items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
+          role="status"
+          aria-live="polite"
+        >
+          <Hexagon size={13} className="shrink-0 text-amber-400" />
+          <span className={zoneLayer.draw.error ? 'text-red-400' : ''}>{zoneLayer.status}</span>
+          {zoneLayer.canUndo && (
+            <button type="button" onClick={zoneLayer.undo} className="ml-1 inline-flex items-center gap-1 rounded border border-[var(--hud-border)] px-1.5 py-0.5 hover:bg-[var(--bg-surface-hover)]" title="Undo last point (Backspace)">
+              <Undo2 size={11} /> Undo
+            </button>
+          )}
+          {zoneLayer.canFinish && (
+            <button type="button" onClick={zoneLayer.finish} className="inline-flex items-center gap-1 rounded border border-amber-400/60 bg-amber-400/15 px-1.5 py-0.5 text-amber-300 hover:bg-amber-400/25" title="Close the zone (Enter)">
+              <Check size={11} /> Finish
+            </button>
+          )}
+          <button type="button" onClick={() => onZoneDrawCancel?.()} className="inline-flex items-center gap-1 rounded border border-[var(--hud-border)] px-1.5 py-0.5 hover:bg-[var(--bg-surface-hover)]" title="Cancel (Esc)">
+            <X size={11} /> Cancel
+          </button>
+        </div>
+      )}
 
     </div>
   );
