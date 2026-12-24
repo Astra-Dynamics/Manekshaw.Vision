@@ -166,11 +166,16 @@ export function parseGpsJamCsv(text: string): GpsJamCell[] {
 const isHigh = (c: GpsJamCell) => c.good + c.bad >= GPSJAM_MIN_AIRCRAFT && c.bad / (c.good + c.bad) >= GPSJAM_HIGH_RATIO;
 
 /**
- * "New report" = a cell that is high-interference on `date` and was not high on the previous day.
- * Without this, a permanently jammed area (the Baltic, for example) would alert every single day.
+ * "New report" = a cell that is high-interference on `date` and was not high in any of the previous 3 daily files.
+ * Without this, a permanently jammed or edge-flickering area would alert repeatedly.
  */
-export function gpsJamEvents(date: string, today: GpsJamCell[], previous: GpsJamCell[] | null): ZoneEvent[] {
-  const prevHigh = new Set((previous ?? []).filter(isHigh).map((c) => c.hex));
+export function gpsJamEvents(date: string, today: GpsJamCell[], previousDays: Array<GpsJamCell[] | null> | null): ZoneEvent[] {
+  const prevHigh = new Set<string>();
+  for (const day of previousDays ?? []) {
+    for (const c of day ?? []) {
+      if (isHigh(c)) prevHigh.add(c.hex);
+    }
+  }
   const out: ZoneEvent[] = [];
   for (const c of today) {
     if (!isHigh(c) || prevHigh.has(c.hex)) continue;
@@ -198,7 +203,7 @@ export function gpsJamEvents(date: string, today: GpsJamCell[], previous: GpsJam
   return out;
 }
 
-/** Fetches the newest daily file (and the day before, for "newly flagged"). Returns null when nothing new since `lastDate`. */
+/** Fetches the newest daily file (and up to 3 previous days, for "newly flagged"). Returns null when nothing new since `lastDate`. */
 export async function fetchGpsJam(f: F = fetch, lastDate: string | null = null): Promise<{ date: string; events: ZoneEvent[] } | null> {
   const get = async (path: string) => {
     const res = await f(`https://gpsjam.org/data/${path}`, { headers: UA, signal: AbortSignal.timeout(30000) });
@@ -210,13 +215,14 @@ export async function fetchGpsJam(f: F = fetch, lastDate: string | null = null):
   if (!latest) throw new Error('GPSJam manifest had no dates');
   if (lastDate && latest <= lastDate) return null;
   const today = parseGpsJamCsv(await get(`${latest}-h3_4.csv`));
-  let previous: GpsJamCell[] | null = null;
-  if (dates[1]) {
-    try {
-      previous = parseGpsJamCsv(await get(`${dates[1]}-h3_4.csv`));
-    } catch {
-      previous = null; // treat as "not flagged yesterday"
-    }
-  }
-  return { date: latest, events: gpsJamEvents(latest, today, previous) };
+  const previousDays = await Promise.all(
+    dates.slice(1, 4).map(async (d) => {
+      try {
+        return parseGpsJamCsv(await get(`${d}-h3_4.csv`));
+      } catch {
+        return null; // tolerate a missing previous file
+      }
+    }),
+  );
+  return { date: latest, events: gpsJamEvents(latest, today, previousDays) };
 }

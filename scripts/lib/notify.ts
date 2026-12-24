@@ -48,6 +48,38 @@ function when(iso: string): string {
   return dayLevel ? `${d.getUTCDate()} ${m}` : `${d.getUTCDate()} ${m} ${hh}:${mm} UTC`;
 }
 
+/** Collapses multiple gps_jamming events per zone into a single summary event pointing at the strongest cell. */
+export function collapseGpsEvents(d: Digest): Digest {
+  return {
+    groups: d.groups.map((g) => {
+      const gps = g.events.filter((e) => e.kind === 'gps_jamming');
+      if (gps.length <= 1) return g;
+      let worst = gps[0];
+      let worstPct = -1;
+      let worstTotal = 0;
+      for (const e of gps) {
+        const m = /(\d+)%\s+of\s+(\d+)\s+aircraft/i.exec(e.title);
+        const pct = m ? Number(m[1]) : 0;
+        const total = m ? Number(m[2]) : 0;
+        if (pct > worstPct || (pct === worstPct && total > worstTotal)) {
+          worst = e;
+          worstPct = pct;
+          worstTotal = total;
+        }
+      }
+      const summary: AlertEvent = {
+        ...worst,
+        title:
+          worstPct >= 0
+            ? `GPS interference · ${gps.length} newly flagged areas, worst: ${worstPct}% of ${worstTotal} aircraft`
+            : `GPS interference · ${gps.length} newly flagged areas`,
+      };
+      const others = g.events.filter((e) => e.kind !== 'gps_jamming');
+      return { zoneName: g.zoneName, events: [...others, summary] };
+    }),
+  };
+}
+
 /** Caps the digest at MAX_EVENTS_PER_MESSAGE events (round-robin over zones) and reports what was left out. */
 export function capDigest(d: Digest, max = MAX_EVENTS_PER_MESSAGE): { groups: ZoneHit[]; shown: number; total: number; more: number } {
   const total = d.groups.reduce((n, g) => n + g.events.length, 0);
@@ -67,7 +99,7 @@ export function capDigest(d: Digest, max = MAX_EVENTS_PER_MESSAGE): { groups: Zo
 /* ------------------------------ Telegram (HTML parse mode, 4096 chars) ------------------------------ */
 
 export function renderTelegram(d: Digest): string {
-  const { groups, more, total } = capDigest(d);
+  const { groups, more, total } = capDigest(collapseGpsEvents(d));
   const parts: string[] = [`🔔 <b>Zone alert</b> · ${total} new event${total === 1 ? '' : 's'}`];
   for (const g of groups) {
     parts.push('', `<b>${esc(g.zoneName)}</b>`);
@@ -86,7 +118,7 @@ export function renderTelegram(d: Digest): string {
 /* ------------------------------ Discord (one embed, 4096 description) ------------------------------ */
 
 export function renderDiscord(d: Digest): Record<string, unknown> {
-  const { groups, more, total } = capDigest(d);
+  const { groups, more, total } = capDigest(collapseGpsEvents(d));
   const lines: string[] = [];
   for (const g of groups) {
     lines.push(`**${g.zoneName.replace(/([*_`~|>])/g, '\\$1')}**`);
@@ -116,7 +148,7 @@ export function renderDiscord(d: Digest): Record<string, unknown> {
 /* ------------------------------ Email ------------------------------ */
 
 export function renderEmail(d: Digest): { subject: string; text: string; html: string } {
-  const { groups, more, total } = capDigest(d, 25);
+  const { groups, more, total } = capDigest(collapseGpsEvents(d), 25);
   const zones = groups.map((g) => g.zoneName);
   const subject =
     zones.length === 1

@@ -74,28 +74,30 @@ describe('GPSJam', () => {
     expect(parseGpsJamManifest('date,suspect,num_bad_aircraft_hexes\n2026-12-21,1,2\n2026-12-22,1,3\n')).toEqual(['2026-12-22', '2026-12-21']);
     expect(parseGpsJamCsv(csv([[hormuz, 20, 10]]))).toEqual([{ hex: hormuz, good: 20, bad: 10 }]);
   });
-  it('flags newly-high cells only, ignoring tiny samples and permanent hot spots', () => {
+  it('flags newly-high cells only, ignoring tiny samples and permanent/3-day-flickering hot spots', () => {
     const today = parseGpsJamCsv(csv([[hormuz, 20, 10], [baltic, 10, 20], [quiet, 100, 1], [latLngToCell(10, 10, 4), 2, 2]]));
     const yesterday = parseGpsJamCsv(csv([[baltic, 12, 18]])); // Baltic was already high yesterday
-    const ev = gpsJamEvents('2026-12-22', today, yesterday);
+    const ev = gpsJamEvents('2026-12-22', today, [yesterday]);
     expect(ev.map((e) => e.detail.hex)).toEqual([hormuz]);
     expect(ev[0]).toMatchObject({ kind: 'gps_jamming', id: `gpsjam:2026-12-22:${hormuz}` });
     expect(Math.abs(ev[0].lat - 26.5)).toBeLessThan(0.5);
     expect(ev[0].title).toMatch(/33% of 30 aircraft/);
   });
-  it('fetches the latest day once and then reports nothing new', async () => {
+  it('excludes a cell that was high 3 days ago even if quiet yesterday, and keeps cells quiet for 3 days', async () => {
     const files: Record<string, string> = {
-      'manifest.csv': 'date\n2026-12-21\n2026-12-22\n',
-      '2026-12-22-h3_4.csv': csv([[hormuz, 20, 10]]),
-      '2026-12-21-h3_4.csv': csv([[baltic, 12, 18]]),
+      'manifest.csv': 'date\n2026-12-19\n2026-12-20\n2026-12-21\n2026-12-22\n',
+      '2026-12-22-h3_4.csv': csv([[hormuz, 20, 10], [baltic, 10, 20]]),
+      // 2026-12-21 missing (404) -> tolerated
+      '2026-12-20-h3_4.csv': csv([[hormuz, 100, 1]]), // hormuz was quiet
+      '2026-12-19-h3_4.csv': csv([[baltic, 12, 18]]), // baltic was high 3 days ago
     };
     const f = (async (url: string) => {
       const name = String(url).split('/data/')[1];
       return files[name] ? new Response(files[name], { status: 200 }) : new Response('nf', { status: 404 });
     }) as unknown as typeof fetch;
-    const first = await fetchGpsJam(f, null);
-    expect(first?.date).toBe('2026-12-22');
-    expect(first?.events).toHaveLength(1);
+    const res = await fetchGpsJam(f, null);
+    expect(res?.date).toBe('2026-12-22');
+    expect(res?.events.map((e) => e.detail.hex)).toEqual([hormuz]);
     expect(await fetchGpsJam(f, '2026-12-22')).toBeNull();
   });
 });
