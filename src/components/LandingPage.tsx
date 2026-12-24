@@ -30,7 +30,8 @@ import {
   TrendingUp,
   Clock,
   Check,
-  MessageSquare
+  MessageSquare,
+  Coffee
 } from 'lucide-react';
 const UserNav = React.lazy(() => import('./UserNav').then(m => ({ default: m.UserNav })));
 import { FAQ_DATA } from '../config/schema';
@@ -311,6 +312,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   compact
                 />
               </React.Suspense>
+              <a
+                href="https://www.buymeacoffee.com/adyn"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-[30px] px-2.5 rounded-[4px] border border-[#5F7FFF]/40 bg-[#5F7FFF]/15 hover:bg-[#5F7FFF]/25 text-[#A5B4FC] font-mono font-semibold text-[11px] tracking-wider uppercase flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Support Team Astra Dynamics on Buy Me a Coffee"
+              >
+                <Coffee size={12} />
+                <span className="hidden sm:inline">SUPPORT</span>
+              </a>
               <button
                 type="button"
                 onClick={onNavigateTheatre || (() => { window.location.href = '/theatre'; })}
@@ -1079,6 +1090,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
+              <a href="https://www.buymeacoffee.com/adyn" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border border-[#5F7FFF]/40 bg-[#5F7FFF]/15 hover:bg-[#5F7FFF]/25 text-[#A5B4FC] transition-colors">
+                <Coffee size={12} />
+                <span>Buy Me a Coffee</span>
+              </a>
+              <span>•</span>
               <a href="/about" className="text-slate-400 hover:text-sky-400 transition-colors">About</a>
               <span>•</span>
               <a href="/methodology" className="text-slate-400 hover:text-sky-400 transition-colors">Methodology</a>

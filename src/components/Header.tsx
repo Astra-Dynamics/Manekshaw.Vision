@@ -18,7 +18,8 @@ import {
   Check,
   Bookmark,
   LayoutGrid,
-  MoreHorizontal
+  MoreHorizontal,
+  Coffee
 } from 'lucide-react';
 import { TheaterView, ThemeMode, IntelNewsItem } from '../types';
 import { UserNav } from './UserNav';
@@ -867,6 +868,16 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Divider */}
         <div className={`w-[1px] h-3.5 mx-0.5 opacity-60 shrink-0 hidden sm:block ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
+
+        {/* 5.5 Buy Me a Coffee Support (Desktop) */}
+        <HoverExpandButton
+          theme={theme}
+          className="hidden sm:inline-flex"
+          icon={<Coffee size={13} className={theme === 'light' ? 'text-[var(--accent-text)]' : 'text-[#5F7FFF]'} />}
+          label="Support"
+          onClick={() => window.open('https://www.buymeacoffee.com/adyn', '_blank', 'noopener,noreferrer')}
+          title="Support Team Astra Dynamics on Buy Me a Coffee"
+        />
 
         {/* 6. Audio Toggle (Desktop) */}
         <HoverExpandButton
