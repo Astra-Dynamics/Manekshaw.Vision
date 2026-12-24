@@ -1,0 +1,45 @@
+name: Zone Alerts (geofence notifications)
+
+on:
+  schedule:
+    # Public repo (unlimited free Actions minutes). GitHub may delay scheduled runs by several minutes.
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: zone-alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    name: Poll sources, match zones, notify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Run zone alerts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
+          # Channels (each is optional; a channel without its secret is simply not used)
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
+          ALERT_FROM_NAME: ${{ secrets.ALERT_FROM_NAME }}
+          # Sources (ACLED is optional; see docs/zone-alerts.md for its terms)
+          ACLED_EMAIL: ${{ secrets.ACLED_EMAIL }}
+          ACLED_PASSWORD: ${{ secrets.ACLED_PASSWORD }}
+        run: npx tsx scripts/zone-alerts.ts
