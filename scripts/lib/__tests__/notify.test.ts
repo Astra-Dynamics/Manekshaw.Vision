@@ -51,6 +51,34 @@ describe('rendering', () => {
   it('masks emails', () => {
     expect(maskEmail('alice@example.com')).toBe('a***@example.com');
   });
+  it('collapses gps_jamming events per zone before capping, linking to the strongest cell', () => {
+    const gpsCells: AlertEvent[] = Array.from({ length: 30 }, (_, i) =>
+      ev(100 + i, {
+        kind: 'gps_jamming',
+        title: `GPS interference · ${i === 7 ? 41 : 12 + (i % 10)}% of ${i === 7 ? 17 : 20} aircraft reported poor accuracy`,
+        url: `https://gpsjam.org/?cell=${i}`,
+        occurredAt: '2026-12-23T12:00:00.000Z',
+      }),
+    );
+    const d: Digest = { groups: [{ zoneName: 'Baltic', events: [...gpsCells, ev(1), ev(2)] }] };
+    const tg = renderTelegram(d);
+    expect(tg).toContain('3 new events');
+    expect(tg).toContain('GPS interference · 30 newly flagged areas, worst: 41% of 17 aircraft');
+    expect(tg).toContain('https://gpsjam.org/?cell=7');
+    expect(tg).not.toContain('more.');
+    expect((tg.match(/📡/g) ?? []).length).toBe(1);
+    expect((tg.match(/🌍/g) ?? []).length).toBe(2);
+
+    const dc = renderDiscord(d) as any;
+    expect(dc.embeds[0].title).toContain('3 new events');
+    expect(dc.embeds[0].description).toContain('30 newly flagged areas, worst: 41% of 17 aircraft');
+    expect(dc.embeds[0].description).toContain('https://gpsjam.org/?cell=7');
+
+    const em = renderEmail(d);
+    expect(em.subject).toContain('3 new events');
+    expect(em.text).toContain('30 newly flagged areas, worst: 41% of 17 aircraft');
+    expect(em.html).toContain('https://gpsjam.org/?cell=7');
+  });
 });
 
 const json = (status: number, body: unknown = {}, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status, headers });
