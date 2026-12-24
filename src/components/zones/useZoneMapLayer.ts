@@ -9,6 +9,7 @@ const DRAFT = 'zones-draft';
 const EMPTY = { type: 'FeatureCollection', features: [] as any[] } as const;
 const NEAR_FIRST_PX = 10;
 const NEAR_LAST_PX = 5;
+const wrapLon = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
 
 function ensureLayers(map: MapLibreMap) {
   if (!map.getSource(SAVED)) map.addSource(SAVED, { type: 'geojson', data: EMPTY as any });
@@ -126,7 +127,7 @@ export function useZoneMapLayer(opts: ZoneMapLayerOptions) {
       return Math.hypot(p.x - b.x, p.y - b.y);
     };
     function onClick(e: MapMouseEvent) {
-      const at: LonLat = [e.lngLat.lng, e.lngLat.lat];
+      const at: LonLat = [wrapLon(e.lngLat.lng), e.lngLat.lat];
       const pts = drawRef.current?.points ?? [];
       dispatch({
         type: 'click',
@@ -136,7 +137,7 @@ export function useZoneMapLayer(opts: ZoneMapLayerOptions) {
       });
     }
     function onMove(e: MapMouseEvent) {
-      dispatch({ type: 'move', at: [e.lngLat.lng, e.lngLat.lat] });
+      dispatch({ type: 'move', at: [wrapLon(e.lngLat.lng), e.lngLat.lat] });
     }
     function onDbl(e: MapMouseEvent) {
       e.preventDefault(); // no zoom

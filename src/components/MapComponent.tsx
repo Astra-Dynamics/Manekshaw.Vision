@@ -1729,7 +1729,11 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       {zoneLayer.draw && (
         <div
-          className="absolute top-[84px] left-[52px] right-3 md:left-1/2 md:right-auto md:-translate-x-1/2 md:max-w-[92%] z-30 flex flex-wrap items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
+          className={`absolute top-[84px] left-[52px] right-3 md:right-auto md:w-fit z-50 flex flex-wrap items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg ${
+            zonesPanelOpen
+              ? 'md:left-[416px] md:translate-x-0 md:max-w-[calc(100%-432px)]'
+              : 'md:left-1/2 md:-translate-x-1/2 md:max-w-[92%]'
+          }`}
           role="status"
           aria-live="polite"
         >
