@@ -15,7 +15,6 @@ import { useZoneAlerts } from './zones/useZoneAlerts';
 import { shapeCentroid, zoneBBox, type ZoneShape } from '../lib/geofence';
 import type { DrawMode } from '../lib/zoneDrawing';
 import { PlayerProvider } from '../context/PlayerContext';
-import { PillTooltip } from './PillTooltip';
 import { useDraggable } from '../hooks/useDraggable';
 
 // Code-split / Lazy-loaded modal & heavy components
@@ -2171,36 +2170,34 @@ return (
       {/* Keyboard-accessible, draggable Chokepoints Trigger */}
       {chokepointsData.length > 0 && (
         <>
-          <PillTooltip label="Chokepoints" side="right">
-            <button
-              ref={chokepointDrag.ref}
-              type="button"
-              onClick={() => {
-                if (chokepointDrag.wasDraggedRef.current) {
-                  chokepointDrag.wasDraggedRef.current = false;
-                  return;
-                }
-                setAnalysisCenter(null);
-                setSelectedChokepoint((prev) => prev || chokepointsData[0]);
-              }}
-              {...chokepointDrag.handlers}
-              className={`fixed z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-mono font-semibold transition-shadow select-none ${
-                chokepointDrag.isDragging ? 'cursor-grabbing shadow-2xl scale-[1.03]' : 'cursor-grab shadow-lg'
-              }`}
-              style={{
-                left: `${chokepointDrag.position.x}px`,
-                top: `${chokepointDrag.position.y}px`,
-                touchAction: 'none',
-                background: 'var(--bg-surface)',
-                borderColor: 'var(--border-medium)',
-                color: 'var(--text-primary)',
-              }}
-              aria-label="Chokepoints"
-            >
-              <Anchor size={12} className="text-emerald-400" />
-              <span>Chokepoints ({chokepointsData.length})</span>
-            </button>
-          </PillTooltip>
+          <button
+            ref={chokepointDrag.ref}
+            type="button"
+            onClick={() => {
+              if (chokepointDrag.wasDraggedRef.current) {
+                chokepointDrag.wasDraggedRef.current = false;
+                return;
+              }
+              setAnalysisCenter(null);
+              setSelectedChokepoint((prev) => prev || chokepointsData[0]);
+            }}
+            {...chokepointDrag.handlers}
+            className={`fixed z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-mono font-semibold transition-shadow select-none ${
+              chokepointDrag.isDragging ? 'cursor-grabbing shadow-2xl scale-[1.03]' : 'cursor-grab shadow-lg'
+            }`}
+            style={{
+              left: `${chokepointDrag.position.x}px`,
+              top: `${chokepointDrag.position.y}px`,
+              touchAction: 'none',
+              background: 'var(--bg-surface)',
+              borderColor: 'var(--border-medium)',
+              color: 'var(--text-primary)',
+            }}
+            aria-label="Chokepoints"
+          >
+            <Anchor size={12} className="text-emerald-400" />
+            <span>Chokepoints ({chokepointsData.length})</span>
+          </button>
           <span className="sr-only" aria-live="polite">
             {chokepointDrag.announcement}
           </span>
