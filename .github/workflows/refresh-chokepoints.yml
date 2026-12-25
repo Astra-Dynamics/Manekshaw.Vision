@@ -1,0 +1,44 @@
+name: Refresh Chokepoints Data
+
+on:
+  schedule:
+    # Daily free refresh of IMF PortWatch, US EIA Table 1, and NGA Broadcast Warnings
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    name: Fetch & Normalise Chokepoint Telemetry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Refresh Chokepoints JSON Datasets
+        run: npx tsx scripts/refresh-chokepoints.ts
+
+      - name: Commit Updated Chokepoints Data If Changed
+        run: |
+          if [ -n "$(git status --porcelain public/data/globe-analysis/chokepoints.json public/data/globe-analysis/advisories.json public/data/globe-analysis/chokepoints-status.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/globe-analysis/chokepoints.json public/data/globe-analysis/advisories.json public/data/globe-analysis/chokepoints-status.json
+            git commit -m "chore(chokepoints): refresh PortWatch, EIA, and advisory data"
+            git push
+          else
+            echo "No chokepoint data changes."
+          fi

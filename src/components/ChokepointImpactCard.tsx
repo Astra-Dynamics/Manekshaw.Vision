@@ -25,6 +25,10 @@ export interface ChokepointDataRecord {
     pctChange: number | null;
     worldMaritimeSharePct: number | null;
     worldSharePeriod: string | null;
+    status?: 'live' | 'stale' | 'unavailable' | 'not-published';
+    statusReason?: string;
+    updatedAt?: string | null;
+    note?: string;
     source: string;
     sourceUrl: string;
   };
@@ -35,6 +39,9 @@ export interface ChokepointDataRecord {
     yoy7dCapacityMt: number | null;
     sparkline90d: Array<{ date: string; transits: number }>;
     asOfDate: string | null;
+    status?: 'live' | 'stale' | 'unavailable' | 'not-published';
+    statusReason?: string;
+    updatedAt?: string | null;
     source: string;
     sourceUrl: string;
     caveat: string;
@@ -205,7 +212,7 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
           className="p-2.5 rounded border space-y-1.5"
           style={{ background: 'var(--bg-surface-elevated)', borderColor: 'var(--border-subtle)' }}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
               Oil Flow (million bbl/day)
             </span>
@@ -220,11 +227,27 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
             </a>
           </div>
 
+          {oilFlow.status === 'stale' && (
+            <div className="text-[9.5px] font-mono text-[var(--sev-high)] bg-[var(--sev-high-bg)] px-2 py-0.5 rounded">
+              Stale: last updated {oilFlow.updatedAt ? oilFlow.updatedAt.slice(0, 10) : 'unknown'} ({oilFlow.statusReason || 'refresh failed'})
+            </div>
+          )}
+          {oilFlow.status === 'unavailable' && (
+            <div className="text-[10px] font-mono text-[var(--text-muted)]">
+              Source unavailable{oilFlow.statusReason ? `: ${oilFlow.statusReason}` : ''}
+            </div>
+          )}
+          {oilFlow.status === 'not-published' && (
+            <div className="text-[10px] font-mono text-[var(--text-muted)]">
+              Not published for this chokepoint.
+            </div>
+          )}
+
           <div className="grid grid-cols-3 gap-2 font-mono text-[10.5px]">
             <div>
-              <div className="text-[9.5px] text-[var(--text-muted)]">Latest Qtr</div>
+              <div className="text-[9.5px] text-[var(--text-muted)]">Latest Period</div>
               <div className="font-bold tabular-nums">
-                {oilFlow.latestQuarterMbpd !== null ? `${oilFlow.latestQuarterMbpd} mb/d` : 'No data'}
+                {oilFlow.latestQuarterMbpd !== null ? `${oilFlow.latestQuarterMbpd} mb/d` : '—'}
               </div>
               {oilFlow.latestQuarterPeriod && (
                 <div className="text-[9px] text-[var(--text-muted)]">{oilFlow.latestQuarterPeriod}</div>
@@ -233,7 +256,7 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
             <div>
               <div className="text-[9.5px] text-[var(--text-muted)]">Pre-Disruption</div>
               <div className="font-bold tabular-nums">
-                {oilFlow.baselineMbpd !== null ? `${oilFlow.baselineMbpd} mb/d` : 'No data'}
+                {oilFlow.baselineMbpd !== null ? `${oilFlow.baselineMbpd} mb/d` : '—'}
               </div>
               {oilFlow.baselinePeriod && (
                 <div className="text-[9px] text-[var(--text-muted)]">{oilFlow.baselinePeriod}</div>
@@ -242,17 +265,23 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
             <div>
               <div className="text-[9.5px] text-[var(--text-muted)]">% Change</div>
               <div className="font-bold tabular-nums">
-                {oilFlow.pctChange !== null ? `${oilFlow.pctChange > 0 ? '+' : ''}${oilFlow.pctChange}%` : 'No data'}
+                {oilFlow.pctChange !== null ? `${oilFlow.pctChange > 0 ? '+' : ''}${oilFlow.pctChange}%` : '—'}
               </div>
             </div>
           </div>
 
-          <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[10.5px] font-mono">
+          <div className="pt-1 border-t border-[var(--border-subtle)] flex items-center justify-between text-[10.5px] font-mono">
             <span className="text-[var(--text-muted)]">Share of world maritime oil trade:</span>
             <span className="font-bold tabular-nums">
-              {samePeriodForShare ? `${oilFlow.worldMaritimeSharePct}% (${oilFlow.worldSharePeriod})` : 'No data'}
+              {samePeriodForShare ? `${oilFlow.worldMaritimeSharePct}% (${oilFlow.worldSharePeriod})` : '—'}
             </span>
           </div>
+          {(oilFlow.note || oilFlow.updatedAt) && (
+            <div className="flex items-center justify-between gap-2 text-[9px] text-[var(--text-muted)]">
+              <span>{oilFlow.note || ''}</span>
+              {oilFlow.updatedAt && <span className="font-mono shrink-0">updated {oilFlow.updatedAt.slice(0, 10)}</span>}
+            </div>
+          )}
         </section>
 
         {/* c) Ship Transits & Cargo + 90d Sparkline */}
@@ -260,9 +289,9 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
           className="p-2.5 rounded border space-y-2"
           style={{ background: 'var(--bg-surface-elevated)', borderColor: 'var(--border-subtle)' }}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-              Ship Transits & Cargo (7d Avg vs YoY)
+              Ship Transits & Capacity (7d Avg vs YoY)
             </span>
             <a
               href={shipTraffic.sourceUrl}
@@ -275,18 +304,29 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
             </a>
           </div>
 
+          {shipTraffic.status === 'stale' && (
+            <div className="text-[9.5px] font-mono text-[var(--sev-high)] bg-[var(--sev-high-bg)] px-2 py-0.5 rounded">
+              Stale: last updated {shipTraffic.updatedAt ? shipTraffic.updatedAt.slice(0, 10) : 'unknown'} ({shipTraffic.statusReason || 'refresh failed'})
+            </div>
+          )}
+          {shipTraffic.status === 'unavailable' && (
+            <div className="text-[10px] font-mono text-[var(--text-muted)]">
+              Source unavailable{shipTraffic.statusReason ? `: ${shipTraffic.statusReason}` : ''}
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-2 font-mono text-[10.5px]">
             <div>
               <div className="text-[9.5px] text-[var(--text-muted)]">7d Avg Transits / Day</div>
               <div className="font-bold tabular-nums">
-                {shipTraffic.avg7dTransits !== null ? shipTraffic.avg7dTransits : 'No data'}
+                {shipTraffic.avg7dTransits !== null ? shipTraffic.avg7dTransits : '—'}
                 {shipTraffic.yoy7dTransits !== null ? ` (YoY: ${shipTraffic.yoy7dTransits})` : ''}
               </div>
             </div>
             <div>
               <div className="text-[9.5px] text-[var(--text-muted)]">Est. Capacity (7d Avg)</div>
               <div className="font-bold tabular-nums">
-                {shipTraffic.avg7dCapacityMt !== null ? `${shipTraffic.avg7dCapacityMt.toLocaleString()} t` : 'No data'}
+                {shipTraffic.avg7dCapacityMt !== null ? `${shipTraffic.avg7dCapacityMt.toLocaleString()} M DWT` : '—'}
                 {shipTraffic.yoy7dCapacityMt !== null ? ` (YoY: ${shipTraffic.yoy7dCapacityMt.toLocaleString()})` : ''}
               </div>
             </div>
@@ -345,8 +385,8 @@ export const ChokepointImpactCard: React.FC<ChokepointImpactCardProps> = ({
             <span>Official Navigational Advisories (UKMTO / MARAD / NGA)</span>
           </div>
           {nearbyAdvisories.length === 0 ? (
-            <div className="text-[11px] text-[var(--text-muted)]">
-              No data (no active official advisories parsed within 600 km).
+            <div className="text-[10.5px] text-[var(--text-muted)]">
+              Source unavailable: NGA Broadcast Warnings returned HTTP 503; UKMTO and MARAD MSCI return HTTP 403 to automated requests.
             </div>
           ) : (
             <div className="space-y-1.5">

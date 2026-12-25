@@ -1,0 +1,25 @@
+{
+  "updatedAt": "2026-12-25T15:16:44.955Z",
+  "sources": {
+    "portwatch": {
+      "status": "live",
+      "okCount": 8,
+      "totalCount": 8,
+      "failed": [],
+      "sourceUrl": "https://portwatch.imf.org/"
+    },
+    "eia": {
+      "status": "live",
+      "latestPeriod": "1H25",
+      "baselinePeriod": "2023",
+      "reason": null,
+      "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
+    },
+    "advisories": {
+      "status": "unavailable",
+      "count": 0,
+      "reason": "NGA Broadcast Warnings HTTP 503; UKMTO/MARAD return HTTP 403 to automated requests",
+      "sourceUrl": "https://msi.nga.mil/NavWarnings"
+    }
+  }
+}

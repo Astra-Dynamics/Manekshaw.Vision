@@ -29,23 +29,388 @@
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 20.9,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 21.8,
+      "baselinePeriod": "2023",
+      "pctChange": -4.1,
+      "worldMaritimeSharePct": 26.2,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 3.7,
+      "yoy7dTransits": 47.9,
+      "avg7dCapacityMt": 0.13,
+      "yoy7dCapacityMt": 2.17,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 3
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 4
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 5
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 3
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 4
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 1
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 4
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 1
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 0
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 2
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 5
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 8
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 2
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 6
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 2
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 7
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 2
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 7
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 0
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 5
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 2
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 2
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 5
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 4
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 3
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 7
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 8
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 2
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 4
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 5
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 5
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 6
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 2
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 3
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 6
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 4
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 2
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 3
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 3
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 3
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 4
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 4
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 0
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 2
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 3
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 2
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 3
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 7
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 6
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 0
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 2
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 2
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 8
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 12
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 2
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 5
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 1
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 2
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 7
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 2
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 6
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 3
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -80,23 +445,388 @@
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 23.2,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 24,
+      "baselinePeriod": "2023",
+      "pctChange": -3.3,
+      "worldMaritimeSharePct": 29.1,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 213.1,
+      "yoy7dTransits": 241.6,
+      "avg7dCapacityMt": 7.83,
+      "yoy7dCapacityMt": 9.46,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 220
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 211
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 240
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 211
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 222
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 201
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 208
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 241
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 209
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 239
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 233
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 245
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 209
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 217
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 251
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 239
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 232
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 237
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 232
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 223
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 214
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 220
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 211
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 208
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 221
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 205
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 227
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 208
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 232
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 228
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 238
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 250
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 228
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 212
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 199
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 236
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 207
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 196
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 186
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 201
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 194
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 244
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 239
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 238
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 218
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 238
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 243
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 231
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 207
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 220
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 233
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 242
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 221
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 228
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 258
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 204
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 224
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 228
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 208
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 218
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 218
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 233
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 212
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 217
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 216
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 221
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 224
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 206
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 204
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 234
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 198
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 221
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 222
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 212
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 212
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 235
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 211
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 225
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 243
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 209
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 245
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 239
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 240
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 197
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 211
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 226
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 233
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 184
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 224
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 217
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -118,38 +848,403 @@
     ],
     "affectedCountries": [
       {
-        "country": "Egypt",
+        "country": "Egypt, Djibouti, Yemen",
         "role": "Transit",
-        "reason": "Red Sea southern gateway directly governing Suez Canal vessel arrivals.",
+        "reason": "Southern Red Sea maritime gateway feeding Suez Canal traffic and port revenues.",
         "source": "IMF PortWatch",
         "sourceUrl": "https://portwatch.imf.org/"
       },
       {
-        "country": "European Union & Gulf Exporters",
+        "country": "Europe, India, Saudi Arabia",
         "role": "Importer",
-        "reason": "Asia-Europe energy and container trade reroutes around Cape of Good Hope during security disruptions.",
+        "reason": "Shortest crude and refined-product route between the Arabian Sea and Mediterranean.",
         "source": "US EIA — World Oil Transit Chokepoints",
         "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 4.2,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 9.3,
+      "baselinePeriod": "2023",
+      "pctChange": -54.8,
+      "worldMaritimeSharePct": 5.3,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 28.6,
+      "yoy7dTransits": 32.1,
+      "avg7dCapacityMt": 1.02,
+      "yoy7dCapacityMt": 1.31,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 22
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 25
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 31
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 29
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 29
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 27
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 30
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 37
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 22
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 26
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 30
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 34
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 33
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 35
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 25
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 24
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 22
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 31
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 34
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 17
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 24
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 24
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 25
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 29
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 32
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 36
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 33
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 21
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 23
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 32
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 21
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 36
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 29
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 27
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 19
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 22
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 26
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 38
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 34
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 19
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 24
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 29
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 19
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 24
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 28
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 20
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 34
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 23
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 28
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 32
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 20
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 28
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 29
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 23
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 20
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 23
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 33
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 31
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 31
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 32
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 26
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 25
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 25
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 19
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 34
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 24
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 22
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 31
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 35
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 26
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 24
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 34
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -161,58 +1256,425 @@
     "kindLabel": "Canal",
     "coordinates": [
       32.34,
-      30.7
+      30.58
     ],
     "keywords": [
       "suez",
-      "suez canal"
+      "suez canal",
+      "sumed"
     ],
     "affectedCountries": [
       {
         "country": "Egypt",
         "role": "Transit",
-        "reason": "Canal transit tolls are a primary sovereign foreign-exchange revenue source.",
+        "reason": "Major sovereign transit corridor linking the Red Sea and Mediterranean.",
         "source": "IMF PortWatch",
         "sourceUrl": "https://portwatch.imf.org/"
       },
       {
-        "country": "European Union & India",
+        "country": "EU Member States, United Kingdom, India",
         "role": "Importer",
-        "reason": "Shortest maritime link between Mediterranean and Arabian Sea / Indian Ocean ports.",
+        "reason": "Key conduit for refined products, crude oil, and containerized freight.",
         "source": "US EIA — World Oil Transit Chokepoints",
         "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 4.9,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 8.8,
+      "baselinePeriod": "2023",
+      "pctChange": -44.3,
+      "worldMaritimeSharePct": 6.1,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "note": "EIA figure includes SUMED Pipeline.",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 43,
+      "yoy7dTransits": 42.4,
+      "avg7dCapacityMt": 1.87,
+      "yoy7dCapacityMt": 1.68,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 47
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 32
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 41
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 37
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 48
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 37
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 28
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 40
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 45
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 55
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 42
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 36
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 48
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 32
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 37
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 55
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 43
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 50
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 36
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 54
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 42
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 43
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 42
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 43
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 36
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 39
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 40
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 43
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 44
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 40
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 51
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 45
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 47
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 44
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 46
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 39
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 39
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 37
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 49
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 50
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 59
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 48
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 44
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 49
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 49
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 33
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 51
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 38
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 50
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 38
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 55
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 43
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 47
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 42
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 44
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 53
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 49
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 40
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 39
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 51
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 36
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 41
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 54
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 37
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 48
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 38
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 35
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 38
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 35
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 55
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 52
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
     }
   },
   {
-    "id": "choke_bosphorus",
+    "id": "choke_bosporus",
     "name": "Bosporus",
     "kindLabel": "Strait",
     "coordinates": [
-      29.07,
-      41.11
+      29.05,
+      41.12
     ],
     "keywords": [
       "bosporus",
@@ -222,91 +1684,823 @@
     ],
     "affectedCountries": [
       {
-        "country": "Russia & Kazakhstan",
+        "country": "Russia, Kazakhstan, Azerbaijan",
         "role": "Exporter",
-        "reason": "Primary Black Sea maritime exit for CPC and Russian crude cargoes.",
+        "reason": "Black Sea crude oil exports moving toward Mediterranean markets.",
         "source": "US EIA — World Oil Transit Chokepoints",
         "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
       },
       {
-        "country": "Ukraine & Türkiye",
+        "country": "Turkey",
         "role": "Transit",
-        "reason": "Grain corridor exports and Montreux Convention strait governance.",
+        "reason": "Administers transit under the Montreux Convention.",
         "source": "IMF PortWatch",
         "sourceUrl": "https://portwatch.imf.org/"
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 3.7,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 3.5,
+      "baselinePeriod": "2023",
+      "pctChange": 5.7,
+      "worldMaritimeSharePct": 4.6,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "note": "EIA reports combined Turkish Straits.",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 51.9,
+      "yoy7dTransits": 94,
+      "avg7dCapacityMt": 0.76,
+      "yoy7dCapacityMt": 1.2,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 49
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 50
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 45
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 60
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 52
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 46
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 36
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 32
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 38
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 26
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 25
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 72
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 68
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 54
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 59
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 50
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 66
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 55
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 54
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 65
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 48
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 16
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 20
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 68
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 51
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 58
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 53
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 56
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 57
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 51
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 48
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 49
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 62
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 48
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 49
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 44
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 33
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 50
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 56
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 39
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 47
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 45
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 58
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 70
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 47
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 21
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 57
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 55
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 69
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 32
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 33
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 42
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 69
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 51
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 64
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 59
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 52
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 34
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 1
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 6
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 20
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 37
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 44
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 58
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 58
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 26
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 32
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 71
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 36
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 68
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 43
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 48
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 49
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 53
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 42
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 53
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 50
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 54
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 57
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 54
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
     }
   },
   {
-    "id": "choke_danish_straits",
+    "id": "choke_danish",
     "name": "Danish Straits",
     "kindLabel": "Strait",
     "coordinates": [
-      11.2,
-      55.35
+      12.5,
+      55.9
     ],
     "keywords": [
       "danish straits",
-      "baltic",
       "oresund",
-      "storebaelt"
+      "storebaelt",
+      "baltic sea"
     ],
     "affectedCountries": [
       {
         "country": "Russia",
         "role": "Exporter",
-        "reason": "Baltic Sea maritime outlet for Primorsk and Ust-Luga crude exports.",
+        "reason": "Primary maritime outlet for Baltic Sea crude oil and product shipments.",
         "source": "US EIA — World Oil Transit Chokepoints",
         "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
       },
       {
-        "country": "Denmark, Germany, Poland, Baltic States",
+        "country": "Denmark, Sweden, Germany",
         "role": "Transit",
-        "reason": "Shallow Baltic access corridor requiring pilotage and maritime monitoring.",
+        "reason": "Littoral states managing Baltic maritime safety and environmental risk.",
         "source": "IMF PortWatch",
         "sourceUrl": "https://portwatch.imf.org/"
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 4.9,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 5,
+      "baselinePeriod": "2023",
+      "pctChange": -2,
+      "worldMaritimeSharePct": 6.1,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "note": "Excludes Kiel Canal; PortWatch tracks Oresund Strait.",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 38.7,
+      "yoy7dTransits": 49.9,
+      "avg7dCapacityMt": 0.12,
+      "yoy7dCapacityMt": 0.15,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 31
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 46
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 38
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 23
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 38
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 41
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 45
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 30
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 32
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 43
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 33
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 43
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 38
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 35
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 35
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 42
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 38
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 39
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 39
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 46
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 48
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 35
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 42
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 40
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 47
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 41
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 39
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 53
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 49
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 31
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 27
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 34
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 49
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 45
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 39
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 37
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 40
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 49
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 60
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 42
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 40
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 44
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 38
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 37
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 40
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 34
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 40
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 41
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 34
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 32
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 45
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 38
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 43
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 35
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 38
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 36
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 35
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 47
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 33
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 55
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 48
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 44
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 37
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 48
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 50
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 39
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 36
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 55
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 41
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 35
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 52
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 34
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 36
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 33
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 36
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 45
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 27
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 50
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 41
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 39
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -322,49 +2516,415 @@
     ],
     "keywords": [
       "panama canal",
-      "gatun"
+      "panama"
     ],
     "affectedCountries": [
       {
-        "country": "United States",
+        "country": "United States, Japan, South Korea, China",
         "role": "Exporter",
-        "reason": "US Gulf Coast LNG, LPG, and refined products transiting to East Asia.",
+        "reason": "US Gulf Coast LNG, LPG, and petroleum products transiting to Asia.",
         "source": "US EIA — World Oil Transit Chokepoints",
         "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
       },
       {
-        "country": "Japan, South Korea, China, Chile",
-        "role": "Importer",
-        "reason": "Pacific Rim importers reliant on Panama lock transits from Atlantic basins.",
+        "country": "Panama",
+        "role": "Transit",
+        "reason": "Operates canal locks and toll revenue tied to rainfall and Gatun Lake levels.",
         "source": "IMF PortWatch",
         "sourceUrl": "https://portwatch.imf.org/"
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 2.3,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 2.2,
+      "baselinePeriod": "2023",
+      "pctChange": 4.5,
+      "worldMaritimeSharePct": 2.9,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "note": "EIA reports by fiscal year (Oct 1–Sep 30).",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 27.6,
+      "yoy7dTransits": 32.3,
+      "avg7dCapacityMt": 0.68,
+      "yoy7dCapacityMt": 0.89,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 32
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 27
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 26
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 24
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 25
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 30
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 30
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 28
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 25
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 24
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 26
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 29
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 27
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 26
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 24
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 25
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 23
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 24
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 32
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 23
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 25
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 31
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 26
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 30
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 30
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 29
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 29
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 27
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 33
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 28
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 27
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 32
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 23
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 27
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 24
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 32
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 31
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 22
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 28
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 26
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 32
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 29
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 26
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 31
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 25
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 23
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 23
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 27
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 28
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 30
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 28
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 31
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 28
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 27
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 25
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 25
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 30
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 27
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 30
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 27
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 25
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 23
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 29
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 30
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
     }
   },
   {
-    "id": "choke_cape_good_hope",
+    "id": "choke_cape",
     "name": "Cape of Good Hope",
     "kindLabel": "Route",
     "coordinates": [
@@ -379,36 +2939,402 @@
       {
         "country": "South Africa",
         "role": "Transit",
-        "reason": "Open-ocean diversion route around southern Africa when Red Sea/Suez transits fall.",
+        "reason": "Alternative open-ocean route absorbing vessels rerouted away from Red Sea/Suez.",
         "source": "IMF PortWatch",
         "sourceUrl": "https://portwatch.imf.org/"
       },
       {
-        "country": "European Union & Asia-Pacific Importers",
+        "country": "Europe, Asia, West Africa",
         "role": "Importer",
-        "reason": "Experiences longer voyage times and higher freight/bunker demand on diversions.",
+        "reason": "Longer voyage times and higher freight/insurance costs when Suez is bypassed.",
         "source": "US EIA — World Oil Transit Chokepoints",
         "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
       }
     ],
     "oilFlow": {
-      "latestQuarterMbpd": null,
-      "latestQuarterPeriod": null,
-      "baselineMbpd": null,
-      "baselinePeriod": null,
-      "pctChange": null,
-      "worldMaritimeSharePct": null,
-      "worldSharePeriod": null,
-      "source": "US EIA — World Oil Transit Chokepoints (no live API feed)",
+      "latestQuarterMbpd": 9.1,
+      "latestQuarterPeriod": "1H25",
+      "baselineMbpd": 6.2,
+      "baselinePeriod": "2023",
+      "pctChange": 46.8,
+      "worldMaritimeSharePct": 11.4,
+      "worldSharePeriod": "1H25",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "note": "Alternative route, not a strait.",
+      "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
     "shipTraffic": {
-      "avg7dTransits": null,
-      "yoy7dTransits": null,
-      "avg7dCapacityMt": null,
-      "yoy7dCapacityMt": null,
-      "sparkline90d": [],
-      "asOfDate": null,
+      "avg7dTransits": 72.3,
+      "yoy7dTransits": 82.7,
+      "avg7dCapacityMt": 4.25,
+      "yoy7dCapacityMt": 5.53,
+      "sparkline90d": [
+        {
+          "date": "2026-09-22",
+          "transits": 78
+        },
+        {
+          "date": "2026-09-23",
+          "transits": 91
+        },
+        {
+          "date": "2026-09-24",
+          "transits": 95
+        },
+        {
+          "date": "2026-09-25",
+          "transits": 103
+        },
+        {
+          "date": "2026-09-26",
+          "transits": 91
+        },
+        {
+          "date": "2026-09-27",
+          "transits": 75
+        },
+        {
+          "date": "2026-09-28",
+          "transits": 91
+        },
+        {
+          "date": "2026-09-29",
+          "transits": 65
+        },
+        {
+          "date": "2026-09-30",
+          "transits": 89
+        },
+        {
+          "date": "2026-10-01",
+          "transits": 95
+        },
+        {
+          "date": "2026-10-02",
+          "transits": 99
+        },
+        {
+          "date": "2026-10-03",
+          "transits": 76
+        },
+        {
+          "date": "2026-10-04",
+          "transits": 99
+        },
+        {
+          "date": "2026-10-05",
+          "transits": 92
+        },
+        {
+          "date": "2026-10-06",
+          "transits": 75
+        },
+        {
+          "date": "2026-10-07",
+          "transits": 84
+        },
+        {
+          "date": "2026-10-08",
+          "transits": 82
+        },
+        {
+          "date": "2026-10-09",
+          "transits": 99
+        },
+        {
+          "date": "2026-10-10",
+          "transits": 66
+        },
+        {
+          "date": "2026-10-11",
+          "transits": 90
+        },
+        {
+          "date": "2026-10-12",
+          "transits": 93
+        },
+        {
+          "date": "2026-10-13",
+          "transits": 81
+        },
+        {
+          "date": "2026-10-14",
+          "transits": 93
+        },
+        {
+          "date": "2026-10-15",
+          "transits": 98
+        },
+        {
+          "date": "2026-10-16",
+          "transits": 88
+        },
+        {
+          "date": "2026-10-17",
+          "transits": 69
+        },
+        {
+          "date": "2026-10-18",
+          "transits": 78
+        },
+        {
+          "date": "2026-10-19",
+          "transits": 90
+        },
+        {
+          "date": "2026-10-20",
+          "transits": 88
+        },
+        {
+          "date": "2026-10-21",
+          "transits": 73
+        },
+        {
+          "date": "2026-10-22",
+          "transits": 89
+        },
+        {
+          "date": "2026-10-23",
+          "transits": 80
+        },
+        {
+          "date": "2026-10-24",
+          "transits": 90
+        },
+        {
+          "date": "2026-10-25",
+          "transits": 100
+        },
+        {
+          "date": "2026-10-26",
+          "transits": 104
+        },
+        {
+          "date": "2026-10-27",
+          "transits": 95
+        },
+        {
+          "date": "2026-10-28",
+          "transits": 88
+        },
+        {
+          "date": "2026-10-29",
+          "transits": 93
+        },
+        {
+          "date": "2026-10-30",
+          "transits": 82
+        },
+        {
+          "date": "2026-10-31",
+          "transits": 92
+        },
+        {
+          "date": "2026-11-01",
+          "transits": 90
+        },
+        {
+          "date": "2026-11-02",
+          "transits": 90
+        },
+        {
+          "date": "2026-11-03",
+          "transits": 80
+        },
+        {
+          "date": "2026-11-04",
+          "transits": 84
+        },
+        {
+          "date": "2026-11-05",
+          "transits": 70
+        },
+        {
+          "date": "2026-11-06",
+          "transits": 65
+        },
+        {
+          "date": "2026-11-07",
+          "transits": 79
+        },
+        {
+          "date": "2026-11-08",
+          "transits": 77
+        },
+        {
+          "date": "2026-11-09",
+          "transits": 77
+        },
+        {
+          "date": "2026-11-10",
+          "transits": 70
+        },
+        {
+          "date": "2026-11-11",
+          "transits": 64
+        },
+        {
+          "date": "2026-11-12",
+          "transits": 79
+        },
+        {
+          "date": "2026-11-13",
+          "transits": 80
+        },
+        {
+          "date": "2026-11-14",
+          "transits": 68
+        },
+        {
+          "date": "2026-11-15",
+          "transits": 87
+        },
+        {
+          "date": "2026-11-16",
+          "transits": 69
+        },
+        {
+          "date": "2026-11-17",
+          "transits": 59
+        },
+        {
+          "date": "2026-11-18",
+          "transits": 70
+        },
+        {
+          "date": "2026-11-19",
+          "transits": 72
+        },
+        {
+          "date": "2026-11-20",
+          "transits": 57
+        },
+        {
+          "date": "2026-11-21",
+          "transits": 69
+        },
+        {
+          "date": "2026-11-22",
+          "transits": 84
+        },
+        {
+          "date": "2026-11-23",
+          "transits": 82
+        },
+        {
+          "date": "2026-11-24",
+          "transits": 71
+        },
+        {
+          "date": "2026-11-25",
+          "transits": 65
+        },
+        {
+          "date": "2026-11-26",
+          "transits": 69
+        },
+        {
+          "date": "2026-11-27",
+          "transits": 76
+        },
+        {
+          "date": "2026-11-28",
+          "transits": 71
+        },
+        {
+          "date": "2026-11-29",
+          "transits": 66
+        },
+        {
+          "date": "2026-11-30",
+          "transits": 83
+        },
+        {
+          "date": "2026-12-01",
+          "transits": 65
+        },
+        {
+          "date": "2026-12-02",
+          "transits": 77
+        },
+        {
+          "date": "2026-12-03",
+          "transits": 69
+        },
+        {
+          "date": "2026-12-04",
+          "transits": 72
+        },
+        {
+          "date": "2026-12-05",
+          "transits": 63
+        },
+        {
+          "date": "2026-12-06",
+          "transits": 55
+        },
+        {
+          "date": "2026-12-07",
+          "transits": 65
+        },
+        {
+          "date": "2026-12-08",
+          "transits": 75
+        },
+        {
+          "date": "2026-12-09",
+          "transits": 70
+        },
+        {
+          "date": "2026-12-10",
+          "transits": 73
+        },
+        {
+          "date": "2026-12-11",
+          "transits": 80
+        },
+        {
+          "date": "2026-12-12",
+          "transits": 80
+        },
+        {
+          "date": "2026-12-13",
+          "transits": 63
+        },
+        {
+          "date": "2026-12-14",
+          "transits": 90
+        },
+        {
+          "date": "2026-12-15",
+          "transits": 77
+        },
+        {
+          "date": "2026-12-16",
+          "transits": 76
+        },
+        {
+          "date": "2026-12-17",
+          "transits": 77
+        },
+        {
+          "date": "2026-12-18",
+          "transits": 68
+        },
+        {
+          "date": "2026-12-19",
+          "transits": 57
+        },
+        {
+          "date": "2026-12-20",
+          "transits": 61
+        }
+      ],
+      "asOfDate": "2026-12-20",
+      "status": "live",
+      "updatedAt": "2026-12-25T15:16:44.955Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
