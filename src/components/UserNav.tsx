@@ -132,7 +132,7 @@ export const UserNav: React.FC<UserNavProps> = ({
 
               {/* Identity & Email */}
               <div className="flex-1 min-w-0">
-                <div className={`text-xs font-bold tracking-wide truncate ${isLight ? 'text-[var(--text-primary)] font-serif' : 'text-white'}`}>
+                <div className="text-xs font-sans font-bold tracking-wide truncate text-[var(--text-primary)]">
                   {displayName}
                 </div>
                 <div className={`text-[10.5px] font-mono truncate mt-0.5 ${isLight ? 'text-[var(--text-tertiary)]' : 'text-slate-400'}`}>

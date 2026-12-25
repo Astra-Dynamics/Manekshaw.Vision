@@ -505,6 +505,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
 
   useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
       document.documentElement.classList.remove('light');

@@ -106,7 +106,7 @@ export const LiveStreamCard: React.FC<LiveStreamCardProps> = ({ item, className 
             </div>
 
             <div className="text-center my-2">
-              <div className={`text-xs font-bold truncate ${isLight ? 'text-[var(--text-primary)] font-serif' : 'text-white'}`}>{item.channel || item.title}</div>
+              <div className="text-xs font-sans font-bold truncate text-[var(--text-primary)]">{item.channel || item.title}</div>
               <div className={`text-[9.5px] font-sans mt-0.5 ${isLight ? 'text-[var(--text-secondary)]' : 'text-sky-400/80'}`}>Playing at full volume through global player host</div>
               {isAutoplayBlocked && (
                 <button
@@ -140,7 +140,7 @@ export const LiveStreamCard: React.FC<LiveStreamCardProps> = ({ item, className 
             }`}>
               <Radio size={14} className="opacity-80" />
             </div>
-            <div className={`text-[11px] font-bold mb-1 truncate max-w-[95%] ${isLight ? 'text-[var(--text-primary)] font-serif' : 'text-slate-200'}`}>
+            <div className="text-[11px] font-sans font-bold mb-1 truncate max-w-[95%] text-[var(--text-primary)]">
               {item.channel || item.title}
             </div>
             <button

@@ -330,12 +330,12 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         maxWidth: 'calc(100vw - 56px)',
         height: dockHeight ? `${dockHeight}px` : undefined,
         maxHeight: dockHeight ? `${dockHeight}px` : 'calc(100vh - 110px)',
-        background: isLight ? 'var(--surface)' : 'rgba(13, 19, 30, 0.88)',
+        background: 'var(--hud-bg)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
-        border: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: isLight ? '12px' : '6px',
-        boxShadow: isLight ? 'var(--shadow-md)' : '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: '6px',
+        boxShadow: 'var(--shadow-md)',
         boxSizing: 'border-box',
         transition: isResizing !== 'none' ? 'none' : 'width 0.15s ease, height 0.15s ease'
       }}
@@ -343,34 +343,32 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       {/* 1. Header Bar: Title, Active Counter & Minimize */}
       <div
         onClick={() => setIsOpen(false)}
-        className={`flex items-center justify-between cursor-pointer transition-colors ${
-          isLight ? 'hover:bg-[var(--bg-sunken)]' : 'hover:bg-white/[0.04]'
-        }`}
+        className="flex items-center justify-between cursor-pointer transition-colors hover:bg-[var(--bg-surface-hover)]"
         style={{
-          padding: isLight ? '8px 12px' : '6px 10px',
-          background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
-          borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)'
+          padding: '6px 10px',
+          background: 'var(--bg-surface-subtle)',
+          borderBottom: '1px solid var(--border-subtle)'
         }}
       >
-        <div className={`flex items-center ${isLight ? 'gap-2' : 'gap-1.5'}`}>
-          <span className={isLight ? "text-[13px] font-serif font-semibold text-[var(--text-primary)]" : "text-[10.5px] font-bold tracking-wider text-slate-200"}>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10.5px] font-bold tracking-wider text-[var(--text-primary)]">
             TACTICAL LAYERS
           </span>
           <span
-            className={`text-[9.5px] px-1.5 py-0.2 rounded font-bold ${isLight ? 'font-sans' : 'font-mono'}`}
+            className="text-[9.5px] px-1.5 py-0.2 rounded font-mono font-bold"
             style={{
-              background: isLight ? 'var(--accent-soft)' : 'rgba(14, 165, 233, 0.1)',
-              color: isLight ? 'var(--accent-text)' : '#38BDF8',
-              border: isLight ? '1px solid rgba(198, 97, 63, 0.25)' : '1px solid rgba(56, 189, 248, 0.25)'
+              background: 'var(--accent-soft)',
+              color: 'var(--accent-text)',
+              border: '1px solid var(--border-accent)'
             }}
           >
             {activeCount}/{totalLayers}
           </span>
         </div>
 
-        <div className="flex items-center gap-1 text-slate-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]" />
-          <ChevronUp size={12} className={isLight ? 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]' : 'hover:text-white'} />
+        <div className="flex items-center gap-1 text-[var(--text-muted)]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sev-ok)]" />
+          <ChevronUp size={12} className="hover:text-[var(--text-primary)]" />
         </div>
       </div>
 
@@ -378,18 +376,12 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       <div
         className="space-y-1.5"
         style={{
-          padding: isLight ? '8px 12px' : '6px 10px',
-          borderBottom: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.06)',
-          background: isLight ? 'var(--surface)' : undefined
+          padding: '6px 10px',
+          borderBottom: '1px solid var(--border-subtle)',
+          background: 'var(--bg-surface)'
         }}
       >
-        <div
-          className={`flex items-center gap-1.5 ${isLight ? 'px-2.5 py-1.5 rounded-lg' : 'px-2 py-1 rounded'} border transition-colors ${
-            isLight
-              ? 'border-[var(--border-strong)] bg-[var(--surface)] focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--focus-ring)]'
-              : 'border-white/10 bg-white/[0.03] focus-within:border-sky-500/50'
-          }`}
-        >
+        <div className="flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border-medium)] bg-[var(--bg-surface-subtle)] focus-within:border-[var(--accent)] focus-within:ring-1 focus-within:ring-[var(--focus-ring)] transition-colors">
           <Search size={11} className={isLight ? 'text-[var(--text-tertiary)] shrink-0' : 'text-slate-400 shrink-0'} />
           <input
             type="text"
@@ -627,9 +619,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                                   e.stopPropagation();
                                   setInfoExpandedId(isInfoOpen ? null : layer.id);
                                 }}
-                                className={`min-w-[24px] min-h-[24px] flex items-center justify-center rounded text-[10px] font-serif transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                                  isLight ? 'hover:text-[var(--accent-text)]' : 'hover:text-[#38BDF8]'
-                                }`}
+                                className="min-w-[24px] min-h-[24px] flex items-center justify-center rounded text-[10px] font-mono font-bold transition-colors hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                                 style={{
                                   color: isInfoOpen
                                     ? (isLight ? 'var(--accent-text)' : '#38BDF8')

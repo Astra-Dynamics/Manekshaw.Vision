@@ -413,18 +413,10 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className={`transition-colors ${
-              theme === 'light'
-                ? 'text-sm font-serif font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]'
-                : 'text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-sky-400'
-            }`}>
-              MANEKSHAW<span className={theme === 'light' ? 'text-[var(--accent-text)]' : 'text-sky-400'}>.VISION</span>
+            <span className="text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
+              MANEKSHAW<span className="text-[var(--accent-text)]">.VISION</span>
             </span>
-            <span className={`hidden xl:inline-block px-1.5 py-0.2 rounded text-[9px] font-bold ${
-              theme === 'light'
-                ? 'font-sans bg-[var(--sev-ok-bg)] text-[var(--sev-ok)] border border-[var(--sev-ok)]/20'
-                : 'font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-            }`}>
+            <span className="hidden xl:inline-block px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-[var(--badge-bg-ok)] text-[var(--badge-text-ok)] border border-[var(--badge-border-ok)]">
               LIVE
             </span>
           </div>

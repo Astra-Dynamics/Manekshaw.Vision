@@ -816,13 +816,9 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
       });
     }
 
-    // Add features from other active layers
+    // Add features from other active layers (identical unclustered rule in both themes)
     features.forEach((feat) => {
       if (!activeLayers[feat.layer]) return;
-      if (isLight && feat.layer === 'natural') {
-        // Natural features handled via dedicated natural-source in light mode
-        return;
-      }
 
       let color = isLight ? getLayerColor(feat.layer, 'light') : '#38bdf8';
       if (feat.layer === 'iranAttacks') color = isLight ? getLayerColor('iranAttacks', 'light') : '#ef4444';
@@ -1010,35 +1006,18 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         const geom = f.geometry as GeoJSON.Point;
         const p = f.properties;
 
-        const html = isLight
-          ? `
-            <div style="font-family: 'Inter', -apple-system, sans-serif; font-size: 11px; padding: 2px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; border-bottom: 1px solid #E8E6DC; padding-bottom: 4px;">
-                <span style="color: ${p.color}; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;">
+        const html = `
+            <div style="font-family: var(--font-sans); font-size: 11px; padding: 2px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 4px;">
+                <span style="color: ${p.color}; font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;">
                   ${p.layer}
                 </span>
-                ${p.score ? `<span style="background: #F6E3DA; color: #A6492A; border: 1px solid rgba(198,97,63,0.3); padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 9.5px;">LEVEL ${p.score}</span>` : ''}
+                ${p.score ? `<span style="background: var(--badge-bg-critical); color: var(--badge-text-critical); border: 1px solid var(--badge-border-critical); padding: 1px 5px; border-radius: 3px; font-family: var(--font-mono); font-weight: 700; font-size: 9.5px;">LEVEL ${p.score}</span>` : ''}
               </div>
-              <div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: #1F1E1D; font-size: 13px; margin-bottom: 4px; line-height: 1.3;">
+              <div style="font-family: var(--font-sans); font-weight: 600; color: var(--text-primary); font-size: 12.5px; margin-bottom: 4px; line-height: 1.3;">
                 ${p.name}
               </div>
-              <div style="color: #5E5D59; font-size: 11px; line-height: 1.4;">
-                ${p.description ? p.description.slice(0, 115) + '...' : ''}
-              </div>
-            </div>
-          `
-          : `
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 2px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px;">
-                <span style="color: ${p.color}; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;">
-                  ${p.layer}
-                </span>
-                ${p.score ? `<span style="background: rgba(244,63,94,0.15); color: #f43f5e; border: 1px solid rgba(244,63,94,0.3); padding: 1px 5px; border-radius: 3px; font-weight: 700; font-size: 9.5px;">LEVEL ${p.score}</span>` : ''}
-              </div>
-              <div style="font-weight: 700; color: #f8fafc; font-size: 12px; margin-bottom: 4px; line-height: 1.3;">
-                ${p.name}
-              </div>
-              <div style="color: #94a3b8; font-size: 10px; line-height: 1.4; font-family: 'Inter', sans-serif;">
+              <div style="color: var(--text-secondary); font-size: 10.5px; line-height: 1.4; font-family: var(--font-sans);">
                 ${p.description ? p.description.slice(0, 115) + '...' : ''}
               </div>
             </div>
@@ -1135,23 +1114,12 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
             map.getCanvas().style.cursor = 'pointer';
 
             const flag = getFlagEmoji(code);
-            const html = isLight
-              ? `
-                <div style="font-family: 'Inter', -apple-system, sans-serif; font-size: 11px;">
-                  <div style="display: flex; align-items: center; gap: 6px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: #1F1E1D; font-size: 13px;">
-                    <span>${flag}</span> <span>${name}</span> <span style="font-size: 10px; color: #A6492A; background: #F6E3DA; padding: 1px 4px; border-radius: 3px; font-family: 'Inter', sans-serif; font-weight: 600;">${code}</span>
+            const html = `
+                <div style="font-family: var(--font-sans); font-size: 11px;">
+                  <div style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-primary); font-size: 13px;">
+                    <span>${flag}</span> <span>${name}</span> <span style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-text); background: var(--accent-soft); padding: 1px 4px; border-radius: 3px; font-weight: 600;">${code}</span>
                   </div>
-                  <div style="color: #5E5D59; font-size: 10px; margin-top: 3px;">
-                    Click for Country Dossier · Alt+Click to Analyze Point
-                  </div>
-                </div>
-              `
-              : `
-                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
-                  <div style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: #f1f5f9; font-size: 13px;">
-                    <span>${flag}</span> <span>${name}</span> <span style="font-size: 10px; color: #38bdf8; background: rgba(56,189,248,0.15); padding: 1px 4px; border-radius: 3px;">${code}</span>
-                  </div>
-                  <div style="color: #94a3b8; font-size: 10px; margin-top: 3px;">
+                  <div style="color: var(--text-secondary); font-size: 10px; margin-top: 3px;">
                     Click for Country Dossier · Alt+Click to Analyze Point
                   </div>
                 </div>
@@ -1196,170 +1164,11 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
       });
     }
 
-    // 2b. Clustered Earthquakes & Volcanoes in Light Mode
-    if (isLight) {
-      const naturalFeatures: GeoJSON.Feature[] = [];
-      if (activeLayers.natural) {
-        features.forEach((feat) => {
-          if (feat.layer !== 'natural') return;
-          const mag = Number(feat.details?.magnitude || 4.5);
-          naturalFeatures.push({
-            type: 'Feature',
-            geometry: {
-              type: 'Point',
-              coordinates: feat.coordinates
-            },
-            properties: {
-              id: feat.id,
-              layer: 'natural',
-              name: feat.name,
-              category: feat.category || 'Seismic / Natural Event',
-              severity: feat.severity || 'info',
-              magnitude: mag,
-              color: '#8A6D3B',
-              description: feat.description,
-              details: JSON.stringify(feat.details || {})
-            }
-          });
-        });
-      }
-
-      const naturalGeoJson: GeoJSON.FeatureCollection = {
-        type: 'FeatureCollection',
-        features: naturalFeatures
-      };
-
-      if (map.getSource('natural-source')) {
-        (map.getSource('natural-source') as maplibregl.GeoJSONSource).setData(naturalGeoJson);
-      } else {
-        map.addSource('natural-source', {
-          type: 'geojson',
-          data: naturalGeoJson,
-          cluster: true,
-          clusterMaxZoom: 4,
-          clusterRadius: 35
-        });
-
-        map.addLayer({
-          id: 'natural-clusters',
-          type: 'circle',
-          source: 'natural-source',
-          filter: ['has', 'point_count'],
-          paint: {
-            'circle-color': '#8A6D3B',
-            'circle-opacity': 0.35,
-            'circle-radius': [
-              'step',
-              ['get', 'point_count'],
-              10,
-              10, 14,
-              50, 18
-            ],
-            'circle-stroke-width': 1.5,
-            'circle-stroke-color': '#8A6D3B'
-          }
-        });
-
-        map.addLayer({
-          id: 'natural-cluster-count',
-          type: 'symbol',
-          source: 'natural-source',
-          filter: ['has', 'point_count'],
-          layout: {
-            'text-field': '{point_count_abbreviated}',
-            'text-font': ['Open Sans Semibold'],
-            'text-size': 10
-          },
-          paint: {
-            'text-color': '#1F1E1D'
-          }
-        });
-
-        map.addLayer({
-          id: 'natural-unclustered',
-          type: 'circle',
-          source: 'natural-source',
-          filter: ['!', ['has', 'point_count']],
-          paint: {
-            'circle-color': '#8A6D3B',
-            'circle-opacity': 0.7,
-            'circle-stroke-width': 0.5,
-            'circle-stroke-color': '#FFFFFF',
-            'circle-radius': [
-              'interpolate',
-              ['linear'],
-              ['coalesce', ['get', 'magnitude'], 4.5],
-              4.0, 3.5,
-              6.0, 6.0,
-              8.0, 9.0
-            ]
-          }
-        });
-
-        map.on('mouseenter', 'natural-clusters', () => {
-          map.getCanvas().style.cursor = 'pointer';
-        });
-        map.on('mouseleave', 'natural-clusters', () => {
-          map.getCanvas().style.cursor = '';
-        });
-        map.on('click', 'natural-clusters', (e) => {
-        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
-          const f = map.queryRenderedFeatures(e.point, { layers: ['natural-clusters'] });
-          if (!f.length) return;
-          const clusterId = f[0].properties.cluster_id;
-          const src = map.getSource('natural-source') as maplibregl.GeoJSONSource;
-          src.getClusterExpansionZoom(clusterId).then((nextZoom) => {
-            const geom = f[0].geometry as GeoJSON.Point;
-            map.easeTo({
-              center: geom.coordinates as [number, number],
-              zoom: Math.min(nextZoom, 8)
-            });
-          }).catch(() => {});
-        });
-
-        map.on('mouseenter', 'natural-unclustered', (e) => {
-          map.getCanvas().style.cursor = 'pointer';
-          if (!e.features || e.features.length === 0 || !popupRef.current) return;
-          const f = e.features[0];
-          const geom = f.geometry as GeoJSON.Point;
-          const p = f.properties;
-
-          const html = `
-            <div style="font-family: 'Inter', -apple-system, sans-serif; font-size: 11px; padding: 2px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; border-bottom: 1px solid #E8E6DC; padding-bottom: 4px;">
-                <span style="color: #8A6D3B; font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;">
-                  EARTHQUAKES & VOLCANOES
-                </span>
-                ${p.magnitude ? `<span style="background: #FBF3D6; color: #8A6100; border: 1px solid rgba(138,97,0,0.3); padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 9.5px;">M${Number(p.magnitude).toFixed(1)}</span>` : ''}
-              </div>
-              <div style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: #1F1E1D; font-size: 13px; margin-bottom: 4px; line-height: 1.3;">
-                ${p.name}
-              </div>
-              <div style="color: #5E5D59; font-size: 11px; line-height: 1.4;">
-                ${p.description ? p.description.slice(0, 115) + '...' : ''}
-              </div>
-            </div>
-          `;
-          popupRef.current.setLngLat(geom.coordinates as [number, number]).setHTML(html).addTo(map);
-        });
-        map.on('mouseleave', 'natural-unclustered', () => {
-          map.getCanvas().style.cursor = '';
-          if (popupRef.current) popupRef.current.remove();
-        });
-        map.on('click', 'natural-unclustered', (e) => {
-        if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
-          if (!e.features || e.features.length === 0) return;
-          const p = e.features[0].properties;
-          const orig = features.find((x) => x.id === p.id);
-          if (orig) onSelectFeature(orig);
-        });
-      }
-
-      const naturalVis = activeLayers.natural ? 'visible' : 'none';
-      if (map.getLayer('natural-clusters')) map.setLayoutProperty('natural-clusters', 'visibility', naturalVis);
-      if (map.getLayer('natural-cluster-count')) map.setLayoutProperty('natural-cluster-count', 'visibility', naturalVis);
-      if (map.getLayer('natural-unclustered')) map.setLayoutProperty('natural-unclustered', 'visibility', naturalVis);
-    }
+    // Remove any legacy clustered natural layers so both themes share identical unclustered points-core markers
+    ['natural-clusters', 'natural-cluster-count', 'natural-unclustered'].forEach((id) => {
+      if (map.getLayer(id)) map.removeLayer(id);
+    });
+    if (map.getSource('natural-source')) map.removeSource('natural-source');
   }, [mapLoaded, activeLayers, hotspots, conflicts, features, theme]);
 
   // Click-to-Analyze geodesic circle, dropped marker, and Chokepoint clickable markers
@@ -1503,7 +1312,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         }
       }
 
-      const existingLayers = ['points-core', 'natural-unclustered', 'adiz-fill', 'fortified-borders-line'];
+      const existingLayers = ['points-core', 'adiz-fill', 'fortified-borders-line'];
       if (!analyzeModeRef.current && !e.originalEvent.altKey) {
         existingLayers.push('country-interactive');
       }
@@ -1644,23 +1453,23 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
 
   return (
-    <div data-map-rev="v2" className={`relative w-full h-full flex-1 overflow-hidden ${theme === 'light' ? 'bg-[#FAF9F5]' : 'bg-[#07090e]'}`}>
+    <div data-map-rev="v2" className="relative w-full h-full flex-1 overflow-hidden bg-[var(--bg-app)]">
 
       <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Floating Tactical Map Controls (Offset below Header 44px + TabBar 32px) */}
-      <div className="absolute top-[84px] left-3 z-10 flex flex-col gap-1 p-1 rounded-lg hud-panel shadow-2xl select-none">
+      <div className="absolute top-[84px] left-3 z-10 flex flex-col gap-1 p-1 rounded-[var(--radius-btn)] hud-panel select-none">
         <button
           type="button"
           onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomIn(); }}
-          className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
+          className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
         >
           +
         </button>
         <button
           type="button"
           onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomOut(); }}
-          className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
+          className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
         >
           −
         </button>
@@ -1668,9 +1477,9 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         <button
           type="button"
           onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleToggle3D(); }}
-          className={`w-7 h-7 rounded-md flex items-center justify-center text-[10px] font-mono font-bold transition-colors ${
+          className={`w-7 h-7 rounded-[4px] flex items-center justify-center text-[10px] font-mono font-bold transition-colors ${
             is3D
-              ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-sky-500 text-slate-950 shadow-xs')
+              ? 'bg-[var(--accent)] text-[var(--on-accent)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
           }`}
         >
@@ -1679,16 +1488,14 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         <button
           type="button"
           onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleResetNorth(); }}
-          className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+          className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
         >
           <Compass size={13} />
         </button>
         <button
           type="button"
           onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleFocusIndia(); }}
-          className={`w-7 h-7 rounded-md flex items-center justify-center font-mono font-bold text-[11px] hover:bg-[var(--bg-surface-hover)] hover:scale-110 transition-all cursor-pointer ${
-            theme === 'light' ? 'text-[var(--accent)] hover:text-[var(--accent-hover)]' : 'text-orange-400 hover:text-sky-300'
-          }`}
+          className="w-7 h-7 rounded-[4px] flex items-center justify-center font-mono font-bold text-[11px] text-[var(--accent-text)] hover:text-[var(--accent-hover)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
         >
           IN
         </button>
@@ -1697,9 +1504,9 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
           type="button"
           onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); setAnalyzeMode((prev) => !prev); }}
           aria-pressed={analyzeMode}
-          className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+          className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors ${
             analyzeMode
-              ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-sky-500 text-slate-950 shadow-xs')
+              ? 'bg-[var(--accent)] text-[var(--on-accent)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
           }`}
           title={
@@ -1715,9 +1522,9 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
           type="button"
           onClick={() => onToggleZonesPanel?.()}
           aria-pressed={zonesPanelOpen}
-          className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+          className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors ${
             zonesPanelOpen
-              ? (theme === 'light' ? 'bg-[var(--accent)] text-white shadow-xs' : 'bg-amber-400 text-slate-950 shadow-xs')
+              ? 'bg-[var(--amber)] text-[var(--on-accent)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
           }`}
           title="Alert Zones: draw an area and get notified about earthquakes, conflict events and GPS interference inside it"

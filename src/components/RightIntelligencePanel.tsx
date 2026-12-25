@@ -784,7 +784,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       >
         <div className="flex items-center gap-2">
           <Radio size={14} className={isLight ? "text-[var(--accent-text)]" : "text-sky-500"} />
-          <h2 className={isLight ? "text-[13px] font-serif font-semibold text-[var(--text-primary)]" : "hud-micro-header"} style={{ color: 'var(--text-primary)' }}>
+          <h2 className="hud-micro-header" style={{ color: 'var(--text-primary)' }}>
             INTELLIGENCE DESK
           </h2>
         </div>
@@ -1430,11 +1430,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       </div>
 
                       <p
-                        className={
-                          isLight
-                            ? 'text-[14px] font-serif font-semibold leading-[1.3] line-clamp-3 group-hover:text-[var(--accent-text)]'
-                            : 'text-[13.5px] font-sans font-semibold leading-[1.35] line-clamp-3 group-hover:text-sky-500'
-                        }
+                        className="text-[13.5px] font-sans font-semibold leading-[1.35] line-clamp-3 group-hover:text-[var(--accent-text)] transition-colors"
                         style={{ color: 'var(--text-primary)' }}
                       >
                         {item.brief || item.title}
@@ -1672,8 +1668,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       }
                     }}
                     onClick={() => onSelectFeature(hs)}
-                    className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all' : ''}`}
-                    style={isLight ? undefined : {
+                    className="palantir-feed-card cursor-pointer group"
+                    style={{
                       padding: '16px 20px',
                       boxSizing: 'border-box',
                       borderBottom: '1px solid var(--border-subtle)',
@@ -1689,7 +1685,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       </span>
                       <Flame size={14} className="text-orange-500 shrink-0 animate-pulse mt-0.5" />
                       <span
-                        className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-orange-400 ${isLight ? 'font-serif' : 'font-sans'}`}
+                        className="flex-1 min-w-0 text-base font-sans font-semibold leading-tight break-words group-hover:text-orange-400"
                         style={{ color: 'var(--text-primary)' }}
                       >
                         {hs.name}
@@ -1903,7 +1899,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       <GripVertical size={13} />
                     </span>
                     <span
-                      className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words group-hover:text-rose-400 ${isLight ? 'font-serif' : 'font-sans'}`}
+                      className="flex-1 min-w-0 text-base font-sans font-semibold leading-tight break-words group-hover:text-rose-400"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {c.name}
@@ -2112,7 +2108,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                           <Shield size={13} className={`${isLight ? 'text-[var(--accent-text)]' : 'text-sky-400'} shrink-0 mt-1`} />
                         )}
                         <span
-                          className={`flex-1 min-w-0 text-base font-semibold leading-tight break-words ${isLight ? 'font-serif group-hover:text-[var(--accent-text)]' : 'font-sans group-hover:text-sky-400'}`}
+                          className="flex-1 min-w-0 text-base font-sans font-semibold leading-tight break-words group-hover:text-[var(--accent-text)]"
                           style={{ color: 'var(--text-primary)' }}
                         >
                           {f.name}
@@ -2334,7 +2330,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   </div>
 
                   <h1
-                    className={`text-lg font-bold tracking-tight leading-snug break-words min-w-0 ${isLight ? 'font-serif' : 'font-sans'}`}
+                    className="text-lg font-sans font-bold tracking-tight leading-snug break-words min-w-0"
                     style={{ color: 'var(--text-primary)' }}
                   >
                     {selectedFeature.name}

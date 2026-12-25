@@ -1145,7 +1145,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
             <Radio size={12} className="animate-pulse" />
           </div>
           <span className={`font-bold tracking-wider uppercase text-[11px] ${
-            isDark ? 'text-slate-100' : 'text-[var(--text-primary)] font-serif'
+            'text-[var(--text-primary)] font-sans'
           }`}>
             INTEL WORKSPACE
           </span>
@@ -1437,7 +1437,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               <Radio size={20} className="animate-pulse" />
             </div>
             <div className={`font-mono text-xs font-bold tracking-wider uppercase mb-1 ${
-              isDark ? 'text-slate-200' : 'text-[var(--text-primary)] font-serif'
+              'text-[var(--text-primary)] font-sans'
             }`}>
               WORKSPACE CANVAS IS EMPTY
             </div>
@@ -1710,7 +1710,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                               )}
 
                               <span className={`truncate text-[11px] ${
-                                isDark ? 'font-bold text-slate-100' : 'font-serif font-semibold text-[var(--text-primary)]'
+                                'font-sans font-semibold text-[var(--text-primary)]'
                               }`}>
                                 {item.title}
                               </span>

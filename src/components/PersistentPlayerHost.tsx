@@ -44,7 +44,7 @@ export const PersistentPlayerHost: React.FC<PersistentPlayerHostProps> = ({ isVi
         >
           <Play size={16} className="fill-current ml-0.5" />
         </div>
-        <div className={`text-xs font-bold uppercase tracking-wider ${isLight ? 'text-[var(--text-primary)] font-serif' : 'text-slate-200'}`}>
+        <div className="text-xs font-sans font-bold uppercase tracking-wider text-[var(--text-primary)]">
           LIVE DEFENSE STREAM DESK
         </div>
         <div className={`text-[10px] mt-1 max-w-[85%] font-sans ${isLight ? 'text-[var(--text-secondary)]' : 'text-slate-400'}`}>

@@ -117,15 +117,11 @@ ${country.strategicRisks.map((r) => `• ${r}`).join('\n')}
           gap: '18px'
         }}
       >
-        {/* Palantir Gotham Corner Bracket Accents (dark mode only) */}
-        {!isLight && (
-          <>
-            <span className="bracket-tl" />
-            <span className="bracket-tr" />
-            <span className="bracket-bl" />
-            <span className="bracket-br" />
-          </>
-        )}
+        {/* Corner Bracket Accents (token-coloured in both themes) */}
+        <span className="bracket-tl" />
+        <span className="bracket-tr" />
+        <span className="bracket-bl" />
+        <span className="bracket-br" />
 
         {/* 1. Header Row (Tactical 42x42 Square Box + Country Title + Instability Index) */}
         <div
@@ -142,7 +138,7 @@ ${country.strategicRisks.map((r) => `• ${r}`).join('\n')}
               {country.code}
             </div>
             <div>
-              <h1 className={`text-xl sm:text-2xl font-bold tracking-tight ${isLight ? 'font-serif' : ''}`} style={{ color: 'var(--text-primary)' }}>
+              <h1 className="text-xl sm:text-2xl font-sans font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                 {country.name}
               </h1>
               <p className="text-xs font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
