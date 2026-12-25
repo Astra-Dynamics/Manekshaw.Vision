@@ -1334,7 +1334,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
       <div className="flex-1 overflow-y-auto feed-scrollbar">
         {/* 1. Feed Tab */}
         {activeTab === 'feed' && (
-          <div className={isLight ? "cq-bento-grid p-3 bg-[var(--bg-panel)]" : "cq-bento-grid"}>
+          <div className="cq-bento-grid">
             {filteredNews.length === 0 ? (
               <div className="text-center py-16 px-4 text-xs text-[var(--text-muted)] font-mono">
                 {!searchQuery && selectedSeverity === 'all' && timeRange
