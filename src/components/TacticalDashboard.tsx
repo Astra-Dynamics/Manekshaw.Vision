@@ -995,8 +995,9 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
 
   const getChokepointDefaultPos = useCallback(
     (bounds: { left: number; top: number; width: number; height: number }, elSize: { width: number; height: number }) => ({
-      x: bounds.left + 12,
-      y: bounds.top + bounds.height - elSize.height - 16,
+      // Sit right beside the bottom-left MapLibre scale bar without overlapping it
+      x: bounds.left + 98,
+      y: bounds.top + bounds.height - elSize.height - 8,
     }),
     []
   );
