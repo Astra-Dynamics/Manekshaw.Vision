@@ -319,9 +319,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
   return (
     <div
-      className={`z-20 select-none overflow-hidden flex flex-col animate-fade-in shadow-2xl relative cq-panel ${
-        isLight ? 'font-sans' : 'font-mono text-xs'
-      }`}
+      className="z-20 select-none overflow-hidden flex flex-col animate-fade-in shadow-2xl relative cq-panel font-mono text-xs"
       style={{
         position: 'absolute',
         top: '84px',
@@ -403,7 +401,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         </div>
 
         {/* Quick Bulk Action Links */}
-        <div className={`flex items-center justify-between text-[10px] px-0.5 ${isLight ? 'text-[var(--text-tertiary)] font-sans' : 'text-slate-400 font-mono'}`}>
+        <div className="flex items-center justify-between text-[10px] px-0.5 text-[var(--text-muted)] font-mono">
           <span className="uppercase tracking-wider font-semibold">Bulk:</span>
           <div className="flex items-center gap-1.5">
             <button
@@ -697,12 +695,12 @@ export const LayerDock: React.FC<LayerDockProps> = ({
 
       {/* 4. Footer Branding */}
       <div
-        className={`flex items-center justify-between text-[9px] shrink-0 ${isLight ? 'font-sans' : 'font-mono'}`}
+        className="flex items-center justify-between text-[9px] shrink-0 font-mono"
         style={{
-          padding: isLight ? '5px 12px' : '4px 10px',
-          background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
-          borderTop: isLight ? '1px solid var(--border-subtle)' : '1px solid rgba(255, 255, 255, 0.04)',
-          color: isLight ? 'var(--text-tertiary)' : '#38bdf8'
+          padding: '4px 10px',
+          background: 'var(--bg-surface-subtle)',
+          borderTop: '1px solid var(--border-subtle)',
+          color: 'var(--accent-text)'
         }}
       >
         <span className="truncate">© MANEKSHAW.VISION</span>
