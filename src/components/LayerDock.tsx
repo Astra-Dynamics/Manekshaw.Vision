@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { LayerKey, LayerMetadata, ThemeMode } from '../types';
 import { getLayerColor } from '../utils/categoryColors';
+import { PillTooltip } from './PillTooltip';
 import {
   LAYER_REGISTRY,
   CURATED_DISCLAIMER,
@@ -609,26 +610,28 @@ export const LayerDock: React.FC<LayerDockProps> = ({
                                 <span>{mark.text}</span>
                               </span>
 
-                              <button
-                                type="button"
-                                aria-expanded={isInfoOpen}
-                                aria-label={`Inspect ${reg.fullName || reg.shortName} provenance`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setInfoExpandedId(isInfoOpen ? null : layer.id);
-                                }}
-                                className="min-w-[24px] min-h-[24px] flex items-center justify-center rounded text-[10px] font-mono font-bold transition-colors hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-                                style={{
-                                  color: isInfoOpen
-                                    ? (isLight ? 'var(--accent-text)' : '#38BDF8')
-                                    : (isLight ? 'var(--text-tertiary)' : 'rgba(148, 163, 184, 0.7)'),
-                                  background: 'transparent',
-                                  border: 'none',
-                                  padding: 0
-                                }}
-                              >
-                                i
-                              </button>
+                              <PillTooltip label={reg.fullName || reg.shortName} wrap>
+                                <button
+                                  type="button"
+                                  aria-expanded={isInfoOpen}
+                                  aria-label={`Inspect ${reg.fullName || reg.shortName} provenance`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setInfoExpandedId(isInfoOpen ? null : layer.id);
+                                  }}
+                                  className="min-w-[24px] min-h-[24px] flex items-center justify-center rounded text-[10px] font-mono font-bold transition-colors hover:text-[var(--accent-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                                  style={{
+                                    color: isInfoOpen
+                                      ? (isLight ? 'var(--accent-text)' : '#38BDF8')
+                                      : (isLight ? 'var(--text-tertiary)' : 'rgba(148, 163, 184, 0.7)'),
+                                    background: 'transparent',
+                                    border: 'none',
+                                    padding: 0
+                                  }}
+                                >
+                                  i
+                                </button>
+                              </PillTooltip>
                             </div>
                           </div>
 

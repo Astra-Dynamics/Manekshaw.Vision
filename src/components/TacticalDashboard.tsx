@@ -15,6 +15,8 @@ import { useZoneAlerts } from './zones/useZoneAlerts';
 import { shapeCentroid, zoneBBox, type ZoneShape } from '../lib/geofence';
 import type { DrawMode } from '../lib/zoneDrawing';
 import { PlayerProvider } from '../context/PlayerContext';
+import { PillTooltip } from './PillTooltip';
+import { useDraggable } from '../hooks/useDraggable';
 
 // Code-split / Lazy-loaded modal & heavy components
 const MapComponent = React.lazy(() => import('./MapComponent').then(m => ({ default: m.MapComponent })));
@@ -977,6 +979,35 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     return 380;
   });
   const [isDraggingAnyResizer, setIsDraggingAnyResizer] = useState<boolean>(false);
+
+  const getMapAreaBounds = useCallback(() => {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1440;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 900;
+    const top = zoneDrawMode ? 128 : 84;
+    const rightReserve = isRightPanelOpen && w >= 768 ? deskWidth : 0;
+    return {
+      left: 0,
+      top,
+      width: Math.max(160, w - rightReserve),
+      height: Math.max(80, h - top),
+    };
+  }, [zoneDrawMode, isRightPanelOpen, deskWidth]);
+
+  const getChokepointDefaultPos = useCallback(
+    (bounds: { left: number; top: number; width: number; height: number }, elSize: { width: number; height: number }) => ({
+      x: bounds.left + 12,
+      y: bounds.top + bounds.height - elSize.height - 16,
+    }),
+    []
+  );
+
+  const chokepointDrag = useDraggable({
+    storageKey: 'mv.chokepointsBtn.v1',
+    getBounds: getMapAreaBounds,
+    getDefaultPosition: getChokepointDefaultPos,
+    margin: 8,
+    reclampDeps: [theme, isRightPanelOpen, deskWidth, zoneDrawMode],
+  });
 
   const handleStartDeskResize = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -2136,25 +2167,43 @@ return (
         </div>
       )}
 
-      {/* Keyboard-accessible Chokepoints Trigger */}
+      {/* Keyboard-accessible, draggable Chokepoints Trigger */}
       {chokepointsData.length > 0 && (
-        <button
-          type="button"
-          onClick={() => {
-            setAnalysisCenter(null);
-            setSelectedChokepoint((prev) => prev || chokepointsData[0]);
-          }}
-          className="fixed bottom-4 left-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-mono font-semibold shadow-lg cursor-pointer transition-colors"
-          style={{
-            background: 'var(--bg-surface)',
-            borderColor: 'var(--border-medium)',
-            color: 'var(--text-primary)',
-          }}
-          aria-label="Open Maritime Chokepoints Impact Cards"
-        >
-          <Anchor size={12} className="text-emerald-400" />
-          <span>Chokepoints ({chokepointsData.length})</span>
-        </button>
+        <>
+          <PillTooltip label="Chokepoints" side="right">
+            <button
+              ref={chokepointDrag.ref}
+              type="button"
+              onClick={() => {
+                if (chokepointDrag.wasDraggedRef.current) {
+                  chokepointDrag.wasDraggedRef.current = false;
+                  return;
+                }
+                setAnalysisCenter(null);
+                setSelectedChokepoint((prev) => prev || chokepointsData[0]);
+              }}
+              {...chokepointDrag.handlers}
+              className={`fixed z-20 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[11px] font-mono font-semibold transition-shadow select-none ${
+                chokepointDrag.isDragging ? 'cursor-grabbing shadow-2xl scale-[1.03]' : 'cursor-grab shadow-lg'
+              }`}
+              style={{
+                left: `${chokepointDrag.position.x}px`,
+                top: `${chokepointDrag.position.y}px`,
+                touchAction: 'none',
+                background: 'var(--bg-surface)',
+                borderColor: 'var(--border-medium)',
+                color: 'var(--text-primary)',
+              }}
+              aria-label="Chokepoints"
+            >
+              <Anchor size={12} className="text-emerald-400" />
+              <span>Chokepoints ({chokepointsData.length})</span>
+            </button>
+          </PillTooltip>
+          <span className="sr-only" aria-live="polite">
+            {chokepointDrag.announcement}
+          </span>
+        </>
       )}
 
       {/* Feature 1: Click-to-Analyze Side Panel / Mobile Bottom Sheet */}

@@ -17,6 +17,7 @@ import { getFlagEmoji } from '../data/countryIntel';
 import { getLayerColor, getHotspotEscalationColor } from '../utils/categoryColors';
 import { buildGeodesicCircleRings, clampLat, normalizeLon } from '../lib/geoAnalysis';
 import { useZoneMapLayer } from './zones/useZoneMapLayer';
+import { PillTooltip } from './PillTooltip';
 import type { ZoneShape } from '../lib/geofence';
 import type { DrawMode } from '../lib/zoneDrawing';
 import type { SavedZone } from '../services/zones';
@@ -1459,79 +1460,94 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       {/* Floating Tactical Map Controls (Offset below Header 44px + TabBar 32px) */}
       <div className="absolute top-[84px] left-3 z-10 flex flex-col gap-1 p-1 rounded-[var(--radius-btn)] hud-panel select-none">
-        <button
-          type="button"
-          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomIn(); }}
-          className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
-        >
-          +
-        </button>
-        <button
-          type="button"
-          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomOut(); }}
-          className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
-        >
-          −
-        </button>
+        <PillTooltip label="Zoom in">
+          <button
+            type="button"
+            aria-label="Zoom in"
+            onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomIn(); }}
+            className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
+          >
+            +
+          </button>
+        </PillTooltip>
+        <PillTooltip label="Zoom out">
+          <button
+            type="button"
+            aria-label="Zoom out"
+            onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleZoomOut(); }}
+            className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] font-bold text-sm transition-colors"
+          >
+            −
+          </button>
+        </PillTooltip>
         <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
-        <button
-          type="button"
-          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleToggle3D(); }}
-          className={`w-7 h-7 rounded-[4px] flex items-center justify-center text-[10px] font-mono font-bold transition-colors ${
-            is3D
-              ? 'bg-[var(--accent)] text-[var(--on-accent)]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-          }`}
-        >
-          3D
-        </button>
-        <button
-          type="button"
-          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleResetNorth(); }}
-          className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
-        >
-          <Compass size={13} />
-        </button>
-        <button
-          type="button"
-          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleFocusIndia(); }}
-          className="w-7 h-7 rounded-[4px] flex items-center justify-center font-mono font-bold text-[11px] text-[var(--accent-text)] hover:text-[var(--accent-hover)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
-        >
-          IN
-        </button>
+        <PillTooltip label="3D view">
+          <button
+            type="button"
+            aria-label="3D view"
+            aria-pressed={is3D}
+            onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleToggle3D(); }}
+            className={`w-7 h-7 rounded-[4px] flex items-center justify-center text-[10px] font-mono font-bold transition-colors ${
+              is3D
+                ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+            }`}
+          >
+            3D
+          </button>
+        </PillTooltip>
+        <PillTooltip label="Reset north">
+          <button
+            type="button"
+            aria-label="Reset north"
+            onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleResetNorth(); }}
+            className="w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
+          >
+            <Compass size={13} />
+          </button>
+        </PillTooltip>
+        <PillTooltip label="India view">
+          <button
+            type="button"
+            aria-label="India view"
+            onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); handleFocusIndia(); }}
+            className="w-7 h-7 rounded-[4px] flex items-center justify-center font-mono font-bold text-[11px] text-[var(--accent-text)] hover:text-[var(--accent-hover)] hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+          >
+            IN
+          </button>
+        </PillTooltip>
         <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
-        <button
-          type="button"
-          onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); setAnalyzeMode((prev) => !prev); }}
-          aria-pressed={analyzeMode}
-          className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors ${
-            analyzeMode
-              ? 'bg-[var(--accent)] text-[var(--on-accent)]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-          }`}
-          title={
-            analyzeMode
-              ? 'Point Analysis Mode ON (clicking countries analyzes coordinates instead of opening Country Dossier)'
-              : 'Toggle Point Analysis Mode (or Alt+Click anywhere to analyze point)'
-          }
-        >
-          <Crosshair size={13} />
-        </button>
+        <PillTooltip label="Analyze point" shortcut="Alt+Click">
+          <button
+            type="button"
+            aria-label={analyzeMode ? 'Analyze point (active)' : 'Analyze point'}
+            onClick={() => { if (zonesPanelOpen) onToggleZonesPanel?.(); setAnalyzeMode((prev) => !prev); }}
+            aria-pressed={analyzeMode}
+            className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors ${
+              analyzeMode
+                ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+            }`}
+          >
+            <Crosshair size={13} />
+          </button>
+        </PillTooltip>
         <div className="h-px w-5 bg-[var(--hud-border)] mx-auto my-0.5" />
-        <button
-          type="button"
-          onClick={() => onToggleZonesPanel?.()}
-          aria-pressed={zonesPanelOpen}
-          className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors ${
-            zonesPanelOpen
-              ? 'bg-[var(--amber)] text-[var(--on-accent)]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
-          }`}
-          title="Alert Zones: draw an area and get notified about earthquakes, conflict events and GPS interference inside it"
-          aria-label="Alert Zones"
-        >
-          <Hexagon size={13} />
-        </button>
+        <PillTooltip label="Alert zones">
+          <button
+            type="button"
+            onClick={() => onToggleZonesPanel?.()}
+            aria-pressed={zonesPanelOpen}
+            className={`w-7 h-7 rounded-[4px] flex items-center justify-center transition-colors ${
+              zonesPanelOpen
+                ? 'bg-[var(--amber)] text-[var(--on-accent)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]'
+            }`}
+            aria-label="Alert zones"
+          >
+            <Hexagon size={13} />
+          </button>
+        </PillTooltip>
       </div>
 
       {zoneLayer.draw && (
