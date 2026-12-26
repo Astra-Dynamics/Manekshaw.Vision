@@ -778,7 +778,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         minzoom: 3.5,
         layout: {
           'text-field': ['get', 'label'],
-          'text-font': ['Open Sans Semibold'],
+          'text-font': ['Open Sans Bold'],
           'text-size': 11,
           'text-letter-spacing': 0.08,
           'text-transform': 'uppercase'
@@ -1167,7 +1167,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         minzoom: 4,
         layout: {
           'text-field': ['get', 'name'],
-          'text-font': ['Open Sans Semibold'],
+          'text-font': ['Open Sans Bold'],
           'text-size': 11,
           'text-offset': [0, 1.2],
           'text-anchor': 'top',
