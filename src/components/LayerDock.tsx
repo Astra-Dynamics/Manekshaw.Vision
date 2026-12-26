@@ -717,7 +717,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
               Data Status
             </button>
           )}
-          <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v1.5</span>
+          <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v2.0</span>
         </div>
       </div>
 

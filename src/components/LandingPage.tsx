@@ -235,7 +235,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   }
                 }}
               >
-                Theatre
+                Forums
               </a>
             )}
             <a href="#dedication" onClick={() => setMobileNavOpen(false)}>Dedication</a>
