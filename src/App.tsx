@@ -106,7 +106,7 @@ export const App: React.FC = () => {
           // Ignore storage errors
         }
         window.history.replaceState({}, '', returnTo);
-        setCurrentPath(returnTo);
+        setCurrentPath(returnTo.split('?')[0].split('#')[0] || '/');
       }, 300);
       return () => clearTimeout(timer);
     }
@@ -167,12 +167,12 @@ export const App: React.FC = () => {
   }, []);
 
   const handleNavigateLogin = useCallback((mode: 'signin' | 'signup' = 'signin') => {
-    const fromPath = window.location.pathname || '/';
-    const lowerFrom = fromPath.toLowerCase();
+    const fromFull = `${window.location.pathname || '/'}${window.location.search || ''}${window.location.hash || ''}`;
+    const lowerFrom = (window.location.pathname || '/').toLowerCase();
     const safeReturn =
       ['/login', '/signin', '/signup', '/auth', '/auth/callback'].includes(lowerFrom)
         ? authReturnTo
-        : fromPath;
+        : fromFull;
     setAuthReturnTo(safeReturn);
     try {
       sessionStorage.setItem('manvis_oauth_return_to', safeReturn);
@@ -182,6 +182,15 @@ export const App: React.FC = () => {
     const target = mode === 'signup' ? '/signup' : '/login';
     window.history.pushState({}, '', target);
     setCurrentPath(target);
+    window.scrollTo(0, 0);
+  }, [authReturnTo]);
+
+  const handleAuthBack = useCallback(() => {
+    const target = authReturnTo && authReturnTo.startsWith('/') && !authReturnTo.startsWith('//')
+      ? authReturnTo
+      : '/';
+    window.history.pushState({}, '', target);
+    setCurrentPath(target.split('?')[0].split('#')[0] || '/');
     window.scrollTo(0, 0);
   }, [authReturnTo]);
 
@@ -195,7 +204,7 @@ export const App: React.FC = () => {
       // Ignore storage errors
     }
     window.history.pushState({}, '', target);
-    setCurrentPath(target);
+    setCurrentPath(target.split('?')[0].split('#')[0] || '/');
     window.scrollTo(0, 0);
   }, [authReturnTo]);
 
@@ -231,6 +240,7 @@ export const App: React.FC = () => {
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
           onAuthSuccess={handleAuthSuccess}
+          onBack={handleAuthBack}
         />
       </React.Suspense>
     );

@@ -20,6 +20,7 @@ interface AuthPageProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
   onAuthSuccess?: () => void;
+  onBack?: () => void;
   initialMode?: 'signin' | 'signup' | 'forgot';
 }
 
@@ -27,6 +28,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
   onAuthSuccess,
+  onBack,
   initialMode = 'signin'
 }) => {
   const { signIn, signUp, signInWithGoogle, signInWithGithub, resetPassword, isConfigured } = useAuth();
@@ -233,7 +235,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
       <header className="relative z-10 w-full px-5 sm:px-8 py-4 flex items-center justify-between">
         <button
           type="button"
-          onClick={onNavigateHome}
+          onClick={onBack || onNavigateHome}
           className={`inline-flex items-center gap-2 text-xs font-mono transition-colors cursor-pointer group ${ui.muted} hover:opacity-90`}
         >
           <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />

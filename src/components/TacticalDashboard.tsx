@@ -316,7 +316,17 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   };
 
   // ---- Draw-a-Zone (alert zones) ----
-  const [zonesOpen, setZonesOpen] = useState(false);
+  const [zonesOpen, setZonesOpen] = useState(() => {
+    try {
+      if (sessionStorage.getItem('manvis_restore_zones') === '1') {
+        sessionStorage.removeItem('manvis_restore_zones');
+        return true;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return false;
+  });
   const [zoneDrawMode, setZoneDrawMode] = useState<DrawMode | null>(null);
   const [draftZone, setDraftZone] = useState<ZoneShape | null>(null);
   const zoneAlerts = useZoneAlerts(Boolean(user));
@@ -2413,7 +2423,10 @@ return (
               open={zonesOpen}
               onClose={() => { setZonesOpen(false); setZoneDrawMode(null); }}
               signedIn={Boolean(user)}
-              onSignIn={() => handleOpenAuth('signin')}
+              onSignIn={() => {
+                try { sessionStorage.setItem('manvis_restore_zones', '1'); } catch { /* ignore */ }
+                handleNavigateLogin('signin');
+              }}
               api={zoneAlerts}
               drawMode={zoneDrawMode}
               onStartDraw={handleStartZoneDraw}
