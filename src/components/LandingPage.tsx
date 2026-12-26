@@ -232,7 +232,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </a>
 
           <nav className={`nav${mobileNavOpen ? ' is-open' : ''}`} id="primaryNav" aria-label="Primary">
-            <a href="#platform" onClick={() => setMobileNavOpen(false)}>Platform</a>
             <a href="#capabilities" onClick={() => setMobileNavOpen(false)}>Capabilities</a>
             <a href="#theaters" onClick={() => setMobileNavOpen(false)}>Theaters</a>
             {onNavigateTheatre && (
