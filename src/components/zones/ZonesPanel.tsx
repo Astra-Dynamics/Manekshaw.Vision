@@ -324,7 +324,8 @@ export const ZonesPanel: React.FC<Props> = ({
     return (
       <div
         key={kind}
-        className="relative rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-subtle)]/40 px-2.5 py-2 transition-colors hover:border-white/[0.14]"
+        className="relative rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-subtle)]/40 transition-colors hover:border-white/[0.14]"
+        style={{ padding: '8px 10px' }}
       >
         <div className="flex items-center gap-2 min-w-0">
           <Logo />
@@ -487,7 +488,10 @@ export const ZonesPanel: React.FC<Props> = ({
       }}
     >
       {/* Header */}
-      <header className="shrink-0 flex items-center gap-2 border-b border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2.5">
+      <header
+        className="shrink-0 flex items-center gap-2 border-b border-[var(--hud-border)] bg-[var(--bg-surface-elevated)]"
+        style={{ padding: '10px 12px' }}
+      >
         <Hexagon size={14} className="text-amber-400 shrink-0" />
         <h2 className="text-[11px] font-mono font-semibold tracking-wider text-[var(--text-primary)]">
           ALERT ZONES
@@ -508,14 +512,29 @@ export const ZonesPanel: React.FC<Props> = ({
       </header>
 
       {/* Body (compact auto height by default so chokepoints & scale stay visible) */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
-        <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+      <div
+        className="flex-1 overflow-y-auto"
+        style={{ padding: '16px 12px', display: 'flex', flexDirection: 'column', gap: '16px' }}
+      >
+        <p
+          className="text-[11px] text-[var(--text-secondary)]"
+          style={{ margin: 0, lineHeight: 1.5 }}
+        >
           Draw an area on the map to get alerted on earthquakes, conflicts, or GPS interference.
         </p>
 
         {!signedIn ? (
-          <div className="rounded-lg border border-[var(--hud-border)] p-3 text-center space-y-2.5">
-            <p className="text-xs text-[var(--text-primary)]">
+          <div
+            className="rounded-lg border border-[var(--hud-border)] text-center"
+            style={{
+              padding: '20px 16px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '14px',
+            }}
+          >
+            <p className="text-xs text-[var(--text-primary)]" style={{ margin: 0, lineHeight: 1.5 }}>
               Sign in to create zones and choose where alerts go.
             </p>
             <button type="button" className={btnAmber} onClick={onSignIn}>
@@ -803,7 +822,10 @@ export const ZonesPanel: React.FC<Props> = ({
       </div>
 
       {/* Compact Footer with expandable source info */}
-      <footer className="shrink-0 border-t border-[var(--hud-border)] px-3 py-2 bg-[var(--bg-surface-elevated)]">
+      <footer
+        className="shrink-0 border-t border-[var(--hud-border)] bg-[var(--bg-surface-elevated)]"
+        style={{ padding: '8px 12px' }}
+      >
         <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--text-muted)]">
           <span className="truncate">Updated ~10 min · USGS, ACLED, GPSJam</span>
           <button
