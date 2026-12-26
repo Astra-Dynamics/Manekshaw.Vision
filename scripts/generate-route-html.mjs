@@ -15,7 +15,7 @@ const rootOpen = '<div id="root">';
 const bodyClose = '</body>';
 const rootIndex = baseHtml.indexOf(rootOpen);
 const bodyIndex = baseHtml.indexOf(bodyClose, rootIndex);
-const rootCloseIndex = baseHtml.lastIndexOf('</div>', bodyIndex);
+const rootCloseIndex = baseHtml.indexOf('</div>', rootIndex);
 
 if (rootIndex === -1 || bodyIndex === -1 || rootCloseIndex === -1) {
   console.error('Error finding root split boundaries in baseHtml');
