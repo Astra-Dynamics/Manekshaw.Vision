@@ -214,6 +214,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     };
   }, []);
 
+  const prefetchDashboard = () => {
+    void import('./TacticalDashboard');
+  };
+
   const currentTheater = THEATERS.find((t) => t.id === activeTheater) ?? THEATERS[0];
 
   return (
@@ -265,7 +269,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <UserNav onOpenAuthModal={onOpenAuthModal} onNavigateLogin={onNavigateLogin} />
               </React.Suspense>
             )}
-            <button type="button" className="btn btn-outline btn-sm" onClick={onLaunchDashboard}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onMouseEnter={prefetchDashboard}
+              onFocus={prefetchDashboard}
+              onClick={onLaunchDashboard}
+            >
               <span>Open dashboard</span>
               <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -337,7 +347,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   sources — in one calm, browser-native view.
                 </p>
                 <div className="hero-actions">
-                  <button type="button" className="btn btn-primary" onClick={onLaunchDashboard}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onMouseEnter={prefetchDashboard}
+                    onFocus={prefetchDashboard}
+                    onClick={onLaunchDashboard}
+                  >
                     <span>Launch live dashboard</span>
                     <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
                   </button>

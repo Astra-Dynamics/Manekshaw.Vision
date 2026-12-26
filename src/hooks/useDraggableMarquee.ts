@@ -10,9 +10,11 @@ function wrapOffset(offset: number, halfWidth: number): number {
 /**
  * Shared drag-to-scrub + pause-on-hover infinite marquee hook.
  * Expects the track element to contain two identical halves for seamless looping.
+ * Caches halfWidth via ResizeObserver to avoid per-frame forced layout reflows.
  */
 export function useDraggableMarquee(durationSeconds: number, enabled = true) {
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const halfWidthRef = useRef(0);
   const offsetRef = useRef(0);
   const hoveredRef = useRef(false);
   const draggingRef = useRef(false);
@@ -23,10 +25,23 @@ export function useDraggableMarquee(durationSeconds: number, enabled = true) {
 
   useEffect(() => {
     if (!enabled) return;
+    const el = trackRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      halfWidthRef.current = el.scrollWidth / 2;
+    };
+    measure();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      return () => ro?.disconnect();
+    }
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -35,20 +50,20 @@ export function useDraggableMarquee(durationSeconds: number, enabled = true) {
       const dt = Math.min(now - lastTime, 100) / 1000;
       lastTime = now;
 
-      const el = trackRef.current;
-      if (el && !hoveredRef.current && !draggingRef.current && durationSeconds > 0) {
-        const halfWidth = el.scrollWidth / 2;
-        if (halfWidth > 0) {
-          const pxPerSec = halfWidth / durationSeconds;
-          offsetRef.current = wrapOffset(offsetRef.current - pxPerSec * dt, halfWidth);
-          el.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
-        }
+      const halfWidth = halfWidthRef.current;
+      if (halfWidth > 0 && !hoveredRef.current && !draggingRef.current && durationSeconds > 0) {
+        const pxPerSec = halfWidth / durationSeconds;
+        offsetRef.current = wrapOffset(offsetRef.current - pxPerSec * dt, halfWidth);
+        el.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
       }
       rafId = requestAnimationFrame(step);
     };
 
     rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
   }, [durationSeconds, enabled]);
 
   const onPointerEnter = () => {
@@ -61,6 +76,8 @@ export function useDraggableMarquee(durationSeconds: number, enabled = true) {
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const el = trackRef.current;
+    if (el) halfWidthRef.current = el.scrollWidth / 2;
     draggingRef.current = true;
     didDragRef.current = false;
     startXRef.current = e.clientX;
@@ -75,8 +92,8 @@ export function useDraggableMarquee(durationSeconds: number, enabled = true) {
     if (Math.abs(dx) > 4) didDragRef.current = true;
 
     const el = trackRef.current;
-    if (!el) return;
-    const halfWidth = el.scrollWidth / 2;
+    const halfWidth = halfWidthRef.current;
+    if (!el || halfWidth <= 0) return;
     offsetRef.current = wrapOffset(startOffsetRef.current + dx, halfWidth);
     el.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
   };
