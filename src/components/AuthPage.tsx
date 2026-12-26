@@ -11,10 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ThemeMode } from '../types';
-import {
-  PasswordRequirements,
-  getPasswordConditions
-} from './PasswordRequirements';
+import { getPasswordConditions } from './PasswordRequirements';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { GithubSignInButton } from './GithubSignInButton';
 
@@ -258,12 +255,12 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
       </header>
 
       {/* Main Split Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 pb-10 pt-2">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 pb-6 pt-1">
         <div className={`w-full max-w-[960px] rounded-2xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors ${ui.card}`}>
           {/* Left Column: Auth Form */}
-          <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center">
+          <div className={`lg:col-span-6 flex flex-col justify-center ${mode === 'signup' ? 'p-6 sm:px-8 sm:py-6' : 'p-7 sm:p-10'}`}>
             {/* Brand with Field Marshal Sam Manekshaw portrait */}
-            <div className="flex items-center gap-3 mb-7">
+            <div className={`flex items-center gap-3 ${mode === 'signup' ? 'mb-4' : 'mb-7'}`}>
               <div className={`w-9 h-9 rounded-lg overflow-hidden border shrink-0 ${ui.divider}`}>
                 <img
                   src="/logo.webp"
@@ -277,7 +274,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
             </div>
 
             {/* Heading */}
-            <div className="mb-6">
+            <div className={mode === 'signup' ? 'mb-4' : 'mb-6'}>
               <h1 className="text-2xl font-semibold tracking-tight">
                 {mode === 'signin'
                   ? 'Welcome back'
@@ -295,45 +292,47 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
             </div>
 
             {!isConfigured && (
-              <div className="mb-4 p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs">
+              <div className="mb-3 p-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs">
                 Auth service is not configured in this environment.
               </div>
             )}
 
             {errorMsg && (
-              <div className="mb-4 flex items-start gap-2.5 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs leading-relaxed">
-                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <div className="mb-3 flex items-start gap-2 p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs leading-relaxed">
+                <AlertCircle size={14} className="shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {successMsg && (
-              <div className="mb-4 flex items-start gap-2.5 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs leading-relaxed">
-                <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
+              <div className="mb-3 flex items-start gap-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs leading-relaxed">
+                <CheckCircle2 size={14} className="shrink-0 mt-0.5" />
                 <span>{successMsg}</span>
               </div>
             )}
 
             {/* OAuth Providers */}
             {mode !== 'forgot' && (
-              <div className="mb-5 space-y-2.5">
-                <GoogleSignInButton
-                  onSuccess={() => {
-                    setSuccessMsg('Signed in successfully');
-                    setTimeout(() => handleCompleteAuth(), 600);
-                  }}
-                  onError={(msg) => setErrorMsg(msg)}
-                  fallbackSignIn={signInWithGoogle}
-                />
-                <GithubSignInButton
-                  onSuccess={() => {
-                    setSuccessMsg('Signed in successfully');
-                    setTimeout(() => handleCompleteAuth(), 600);
-                  }}
-                  onError={(msg) => setErrorMsg(msg)}
-                  fallbackSignIn={signInWithGithub}
-                />
-                <div className="relative pt-3 pb-1">
+              <div className={mode === 'signup' ? 'mb-3.5' : 'mb-5'}>
+                <div className={mode === 'signup' ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-2.5'}>
+                  <GoogleSignInButton
+                    onSuccess={() => {
+                      setSuccessMsg('Signed in successfully');
+                      setTimeout(() => handleCompleteAuth(), 600);
+                    }}
+                    onError={(msg) => setErrorMsg(msg)}
+                    fallbackSignIn={signInWithGoogle}
+                  />
+                  <GithubSignInButton
+                    onSuccess={() => {
+                      setSuccessMsg('Signed in successfully');
+                      setTimeout(() => handleCompleteAuth(), 600);
+                    }}
+                    onError={(msg) => setErrorMsg(msg)}
+                    fallbackSignIn={signInWithGithub}
+                  />
+                </div>
+                <div className={`relative ${mode === 'signup' ? 'pt-3 pb-0.5' : 'pt-3 pb-1'}`}>
                   <div className="absolute inset-0 top-2 flex items-center">
                     <div className={`w-full border-t ${ui.divider}`} />
                   </div>
@@ -345,42 +344,57 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
             )}
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              {mode === 'signup' && (
+            <form onSubmit={handleSubmit} className={mode === 'signup' ? 'space-y-2.5' : 'space-y-3.5'}>
+              {mode === 'signup' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className={`block text-xs font-medium mb-1 ${ui.label}`}>
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Your name"
+                      className={`w-full px-3 py-2 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-xs font-medium mb-1 ${ui.label}`}>
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@example.com"
+                      className={`w-full px-3 py-2 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
+                    />
+                  </div>
+                </div>
+              ) : (
                 <div>
                   <label className={`block text-xs font-medium mb-1.5 ${ui.label}`}>
-                    Name
+                    Email
                   </label>
                   <input
-                    type="text"
+                    type="email"
                     required
                     autoFocus
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Your name"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
                     className={`w-full px-3.5 py-2.5 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
                   />
                 </div>
               )}
 
-              <div>
-                <label className={`block text-xs font-medium mb-1.5 ${ui.label}`}>
-                  Email
-                </label>
-                <input
-                  type="email"
-                  required
-                  autoFocus={mode !== 'signup'}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className={`w-full px-3.5 py-2.5 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
-                />
-              </div>
-
               {mode !== 'forgot' && (
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className={`flex items-center justify-between ${mode === 'signup' ? 'mb-1' : 'mb-1.5'}`}>
                     <label className={`text-xs font-medium ${ui.label}`}>
                       Password
                     </label>
@@ -401,7 +415,9 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
-                      className={`w-full px-3.5 py-2.5 pr-10 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
+                      className={`w-full pr-10 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${
+                        mode === 'signup' ? 'px-3 py-2' : 'px-3.5 py-2.5'
+                      } ${ui.input}`}
                     />
                     <button
                       type="button"
@@ -416,18 +432,37 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
               )}
 
               {mode === 'signup' && (
-                <div className="pt-0.5">
-                  <PasswordRequirements
-                    conditions={conditions}
-                    shakeActive={shakeActive}
-                  />
+                <div
+                  className={`rounded-lg border px-2.5 py-2 ${ui.divider} ${
+                    isLight ? 'bg-[#FAF9F5]' : 'bg-[#0B0E14]'
+                  } ${shakeActive ? 'animate-shake' : ''}`}
+                >
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                    {conditions.map((c) => (
+                      <span
+                        key={c.id}
+                        className={`inline-flex items-center gap-1.5 text-[10.5px] font-mono truncate ${
+                          c.satisfied ? 'text-emerald-400' : isLight ? 'text-[#75746E]' : 'text-[#94A3B8]'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            c.satisfied ? 'bg-emerald-400' : 'bg-amber-400/80'
+                          }`}
+                        />
+                        <span className="truncate">{c.label.replace(/^At least /, '')}</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 cursor-pointer mt-1 ${ui.accentBtn}`}
+                className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 cursor-pointer ${
+                  mode === 'signup' ? 'mt-0.5' : 'mt-1'
+                } ${ui.accentBtn}`}
               >
                 {loading
                   ? 'Please wait...'
@@ -440,7 +475,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
             </form>
 
             {/* Mode Switch */}
-            <div className={`mt-6 pt-5 border-t flex items-center justify-between text-xs ${ui.divider}`}>
+            <div className={`${mode === 'signup' ? 'mt-4 pt-3.5' : 'mt-6 pt-5'} border-t flex items-center justify-between text-xs ${ui.divider}`}>
               {mode === 'signin' ? (
                 <>
                   <span className={ui.muted}>New here?</span>
