@@ -505,6 +505,23 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     return 'dark';
   });
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [shouldMountMap, setShouldMountMap] = useState<boolean>(false);
+
+  // Paint the lightweight dashboard shell + skeleton first, then initialize MapLibre
+  useEffect(() => {
+    let cancelled = false;
+    let timerId: number | null = null;
+    const rafId = requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        if (!cancelled) setShouldMountMap(true);
+      }, 0);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -1919,11 +1936,12 @@ return (
     <div className="relative w-screen h-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)] font-sans select-none transition-colors">
       {/* 1. Full-Bleed Map Canvas (100vw x 100vh) */}
       <div className="absolute inset-0 w-full h-full">
+        {shouldMountMap ? (
         <React.Suspense
           fallback={
-            <div className="w-full h-full bg-[#06090e] flex items-center justify-center font-mono text-xs text-sky-400">
+            <div className="w-full h-full bg-[var(--bg-app)] flex items-center justify-center font-mono text-xs text-[var(--text-muted)]">
               <div className="flex flex-col items-center gap-2">
-                <div className="w-8 h-8 rounded-full border-2 border-sky-400/20 border-t-sky-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--accent)] animate-spin" />
                 <span>INITIALIZING TACTICAL VECTOR TILES...</span>
               </div>
             </div>
@@ -1956,6 +1974,14 @@ return (
             onToggleZonesPanel={handleToggleZones}
           />
         </React.Suspense>
+        ) : (
+          <div className="w-full h-full bg-[var(--bg-app)] flex items-center justify-center font-mono text-xs text-[var(--text-muted)]">
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-8 h-8 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--accent)] animate-spin" />
+              <span>INITIALIZING TACTICAL VECTOR TILES...</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 1.5 Map-Area Overlay for Ask ManVis (bounded below header and left of Intelligence Desk) */}
