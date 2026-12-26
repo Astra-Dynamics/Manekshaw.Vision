@@ -3,16 +3,12 @@ import {
   Search,
   Globe,
   Flame,
-  Shield,
-  Layers,
   Sun,
   Moon,
   ChevronRight,
-  Crosshair,
   MapPin,
-  ExternalLink,
   Command,
-  X
+  X,
 } from 'lucide-react';
 import { TheaterView, ThemeMode, LayerKey } from '../types';
 import { COUNTRY_INTEL_DATABASE, CountryIntelDetails } from '../data/countryIntel';
@@ -34,6 +30,8 @@ interface PaletteItem {
   title: string;
   subtitle: string;
   category: 'Country' | 'Conflict' | 'Hotspot' | 'Action' | 'Theater';
+  searchText: string;
+  titleLower: string;
   icon: React.ReactNode;
   action: () => void;
 }
@@ -46,26 +44,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onCenterMap,
   theme,
   onToggleTheme,
-  onToggleLayer
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const isLight = theme === 'light';
 
-  // Focus input on open
+  // Focus input immediately on open
   useEffect(() => {
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [isOpen]);
 
-  // Build searchable items
+  // Build searchable items with pre-lowercased fields for instant filtering
   const items: PaletteItem[] = useMemo(() => {
     const list: PaletteItem[] = [];
 
-    // Theaters (Continents with Asia on top + Antarctica)
     const theaters: { id: TheaterView; name: string }[] = [
       { id: 'global', name: 'Global Command View' },
       { id: 'asia', name: 'Asia Continental Theater' },
@@ -74,44 +72,56 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: 'north-america', name: 'North America Continental Theater' },
       { id: 'south-america', name: 'South America Continental Theater' },
       { id: 'oceania', name: 'Oceania Continental Theater' },
-      { id: 'antarctica', name: 'Antarctica Polar Theater' }
+      { id: 'antarctica', name: 'Antarctica Polar Theater' },
     ];
 
     theaters.forEach((th) => {
+      const subtitle = 'Theater preset camera';
       list.push({
         id: `theater_${th.id}`,
         title: th.name,
-        subtitle: 'Theater Preset Camera',
+        subtitle,
         category: 'Theater',
-        icon: <Globe size={15} className={theme === 'light' ? 'text-[var(--accent-text)]' : 'text-sky-400'} />,
+        titleLower: th.name.toLowerCase(),
+        searchText: `${th.name} ${subtitle} theater`.toLowerCase(),
+        icon: <Globe size={14} className={isLight ? 'text-[#A6492A]' : 'text-[#60A5FA]'} />,
         action: () => {
           onSelectView(th.id);
           onClose();
-        }
+        },
       });
     });
 
-    // Quick Actions
     list.push({
       id: 'action_theme',
-      title: `Toggle to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`,
-      subtitle: `Currently in ${theme.toUpperCase()} command theme`,
+      title: `Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`,
+      subtitle: `Current theme: ${theme === 'dark' ? 'Dark' : 'Light'}`,
       category: 'Action',
-      icon: theme === 'dark' ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} className="text-indigo-400" />,
+      titleLower: `switch to ${theme === 'dark' ? 'light' : 'dark'} mode`,
+      searchText: `toggle switch theme ${theme === 'dark' ? 'light' : 'dark'} mode appearance`,
+      icon:
+        theme === 'dark' ? (
+          <Sun size={14} className="text-amber-400" />
+        ) : (
+          <Moon size={14} className="text-[#5E5D59]" />
+        ),
       action: () => {
         onToggleTheme();
         onClose();
-      }
+      },
     });
 
-    // Countries
     Object.values(COUNTRY_INTEL_DATABASE).forEach((c: CountryIntelDetails) => {
+      const title = `${c.name} (${c.code})`;
+      const subtitle = `${c.capital} · CII ${c.ciiScore}/100 (${c.ciiRiskLevel})`;
       list.push({
         id: `country_${c.code}`,
-        title: `${c.name} (${c.code})`,
-        subtitle: `${c.capital} • Instability Index: ${c.ciiScore}/100 (${c.ciiRiskLevel})`,
+        title,
+        subtitle,
         category: 'Country',
-        icon: <span className="text-base">📍</span>,
+        titleLower: c.name.toLowerCase(),
+        searchText: `${c.name} ${c.code} ${c.capital} country dossier`.toLowerCase(),
+        icon: <MapPin size={14} className={isLight ? 'text-[#5E5D59]' : 'text-[#94A3B8]'} />,
         action: () => {
           onSelectCountry(c.code, c.name);
           if (c.bounds) {
@@ -120,82 +130,164 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onCenterMap([centerLon, centerLat], 4.5);
           }
           onClose();
-        }
+        },
       });
     });
 
-    // Hotspots
     INTEL_HOTSPOTS.forEach((hs) => {
+      const subtitle = `Level ${hs.escalationScore}/5 flashpoint · ${hs.escalationTrend}`;
       list.push({
         id: `hotspot_${hs.id}`,
         title: hs.name,
-        subtitle: `Level ${hs.escalationScore}/5 Flashpoint • ${hs.escalationTrend}`,
+        subtitle,
         category: 'Hotspot',
-        icon: <Flame size={15} className="text-orange-400" />,
+        titleLower: hs.name.toLowerCase(),
+        searchText: `${hs.name} ${subtitle} hotspot`.toLowerCase(),
+        icon: <Flame size={14} className="text-amber-500" />,
         action: () => {
           onCenterMap(hs.coordinates, 6.5);
           onClose();
-        }
+        },
       });
     });
 
     return list;
-  }, [theme]);
+  }, [theme, isLight, onSelectView, onClose, onToggleTheme, onSelectCountry, onCenterMap]);
 
-  // Filtered
+  // Ranked instant search: prefix matches first, then contains
   const filtered = useMemo(() => {
-    if (!query.trim()) {
-      return items.slice(0, 10);
+    const q = query.trim().toLowerCase();
+    if (!q) return items.slice(0, 12);
+    const prefix: PaletteItem[] = [];
+    const other: PaletteItem[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (it.titleLower.startsWith(q)) {
+        prefix.push(it);
+      } else if (it.searchText.includes(q)) {
+        other.push(it);
+      }
+      if (prefix.length >= 15) break;
     }
-    const q = query.toLowerCase();
-    return items
-      .filter((it) => it.title.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q) || it.category.toLowerCase().includes(q))
-      .slice(0, 15);
+    return prefix.concat(other).slice(0, 15);
   }, [items, query]);
 
-  // Keyboard navigation
+  // Keyboard navigation + auto-scroll active item into view
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
-
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % Math.max(1, filtered.length));
+        setSelectedIndex((prev) => {
+          const next = (prev + 1) % Math.max(1, filtered.length);
+          itemRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+          return next;
+        });
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + filtered.length) % Math.max(1, filtered.length));
+        setSelectedIndex((prev) => {
+          const next = (prev - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length);
+          itemRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+          return next;
+        });
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (filtered[selectedIndex]) {
-          filtered[selectedIndex].action();
-        }
+        filtered[selectedIndex]?.action();
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filtered, selectedIndex, onClose]);
 
   if (!isOpen) return null;
 
+  const ui = isLight
+    ? {
+        backdrop: 'rgba(31, 30, 29, 0.35)',
+        panel: '#FFFFFF',
+        panelBorder: '#E8E6DC',
+        shadow: '0 24px 64px -16px rgba(31, 30, 29, 0.22), 0 0 0 1px rgba(31, 30, 29, 0.04)',
+        headerBg: '#FFFFFF',
+        divider: '#E8E6DC',
+        text: '#1F1E1D',
+        muted: '#5E5D59',
+        faint: '#75746E',
+        accent: '#A6492A',
+        rowActive: '#F5F4ED',
+        rowActiveBorder: '#D6D3C6',
+        iconBox: '#FAF9F5',
+        badgeBg: '#FAF9F5',
+        footerBg: '#FAF9F5',
+        kbdBg: '#F5F4ED',
+      }
+    : {
+        backdrop: 'rgba(5, 7, 11, 0.62)',
+        panel: '#0F1218',
+        panelBorder: 'rgba(255, 255, 255, 0.10)',
+        shadow: '0 28px 80px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04)',
+        headerBg: '#0F1218',
+        divider: 'rgba(255, 255, 255, 0.08)',
+        text: '#F1F5F9',
+        muted: '#94A3B8',
+        faint: '#64748B',
+        accent: '#60A5FA',
+        rowActive: 'rgba(255, 255, 255, 0.06)',
+        rowActiveBorder: 'rgba(255, 255, 255, 0.10)',
+        iconBox: '#151922',
+        badgeBg: 'rgba(255, 255, 255, 0.04)',
+        footerBg: '#0B0E14',
+        kbdBg: 'rgba(255, 255, 255, 0.06)',
+      };
+
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/75 backdrop-blur-md animate-fade-in select-none"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 1200,
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        paddingTop: '11vh',
+        paddingLeft: '16px',
+        paddingRight: '16px',
+        backgroundColor: ui.backdrop,
+        userSelect: 'none',
+      }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search countries, hotspots, theaters, and commands"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-2xl overflow-hidden flex flex-col text-[var(--text-primary)] ${
-          theme === 'light'
-            ? 'bg-[var(--surface)] border border-[var(--border-subtle)] rounded-[12px] shadow-2xl'
-            : 'bg-[var(--bg-surface)] border border-[var(--border-accent)] rounded-2xl shadow-2xl'
-        }`}
+        style={{
+          width: '100%',
+          maxWidth: '600px',
+          backgroundColor: ui.panel,
+          border: `1px solid ${ui.panelBorder}`,
+          borderRadius: '14px',
+          boxShadow: ui.shadow,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          color: ui.text,
+        }}
       >
-        {/* Search Input Bar */}
-        <div className={`flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border-subtle)] ${theme === 'light' ? 'bg-[var(--surface)]' : 'bg-[var(--bg-surface-subtle)]'}`}>
-          <Search size={18} className={`${theme === 'light' ? 'text-[var(--text-tertiary)]' : 'text-sky-400'} shrink-0`} />
+        {/* Search Input Row */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            padding: '14px 16px',
+            borderBottom: `1px solid ${ui.divider}`,
+            backgroundColor: ui.headerBg,
+          }}
+        >
+          <Search size={16} style={{ color: ui.faint, flexShrink: 0 }} />
           <input
             ref={inputRef}
             type="text"
@@ -204,80 +296,203 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type country, conflict, hotspot, or command (e.g. India, Hormuz, Light)..."
-            className="w-full bg-transparent text-sm focus:outline-none placeholder:text-[var(--text-muted)] font-sans"
+            placeholder="Search countries, hotspots, theaters, or commands…"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              fontSize: '14px',
+              color: ui.text,
+              fontFamily: 'var(--font-sans)',
+            }}
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded"
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setSelectedIndex(0);
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '4px',
+                borderRadius: '6px',
+                color: ui.faint,
+                cursor: 'pointer',
+                background: 'transparent',
+                border: 'none',
+              }}
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           )}
-          <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
-            ESC to close
-          </span>
+          <kbd
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: '10px',
+              fontWeight: 600,
+              padding: '3px 7px',
+              borderRadius: '5px',
+              backgroundColor: ui.kbdBg,
+              border: `1px solid ${ui.divider}`,
+              color: ui.faint,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            ESC
+          </kbd>
         </div>
 
-        {/* Results List */}
-        <div className="max-h-[380px] overflow-y-auto p-2 space-y-1">
+        {/* Results */}
+        <div
+          style={{
+            maxHeight: '360px',
+            overflowY: 'auto',
+            padding: '8px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+          }}
+        >
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-xs text-[var(--text-muted)] font-mono">
-              No matching intelligence entities or commands.
+            <div
+              style={{
+                padding: '40px 16px',
+                textAlign: 'center',
+                fontSize: '12px',
+                fontFamily: 'var(--font-mono)',
+                color: ui.faint,
+              }}
+            >
+              No matching countries, hotspots, or commands.
             </div>
           ) : (
             filtered.map((item, idx) => {
               const isSelected = idx === selectedIndex;
               return (
-                <div
+                <button
                   key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el;
+                  }}
+                  type="button"
                   onClick={() => item.action()}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all ${
-                    isSelected
-                      ? (theme === 'light'
-                          ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/30 shadow-xs'
-                          : 'bg-[var(--bg-surface-hover)] border border-[var(--border-accent)] shadow-xs')
-                      : 'border border-transparent'
-                  }`}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    padding: '9px 10px',
+                    borderRadius: '9px',
+                    border: `1px solid ${isSelected ? ui.rowActiveBorder : 'transparent'}`,
+                    backgroundColor: isSelected ? ui.rowActive : 'transparent',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'background-color 80ms ease',
+                  }}
                 >
-                  <div className="flex items-center gap-3 truncate">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '8px',
+                        backgroundColor: ui.iconBox,
+                        border: `1px solid ${ui.divider}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
                       {item.icon}
                     </div>
-                    <div className="truncate">
-                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate font-sans">
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: ui.text,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
                         {item.title}
                       </div>
-                      <div className="text-[11px] text-[var(--text-muted)] truncate font-sans">
+                      <div
+                        style={{
+                          fontSize: '11.5px',
+                          color: ui.muted,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
                         {item.subtitle}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[9px] font-mono px-2 py-0.5 rounded-md uppercase font-bold bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: '9.5px',
+                        fontWeight: 600,
+                        letterSpacing: '0.04em',
+                        textTransform: 'uppercase',
+                        padding: '2px 6px',
+                        borderRadius: '5px',
+                        backgroundColor: ui.badgeBg,
+                        border: `1px solid ${ui.divider}`,
+                        color: ui.muted,
+                      }}
+                    >
                       {item.category}
                     </span>
-                    <ChevronRight size={13} className="text-[var(--text-muted)]" />
+                    <ChevronRight
+                      size={13}
+                      style={{ color: isSelected ? ui.accent : ui.faint, flexShrink: 0 }}
+                    />
                   </div>
-                </div>
+                </button>
               );
             })
           )}
         </div>
 
-        {/* Footer shortcuts */}
-        <div className={`px-4 py-2 border-t border-[var(--border-subtle)] ${theme === 'light' ? 'bg-[var(--bg-sunken)]' : 'bg-[var(--bg-surface-subtle)]'} flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]`}>
-          <div className="flex items-center gap-4">
+        {/* Footer */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '9px 16px',
+            borderTop: `1px solid ${ui.divider}`,
+            backgroundColor: ui.footerBg,
+            fontFamily: 'var(--font-mono)',
+            fontSize: '10.5px',
+            color: ui.faint,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <span>↑↓ Navigate</span>
-            <span>↵ Select</span>
-            <span>ESC Dismiss</span>
+            <span>↵ Open</span>
+            <span>ESC Close</span>
           </div>
-          <div className={`flex items-center gap-1.5 ${theme === 'light' ? 'text-[var(--accent-text)]' : 'text-sky-400'}`}>
-            <Command size={12} />
-            <span>Manekshaw Tactical Navigator</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: ui.accent }}>
+            <Command size={11} />
+            <span>Navigator</span>
           </div>
         </div>
       </div>
