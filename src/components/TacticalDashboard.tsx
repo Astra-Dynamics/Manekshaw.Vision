@@ -26,7 +26,8 @@ const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ 
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
 const AuthModal = React.lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
 
-import { filterByTimeRange, getLiveHotspotsWithMeta, fetchNextFeedPage, getLiveFeedPaginationMeta, invalidateFeedCache } from '../services/liveFeedAdapter';
+import { filterByTimeRange, getLiveHotspotsWithMeta, fetchNextFeedPage, getLiveFeedPaginationMeta, getFeedStatusMeta, invalidateFeedCache } from '../services/liveFeedAdapter';
+import type { SnapshotStatusMeta } from '../services/sensorAdapter';
 import { getCountryIntel, CountryIntelDetails } from '../data/countryIntel';
 import {
   LayerKey,
@@ -1414,6 +1415,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [liveWeather, setLiveWeather] = useState<MapFeatureItem[]>([]);
   const [liveFetchFailed, setLiveFetchFailed] = useState<{ natural?: boolean; weather?: boolean; hotspots?: boolean }>({});
   const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>([]);
+  const [feedStatusMeta, setFeedStatusMeta] = useState<(SnapshotStatusMeta & { isFallback: boolean }) | null>(null);
   const [liveHotspots, setLiveHotspots] = useState<IntelHotspot[]>(INTEL_HOTSPOTS);
 
   const [feedMeta, setFeedMeta] = useState<{ hasMore: boolean; nextCursor: string | null; totalInRange: number | null }>({
@@ -1458,6 +1460,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       if (mounted && feed) {
         setNewsFeed(feed);
         setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+        setFeedStatusMeta(getFeedStatusMeta(timeRange));
       }
     });
 
@@ -1479,6 +1482,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
         if (mounted && feed) {
           setNewsFeed(feed);
           setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+          setFeedStatusMeta(getFeedStatusMeta(timeRange));
         }
       });
       getLiveHotspotsWithMeta(timeRange)
@@ -1510,6 +1514,32 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     };
   }, [timeRange]);
 
+  // Auto-recovery poll (30s) when operating on snapshot/browser-cache/fallback so banner clears without reload
+  useEffect(() => {
+    const degraded = Boolean(
+      feedStatusMeta && (feedStatusMeta.source !== 'live' || feedStatusMeta.stale || feedStatusMeta.isFallback)
+    );
+    if (!degraded) return;
+    let active = true;
+    const retryTimer = setInterval(async () => {
+      invalidateFeedCache();
+      try {
+        const feed = await getAggregatedOsintFeed(timeRange);
+        if (active && feed) {
+          setNewsFeed(feed);
+          setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+          setFeedStatusMeta(getFeedStatusMeta(timeRange));
+        }
+      } catch {
+        // stay in degraded state until next retry
+      }
+    }, 30 * 1000);
+    return () => {
+      active = false;
+      clearInterval(retryTimer);
+    };
+  }, [feedStatusMeta, timeRange]);
+
   const handleRefreshFeed = useCallback(async () => {
     try {
       const [feed, hsRes] = await Promise.all([
@@ -1519,6 +1549,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       if (feed) {
         setNewsFeed(feed);
         setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+        setFeedStatusMeta(getFeedStatusMeta(timeRange));
       }
       if (hsRes.hotspots && hsRes.hotspots.length > 0) setLiveHotspots(hsRes.hotspots);
       setLiveFetchFailed((prev) => ({ ...prev, hotspots: hsRes.fetchFailed }));
@@ -2157,6 +2188,7 @@ return (
             }
             currentTheater={currentView}
             timeRange={timeRange}
+            feedStatusMeta={feedStatusMeta}
             askBriefing={askBriefing}
             onClearAskBriefing={() => {
               setAskBriefing(null);

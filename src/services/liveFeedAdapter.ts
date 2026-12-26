@@ -1,5 +1,6 @@
 import { IntelNewsItem, IntelHotspot, ConflictZoneFeature } from '../types';
 import { BREAKING_INTEL_DISPATCHES } from './newsService';
+import type { DataSourceKind, SnapshotStatusMeta } from './sensorAdapter';
 import { INTEL_HOTSPOTS } from '../data/hotspots';
 
 const FEED_CACHE_KEY = 'manvis_live_feed_cache_v4';
@@ -10,6 +11,9 @@ interface CachedFeedPayload {
   timestamp: number;
   timeRange: string;
   isFallback?: boolean;
+  source?: DataSourceKind;
+  snapshot?: SnapshotStatusMeta['snapshot'];
+  stale?: boolean;
   hotspotsFetchFailed?: boolean;
   hasMore?: boolean;
   nextCursor?: string | null;
@@ -170,18 +174,24 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
       if (res.ok) {
         const data = await res.json();
         const isFallback = Boolean(data.isFallback || data.dataSource === 'fallback');
+        const source: DataSourceKind = data.source || (isFallback ? 'static-sample' : 'live');
+        const snapshot = data.snapshot || null;
+        const stale = Boolean(data.stale);
         const etag = res.headers.get('ETag');
-        if (etag && !isFallback) {
+        if (etag && source === 'live') {
           try { localStorage.setItem(etagKey, etag); } catch (e) {}
         }
 
         // An empty list from a reachable database is a real answer (nothing key happened in this window).
-        const isEmptyButLive = data.success && Array.isArray(data.dispatches) && data.dispatches.length === 0 && data.dataSource === 'supabase';
+        const isEmptyButLive = data.success && Array.isArray(data.dispatches) && data.dispatches.length === 0 && (data.dataSource === 'supabase' || source === 'live');
         if (data.success && Array.isArray(data.dispatches) && (data.dispatches.length > 0 || isEmptyButLive)) {
           const payload: CachedFeedPayload = {
             timestamp: now,
             timeRange: range,
             isFallback,
+            source,
+            snapshot,
+            stale,
             hotspotsFetchFailed: Boolean(data.hotspotsFetchFailed || isFallback),
             hasMore: Boolean(data.hasMore),
             nextCursor: data.nextCursor || null,
@@ -191,7 +201,7 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
             hotspots: data.hotspots || []
           };
           inMemoryByRange.set(range, payload);
-          if (!isFallback) {
+          if (source === 'live') {
             try {
               localStorage.setItem(cacheKey, JSON.stringify(payload));
             } catch (e) {}
@@ -200,7 +210,25 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
         }
       }
     } catch (err) {
-      console.warn('[liveFeedAdapter] Remote /api/feed unreachable, using baseline:', err);
+      console.warn('[liveFeedAdapter] Remote /api/feed unreachable, using cache/baseline:', err);
+    }
+
+    if (staleCachedPayload && staleCachedPayload.dispatches.length > 0) {
+      const ageMinutes = Math.max(0, Math.round((now - staleCachedPayload.timestamp) / 60000));
+      const browserCachePayload: CachedFeedPayload = {
+        ...staleCachedPayload,
+        isFallback: false,
+        source: 'browser-cache',
+        stale: true,
+        snapshot: {
+          generatedAt: new Date(staleCachedPayload.timestamp).toISOString(),
+          ageMinutes,
+          newestItemAt: staleCachedPayload.snapshot?.newestItemAt ?? null,
+        },
+        dispatches: refreshDispatchTimestamps(staleCachedPayload.dispatches),
+      };
+      inMemoryByRange.set(range, browserCachePayload);
+      return browserCachePayload;
     }
 
     // Default Baseline Fallback
@@ -208,6 +236,9 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
       timestamp: now,
       timeRange: range,
       isFallback: true,
+      source: 'static-sample',
+      snapshot: null,
+      stale: true,
       hotspotsFetchFailed: true,
       hasMore: false,
       nextCursor: null,
@@ -258,6 +289,16 @@ export function getLiveFeedPaginationMeta(timeRange: string = '7d'): {
     hasMore: Boolean(mem?.hasMore),
     nextCursor: mem?.nextCursor || null,
     totalInRange: mem?.totalInRange ?? null,
+  };
+}
+
+export function getFeedStatusMeta(timeRange: string = '7d'): SnapshotStatusMeta & { isFallback: boolean } {
+  const mem = inMemoryByRange.get((timeRange || '7d').toLowerCase());
+  return {
+    source: mem?.source ?? 'live',
+    snapshot: mem?.snapshot ?? null,
+    stale: Boolean(mem?.stale),
+    isFallback: Boolean(mem?.isFallback),
   };
 }
 
