@@ -406,17 +406,6 @@ export const Header: React.FC<HeaderProps> = ({
             setTimeout(() => document.body.removeChild(ghost), 0);
           }}
         >
-          <div className={`relative flex items-center justify-center w-6 h-6 rounded-md transition-colors ${
-            theme === 'light'
-              ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--accent-text)] group-hover:border-[var(--accent)]'
-              : 'bg-sky-500/10 border border-sky-500/30 text-sky-400 group-hover:border-sky-400'
-          }`}>
-            <Radio size={13} className="animate-pulse" />
-            <span className={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${
-              theme === 'light' ? 'bg-[var(--sev-ok)]' : 'bg-emerald-400 shadow-[0_0_6px_#10b981]'
-            }`} />
-          </div>
-
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
               MANEKSHAW<span className="text-[var(--accent-text)]">.VISION</span>
