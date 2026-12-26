@@ -297,6 +297,11 @@
   pointer-events: none;
 }
 
+/* Match main's pixel speed (redesign duplicates LIVE_TICKERS for a seamless loop) */
+.mv-landing .ticker-strip .animate-marquee {
+  animation-duration: 90s;
+}
+
 .mv-landing .ticker-label {
   flex-shrink: 0;
   display: inline-flex;
