@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   refresh:
@@ -31,14 +32,27 @@ jobs:
       - name: Refresh Chokepoints JSON Datasets
         run: npx tsx scripts/refresh-chokepoints.ts
 
-      - name: Commit Updated Chokepoints Data If Changed
+      - name: Open PR With Updated Chokepoints Data If Changed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -n "$(git status --porcelain public/data/globe-analysis/chokepoints.json public/data/globe-analysis/advisories.json public/data/globe-analysis/chokepoints-status.json)" ]; then
+            BRANCH="chore/refresh-chokepoints"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -B "$BRANCH"
             git add public/data/globe-analysis/chokepoints.json public/data/globe-analysis/advisories.json public/data/globe-analysis/chokepoints-status.json
             git commit -m "chore(chokepoints): refresh PortWatch, EIA, and advisory data"
-            git push
+            git push --force origin "$BRANCH"
+            if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+              gh pr create \
+                --base main \
+                --head "$BRANCH" \
+                --title "chore(chokepoints): refresh PortWatch, EIA, and advisory data" \
+                --body "Automated daily refresh of IMF PortWatch, US EIA Table 1, and NGA Broadcast Warnings datasets."
+            else
+              echo "Open PR already exists for $BRANCH; updated branch."
+            fi
           else
             echo "No chokepoint data changes."
           fi
