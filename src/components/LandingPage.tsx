@@ -226,7 +226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="#theaters" onClick={() => setMobileNavOpen(false)}>Theaters</a>
             {onNavigateTheatre && (
               <a
-                href="/theatre"
+                href="/forums"
                 onClick={(e) => {
                   if (!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
                     e.preventDefault();

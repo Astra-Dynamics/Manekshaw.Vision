@@ -21,14 +21,47 @@ import {
   WifiOff,
   Loader2,
   Lock,
+  Moon,
+  Sun,
+  LogOut,
+  Users,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
 import { AuthModal } from '../components/AuthModal';
+import { ThemeMode } from '../types';
 
 interface TheatrePageProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
+  onNavigateBack?: () => void;
+}
+
+const AVATAR_PALETTE_DARK = [
+  'bg-blue-500/20 text-blue-300 border-blue-500/35',
+  'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+  'bg-amber-500/20 text-amber-300 border-amber-500/35',
+  'bg-violet-500/20 text-violet-300 border-violet-500/35',
+  'bg-cyan-500/20 text-cyan-300 border-cyan-500/35',
+  'bg-rose-500/20 text-rose-300 border-rose-500/35',
+];
+
+const AVATAR_PALETTE_LIGHT = [
+  'bg-orange-100 text-orange-800 border-orange-200',
+  'bg-emerald-100 text-emerald-800 border-emerald-200',
+  'bg-sky-100 text-sky-800 border-sky-200',
+  'bg-amber-100 text-amber-800 border-amber-200',
+  'bg-stone-200 text-stone-800 border-stone-300',
+  'bg-rose-100 text-rose-800 border-rose-200',
+];
+
+function getAvatarClass(handle: string, isLight: boolean): string {
+  let hash = 0;
+  for (let i = 0; i < handle.length; i++) {
+    hash = (hash * 31 + handle.charCodeAt(i)) | 0;
+  }
+  const palette = isLight ? AVATAR_PALETTE_LIGHT : AVATAR_PALETTE_DARK;
+  return palette[Math.abs(hash) % palette.length];
 }
 
 interface TheatreProfile {
@@ -121,10 +154,10 @@ async function callTheatreApi(actionPayload: Record<string, unknown>) {
   return json;
 }
 
-const TheatreRulesContent: React.FC = () => (
-  <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
-    <div className="font-mono font-bold text-sky-400 uppercase tracking-wider text-[11px]">
-      Theatre Rules
+const TheatreRulesContent: React.FC<{ isLight?: boolean }> = ({ isLight = false }) => (
+  <div className={`space-y-3 text-xs leading-relaxed ${isLight ? 'text-[#5E5D59]' : 'text-[#94A3B8]'}`}>
+    <div className={`font-mono font-bold uppercase tracking-wider text-[11px] ${isLight ? 'text-[#A6492A]' : 'text-[#60A5FA]'}`}>
+      Forums Rules
     </div>
     <ul className="space-y-2 list-disc list-inside">
       <li>Respect others. No harassment, slurs or hate, in any language.</li>
@@ -136,14 +169,20 @@ const TheatreRulesContent: React.FC = () => (
       <li>No impersonation. Don&apos;t pose as military personnel, officials, moderators or other users.</li>
       <li>No spam or ads. Stay on topic.</li>
     </ul>
-    <p className="text-[11px] text-amber-300/90 font-medium">
+    <p className={`text-[11px] font-medium ${isLight ? 'text-amber-800' : 'text-amber-300/90'}`}>
       Breaking these rules can get your post removed or your account banned.
     </p>
-    <div className="p-2.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-mono text-slate-300">
-      <strong>Support and appeals:</strong>{' '}
+    <div
+      className={`p-2.5 rounded-lg border text-[11px] font-mono ${
+        isLight
+          ? 'border-[#E8E6DC] bg-[#EFEDE4] text-[#5E5D59]'
+          : 'border-white/[0.08] bg-[#151922] text-[#94A3B8]'
+      }`}
+    >
+      <strong className={isLight ? 'text-[#1F1E1D]' : 'text-[#F1F5F9]'}>Support and appeals:</strong>{' '}
       <a
         href="mailto:support.manvis@proton.me"
-        className="text-sky-400 hover:underline"
+        className={`hover:underline ${isLight ? 'text-[#A6492A]' : 'text-[#60A5FA]'}`}
       >
         support.manvis@proton.me
       </a>
@@ -154,8 +193,35 @@ const TheatreRulesContent: React.FC = () => (
 const TheatreInner: React.FC<TheatrePageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
+  onNavigateBack,
 }) => {
   const { user, loading: authLoading, isAdmin, signOut } = useAuth();
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return (localStorage.getItem('manvis_theme_mode') as ThemeMode) || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const isLight = theme === 'light';
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('manvis_theme_mode', next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+  const handleBack = useCallback(() => {
+    if (onNavigateBack) {
+      onNavigateBack();
+    } else {
+      onNavigateHome();
+    }
+  }, [onNavigateBack, onNavigateHome]);
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
@@ -220,7 +286,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     offendingId?: string;
     offendingText?: string | null;
   } | null>(null);
-  const [banModalReason, setBanModalReason] = useState('Violation of Theatre rules');
+  const [banModalReason, setBanModalReason] = useState('Violation of Forums rules');
   const [banDurationHours, setBanDurationHours] = useState<number | null>(null);
   const [banRemoveOffending, setBanRemoveOffending] = useState(true);
   const [banBusy, setBanBusy] = useState(false);
@@ -592,7 +658,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
       });
       setProfile(res.profile);
     } catch (err: any) {
-      setOnboardError(err?.message || 'Unable to create Theatre profile.');
+      setOnboardError(err?.message || 'Unable to create Forums profile.');
     } finally {
       setOnboardBusy(false);
     }
@@ -819,7 +885,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
         targetUserId: banTarget.userId,
         roomId: banTarget.roomId,
         hours: banDurationHours,
-        reason: banModalReason.trim() || 'Violation of Theatre rules',
+        reason: banModalReason.trim() || 'Violation of Forums rules',
         offendingType: banTarget.offendingType,
         offendingId: banTarget.offendingId,
         offendingText: banTarget.offendingText,
@@ -850,12 +916,148 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     [threads, blockedHandles]
   );
 
+  // Surface palette matching main dashboard (Dark: Obsidian & Steel-Cobalt / Light: Warm Editorial)
+  const ui = isLight
+    ? {
+        app: 'bg-[#FAF9F5] text-[#1F1E1D]',
+        sidebar: 'bg-[#F5F4ED] border-[#E8E6DC]',
+        topbar: 'bg-[#F5F4ED] border-[#E8E6DC]',
+        card: 'bg-white border-[#E8E6DC]',
+        cardHover: 'hover:border-[#D6D3C6] hover:bg-[#FAF9F5]',
+        sunken: 'bg-[#EFEDE4] border-[#E8E6DC]',
+        input: 'bg-white border-[#D6D3C6] text-[#1F1E1D] placeholder:text-[#75746E] focus:border-[#C6613F]',
+        textMuted: 'text-[#5E5D59]',
+        textFaint: 'text-[#75746E]',
+        accent: 'text-[#A6492A]',
+        accentBg: 'bg-[#C6613F] hover:bg-[#B5552F] text-white',
+        channelActive: 'bg-[#F6E3DA] text-[#A6492A] border-[#C6613F]/30',
+        channelIdle: 'text-[#5E5D59] hover:bg-[#EFEDE4] hover:text-[#1F1E1D] border-transparent',
+        iconBtn: 'border-[#E8E6DC] bg-white text-[#5E5D59] hover:text-[#1F1E1D] hover:border-[#D6D3C6]',
+        msgHover: 'hover:bg-[#F5F4ED]/80',
+        toolbar: 'bg-white border-[#E8E6DC] shadow-sm',
+        divider: 'border-[#E8E6DC]',
+      }
+    : {
+        app: 'bg-[#090B0F] text-[#F1F5F9]',
+        sidebar: 'bg-[#0F1218] border-white/[0.08]',
+        topbar: 'bg-[#0F1218] border-white/[0.08]',
+        card: 'bg-[#131720] border-white/[0.08]',
+        cardHover: 'hover:border-white/[0.16] hover:bg-[#161B26]',
+        sunken: 'bg-[#151922] border-white/[0.08]',
+        input: 'bg-[#151922] border-white/[0.12] text-[#F1F5F9] placeholder:text-[#64748B] focus:border-[#60A5FA]',
+        textMuted: 'text-[#94A3B8]',
+        textFaint: 'text-[#64748B]',
+        accent: 'text-[#60A5FA]',
+        accentBg: 'bg-[#3B82F6] hover:bg-[#60A5FA] text-white',
+        channelActive: 'bg-[#3B82F6]/15 text-[#60A5FA] border-[#60A5FA]/30',
+        channelIdle: 'text-[#94A3B8] hover:bg-white/[0.05] hover:text-[#F1F5F9] border-transparent',
+        iconBtn: 'border-white/[0.08] bg-[#131720] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-white/[0.16]',
+        msgHover: 'hover:bg-[#0F1218]/90',
+        toolbar: 'bg-[#161B26] border-white/[0.12] shadow-lg shadow-black/40',
+        divider: 'border-white/[0.08]',
+      };
+
+  const renderBanModal = () =>
+    banTarget && isAdmin ? (
+      <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <form
+          onSubmit={handleConfirmGlobalBan}
+          className={`max-w-md w-full p-5 rounded-xl border space-y-3 ${ui.card}`}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm font-semibold text-rose-400">
+              <Ban size={15} />
+              <span>Ban @{banTarget.handle} (All Forums)</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBanTarget(null)}
+              className={`p-1 rounded-md cursor-pointer ${ui.textMuted}`}
+              aria-label="Close ban modal"
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <p className={`text-xs leading-relaxed ${ui.textMuted}`}>
+            Blocks this user across all Forums channels and sessions, archives their offending message in the backend moderation log for support appeals, and emails their inbox if configured.
+          </p>
+          <div>
+            <label className={`block text-[10.5px] font-mono uppercase mb-1 ${ui.textFaint}`}>
+              Reason
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={240}
+              value={banModalReason}
+              onChange={(e) => setBanModalReason(e.target.value)}
+              className={`w-full px-3 py-2 rounded-lg border text-xs outline-none ${ui.input}`}
+            />
+          </div>
+          <div>
+            <label className={`block text-[10.5px] font-mono uppercase mb-1 ${ui.textFaint}`}>
+              Duration
+            </label>
+            <select
+              value={banDurationHours === null ? 'perm' : String(banDurationHours)}
+              onChange={(e) =>
+                setBanDurationHours(e.target.value === 'perm' ? null : Number(e.target.value))
+              }
+              className={`w-full px-3 py-2 rounded-lg border text-xs outline-none ${ui.input}`}
+            >
+              <option value="perm">Permanent (All Sessions)</option>
+              <option value="24">24 Hours</option>
+              <option value="168">7 Days</option>
+            </select>
+          </div>
+          {banTarget.offendingId && (
+            <label className={`flex items-center gap-2 text-xs cursor-pointer ${ui.textMuted}`}>
+              <input
+                type="checkbox"
+                checked={banRemoveOffending}
+                onChange={(e) => setBanRemoveOffending(e.target.checked)}
+              />
+              <span>Also remove this offending {banTarget.offendingType || 'item'}</span>
+            </label>
+          )}
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setBanTarget(null)}
+              className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${ui.iconBtn}`}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={banBusy}
+              className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
+            >
+              {banBusy ? 'Banning...' : 'Confirm Global Ban'}
+            </button>
+          </div>
+        </form>
+      </div>
+    ) : null;
+
+  const themeToggleBtn = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+      className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer shrink-0 ${ui.iconBtn}`}
+    >
+      {isLight ? <Moon size={14} strokeWidth={1.75} /> : <Sun size={14} strokeWidth={1.75} />}
+    </button>
+  );
+
   if (authLoading || (user && profileLoading)) {
     return (
-      <div className="min-h-screen w-full bg-[#06090e] text-slate-200 flex items-center justify-center font-mono text-xs">
-        <div className="flex items-center gap-2 text-sky-400">
+      <div className={`min-h-screen w-full flex items-center justify-center font-mono text-xs ${ui.app}`}>
+        <div className={`flex items-center gap-2 ${ui.accent}`}>
           <Loader2 size={16} className="animate-spin" />
-          <span>AUTHENTICATING THEATRE SESSION...</span>
+          <span>LOADING FORUMS...</span>
         </div>
       </div>
     );
@@ -864,136 +1066,64 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   // Signed-out gate
   if (!user) {
     return (
-      <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex flex-col">
-        <header className="px-6 py-4 border-b border-white/[0.06] bg-[#070b14] flex items-center justify-between">
+      <div className={`min-h-screen w-full flex flex-col transition-colors ${ui.app}`}>
+        <header className={`h-14 px-4 sm:px-6 border-b flex items-center justify-between ${ui.topbar}`}>
           <button
-            onClick={onNavigateHome}
-            className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
+            type="button"
+            onClick={handleBack}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${ui.textMuted} hover:opacity-90`}
           >
             <ArrowLeft size={14} />
-            <span>HOME</span>
+            <span>Back</span>
           </button>
-          <button
-            onClick={onNavigateDashboard}
-            className="text-xs font-mono text-sky-400 hover:underline cursor-pointer"
-          >
-            OPEN DASHBOARD
-          </button>
+          <div className="flex items-center gap-2">
+            {themeToggleBtn}
+            <button
+              type="button"
+              onClick={onNavigateDashboard}
+              className={`px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer ${ui.iconBtn}`}
+            >
+              Open Dashboard
+            </button>
+          </div>
         </header>
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-md w-full p-6 rounded-lg border border-sky-500/30 bg-[#0B101B] space-y-4 text-center">
-            <div className="w-11 h-11 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mx-auto text-sky-400">
+          <div className={`max-w-md w-full p-7 rounded-2xl border space-y-4 text-center ${ui.card}`}>
+            <div className={`w-12 h-12 rounded-xl border flex items-center justify-center mx-auto ${ui.sunken} ${ui.accent}`}>
               <Lock size={20} />
             </div>
-            <h1 className="text-lg font-bold tracking-tight">Manekshaw.Vision Theatre</h1>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Moderated community chat rooms and analytical forum threads are restricted to signed-in operators (18+).
-            </p>
+            <div className="space-y-1.5">
+              <h1 className="text-lg font-semibold tracking-tight">Manekshaw.Vision Forums</h1>
+              <p className={`text-xs leading-relaxed ${ui.textMuted}`}>
+                Moderated live chat channels and structured discussion threads for signed-in operators (18+).
+              </p>
+            </div>
             <div className="flex gap-2 justify-center pt-1">
               <button
+                type="button"
                 onClick={() => {
                   setAuthModalMode('signin');
                   setIsAuthModalOpen(true);
                 }}
-                className="px-4 py-2 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer"
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${ui.accentBg}`}
               >
                 Sign In
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setAuthModalMode('signup');
                   setIsAuthModalOpen(true);
                 }}
-                className="px-4 py-2 rounded border border-slate-700 hover:border-slate-500 text-slate-200 text-xs font-semibold cursor-pointer"
+                className={`px-4 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${ui.iconBtn}`}
               >
                 Sign Up
               </button>
             </div>
           </div>
         </main>
-        {/* Global Ban Modal (All Theatres & Sessions) */}
-      {banTarget && isAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleConfirmGlobalBan}
-            className="max-w-md w-full p-5 rounded-lg border border-rose-500/40 bg-[#0B101B] space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
-                <Ban size={15} />
-                <span>Ban @{banTarget.handle} (All Theatres)</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBanTarget(null)}
-                className="cursor-pointer text-slate-400 hover:text-white"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Blocks this user across all Theatre rooms and sessions, archives their offending message in the backend moderation log for support appeals, and emails their inbox if configured.
-            </p>
-            <div>
-              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
-                Reason
-              </label>
-              <input
-                type="text"
-                required
-                maxLength={240}
-                value={banModalReason}
-                onChange={(e) => setBanModalReason(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
-                Duration
-              </label>
-              <select
-                value={banDurationHours === null ? 'perm' : String(banDurationHours)}
-                onChange={(e) =>
-                  setBanDurationHours(e.target.value === 'perm' ? null : Number(e.target.value))
-                }
-                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
-              >
-                <option value="perm">Permanent (All Sessions)</option>
-                <option value="24">24 Hours</option>
-                <option value="168">7 Days</option>
-              </select>
-            </div>
-            {banTarget.offendingId && (
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={banRemoveOffending}
-                  onChange={(e) => setBanRemoveOffending(e.target.checked)}
-                />
-                <span>Also remove this offending {banTarget.offendingType || 'item'}</span>
-              </label>
-            )}
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setBanTarget(null)}
-                className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={banBusy}
-                className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
-              >
-                {banBusy ? 'Banning...' : 'Confirm Global Ban'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {isAuthModalOpen && (
+        {renderBanModal()}
+        {isAuthModalOpen && (
           <AuthModal
             isOpen={isAuthModalOpen}
             onClose={() => setIsAuthModalOpen(false)}
@@ -1004,28 +1134,31 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     );
   }
 
-  // Banned gate (all rooms & sessions)
+  // Banned gate (all channels & sessions)
   if (isBanned) {
     return (
-      <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex items-center justify-center p-6">
-        <div className="max-w-md w-full p-6 rounded-lg border border-rose-500/40 bg-[#0B101B] space-y-3 text-center">
+      <div className={`min-h-screen w-full flex items-center justify-center p-6 transition-colors ${ui.app}`}>
+        <div className={`max-w-md w-full p-6 rounded-2xl border border-rose-500/35 space-y-4 text-center ${ui.card}`}>
           <ShieldAlert size={28} className="mx-auto text-rose-400" />
-          <h1 className="text-base font-bold">Access Suspended (All Theatres & Sessions)</h1>
-          <p className="text-xs text-slate-300">
-            Your account is blocked from participating in any Manekshaw.Vision Theatre room across all sessions.
+          <h1 className="text-base font-semibold">Access Suspended (All Forums & Sessions)</h1>
+          <p className={`text-xs ${ui.textMuted}`}>
+            Your account is blocked from participating in any Manekshaw.Vision Forums channel across all sessions.
           </p>
           {banReason && (
-            <div className="p-2.5 rounded border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300 font-mono">
+            <div className="p-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs text-rose-300 font-mono">
               Reason: {banReason}
               {banExpiresAt ? ` • Expires: ${new Date(banExpiresAt).toLocaleString()}` : ' • Permanent'}
             </div>
           )}
-          <TheatreRulesContent />
+          <div className="text-left">
+            <TheatreRulesContent isLight={isLight} />
+          </div>
           <button
-            onClick={onNavigateDashboard}
-            className="px-4 py-2 rounded border border-slate-700 text-xs font-mono hover:border-slate-500 cursor-pointer"
+            type="button"
+            onClick={handleBack}
+            className={`px-4 py-2 rounded-lg border text-xs font-medium cursor-pointer ${ui.iconBtn}`}
           >
-            Return to Dashboard
+            Go Back
           </button>
         </div>
       </div>
@@ -1035,31 +1168,41 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
   // First-visit onboarding: handle + rules + 18+
   if (!profile) {
     return (
-      <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex flex-col">
-        <header className="px-6 py-4 border-b border-white/[0.06] bg-[#070b14] flex items-center justify-between">
+      <div className={`min-h-screen w-full flex flex-col transition-colors ${ui.app}`}>
+        <header className={`h-14 px-4 sm:px-6 border-b flex items-center justify-between ${ui.topbar}`}>
           <button
-            onClick={onNavigateDashboard}
-            className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
+            type="button"
+            onClick={handleBack}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer ${ui.textMuted}`}
           >
             <ArrowLeft size={14} />
-            <span>DASHBOARD</span>
+            <span>Back</span>
           </button>
-          <span className="text-xs font-mono text-sky-400">THEATRE ONBOARDING</span>
+          <div className="flex items-center gap-2.5">
+            <span className={`text-[11px] font-mono uppercase tracking-wider ${ui.accent}`}>
+              Forums Onboarding
+            </span>
+            {themeToggleBtn}
+          </div>
         </header>
         <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
           <form
             onSubmit={handleOnboardSubmit}
-            className="max-w-lg w-full p-6 rounded-lg border border-sky-500/30 bg-[#0B101B] space-y-4"
+            className={`max-w-lg w-full p-6 rounded-2xl border space-y-4 ${ui.card}`}
           >
             <div className="flex items-center gap-2.5">
-              <Shield size={18} className="text-sky-400" />
-              <h1 className="text-base font-bold">Establish Your Theatre Handle</h1>
+              <div className={`w-9 h-9 rounded-lg border flex items-center justify-center ${ui.sunken} ${ui.accent}`}>
+                <Shield size={18} />
+              </div>
+              <div>
+                <h1 className="text-base font-semibold">Pick Your Forums Handle</h1>
+                <p className={`text-xs ${ui.textMuted}`}>
+                  Your email and real name are never displayed publicly.
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-slate-400">
-              Your email and real name are never displayed in Theatre. Choose a unique public handle.
-            </p>
             <div>
-              <label className="block text-[11px] font-mono uppercase text-slate-400 mb-1">
+              <label className={`block text-[11px] font-mono uppercase mb-1.5 ${ui.textFaint}`}>
                 Handle (3–24 chars: a-z, 0-9, _ or -)
               </label>
               <input
@@ -1071,28 +1214,25 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                 value={handleInput}
                 onChange={(e) => setHandleInput(e.target.value.toLowerCase())}
                 placeholder="e.g. sentinel_01"
-                className="w-full px-3 py-2 rounded border border-slate-700 bg-slate-900 text-xs font-mono text-white outline-none focus:border-sky-400"
+                className={`w-full px-3 py-2 rounded-lg border text-xs font-mono outline-none ${ui.input}`}
               />
             </div>
 
-            <div className="p-3 rounded border border-slate-800 bg-slate-950/60">
-              <div className="text-[11px] font-mono font-bold text-sky-400 mb-2">
-                COMMUNITY RULES & COMPLAINTS
-              </div>
-              <TheatreRulesContent />
+            <div className={`p-3.5 rounded-xl border ${ui.sunken}`}>
+              <TheatreRulesContent isLight={isLight} />
             </div>
 
-            <label className="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
+            <label className="flex items-start gap-2 text-xs cursor-pointer">
               <input
                 type="checkbox"
                 checked={acceptRules}
                 onChange={(e) => setAcceptRules(e.target.checked)}
                 className="mt-0.5"
               />
-              <span>I have read and agree to follow the Manekshaw.Vision Theatre rules.</span>
+              <span>I have read and agree to follow the Manekshaw.Vision Forums rules.</span>
             </label>
 
-            <label className="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
+            <label className="flex items-start gap-2 text-xs cursor-pointer">
               <input
                 type="checkbox"
                 checked={confirm18}
@@ -1103,7 +1243,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             </label>
 
             {onboardError && (
-              <div className="p-2.5 rounded border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
+              <div className="p-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs">
                 {onboardError}
               </div>
             )}
@@ -1111,9 +1251,9 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             <button
               type="submit"
               disabled={onboardBusy || !acceptRules || !confirm18 || handleInput.trim().length < 3}
-              className="w-full py-2.5 rounded bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 text-xs font-bold cursor-pointer"
+              className={`w-full py-2.5 rounded-lg disabled:opacity-40 text-xs font-semibold cursor-pointer ${ui.accentBg}`}
             >
-              {onboardBusy ? 'VERIFYING...' : 'Enter Theatre'}
+              {onboardBusy ? 'VERIFYING...' : 'Enter Forums'}
             </button>
           </form>
         </main>
@@ -1121,346 +1261,430 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     );
   }
 
+  const chatRooms = rooms.filter((r) => r.kind === 'chat');
+  const forumRooms = rooms.filter((r) => r.kind === 'forum');
+
   return (
-    <div className="h-screen w-full bg-[#06090e] text-slate-100 flex flex-col overflow-hidden">
-      {/* Top Header */}
-      <header className="h-12 px-3 sm:px-4 border-b border-white/[0.08] bg-[#070b14] flex items-center justify-between shrink-0 gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={() => setMobileRoomsOpen((v) => !v)}
-            className="md:hidden p-1.5 rounded border border-slate-800 text-slate-300 cursor-pointer"
-            aria-label="Toggle rooms"
-          >
-            <Menu size={16} />
-          </button>
-          <button
-            onClick={onNavigateDashboard}
-            className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-white cursor-pointer"
-          >
-            <ArrowLeft size={13} />
-            <span>DASHBOARD</span>
-          </button>
-          <span className="text-xs font-mono font-bold tracking-wider text-sky-400 truncate">
-            MANVIS // THEATRE
-          </span>
-        </div>
+    <div className={`h-screen w-full flex overflow-hidden transition-colors ${ui.app}`}>
+      {/* Mobile Sidebar Backdrop */}
+      {mobileRoomsOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          onClick={() => setMobileRoomsOpen(false)}
+        />
+      )}
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setShowRulesModal(true)}
-            className="px-2 py-1 rounded border border-slate-800 hover:border-slate-600 text-[11px] font-mono text-slate-300 flex items-center gap-1 cursor-pointer"
-          >
-            <BookOpen size={12} />
-            <span className="hidden sm:inline">Rules</span>
-          </button>
-          {isAdmin && (
+      {/* Discord-style Left Channel Sidebar */}
+      <aside
+        className={`${
+          mobileRoomsOpen ? 'fixed inset-y-0 left-0 z-40 flex' : 'hidden md:flex'
+        } w-64 shrink-0 flex-col border-r ${ui.sidebar}`}
+      >
+        {/* Server Header */}
+        <div className={`h-13 px-3.5 border-b flex items-center justify-between gap-2 shrink-0 ${ui.divider}`}>
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={openAdminQueue}
-              className="px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-[11px] font-mono text-amber-300 flex items-center gap-1 cursor-pointer"
+              onClick={handleBack}
+              className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer shrink-0 ${ui.iconBtn}`}
+              title="Back to previous page"
+              aria-label="Back to previous page"
             >
-              <ShieldAlert size={12} />
-              <span>Mod Queue</span>
+              <ArrowLeft size={14} />
             </button>
-          )}
-          <span className="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono text-sky-300">
-            @{profile.handle}
-          </span>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold tracking-tight truncate">Forums</div>
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() => signOut()}
-            className="px-2 py-1 rounded border border-slate-800 hover:border-slate-600 text-[11px] font-mono text-slate-400 hover:text-white cursor-pointer"
+            onClick={() => setShowNewRoom(true)}
+            className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer shrink-0 ${ui.iconBtn}`}
+            title="Create channel"
+            aria-label="Create channel"
           >
-            Sign Out
+            <Plus size={14} />
           </button>
         </div>
-      </header>
 
-      {/* Main 2-column body (Rooms left, Messages/Threads middle + Composer bottom) */}
-      <div className="flex-1 flex min-h-0 relative">
-        {/* Left Room List */}
-        <aside
-          className={`${
-            mobileRoomsOpen ? 'fixed inset-y-12 left-0 z-40 flex' : 'hidden md:flex'
-          } w-64 shrink-0 flex-col border-r border-white/[0.08] bg-[#080d17]`}
-        >
-          <div className="p-3 border-b border-white/[0.06] flex items-center justify-between">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-              Rooms
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowNewRoom(true)}
-              className="px-2 py-1 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[11px] font-mono flex items-center gap-1 hover:bg-sky-500/25 cursor-pointer"
-            >
-              <Plus size={12} />
-              <span>New</span>
-            </button>
+        {/* Channels Scroll Area */}
+        <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+          {/* Live Chat Channels */}
+          <div className="space-y-1">
+            <div className={`px-2 pb-1 flex items-center justify-between text-[10px] font-mono font-semibold uppercase tracking-wider ${ui.textFaint}`}>
+              <span>Live Channels</span>
+              <span>{chatRooms.length}</span>
+            </div>
+            {chatRooms.map((r) => {
+              const active = r.id === activeRoomId;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveRoomId(r.id);
+                    setMobileRoomsOpen(false);
+                  }}
+                  className={`w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between gap-2 border cursor-pointer transition-colors ${
+                    active ? ui.channelActive : ui.channelIdle
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Hash size={14} className="shrink-0 opacity-80" />
+                    <span className="truncate">{r.name}</span>
+                  </span>
+                  {r.is_archived && (
+                    <Archive size={12} className="shrink-0 text-amber-400" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2 space-y-4">
-            <div>
-              <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-500">
-                Live Chat Rooms
+          {/* Forum Thread Channels */}
+          <div className="space-y-1">
+            <div className={`px-2 pb-1 flex items-center justify-between text-[10px] font-mono font-semibold uppercase tracking-wider ${ui.textFaint}`}>
+              <span>Discussion Boards</span>
+              <span>{forumRooms.length}</span>
+            </div>
+            {forumRooms.map((r) => {
+              const active = r.id === activeRoomId;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveRoomId(r.id);
+                    setMobileRoomsOpen(false);
+                  }}
+                  className={`w-full text-left px-2.5 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between gap-2 border cursor-pointer transition-colors ${
+                    active ? ui.channelActive : ui.channelIdle
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <MessageSquare size={14} className="shrink-0 opacity-80" />
+                    <span className="truncate">{r.name}</span>
+                  </span>
+                  {r.is_archived && (
+                    <Archive size={12} className="shrink-0 text-amber-400" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Blocked Users */}
+          {blockedHandles.length > 0 && (
+            <div className={`px-2 pt-3 border-t ${ui.divider}`}>
+              <div className={`text-[10px] font-mono uppercase tracking-wider mb-1.5 ${ui.textFaint}`}>
+                Hidden ({blockedHandles.length})
               </div>
-              <div className="space-y-0.5">
-                {rooms
-                  .filter((r) => r.kind === 'chat')
-                  .map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveRoomId(r.id);
-                        setMobileRoomsOpen(false);
-                      }}
-                      className={`w-full text-left px-2.5 py-2 rounded text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                        r.id === activeRoomId
-                          ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-                          : 'text-slate-300 hover:bg-slate-900/70 border border-transparent'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <Hash size={13} className="shrink-0 opacity-75" />
-                        <span className="truncate">{r.name}</span>
-                      </span>
-                      {r.is_archived && (
-                        <Archive size={11} className="shrink-0 text-amber-400" />
-                      )}
-                    </button>
-                  ))}
+              <div className="flex flex-wrap gap-1.5">
+                {blockedHandles.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => toggleBlockHandle(h)}
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded-md border cursor-pointer ${ui.iconBtn}`}
+                    title="Click to unhide"
+                  >
+                    @{h} ×
+                  </button>
+                ))}
               </div>
             </div>
+          )}
+        </div>
 
-            <div>
-              <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-wider text-slate-500">
-                Forum Rooms
+        {/* Discord-style User Footer Bar */}
+        <div className={`p-2.5 border-t flex items-center justify-between gap-2 shrink-0 ${ui.divider} ${isLight ? 'bg-[#EFEDE4]/70' : 'bg-[#090B0F]/60'}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="relative shrink-0">
+              <div className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-semibold uppercase ${getAvatarClass(profile.handle, isLight)}`}>
+                {profile.handle.slice(0, 1)}
               </div>
-              <div className="space-y-0.5">
-                {rooms
-                  .filter((r) => r.kind === 'forum')
-                  .map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveRoomId(r.id);
-                        setMobileRoomsOpen(false);
-                      }}
-                      className={`w-full text-left px-2.5 py-2 rounded text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                        r.id === activeRoomId
-                          ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-                          : 'text-slate-300 hover:bg-slate-900/70 border border-transparent'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <MessageSquare size={13} className="shrink-0 opacity-75" />
-                        <span className="truncate">{r.name}</span>
-                      </span>
-                      {r.is_archived && (
-                        <Archive size={11} className="shrink-0 text-amber-400" />
-                      )}
-                    </button>
-                  ))}
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#090B0F]" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold truncate">@{profile.handle}</div>
+              <div className={`text-[10px] font-mono truncate ${ui.textFaint}`}>
+                {isAdmin ? 'Admin' : 'Member'}
               </div>
             </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowRulesModal(true)}
+              className={`w-7 h-7 rounded-md border inline-flex items-center justify-center cursor-pointer ${ui.iconBtn}`}
+              title="Forums rules"
+              aria-label="Forums rules"
+            >
+              <BookOpen size={13} />
+            </button>
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className={`w-7 h-7 rounded-md border inline-flex items-center justify-center cursor-pointer ${ui.iconBtn}`}
+              title="Sign out"
+              aria-label="Sign out"
+            >
+              <LogOut size={13} />
+            </button>
+          </div>
+        </div>
+      </aside>
 
-            {blockedHandles.length > 0 && (
-              <div className="px-2 pt-2 border-t border-slate-800/80">
-                <div className="text-[10px] font-mono text-slate-500 mb-1">
-                  Blocked ({blockedHandles.length})
+      {/* Main Discord-style Channel Workspace */}
+      <main className="flex-1 flex flex-col min-w-0">
+        {/* Clean Single-Row Channel Header */}
+        <header className={`h-13 px-3 sm:px-4 border-b flex items-center justify-between gap-2 shrink-0 ${ui.topbar}`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileRoomsOpen((v) => !v)}
+              className={`md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border cursor-pointer shrink-0 ${ui.iconBtn}`}
+              aria-label="Toggle channels"
+            >
+              <Menu size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={handleBack}
+              className={`md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border cursor-pointer shrink-0 ${ui.iconBtn}`}
+              aria-label="Back to previous page"
+            >
+              <ArrowLeft size={15} />
+            </button>
+
+            {activeRoom ? (
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {activeRoom.kind === 'chat' ? (
+                    <Hash size={16} className={`shrink-0 ${ui.textFaint}`} />
+                  ) : (
+                    <MessageSquare size={15} className={`shrink-0 ${ui.textFaint}`} />
+                  )}
+                  <span className="font-semibold text-sm truncate">{activeRoom.name}</span>
                 </div>
-                <div className="flex flex-wrap gap-1">
-                  {blockedHandles.map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => toggleBlockHandle(h)}
-                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
-                      title="Click to unblock"
-                    >
-                      @{h} ×
-                    </button>
-                  ))}
-                </div>
+                {activeRoom.is_archived && (
+                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+                    Archived
+                  </span>
+                )}
+                {activeRoom.description && (
+                  <span className={`hidden lg:inline-block pl-2.5 border-l text-xs truncate ${ui.divider} ${ui.textMuted}`}>
+                    {activeRoom.description}
+                  </span>
+                )}
               </div>
+            ) : (
+              <span className="font-semibold text-sm">Forums</span>
             )}
           </div>
-        </aside>
 
-        {/* Middle: Messages / Forum + Composer */}
-        <main className="flex-1 flex flex-col min-w-0 bg-[#06090e]">
-          {activeRoom ? (
-            <>
-              {/* Room Header */}
-              <div className="px-4 py-2.5 border-b border-white/[0.08] bg-[#070b14] flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm truncate">{activeRoom.name}</span>
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400">
-                      {activeRoom.kind}
-                    </span>
-                    {activeRoom.is_archived && (
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                        ARCHIVED
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-400 truncate">{activeRoom.description}</p>
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-mono border ${
+                socketStatus === 'live'
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                  : socketStatus === 'paused_hidden'
+                  ? `${ui.sunken} ${ui.textFaint}`
+                  : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  socketStatus === 'live'
+                    ? 'bg-emerald-400'
+                    : socketStatus === 'paused_hidden'
+                    ? 'bg-slate-400'
+                    : 'bg-amber-400'
+                }`}
+              />
+              <span>
+                {socketStatus === 'live'
+                  ? 'LIVE'
+                  : socketStatus === 'connecting'
+                  ? 'SYNCING'
+                  : socketStatus === 'paused_hidden'
+                  ? 'PAUSED'
+                  : 'OFFLINE'}
+              </span>
+            </span>
+
+            {isAdmin && activeRoom && (
+              <button
+                type="button"
+                onClick={() =>
+                  runAdminOp({
+                    op: activeRoom.is_archived ? 'unarchive_room' : 'archive_room',
+                    roomId: activeRoom.id,
+                  })
+                }
+                className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer ${ui.iconBtn}`}
+              >
+                <Archive size={12} />
+                <span>{activeRoom.is_archived ? 'Unarchive' : 'Archive'}</span>
+              </button>
+            )}
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={openAdminQueue}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 text-[11px] font-medium text-amber-400 cursor-pointer"
+              >
+                <ShieldAlert size={13} />
+                <span className="hidden sm:inline">Mod</span>
+              </button>
+            )}
+
+            {themeToggleBtn}
+          </div>
+        </header>
+
+        {/* Feed / Channel Stream */}
+        {activeRoom ? (
+          <>
+            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-1">
+              {loadingFeed && (
+                <div className={`text-xs font-mono flex items-center gap-2 py-2 ${ui.textMuted}`}>
+                  <Loader2 size={14} className="animate-spin" />
+                  <span>Loading messages...</span>
                 </div>
+              )}
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono border ${
-                      socketStatus === 'live'
-                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                        : socketStatus === 'paused_hidden'
-                        ? 'border-slate-700 bg-slate-900 text-slate-400'
-                        : 'border-amber-500/35 bg-amber-500/10 text-amber-300'
-                    }`}
+              {hasOlder && (
+                <div className="text-center py-2">
+                  <button
+                    type="button"
+                    onClick={handleLoadOlder}
+                    className={`px-3 py-1 rounded-lg border text-[11px] font-mono cursor-pointer ${ui.iconBtn}`}
                   >
-                    {socketStatus === 'live' ? <Wifi size={10} /> : <WifiOff size={10} />}
-                    <span>
-                      {socketStatus === 'live'
-                        ? 'LIVE'
-                        : socketStatus === 'connecting'
-                        ? 'CONNECTING'
-                        : socketStatus === 'paused_hidden'
-                        ? 'PAUSED'
-                        : 'REALTIME OFFLINE'}
-                    </span>
-                  </span>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        runAdminOp({
-                          op: activeRoom.is_archived ? 'unarchive_room' : 'archive_room',
-                          roomId: activeRoom.id,
-                        })
-                      }
-                      className="px-2 py-1 rounded border border-slate-800 hover:border-slate-600 text-[10px] font-mono text-slate-300 cursor-pointer"
-                    >
-                      {activeRoom.is_archived ? 'Unarchive' : 'Archive'}
-                    </button>
-                  )}
+                    Load older 50
+                  </button>
                 </div>
-              </div>
+              )}
 
-              {/* Feed Area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                {loadingFeed && (
-                  <div className="text-xs font-mono text-slate-400 flex items-center gap-2">
-                    <Loader2 size={14} className="animate-spin" />
-                    <span>Loading {activeRoom.kind} history...</span>
-                  </div>
-                )}
-
-                {hasOlder && (
-                  <div className="text-center">
-                    <button
-                      type="button"
-                      onClick={handleLoadOlder}
-                      className="px-3 py-1 rounded border border-slate-800 hover:border-slate-600 text-[11px] font-mono text-slate-300 cursor-pointer"
-                    >
-                      Load older 50
-                    </button>
-                  </div>
-                )}
-
-                {/* Forum Thread Index */}
-                {activeRoom.kind === 'forum' && !activeThreadId && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono text-slate-400">
-                        {visibleThreads.length} threads
-                      </span>
-                      {!activeRoom.is_archived && (
-                        <button
-                          type="button"
-                          onClick={() => setShowNewThread((v) => !v)}
-                          className="px-3 py-1.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer"
-                        >
-                          {showNewThread ? 'Cancel' : 'New Thread'}
-                        </button>
-                      )}
+              {/* Forum Thread Index */}
+              {activeRoom.kind === 'forum' && !activeThreadId && (
+                <div className="max-w-4xl mx-auto w-full space-y-3 py-1">
+                  <div className="flex items-center justify-between gap-2 pb-1">
+                    <div className={`inline-flex items-center gap-1.5 text-xs font-mono ${ui.textMuted}`}>
+                      <Users size={13} />
+                      <span>{visibleThreads.length} threads</span>
                     </div>
-
-                    {showNewThread && (
-                      <form
-                        onSubmit={handleCreateThread}
-                        className="p-3 rounded-lg border border-sky-500/30 bg-[#0B101B] space-y-2"
+                    {!activeRoom.is_archived && (
+                      <button
+                        type="button"
+                        onClick={() => setShowNewThread((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ui.accentBg}`}
                       >
-                        <input
-                          type="text"
-                          required
-                          minLength={3}
-                          maxLength={140}
-                          value={newThreadTitle}
-                          onChange={(e) => setNewThreadTitle(e.target.value)}
-                          placeholder="Thread title (3–140 chars)..."
-                          className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white outline-none focus:border-sky-400"
-                        />
-                        <textarea
-                          required
-                          maxLength={1000}
-                          rows={3}
-                          value={newThreadBody}
-                          onChange={(e) => setNewThreadBody(e.target.value)}
-                          placeholder="Thread briefing (plain text, max 1000 chars)..."
-                          className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white outline-none focus:border-sky-400"
-                        />
-                        <div className="flex justify-end">
-                          <button
-                            type="submit"
-                            disabled={sending}
-                            className="px-3 py-1.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer"
-                          >
-                            Post Thread
-                          </button>
-                        </div>
-                      </form>
+                        <Plus size={13} />
+                        <span>{showNewThread ? 'Cancel' : 'New Post'}</span>
+                      </button>
                     )}
+                  </div>
 
+                  {showNewThread && (
+                    <form
+                      onSubmit={handleCreateThread}
+                      className={`p-4 rounded-xl border space-y-2.5 ${ui.card}`}
+                    >
+                      <input
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={140}
+                        value={newThreadTitle}
+                        onChange={(e) => setNewThreadTitle(e.target.value)}
+                        placeholder="Title (3–140 chars)"
+                        className={`w-full px-3 py-2 rounded-lg border text-sm font-medium outline-none ${ui.input}`}
+                      />
+                      <textarea
+                        required
+                        maxLength={1000}
+                        rows={3}
+                        value={newThreadBody}
+                        onChange={(e) => setNewThreadBody(e.target.value)}
+                        placeholder="Write your post (plain text, max 1000 chars)..."
+                        className={`w-full px-3 py-2 rounded-lg border text-xs outline-none resize-none ${ui.input}`}
+                      />
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          disabled={sending}
+                          className={`px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${ui.accentBg}`}
+                        >
+                          Publish Post
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {visibleThreads.length === 0 && !loadingFeed && (
+                    <div className={`p-8 rounded-xl border text-center text-xs ${ui.card} ${ui.textMuted}`}>
+                      No threads yet. Start the first discussion.
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
                     {visibleThreads.map((th) => (
                       <div
                         key={th.id}
-                        className="p-3 rounded-lg border border-slate-800 bg-[#0B101B] hover:border-slate-700 space-y-1.5"
+                        className={`group p-4 rounded-xl border transition-colors ${ui.card} ${ui.cardHover}`}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setActiveThreadId(th.id)}
-                            className="text-left font-semibold text-sm text-sky-300 hover:underline cursor-pointer break-words"
-                          >
-                            {th.title}
-                          </button>
-                          <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
+                            <div className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-semibold uppercase shrink-0 mt-0.5 ${getAvatarClass(th.author_handle, isLight)}`}>
+                              {th.author_handle.slice(0, 1)}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <button
+                                type="button"
+                                onClick={() => setActiveThreadId(th.id)}
+                                className="text-left font-semibold text-sm hover:underline cursor-pointer break-words"
+                              >
+                                {th.title}
+                              </button>
+                              <div className={`text-[11px] font-mono ${ui.textFaint}`}>
+                                @{th.author_handle} · {new Date(th.created_at).toLocaleString()}
+                              </div>
+                              {th.status === 'visible' ? (
+                                <p className={`text-xs leading-relaxed line-clamp-2 whitespace-pre-wrap break-words ${ui.textMuted}`}>
+                                  {th.body}
+                                </p>
+                              ) : (
+                                <p className={`text-xs italic ${ui.textFaint}`}>[{th.status}]</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
                             <button
                               type="button"
                               onClick={() => handleReport('thread', th.id)}
                               title="Report thread"
-                              className="p-1 text-slate-500 hover:text-amber-400 cursor-pointer"
+                              className={`p-1.5 rounded-md cursor-pointer ${ui.textFaint} hover:text-amber-400`}
                             >
-                              <Flag size={12} />
+                              <Flag size={13} />
                             </button>
                             {th.author_id !== user.id && (
                               <button
                                 type="button"
                                 onClick={() => toggleBlockHandle(th.author_handle)}
                                 title={`Hide @${th.author_handle} locally`}
-                                className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
+                                className={`p-1.5 rounded-md cursor-pointer ${ui.textFaint} hover:text-rose-400`}
                               >
-                                <UserX size={12} />
+                                <UserX size={13} />
                               </button>
                             )}
                             {isAdmin && th.author_id !== user.id && (
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setBanModalReason('Violation of Theatre rules');
+                                  setBanModalReason('Violation of Forums rules');
                                   setBanDurationHours(null);
                                   setBanRemoveOffending(true);
                                   setBanTarget({
@@ -1472,250 +1696,272 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                                     offendingText: `${th.title}\n${th.body || ''}`.trim(),
                                   });
                                 }}
-                                title={`Ban @${th.author_handle} across all Theatres`}
-                                className="p-1 text-rose-400/80 hover:text-rose-300 cursor-pointer"
+                                title={`Ban @${th.author_handle} across all Forums`}
+                                className="p-1.5 rounded-md text-rose-400/80 hover:text-rose-400 cursor-pointer"
                               >
-                                <Ban size={12} />
+                                <Ban size={13} />
                               </button>
                             )}
                           </div>
                         </div>
-                        <div className="text-[11px] font-mono text-slate-500">
-                          @{th.author_handle} • {new Date(th.created_at).toLocaleString()}
-                        </div>
-                        {th.status === 'visible' ? (
-                          <p className="text-xs text-slate-300 whitespace-pre-wrap break-words">
-                            {th.body}
-                          </p>
-                        ) : (
-                          <p className="text-xs italic text-slate-500">[{th.status}]</p>
-                        )}
                       </div>
                     ))}
                   </div>
-                )}
+                </div>
+              )}
 
-                {/* Forum Thread Header when inside a thread */}
-                {activeRoom.kind === 'forum' && activeThread && (
-                  <div className="space-y-3">
-                    <button
-                      type="button"
-                      onClick={() => setActiveThreadId(null)}
-                      className="text-xs font-mono text-sky-400 hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <ArrowLeft size={12} />
-                      <span>All Threads</span>
-                    </button>
-                    <div className="p-3.5 rounded-lg border border-sky-500/30 bg-[#0B101B] space-y-1.5">
-                      <h2 className="text-sm font-bold text-white break-words">{activeThread.title}</h2>
-                      <div className="text-[11px] font-mono text-slate-500">
-                        @{activeThread.author_handle} • {new Date(activeThread.created_at).toLocaleString()}
+              {/* Forum Thread Detail Header */}
+              {activeRoom.kind === 'forum' && activeThread && (
+                <div className="max-w-4xl mx-auto w-full space-y-3 pb-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveThreadId(null)}
+                    className={`inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer ${ui.accent} hover:underline`}
+                  >
+                    <ArrowLeft size={13} />
+                    <span>All Threads</span>
+                  </button>
+                  <div className={`p-4 rounded-xl border space-y-2 ${ui.card}`}>
+                    <h2 className="text-base font-semibold break-words">{activeThread.title}</h2>
+                    <div className={`flex items-center gap-2 text-[11px] font-mono ${ui.textFaint}`}>
+                      <span>@{activeThread.author_handle}</span>
+                      <span>·</span>
+                      <span>{new Date(activeThread.created_at).toLocaleString()}</span>
+                    </div>
+                    <p className={`text-sm leading-relaxed whitespace-pre-wrap break-words ${isLight ? 'text-[#1F1E1D]' : 'text-[#E2E8F0]'}`}>
+                      {activeThread.status === 'visible' ? activeThread.body : `[${activeThread.status}]`}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Discord-style Message Stream */}
+              {(activeRoom.kind === 'chat' || activeThreadId) && (
+                <div className={activeRoom.kind === 'forum' ? 'max-w-4xl mx-auto w-full' : 'w-full'}>
+                  {visibleMessages.length === 0 && !loadingFeed && (
+                    <div className="py-12 px-2 space-y-1.5">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-3 ${ui.sunken} ${ui.accent}`}>
+                        <Hash size={22} />
                       </div>
-                      <p className="text-xs text-slate-200 whitespace-pre-wrap break-words">
-                        {activeThread.status === 'visible' ? activeThread.body : `[${activeThread.status}]`}
+                      <h3 className="text-lg font-semibold">Welcome to #{activeRoom.name}</h3>
+                      <p className={`text-xs ${ui.textMuted}`}>
+                        {activeRoom.description || 'This is the beginning of this channel.'}
                       </p>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Messages List (Chat or Forum Replies) */}
-                {(activeRoom.kind === 'chat' || activeThreadId) &&
-                  visibleMessages.map((m) => (
+                  {visibleMessages.map((m) => (
                     <div
                       key={m.id}
-                      className="p-2.5 rounded-md border border-slate-800/80 bg-[#0B101B]/80 space-y-1"
+                      className={`group relative flex items-start gap-3 px-2.5 py-2 rounded-lg transition-colors ${ui.msgHover}`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-[11px] font-mono">
-                          <span className="font-bold text-sky-400">@{m.author_handle}</span>
-                          <span className="text-slate-500">
-                            {new Date(m.created_at).toLocaleTimeString()}
+                      <div className={`w-9 h-9 rounded-full border flex items-center justify-center text-xs font-semibold uppercase shrink-0 mt-0.5 ${getAvatarClass(m.author_handle, isLight)}`}>
+                        {m.author_handle.slice(0, 1)}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-[13px] font-semibold leading-tight">
+                            @{m.author_handle}
+                          </span>
+                          <span className={`text-[10.5px] font-mono ${ui.textFaint}`}>
+                            {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          {m.status === 'visible' && (
-                            <button
-                              type="button"
-                              disabled={reportedIds.includes(m.id)}
-                              onClick={() => handleReport('message', m.id)}
-                              title={reportedIds.includes(m.id) ? 'Reported' : 'Report message'}
-                              className={`p-1 cursor-pointer ${
-                                reportedIds.includes(m.id)
-                                  ? 'text-amber-400 cursor-default'
-                                  : 'text-slate-500 hover:text-amber-400'
-                              }`}
-                            >
-                              <Flag size={12} />
-                            </button>
-                          )}
-                          {m.author_id !== user.id && (
-                            <button
-                              type="button"
-                              onClick={() => toggleBlockHandle(m.author_handle)}
-                              title={`Hide @${m.author_handle} locally`}
-                              className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
-                            >
-                              <UserX size={12} />
-                            </button>
-                          )}
-                          {isAdmin && m.author_id !== user.id && !m.pending && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setBanModalReason('Violation of Theatre rules');
-                                setBanDurationHours(null);
-                                setBanRemoveOffending(true);
-                                setBanTarget({
-                                  userId: m.author_id,
-                                  handle: m.author_handle,
-                                  roomId: m.room_id,
-                                  offendingType: 'message',
-                                  offendingId: m.id,
-                                  offendingText: m.body || modDeletedMap[m.id] || null,
-                                });
-                              }}
-                              title={`Ban @${m.author_handle} across all Theatres`}
-                              className="p-1 text-rose-400/80 hover:text-rose-300 cursor-pointer"
-                            >
-                              <Ban size={12} />
-                            </button>
-                          )}
-                          {(m.author_id === user.id || isAdmin) && m.status === 'visible' && !m.pending && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                m.author_id === user.id
-                                  ? handleDeleteOwn(m.id)
-                                  : runAdminOp({ op: 'remove', targetType: 'message', targetId: m.id })
-                              }
-                              title={m.author_id === user.id ? 'Delete message' : 'Admin remove'}
-                              className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      {m.status === 'visible' ? (
-                        <p className={`text-xs whitespace-pre-wrap break-words leading-relaxed ${m.pending ? 'text-slate-400' : 'text-slate-200'}`}>
-                          {m.body}
-                          {m.pending && (
-                            <span className="ml-2 text-[10px] font-mono text-sky-400/80">
-                              sending...
-                            </span>
-                          )}
-                        </p>
-                      ) : (
-                        <div className="space-y-1">
-                          <p className="text-xs italic text-slate-500">
-                            [{m.status === 'deleted' ? 'Deleted by author' : 'Removed by moderation'}]
-                          </p>
-                          {isAdmin && (modDeletedMap[m.id] || m.original_text) && (
-                            <p className="text-xs text-amber-200/80 bg-amber-500/10 border border-amber-500/25 rounded px-2 py-1 whitespace-pre-wrap break-words">
-                              <span className="text-[9.5px] font-mono uppercase text-amber-400 mr-1.5">
-                                [MOD LOG]
+
+                        {m.status === 'visible' ? (
+                          <p
+                            className={`text-[13.5px] whitespace-pre-wrap break-words leading-relaxed mt-0.5 ${
+                              m.pending ? ui.textFaint : isLight ? 'text-[#1F1E1D]' : 'text-[#E2E8F0]'
+                            }`}
+                          >
+                            {m.body}
+                            {m.pending && (
+                              <span className={`ml-2 text-[10px] font-mono ${ui.accent}`}>
+                                sending...
                               </span>
-                              {modDeletedMap[m.id] || m.original_text}
+                            )}
+                          </p>
+                        ) : (
+                          <div className="space-y-1 mt-0.5">
+                            <p className={`text-xs italic ${ui.textFaint}`}>
+                              [{m.status === 'deleted' ? 'Deleted by author' : 'Removed by moderation'}]
                             </p>
-                          )}
-                        </div>
-                      )}
+                            {isAdmin && (modDeletedMap[m.id] || m.original_text) && (
+                              <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5 whitespace-pre-wrap break-words">
+                                <span className="text-[9.5px] font-mono uppercase text-amber-400 mr-1.5">
+                                  [MOD LOG]
+                                </span>
+                                {modDeletedMap[m.id] || m.original_text}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Discord-style Floating Hover Action Bar */}
+                      <div className={`absolute -top-2.5 right-2 flex items-center gap-0.5 px-1 py-0.5 rounded-lg border opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity ${ui.toolbar}`}>
+                        {m.status === 'visible' && (
+                          <button
+                            type="button"
+                            disabled={reportedIds.includes(m.id)}
+                            onClick={() => handleReport('message', m.id)}
+                            title={reportedIds.includes(m.id) ? 'Reported' : 'Report message'}
+                            className={`p-1.5 rounded-md cursor-pointer ${
+                              reportedIds.includes(m.id)
+                                ? 'text-amber-400 cursor-default'
+                                : `${ui.textMuted} hover:text-amber-400`
+                            }`}
+                          >
+                            <Flag size={13} />
+                          </button>
+                        )}
+                        {m.author_id !== user.id && (
+                          <button
+                            type="button"
+                            onClick={() => toggleBlockHandle(m.author_handle)}
+                            title={`Hide @${m.author_handle} locally`}
+                            className={`p-1.5 rounded-md cursor-pointer ${ui.textMuted} hover:text-rose-400`}
+                          >
+                            <UserX size={13} />
+                          </button>
+                        )}
+                        {isAdmin && m.author_id !== user.id && !m.pending && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBanModalReason('Violation of Forums rules');
+                              setBanDurationHours(null);
+                              setBanRemoveOffending(true);
+                              setBanTarget({
+                                userId: m.author_id,
+                                handle: m.author_handle,
+                                roomId: m.room_id,
+                                offendingType: 'message',
+                                offendingId: m.id,
+                                offendingText: m.body || modDeletedMap[m.id] || null,
+                              });
+                            }}
+                            title={`Ban @${m.author_handle} across all Forums`}
+                            className="p-1.5 rounded-md text-rose-400/85 hover:text-rose-400 cursor-pointer"
+                          >
+                            <Ban size={13} />
+                          </button>
+                        )}
+                        {(m.author_id === user.id || isAdmin) && m.status === 'visible' && !m.pending && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              m.author_id === user.id
+                                ? handleDeleteOwn(m.id)
+                                : runAdminOp({ op: 'remove', targetType: 'message', targetId: m.id })
+                            }
+                            title={m.author_id === user.id ? 'Delete message' : 'Admin remove'}
+                            className={`p-1.5 rounded-md cursor-pointer ${ui.textMuted} hover:text-rose-400`}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
-                <div ref={messagesEndRef} />
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Notices / Errors */}
+            {actionNotice && (
+              <div className="mx-4 sm:mx-6 mb-2 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs flex items-center justify-between">
+                <span>{actionNotice}</span>
+                <button type="button" onClick={() => setActionNotice(null)} className="cursor-pointer">
+                  <X size={13} />
+                </button>
               </div>
+            )}
 
-              {/* Status / Notice Banner */}
-              {actionNotice && (
-                <div className="mx-4 mb-2 px-3 py-2 rounded border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 text-xs flex items-center justify-between">
-                  <span>{actionNotice}</span>
-                  <button onClick={() => setActionNotice(null)} className="cursor-pointer">
-                    <X size={13} />
-                  </button>
-                </div>
-              )}
+            {actionError && (
+              <div className="mx-4 sm:mx-6 mb-2 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 text-xs flex items-center justify-between">
+                <span>{actionError}</span>
+                <button type="button" onClick={() => setActionError(null)} className="cursor-pointer">
+                  <X size={13} />
+                </button>
+              </div>
+            )}
 
-              {/* Error Banner */}
-              {actionError && (
-                <div className="mx-4 mb-2 px-3 py-2 rounded border border-rose-500/35 bg-rose-500/10 text-rose-300 text-xs flex items-center justify-between">
-                  <span>{actionError}</span>
-                  <button onClick={() => setActionError(null)} className="cursor-pointer">
-                    <X size={13} />
-                  </button>
-                </div>
-              )}
-
-              {/* Bottom Composer */}
-              {(activeRoom.kind === 'chat' || activeThreadId) && (
-                <form
-                  onSubmit={handleSendMessage}
-                  className="p-3 border-t border-white/[0.08] bg-[#070b14] shrink-0"
-                >
-                  {activeRoom.is_archived ? (
-                    <div className="text-xs font-mono text-amber-400 text-center py-1">
-                      This room is archived and read-only.
-                    </div>
-                  ) : isMuted ? (
-                    <div className="text-xs font-mono text-rose-400 text-center py-1">
-                      Your account is currently muted.
-                    </div>
-                  ) : (
-                    <div className="flex items-end gap-2">
-                      <div className="flex-1 min-w-0">
-                        <textarea
-                          rows={2}
-                          maxLength={1000}
-                          value={composerText}
-                          onChange={(e) => setComposerText(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              handleSendMessage(e);
-                            }
-                          }}
-                          placeholder={`Message #${activeRoom.slug} (plain text, max 1000 chars)...`}
-                          className="w-full px-3 py-2 rounded border border-slate-700 bg-slate-900 text-xs text-slate-100 placeholder:text-slate-500 outline-none focus:border-sky-400 resize-none"
-                        />
-                        <div className="text-[10px] font-mono text-slate-500 text-right mt-0.5">
-                          {composerText.length}/1000
-                        </div>
-                      </div>
+            {/* Floating Discord-style Composer */}
+            {(activeRoom.kind === 'chat' || activeThreadId) && (
+              <form
+                onSubmit={handleSendMessage}
+                className="px-4 sm:px-6 pb-4 pt-2 shrink-0"
+              >
+                {activeRoom.is_archived ? (
+                  <div className={`text-xs font-mono text-amber-400 text-center py-2.5 rounded-xl border ${ui.sunken}`}>
+                    This channel is archived and read-only.
+                  </div>
+                ) : isMuted ? (
+                  <div className={`text-xs font-mono text-rose-400 text-center py-2.5 rounded-xl border ${ui.sunken}`}>
+                    Your account is currently muted.
+                  </div>
+                ) : (
+                  <div className={activeRoom.kind === 'forum' ? 'max-w-4xl mx-auto w-full' : 'w-full'}>
+                    <div className={`flex items-end gap-2 p-2 rounded-xl border ${ui.card}`}>
+                      <textarea
+                        rows={1}
+                        maxLength={1000}
+                        value={composerText}
+                        onChange={(e) => setComposerText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSendMessage(e);
+                          }
+                        }}
+                        placeholder={`Message #${activeRoom.slug}`}
+                        className={`flex-1 min-w-0 px-2 py-1.5 bg-transparent text-sm outline-none resize-none max-h-32 ${
+                          isLight ? 'text-[#1F1E1D] placeholder:text-[#75746E]' : 'text-[#F1F5F9] placeholder:text-[#64748B]'
+                        }`}
+                      />
+                      <span className={`text-[10px] font-mono pb-2 shrink-0 ${ui.textFaint}`}>
+                        {composerText.length > 0 ? `${composerText.length}/1000` : ''}
+                      </span>
                       <button
                         type="submit"
                         disabled={sending || !composerText.trim()}
-                        className="px-3.5 py-2.5 rounded bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                        className={`inline-flex items-center justify-center w-9 h-9 rounded-lg disabled:opacity-40 cursor-pointer shrink-0 transition-colors ${ui.accentBg}`}
+                        aria-label="Send message"
                       >
-                        {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
-                        <span>Send</span>
+                        {sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                       </button>
                     </div>
-                  )}
-                </form>
-              )}
-            </>
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-xs font-mono text-slate-500">
-              Select a room to begin.
-            </div>
-          )}
-        </main>
-      </div>
+                  </div>
+                )}
+              </form>
+            )}
+          </>
+        ) : (
+          <div className={`flex-1 flex items-center justify-center text-xs font-mono ${ui.textFaint}`}>
+            Select a channel to begin.
+          </div>
+        )}
+      </main>
 
-      {/* Create Room Modal */}
+      {/* Create Channel Modal */}
       {showNewRoom && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateRoom}
-            className="max-w-md w-full p-5 rounded-lg border border-sky-500/30 bg-[#0B101B] space-y-3"
+            className={`max-w-md w-full p-5 rounded-xl border space-y-3 ${ui.card}`}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold">Create Room</h2>
-              <button type="button" onClick={() => setShowNewRoom(false)} className="cursor-pointer">
+              <h2 className="text-sm font-semibold">Create Channel</h2>
+              <button type="button" onClick={() => setShowNewRoom(false)} className={`p-1 rounded cursor-pointer ${ui.textMuted}`}>
                 <X size={15} />
               </button>
             </div>
-            <p className="text-[11px] text-slate-400">
-              Max 2 rooms/day for accounts over 24 hours old. Name & description are moderated.
+            <p className={`text-[11px] ${ui.textMuted}`}>
+              Max 2 channels/day for accounts over 24 hours old. Name & description are moderated.
             </p>
             <input
               type="text"
@@ -1724,31 +1970,31 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
               maxLength={60}
               value={newRoomName}
               onChange={(e) => setNewRoomName(e.target.value)}
-              placeholder="Room name"
-              className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              placeholder="Channel name"
+              className={`w-full px-3 py-2 rounded-lg border text-xs outline-none ${ui.input}`}
             />
             <input
               type="text"
               maxLength={280}
               value={newRoomDesc}
               onChange={(e) => setNewRoomDesc(e.target.value)}
-              placeholder="Short description"
-              className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              placeholder="Short topic description"
+              className={`w-full px-3 py-2 rounded-lg border text-xs outline-none ${ui.input}`}
             />
             <select
               value={newRoomKind}
               onChange={(e) => setNewRoomKind(e.target.value as 'chat' | 'forum')}
-              className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              className={`w-full px-3 py-2 rounded-lg border text-xs outline-none ${ui.input}`}
             >
-              <option value="chat">Live Chat Room</option>
-              <option value="forum">Forum Room (Threads)</option>
+              <option value="chat">Live Chat Channel</option>
+              <option value="forum">Discussion Board (Threads)</option>
             </select>
             <button
               type="submit"
               disabled={sending}
-              className="w-full py-2 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer"
+              className={`w-full py-2 rounded-lg text-xs font-semibold cursor-pointer ${ui.accentBg}`}
             >
-              Create Room
+              Create Channel
             </button>
           </form>
         </div>
@@ -1756,49 +2002,49 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
 
       {/* Rules Modal */}
       {showRulesModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="max-w-lg w-full p-5 rounded-lg border border-sky-500/30 bg-[#0B101B] space-y-3">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className={`max-w-lg w-full p-5 rounded-xl border space-y-3 ${ui.card}`}>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-bold text-sky-400">
+              <div className={`flex items-center gap-2 text-sm font-semibold ${ui.accent}`}>
                 <CheckCircle2 size={16} />
-                <span>Theatre Rules & Support</span>
+                <span>Forums Rules & Support</span>
               </div>
-              <button type="button" onClick={() => setShowRulesModal(false)} className="cursor-pointer">
+              <button type="button" onClick={() => setShowRulesModal(false)} className={`p-1 rounded cursor-pointer ${ui.textMuted}`}>
                 <X size={15} />
               </button>
             </div>
-            <TheatreRulesContent />
+            <TheatreRulesContent isLight={isLight} />
           </div>
         </div>
       )}
 
       {/* Report Reason Modal */}
       {reportTarget && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitReport}
-            className="max-w-sm w-full p-5 rounded-lg border border-amber-500/35 bg-[#0B101B] space-y-3"
+            className={`max-w-sm w-full p-5 rounded-xl border border-amber-500/35 space-y-3 ${ui.card}`}
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
+              <div className="flex items-center gap-2 text-sm font-semibold text-amber-400">
                 <Flag size={15} />
                 <span>Report {reportTarget.type === 'thread' ? 'Thread' : 'Message'}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="cursor-pointer text-slate-400 hover:text-white"
+                className={`p-1 rounded cursor-pointer ${ui.textMuted}`}
               >
                 <X size={15} />
               </button>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className={`text-[11px] ${ui.textMuted}`}>
               3 distinct member reports automatically hide an item pending administrator review.
             </p>
             <select
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-slate-700 bg-slate-900 text-xs text-white"
+              className={`w-full px-3 py-2 rounded-lg border text-xs outline-none ${ui.input}`}
             >
               <option value="harassment_or_hate">Harassment, slurs, or hate speech</option>
               <option value="sexual_content">Sexual content</option>
@@ -1810,14 +2056,14 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 cursor-pointer"
+                className={`px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${ui.iconBtn}`}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={reportBusy}
-                className="px-3 py-1.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold cursor-pointer"
               >
                 {reportBusy ? 'Submitting...' : 'Submit Report'}
               </button>
@@ -1826,62 +2072,66 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
         </div>
       )}
 
-      {/* Admin Review Panel Modal */}
+      {/* Admin Moderation Queue Modal */}
       {showAdminModal && isAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 rounded-lg border border-amber-500/35 bg-[#0B101B] space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className={`max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 rounded-xl border border-amber-500/35 space-y-4 ${ui.card}`}>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-amber-300 font-mono">
+              <h2 className="text-sm font-semibold text-amber-400 font-mono">
                 ADMIN MODERATION QUEUE
               </h2>
-              <button type="button" onClick={() => setShowAdminModal(false)} className="cursor-pointer">
+              <button type="button" onClick={() => setShowAdminModal(false)} className={`p-1 rounded cursor-pointer ${ui.textMuted}`}>
                 <X size={16} />
               </button>
             </div>
 
-            {adminBusy && <div className="text-xs font-mono text-slate-400">Loading...</div>}
+            {adminBusy && <div className={`text-xs font-mono ${ui.textMuted}`}>Loading...</div>}
 
             {adminQueueData && (
               <div className="space-y-4 text-xs">
                 <div>
-                  <div className="font-mono font-bold text-slate-300 mb-1.5">
+                  <div className="font-mono font-semibold mb-2">
                     Pending Review / Removed Messages ({adminQueueData.pendingMessages?.length || 0})
                   </div>
                   <div className="space-y-2">
                     {(adminQueueData.pendingMessages || []).map((pm: TheatreMessage) => (
-                      <div key={pm.id} className="p-2.5 rounded border border-slate-800 bg-slate-900/70 space-y-1.5">
-                        <div className="flex items-center justify-between font-mono text-[11px]">
-                          <span>@{pm.author_handle} • {pm.status} • reports: {pm.report_count}</span>
+                      <div key={pm.id} className={`p-3 rounded-lg border space-y-1.5 ${ui.sunken}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                          <span>@{pm.author_handle} · {pm.status} · reports: {pm.report_count}</span>
                           <div className="flex gap-1.5">
                             <button
+                              type="button"
                               onClick={() => runAdminOp({ op: 'remove', targetType: 'message', targetId: pm.id })}
-                              className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 cursor-pointer"
                             >
                               Remove
                             </button>
                             <button
+                              type="button"
                               onClick={() => runAdminOp({ op: 'restore', targetType: 'message', targetId: pm.id })}
-                              className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 flex items-center gap-1 cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 inline-flex items-center gap-1 cursor-pointer"
                             >
                               <RotateCcw size={10} />
                               Restore
                             </button>
                             <button
+                              type="button"
                               onClick={() => runAdminOp({ op: 'mute', targetUserId: pm.author_id, hours: 24, roomId: pm.room_id })}
-                              className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 cursor-pointer"
                             >
                               Mute 24h
                             </button>
                             <button
+                              type="button"
                               onClick={() => runAdminOp({ op: 'ban', targetUserId: pm.author_id, roomId: pm.room_id })}
-                              className="px-2 py-0.5 rounded bg-rose-600/30 text-rose-200 flex items-center gap-1 cursor-pointer"
+                              className="px-2 py-0.5 rounded bg-rose-600/30 text-rose-300 inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Ban size={10} />
                               Ban
                             </button>
                           </div>
                         </div>
-                        <p className="text-slate-300 whitespace-pre-wrap break-words">
+                        <p className={`whitespace-pre-wrap break-words ${ui.textMuted}`}>
                           {pm.body || pm.original_text || '[no preserved text]'}
                         </p>
                       </div>
@@ -1890,14 +2140,14 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
                 </div>
 
                 <div>
-                  <div className="font-mono font-bold text-slate-300 mb-1.5">
+                  <div className="font-mono font-semibold mb-2">
                     Recent Moderation Log ({adminQueueData.modLogs?.length || 0})
                   </div>
                   <div className="space-y-1 max-h-48 overflow-y-auto">
                     {(adminQueueData.modLogs || []).map((log: any) => (
-                      <div key={log.id} className="p-2 rounded border border-slate-800/70 bg-slate-950/60 font-mono text-[10.5px] text-slate-400">
-                        [{log.action}] {log.target_type} • {log.reason || 'n/a'}{' '}
-                        {log.original_text ? `• "${String(log.original_text).slice(0, 80)}"` : ''}
+                      <div key={log.id} className={`p-2 rounded-lg border font-mono text-[10.5px] ${ui.sunken} ${ui.textMuted}`}>
+                        [{log.action}] {log.target_type} · {log.reason || 'n/a'}{' '}
+                        {log.original_text ? `· "${String(log.original_text).slice(0, 80)}"` : ''}
                       </div>
                     ))}
                   </div>
@@ -1908,87 +2158,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
         </div>
       )}
 
-      {/* Global Ban Modal (All Theatres & Sessions) */}
-      {banTarget && isAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleConfirmGlobalBan}
-            className="max-w-md w-full p-5 rounded-lg border border-rose-500/40 bg-[#0B101B] space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
-                <Ban size={15} />
-                <span>Ban @{banTarget.handle} (All Theatres)</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBanTarget(null)}
-                className="cursor-pointer text-slate-400 hover:text-white"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Blocks this user across all Theatre rooms and sessions, archives their offending message in the backend moderation log for support appeals, and emails their inbox if configured.
-            </p>
-            <div>
-              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
-                Reason
-              </label>
-              <input
-                type="text"
-                required
-                maxLength={240}
-                value={banModalReason}
-                onChange={(e) => setBanModalReason(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-[10.5px] font-mono uppercase text-slate-400 mb-1">
-                Duration
-              </label>
-              <select
-                value={banDurationHours === null ? 'perm' : String(banDurationHours)}
-                onChange={(e) =>
-                  setBanDurationHours(e.target.value === 'perm' ? null : Number(e.target.value))
-                }
-                className="w-full px-3 py-1.5 rounded border border-slate-700 bg-slate-900 text-xs text-white"
-              >
-                <option value="perm">Permanent (All Sessions)</option>
-                <option value="24">24 Hours</option>
-                <option value="168">7 Days</option>
-              </select>
-            </div>
-            {banTarget.offendingId && (
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={banRemoveOffending}
-                  onChange={(e) => setBanRemoveOffending(e.target.checked)}
-                />
-                <span>Also remove this offending {banTarget.offendingType || 'item'}</span>
-              </label>
-            )}
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setBanTarget(null)}
-                className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={banBusy}
-                className="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
-              >
-                {banBusy ? 'Banning...' : 'Confirm Global Ban'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      {renderBanModal()}
 
       {isAuthModalOpen && (
         <AuthModal

@@ -53,8 +53,28 @@ export const App: React.FC = () => {
   }, []);
 
   const isDashboard = currentPath.toLowerCase().startsWith('/dashboard');
-  const isTheatre = currentPath.toLowerCase().startsWith('/theatre');
+  const isTheatre =
+    currentPath.toLowerCase().startsWith('/theatre') ||
+    currentPath.toLowerCase().startsWith('/forums');
   const isAuthPage = ['/login', '/signin', '/signup', '/auth'].includes(currentPath.toLowerCase());
+
+  const [forumsReturnTo, setForumsReturnTo] = useState<string>(() => {
+    try {
+      const saved = sessionStorage.getItem('manvis_forums_return_to');
+      if (
+        saved &&
+        saved.startsWith('/') &&
+        !saved.startsWith('//') &&
+        !saved.toLowerCase().startsWith('/theatre') &&
+        !saved.toLowerCase().startsWith('/forums')
+      ) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return '/';
+  });
 
   // Mark /login, /signup, and /theatre as noindex, follow without blocking in robots.txt
   useEffect(() => {
@@ -99,10 +119,46 @@ export const App: React.FC = () => {
   }, []);
 
   const handleNavigateTheatre = useCallback(() => {
-    window.history.pushState({}, '', '/theatre');
-    setCurrentPath('/theatre');
+    const fromPath = window.location.pathname || '/';
+    const lowerFrom = fromPath.toLowerCase();
+    if (!lowerFrom.startsWith('/theatre') && !lowerFrom.startsWith('/forums')) {
+      setForumsReturnTo(fromPath);
+      try {
+        sessionStorage.setItem('manvis_forums_return_to', fromPath);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    window.history.pushState({}, '', '/forums');
+    setCurrentPath('/forums');
     window.scrollTo(0, 0);
   }, []);
+
+  const handleNavigateBackFromForums = useCallback(() => {
+    let target = forumsReturnTo;
+    if (!target || target.toLowerCase().startsWith('/theatre') || target.toLowerCase().startsWith('/forums')) {
+      try {
+        if (document.referrer) {
+          const refUrl = new URL(document.referrer);
+          if (refUrl.origin === window.location.origin) {
+            const refPath = refUrl.pathname || '/';
+            const lowerRef = refPath.toLowerCase();
+            if (!lowerRef.startsWith('/theatre') && !lowerRef.startsWith('/forums')) {
+              target = refPath;
+            }
+          }
+        }
+      } catch {
+        // Ignore URL parsing errors
+      }
+    }
+    if (!target || !target.startsWith('/') || target.startsWith('//')) {
+      target = '/';
+    }
+    window.history.pushState({}, '', target);
+    setCurrentPath(target);
+    window.scrollTo(0, 0);
+  }, [forumsReturnTo]);
 
   const handleNavigateHome = useCallback(() => {
     window.history.pushState({}, '', '/');
@@ -231,6 +287,7 @@ export const App: React.FC = () => {
         <TheatrePage
           onNavigateHome={handleNavigateHome}
           onNavigateDashboard={handleLaunchDashboard}
+          onNavigateBack={handleNavigateBackFromForums}
         />
       </React.Suspense>
     );
