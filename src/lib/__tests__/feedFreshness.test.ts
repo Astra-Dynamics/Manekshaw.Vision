@@ -233,6 +233,35 @@ describe('Feed Banner States (All 4 Required States)', () => {
       showRetry: false,
     });
   });
+
+  it('6. Fresh heartbeat while loading -> suppresses "no new key items" banner, still shows delayed', () => {
+    const freshMeta = {
+      source: 'live' as const,
+      isFallback: false,
+      snapshot: null,
+      stale: false,
+      lastSuccessfulRun: isoAgo(15),
+      heartbeatAgeMinutes: 15,
+    };
+    expect(getFeedBannerState(freshMeta, false, nowMs, true)).toBeNull();
+    expect(getFeedBannerState(freshMeta, false, nowMs, false)).toEqual({
+      text: 'Feed live · no new key items',
+      tone: 'neutral',
+      showRetry: false,
+    });
+
+    const delayedMeta = {
+      ...freshMeta,
+      stale: true,
+      lastSuccessfulRun: isoAgo(90),
+      heartbeatAgeMinutes: 90,
+    };
+    expect(getFeedBannerState(delayedMeta, false, nowMs, true)).toEqual({
+      text: 'Live feed delayed · last checked 90 min ago',
+      tone: 'warning',
+      showRetry: true,
+    });
+  });
 });
 
 describe('/api/feed Freshness Uses Only Heartbeat', () => {
