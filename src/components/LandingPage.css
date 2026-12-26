@@ -51,6 +51,7 @@
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
+  padding-top: 100px;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -154,9 +155,15 @@
 }
 
 /* ---------- Header ---------- */
+.mv-landing section[id] {
+  scroll-margin-top: 76px;
+}
+
 .mv-landing .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 100;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-app);
@@ -268,8 +275,10 @@
 
 /* ---------- Moving Updates Ticker (Matches Dashboard AlertTicker) ---------- */
 .mv-landing .ticker-strip {
-  position: sticky;
+  position: fixed;
   top: 64px;
+  left: 0;
+  right: 0;
   z-index: 90;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-surface-subtle, var(--bg-sunken));
