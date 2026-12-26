@@ -89,7 +89,7 @@ export function getFeedBannerState(
 
   if (meta.source === 'static-sample' || meta.isFallback) {
     return {
-      text: 'Sample data · live feed temporarily unavailable',
+      text: 'Sample data · live feed unavailable',
       tone: 'critical',
       showRetry: true,
     };
