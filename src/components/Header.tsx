@@ -406,9 +406,19 @@ export const Header: React.FC<HeaderProps> = ({
             setTimeout(() => document.body.removeChild(ghost), 0);
           }}
         >
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
-              MANEKSHAW<span className="text-[var(--accent-text)] group-hover:text-[var(--text-primary)] transition-colors">.VISION</span>
+          <div className="flex items-center gap-2">
+            <Compass
+              size={19}
+              strokeWidth={1.75}
+              style={{ color: 'var(--accent)' }}
+              className="shrink-0"
+              aria-hidden="true"
+            />
+            <span
+              className="font-mono font-bold text-[13px] tracking-[0.08em] transition-opacity group-hover:opacity-85"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              MANEKSHAW<span style={{ color: 'var(--accent)' }}>.</span>VISION
             </span>
           </div>
         </a>
