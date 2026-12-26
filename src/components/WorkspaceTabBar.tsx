@@ -61,12 +61,12 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
       className="w-full shrink-0 select-none overflow-x-auto relative transition-colors"
       style={{
         height: '32px',
-        padding: '4px 12px 0 12px',
+        padding: '4px 10px 0 10px',
         display: 'flex',
         alignItems: 'flex-end',
         gap: '4px',
         zIndex: 30,
-        background: isDark ? 'rgba(6, 9, 15, 0.92)' : 'var(--bg-panel)',
+        background: isDark ? 'rgba(11, 14, 20, 0.94)' : 'var(--bg-panel)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         borderBottom: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid var(--border-subtle)',
@@ -84,58 +84,52 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
             onClick={() => onSelectTab(tab.id)}
             onDoubleClick={(e) => handleStartRename(e, tab)}
             className={`group relative transition-all duration-150 ${
-              !isDark && !isActive ? 'hover:bg-[var(--bg-sunken)]' : ''
+              isDark
+                ? !isActive
+                  ? 'hover:bg-white/[0.04]'
+                  : ''
+                : !isActive
+                ? 'hover:bg-[var(--bg-sunken)]'
+                : ''
             }`}
             style={{
-              height: '27px',
+              height: '26px',
               padding: '0 8px 0 10px',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '8px',
+              gap: '7px',
               maxWidth: '180px',
-              minWidth: '100px',
+              minWidth: '96px',
               justifyContent: 'space-between',
               cursor: 'pointer',
               userSelect: 'none',
-              borderRadius: isDark ? '5px 5px 0 0' : '6px 6px 0 0',
+              borderRadius: '6px 6px 0 0',
               borderTop: isActive
                 ? isDark
-                  ? '1.5px solid #38BDF8'
-                  : '1px solid var(--border-subtle)'
-                : isDark
-                ? '1px solid rgba(255, 255, 255, 0.07)'
+                  ? '1px solid rgba(255, 255, 255, 0.14)'
+                  : '1px solid var(--border-strong)'
                 : '1px solid transparent',
               borderLeft: isActive
                 ? isDark
-                  ? '1px solid rgba(56, 189, 248, 0.35)'
+                  ? '1px solid rgba(255, 255, 255, 0.10)'
                   : '1px solid var(--border-subtle)'
-                : isDark
-                ? '1px solid rgba(255, 255, 255, 0.07)'
                 : '1px solid transparent',
               borderRight: isActive
                 ? isDark
-                  ? '1px solid rgba(56, 189, 248, 0.35)'
+                  ? '1px solid rgba(255, 255, 255, 0.10)'
                   : '1px solid var(--border-subtle)'
-                : isDark
-                ? '1px solid rgba(255, 255, 255, 0.07)'
                 : '1px solid transparent',
               borderBottom: isActive
                 ? isDark
-                  ? '1px solid #0B0F17'
+                  ? '2px solid #3B82F6'
                   : '2px solid var(--accent)'
                 : 'none',
               background: isActive
                 ? isDark
-                  ? 'linear-gradient(180deg, rgba(14, 165, 233, 0.14) 0%, rgba(11, 15, 23, 0.98) 100%)'
+                  ? 'rgba(22, 27, 38, 0.96)'
                   : 'var(--surface)'
-                : isDark
-                ? 'rgba(15, 23, 42, 0.45)'
                 : 'transparent',
-              boxShadow: isActive
-                ? isDark
-                  ? '0 -2px 10px rgba(56, 189, 248, 0.15)'
-                  : 'var(--shadow-sm)'
-                : 'none'
+              boxShadow: isActive && !isDark ? 'var(--shadow-sm)' : 'none'
             }}
           >
             {/* Left Cluster: Status dot + Title */}
@@ -147,8 +141,7 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                     width: '5px',
                     height: '5px',
                     borderRadius: '50%',
-                    backgroundColor: isDark ? '#38BDF8' : 'var(--accent)',
-                    boxShadow: isDark ? '0 0 6px #38BDF8' : 'none'
+                    backgroundColor: isDark ? '#60A5FA' : 'var(--accent)'
                   }}
                 />
               )}
@@ -163,10 +156,10 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                   onKeyDown={(e) => handleKeyDown(e, tab.id)}
                   onClick={(e) => e.stopPropagation()}
                   className={`text-[11px] font-semibold bg-transparent outline-none w-full border-b px-0.5 ${
-                    isDark ? 'font-mono border-sky-400 text-white' : 'font-sans border-[var(--accent)] text-[var(--text-primary)]'
+                    isDark ? 'font-mono border-blue-400 text-white' : 'font-sans border-[var(--accent)] text-[var(--text-primary)]'
                   }`}
                   style={{
-                    color: isDark ? '#38BDF8' : 'var(--accent-text)',
+                    color: isDark ? '#F1F5F9' : 'var(--accent-text)',
                     lineHeight: '14px'
                   }}
                 />
@@ -177,10 +170,10 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
                     fontWeight: isActive ? 600 : 500,
                     color: isActive
                       ? isDark
-                        ? '#38BDF8'
+                        ? '#F1F5F9'
                         : 'var(--text-primary)'
                       : isDark
-                      ? '#64748B'
+                      ? '#94A3B8'
                       : 'var(--text-secondary)'
                   }}
                 >
@@ -223,32 +216,34 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
       <button
         type="button"
         onClick={onNewTab}
-        className="shrink-0 transition-all cursor-pointer"
+        title="New workspace tab"
+        aria-label="New workspace tab"
+        className="shrink-0 transition-colors cursor-pointer"
         style={{
-          width: '24px',
-          height: '24px',
+          width: '22px',
+          height: '22px',
           marginBottom: '2px',
           marginLeft: '2px',
-          borderRadius: '4px',
-          border: isDark ? '1px dashed rgba(255, 255, 255, 0.18)' : '1px dashed var(--border-strong)',
-          background: isDark ? 'rgba(255, 255, 255, 0.02)' : 'transparent',
+          borderRadius: '5px',
+          border: isDark ? '1px solid rgba(255, 255, 255, 0.10)' : '1px solid var(--border-subtle)',
+          background: isDark ? 'rgba(255, 255, 255, 0.03)' : 'var(--surface)',
           color: isDark ? '#94A3B8' : 'var(--text-secondary)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = isDark ? '#38BDF8' : 'var(--accent)';
-          e.currentTarget.style.color = isDark ? '#38BDF8' : 'var(--accent-text)';
-          e.currentTarget.style.background = isDark ? 'rgba(56, 189, 248, 0.08)' : 'var(--accent-soft)';
+          e.currentTarget.style.borderColor = isDark ? 'rgba(96, 165, 250, 0.45)' : 'var(--border-strong)';
+          e.currentTarget.style.color = isDark ? '#F1F5F9' : 'var(--text-primary)';
+          e.currentTarget.style.background = isDark ? 'rgba(59, 130, 246, 0.14)' : 'var(--bg-sunken)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.18)' : 'var(--border-strong)';
+          e.currentTarget.style.borderColor = isDark ? 'rgba(255, 255, 255, 0.10)' : 'var(--border-subtle)';
           e.currentTarget.style.color = isDark ? '#94A3B8' : 'var(--text-secondary)';
-          e.currentTarget.style.background = isDark ? 'rgba(255, 255, 255, 0.02)' : 'transparent';
+          e.currentTarget.style.background = isDark ? 'rgba(255, 255, 255, 0.03)' : 'var(--surface)';
         }}
       >
-        <Plus size={13} strokeWidth={2.2} />
+        <Plus size={12} strokeWidth={2.2} />
       </button>
     </div>
   );
