@@ -410,14 +410,11 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
               MANEKSHAW<span className="text-[var(--accent-text)]">.VISION</span>
             </span>
-            <span className="hidden xl:inline-block px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-[var(--badge-bg-ok)] text-[var(--badge-text-ok)] border border-[var(--badge-border-ok)]">
-              LIVE
-            </span>
           </div>
         </a>
 
-        {/* Divider */}
-        <div className="hud-divider" />
+        {/* Spacer preserving gap where LIVE badge and divider sat */}
+        <div className="w-8 shrink-0" aria-hidden="true" />
 
         {/* Theater View Selector */}
         <div ref={theaterDropdownRef} className="relative">
