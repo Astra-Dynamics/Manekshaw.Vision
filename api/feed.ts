@@ -11,7 +11,7 @@ import {
   writeSnapshotThrough,
   type SnapshotMeta,
   type SnapshotSource,
-} from './_snapshots';
+} from './_snapshots.js';
 
 interface RegistrySourceEntry {
   id: string;

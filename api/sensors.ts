@@ -8,7 +8,7 @@ import {
   writeSnapshotThrough,
   type SnapshotMeta,
   type SnapshotSource,
-} from './_snapshots';
+} from './_snapshots.js';
 
 export interface VercelRequest {
   method?: string;
