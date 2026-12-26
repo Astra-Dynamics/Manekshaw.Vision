@@ -409,7 +409,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 />
               </div>
               <figcaption className="viewport-caption">
-                <span>FIG 01 —</span> Live tactical dashboard with unbroken Survey of India boundaries, tactical layer controls, maritime chokepoints, and the Intelligence Desk feed.
+                <span>FIG 01 —</span> Live tactical dashboard with Survey of India boundaries, tactical layers, maritime chokepoints, and intelligence feeds.
               </figcaption>
             </figure>
           </div>
