@@ -2060,7 +2060,7 @@ return (
                   visibleFeedCount: filteredNewsFeed.length,
                   topHeadlines: filteredNewsFeed.slice(0, 5).map((n) => n.title),
                 }}
-                onOpenAuthModal={() => handleOpenAuth('signin')}
+                onOpenAuthModal={() => handleNavigateLogin('signin')}
                 onApplyAction={handleApplyAskAction}
               />
             </React.Suspense>

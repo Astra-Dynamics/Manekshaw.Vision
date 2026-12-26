@@ -941,12 +941,13 @@ export const AskManVis: React.FC<AskManVisProps> = ({
         {/* Draggable Window Header */}
         <div
           onPointerDown={handleWindowHeaderPointerDown}
-          className={`px-3.5 py-2.5 border-b flex items-center justify-between shrink-0 ${
+          style={{ padding: '10px 12px', gap: '8px' }}
+          className={`border-b flex items-center justify-between shrink-0 ${
             isMobile ? '' : 'cursor-grab active:cursor-grabbing'
           } ${
             isLight
               ? 'bg-[var(--bg-panel)] border-[var(--border-subtle)]'
-              : 'bg-[#070b14] border-sky-500/20'
+              : 'bg-[#070b14] border-[var(--hud-border)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -1009,38 +1010,90 @@ export const AskManVis: React.FC<AskManVisProps> = ({
             Checking operator session...
           </div>
         ) : !user ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-8 space-y-3">
+          <div
+            className="flex-1 flex items-center justify-center"
+            style={{ padding: '20px 16px' }}
+          >
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center border ${
-                isLight
-                  ? 'bg-[var(--accent-soft)] border-[var(--accent)]/30 text-[var(--accent-text)]'
-                  : 'bg-sky-500/10 border-sky-500/30 text-sky-400'
-              }`}
-            >
-              <Lock size={18} />
-            </div>
-            <div className="text-sm font-semibold">Signed-in Operators Only</div>
-            <p
-              className={`text-xs leading-relaxed ${
-                isLight ? 'text-[var(--text-secondary)]' : 'text-slate-400'
-              }`}
-            >
-              Sign in to brief with {ASK_MANVIS_LABEL} using your live map, active layers, and selected dossier.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setPrefs((p) => ({ ...p, viewState: 'minimized' }));
-                onOpenAuthModal();
+              style={{
+                width: '100%',
+                maxWidth: '320px',
+                padding: '24px 20px',
+                borderRadius: '10px',
+                border: isLight ? '1px solid var(--border-subtle)' : '1px solid var(--hud-border)',
+                background: isLight ? 'var(--bg-panel)' : 'rgba(255, 255, 255, 0.02)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '14px',
               }}
-              className={`px-4 py-2 rounded-md text-xs font-semibold cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 ${
-                isLight
-                  ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white focus-visible:ring-[var(--focus-ring)]'
-                  : 'bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold focus-visible:ring-sky-400'
-              }`}
             >
-              Sign In / Sign Up
-            </button>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '9999px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: isLight ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.10)',
+                  border: isLight
+                    ? '1px solid rgba(180, 83, 9, 0.35)'
+                    : '1px solid rgba(245, 158, 11, 0.40)',
+                  color: isLight ? '#B45309' : '#F59E0B',
+                  flexShrink: 0,
+                }}
+              >
+                <Lock size={18} />
+              </div>
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  color: isLight ? 'var(--text-primary)' : '#F1F5F9',
+                  margin: 0,
+                }}
+              >
+                Signed-in Operators Only
+              </div>
+              <p
+                style={{
+                  fontSize: '12px',
+                  lineHeight: 1.5,
+                  maxWidth: '280px',
+                  margin: 0,
+                  color: isLight ? 'var(--text-secondary)' : '#94A3B8',
+                }}
+              >
+                Sign in to brief with {ASK_MANVIS_LABEL} using your live map, active layers, and selected dossier.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenAuthModal();
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '7px 20px',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  border: isLight
+                    ? '1px solid rgba(180, 83, 9, 0.45)'
+                    : '1px solid rgba(245, 158, 11, 0.55)',
+                  background: isLight ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.12)',
+                  color: isLight ? '#B45309' : '#FBBF24',
+                  transition: 'background-color 150ms ease',
+                }}
+                className="hover:bg-amber-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                Login
+              </button>
+            </div>
           </div>
         ) : (
           <>
