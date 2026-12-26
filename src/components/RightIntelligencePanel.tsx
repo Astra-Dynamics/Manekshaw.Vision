@@ -664,7 +664,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
           {/* Compact 36x24px Monogram / Beacon Badge */}
           <div
-            className="relative shrink-0 flex items-center justify-center font-mono font-bold text-[10px] rounded-[3px] border transition-all"
+            className="relative shrink-0 flex items-center justify-center font-mono font-bold text-[10px] rounded-[3px] border transition-colors"
             style={{
               width: '36px',
               height: '24px',
@@ -931,7 +931,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   tabRefs.current[tab.id] = el;
                 }}
                 onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 snap-start px-3 py-1.5 whitespace-nowrap rounded-[2px] text-center transition-all relative font-medium ${
+                className={`shrink-0 snap-start px-3 py-1.5 whitespace-nowrap rounded-[2px] text-center transition-colors relative font-medium ${
                   isActive
                     ? 'font-semibold shadow-xs'
                     : 'hover:bg-[var(--bg-surface-hover)]'
@@ -1102,7 +1102,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                       type="button"
                       onClick={() => toggleNiche(niche.id)}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] transition-all cursor-pointer border ${
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] transition-colors cursor-pointer border ${
                         active
                           ? isLight
                             ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/40 font-sans font-semibold shadow-2xs'
@@ -1214,7 +1214,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                 key={reg.id}
                 type="button"
                 onClick={() => setSelectedVideoRegion(reg.id)}
-                className={`px-2 py-0.5 rounded-[4px] text-[10px] whitespace-nowrap transition-all cursor-pointer font-semibold ${
+                className={`px-2 py-0.5 rounded-[4px] text-[10px] whitespace-nowrap transition-colors cursor-pointer font-semibold ${
                   isActive
                     ? isSpecial
                       ? 'bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.25)]'
@@ -1724,7 +1724,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     <div className="mb-2.5">
                       <div className={`w-full h-1.5 rounded-full overflow-hidden relative ${isLight ? 'bg-stone-200 border border-stone-300' : 'bg-slate-800/80 border border-slate-700/40'}`}>
                         <div
-                          className="h-full rounded-full transition-all duration-500"
+                          className="h-full rounded-full transition-colors duration-500"
                           style={{
                             width: `${Math.min(100, Math.max(5, score))}%`,
                             background: `linear-gradient(90deg, #10b981 0%, #eab308 45%, ${scoreColor} 100%)`,
@@ -1884,7 +1884,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                     }
                   }}
                   onClick={() => onSelectFeature(c)}
-                  className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all' : ''}`}
+                  className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-colors' : ''}`}
                   style={isLight ? undefined : {
                     padding: '16px 20px',
                     boxSizing: 'border-box',
@@ -2029,7 +2029,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                   <button
                     key={cat.id}
                     onClick={() => setSelectedAssetCategory(cat.id)}
-                    className="px-2 py-1 rounded-[3px] text-[10px] font-mono font-semibold transition-all shrink-0 snap-start whitespace-nowrap cursor-pointer"
+                    className="px-2 py-1 rounded-[3px] text-[10px] font-mono font-semibold transition-colors shrink-0 snap-start whitespace-nowrap cursor-pointer"
                     style={{
                       background: isActive ? (isLight ? 'var(--accent-soft)' : 'rgba(14, 165, 233, 0.2)') : (isLight ? 'var(--surface)' : 'var(--bg-surface)'),
                       color: isActive ? (isLight ? 'var(--accent-text)' : '#38bdf8') : 'var(--text-secondary)',
@@ -2081,7 +2081,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         }
                       }}
                       onClick={() => onSelectFeature(f)}
-                      className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-all' : ''}`}
+                      className={`palantir-feed-card cursor-pointer group ${isLight ? 'rounded-[12px] p-4 mb-3 border border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm hover:shadow-md transition-colors' : ''}`}
                       style={isLight ? undefined : {
                         padding: '16px 20px',
                         boxSizing: 'border-box',

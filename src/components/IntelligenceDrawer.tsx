@@ -80,7 +80,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute top-16 left-0 bottom-0 w-full sm:w-96 md:w-[420px] bg-[#0c1017]/95 border-r border-[#38bdf8]/20 z-20 flex flex-col backdrop-blur-xl shadow-2xl transition-all select-none">
+    <div className="absolute top-16 left-0 bottom-0 w-full sm:w-96 md:w-[420px] bg-[#0c1017]/95 border-r border-[#38bdf8]/20 z-20 flex flex-col backdrop-blur-xl shadow-2xl transition-colors select-none">
       {/* Top Header of Drawer */}
       <div className="p-3 border-b border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -101,7 +101,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
       <div className="grid grid-cols-4 border-b border-slate-800 text-[11px] font-mono">
         <button
           onClick={() => setActiveTab('feed')}
-          className={`py-2 px-1 text-center transition-all ${
+          className={`py-2 px-1 text-center transition-colors ${
             activeTab === 'feed'
               ? 'text-sky-400 border-b-2 border-sky-400 font-bold bg-slate-900/60'
               : 'text-slate-400 hover:text-slate-200'
@@ -111,7 +111,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('hotspots')}
-          className={`py-2 px-1 text-center transition-all ${
+          className={`py-2 px-1 text-center transition-colors ${
             activeTab === 'hotspots'
               ? 'text-orange-400 border-b-2 border-orange-400 font-bold bg-slate-900/60'
               : 'text-slate-400 hover:text-slate-200'
@@ -121,7 +121,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('conflicts')}
-          className={`py-2 px-1 text-center transition-all ${
+          className={`py-2 px-1 text-center transition-colors ${
             activeTab === 'conflicts'
               ? 'text-red-400 border-b-2 border-red-400 font-bold bg-slate-900/60'
               : 'text-slate-400 hover:text-slate-200'
@@ -131,7 +131,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
         </button>
         <button
           onClick={() => setActiveTab('infra')}
-          className={`py-2 px-1 text-center transition-all ${
+          className={`py-2 px-1 text-center transition-colors ${
             activeTab === 'infra'
               ? 'text-cyan-400 border-b-2 border-cyan-400 font-bold bg-slate-900/60'
               : 'text-slate-400 hover:text-slate-200'
@@ -193,7 +193,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
                       });
                     }
                   }}
-                  className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800/90 hover:border-sky-500/40 transition-all cursor-pointer group"
+                  className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800/90 hover:border-sky-500/40 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <span
@@ -237,7 +237,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
               <div
                 key={hs.id}
                 onClick={() => onSelectFeature(hs)}
-                className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-orange-500/40 transition-all cursor-pointer group"
+                className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-orange-500/40 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5">
@@ -279,7 +279,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
               <div
                 key={c.id}
                 onClick={() => onSelectFeature(c)}
-                className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-red-500/40 transition-all cursor-pointer group"
+                className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-red-500/40 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-slate-100 group-hover:text-red-400 font-mono">
@@ -315,7 +315,7 @@ export const IntelligenceDrawer: React.FC<IntelligenceDrawerProps> = ({
               <div
                 key={f.id}
                 onClick={() => onSelectFeature(f)}
-                className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-500/40 transition-all cursor-pointer group"
+                className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-500/40 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs font-bold text-slate-100 group-hover:text-sky-300 font-mono">

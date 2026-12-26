@@ -180,7 +180,7 @@ const AuthModalInner: React.FC<AuthModalProps> = ({
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
-            className={`py-1.5 rounded transition-all font-bold tracking-wider flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 rounded transition-colors font-bold tracking-wider flex items-center justify-center gap-1.5 ${
               mode === 'signin'
                 ? 'bg-sky-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
@@ -196,7 +196,7 @@ const AuthModalInner: React.FC<AuthModalProps> = ({
               setErrorMsg(null);
               setSuccessMsg(null);
             }}
-            className={`py-1.5 rounded transition-all font-bold tracking-wider flex items-center justify-center gap-1.5 ${
+            className={`py-1.5 rounded transition-colors font-bold tracking-wider flex items-center justify-center gap-1.5 ${
               mode === 'signup'
                 ? 'bg-sky-500 text-slate-950 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
@@ -358,7 +358,7 @@ const AuthModalInner: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 rounded bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold text-xs tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(56,189,248,0.3)] flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            className="w-full py-2.5 px-4 rounded bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold text-xs tracking-wider uppercase transition-colors shadow-[0_0_15px_rgba(56,189,248,0.3)] flex items-center justify-center gap-2 cursor-pointer active:scale-98"
           >
             {loading ? (
               <>

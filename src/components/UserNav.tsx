@@ -48,7 +48,7 @@ export const UserNav: React.FC<UserNavProps> = ({
     return (
       <button
         onClick={handleLoginClick}
-        className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[11px] shrink-0 ${
+        className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[11px] shrink-0 ${
           isLight
             ? 'text-amber-700 hover:text-amber-800 hover:bg-[var(--bg-sunken)]'
             : 'text-amber-400 hover:text-amber-300 hover:bg-[var(--bg-surface-hover)]'
@@ -72,7 +72,7 @@ export const UserNav: React.FC<UserNavProps> = ({
       {/* 2. Logged In: Hover-expandable micro-pill with user callsign / name */}
       <button
         onClick={() => setMenuOpen(!menuOpen)}
-        className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[11px] shrink-0 ${
+        className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[11px] shrink-0 ${
           menuOpen
             ? isAdmin
               ? (isLight ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-amber-500/20 text-amber-300 border border-amber-500/50 shadow-[0_0_10px_rgba(245,158,11,0.25)]')

@@ -88,7 +88,7 @@ export const PersistentPlayerHost: React.FC<PersistentPlayerHostProps> = ({ isVi
       {isAutoplayBlocked && isVisible && (
         <div
           onClick={unmuteAndPlay}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center cursor-pointer group p-4 text-center transition-all"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center cursor-pointer group p-4 text-center transition-colors"
           style={{
             background: isLight ? 'rgba(31, 30, 29, 0.72)' : 'rgba(0, 0, 0, 0.6)',
             backdropFilter: 'blur(2px)'

@@ -800,7 +800,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
           onBlur={() => setIsEdgeRevealed(false)}
           aria-label={`Restore ${ASK_MANVIS_LABEL}`}
           style={edgeTabStyle}
-          className={`pointer-events-auto absolute z-30 flex items-center justify-center border transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 ${
+          className={`pointer-events-auto absolute z-30 flex items-center justify-center border transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 ${
             isLight
               ? 'bg-[var(--surface)] border-[var(--border-strong)] text-[var(--accent-text)] focus-visible:ring-[var(--focus-ring)] shadow-sm'
               : 'bg-[#0B101B]/95 border-sky-500/40 text-sky-400 focus-visible:ring-sky-400 shadow-md'
@@ -856,7 +856,7 @@ export const AskManVis: React.FC<AskManVisProps> = ({
               }
             }}
             aria-label={ASK_MANVIS_LABEL}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none overflow-hidden ${
+            className={`w-11 h-11 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none cursor-pointer focus:outline-none focus-visible:ring-2 touch-none overflow-hidden ${
               isLight
                 ? 'bg-[#eae6dc] border-[var(--border-strong)] hover:border-[var(--accent)] focus-visible:ring-[var(--focus-ring)] shadow-md'
                 : 'bg-[#eae6dc] border-sky-400/60 hover:border-sky-300 focus-visible:ring-sky-400 shadow-[0_6px_20px_rgba(0,0,0,0.55)]'

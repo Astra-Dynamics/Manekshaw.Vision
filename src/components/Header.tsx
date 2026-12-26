@@ -98,7 +98,7 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
       type="button"
       onClick={onClick}
       aria-label={typeof label === "string" ? label : title || "Dashboard Control"}
-      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
+      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
         theme === 'light' ? 'font-sans' : 'font-mono'
       } text-[11px] shrink-0 border border-transparent ${
         active
@@ -430,7 +430,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div ref={theaterDropdownRef} className="relative">
           <button
             onClick={() => setIsTheaterOpen(!isTheaterOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-[var(--text-primary)] transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-[var(--text-primary)] transition-colors cursor-pointer ${
               theme === 'light'
                 ? 'bg-[var(--surface)] hover:bg-[var(--bg-sunken)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
                 : 'bg-[var(--bg-surface-elevated)]/90 hover:bg-[var(--bg-surface-hover)] border border-[var(--hud-border)] hover:border-sky-500/40 font-mono'
@@ -529,7 +529,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* 1.3 Left-Side Time Range Selector (Hover-Expandable Micro-Pill) */}
         <div
-          className={`relative group/timerange hidden sm:flex items-center h-[30px] rounded-md transition-all duration-250 ease-out overflow-hidden select-none text-[10px] ${
+          className={`relative group/timerange hidden sm:flex items-center h-[30px] rounded-md transition-colors duration-250 ease-out overflow-hidden select-none text-[10px] ${
             theme === 'light'
               ? 'border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface)] font-sans'
               : 'border border-[var(--hud-border)] hover:border-sky-500/40 bg-[var(--bg-surface-elevated)]/90 font-mono'
@@ -544,7 +544,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* On Hover: Smoothly expand horizontally to reveal all 5 range buttons */}
-          <div className="max-w-0 opacity-0 group-hover/timerange:delay-200 group-hover/timerange:max-w-[200px] group-hover/timerange:opacity-100 transition-all duration-250 ease-out delay-0 overflow-hidden flex items-center gap-[2px] pr-1.5">
+          <div className="max-w-0 opacity-0 group-hover/timerange:delay-200 group-hover/timerange:max-w-[200px] group-hover/timerange:opacity-100 transition-colors duration-250 ease-out delay-0 overflow-hidden flex items-center gap-[2px] pr-1.5">
             <div className={`w-[1px] h-3.5 mx-0.5 opacity-80 ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
             {timeRanges.map((tr) => {
               const isActive = timeRange.toLowerCase() === tr.toLowerCase();
@@ -556,7 +556,7 @@ export const Header: React.FC<HeaderProps> = ({
                     e.stopPropagation();
                     onSelectTimeRange(tr);
                   }}
-                  className={`px-1.5 py-0.5 rounded-[2px] uppercase font-semibold transition-all cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded-[2px] uppercase font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? theme === 'light'
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold border border-[var(--accent)]/30'
@@ -641,7 +641,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="hidden lg:flex items-center gap-1.5 shrink-0 relative mr-1">
         {/* Compass / Coordinates Readout Pill (Hover Expandable + In-Place Editable) */}
         <div
-          className={`group/coords flex items-center h-[30px] rounded-md border transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
+          className={`group/coords flex items-center h-[30px] rounded-md border transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
             theme === 'light'
               ? 'bg-[var(--surface)] border-[var(--border-subtle)] shadow-xs hover:border-[var(--accent)]/50'
               : 'bg-[var(--bg-surface-elevated)]/90 border-[var(--hud-border)] hover:border-sky-500/50 shadow-xs'
@@ -660,7 +660,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* On Hover (or while editing): Expand to show full coordinates */}
           <div
-            className={`overflow-hidden transition-all duration-250 ease-out flex items-center whitespace-nowrap ${
+            className={`overflow-hidden transition-colors duration-250 ease-out flex items-center whitespace-nowrap ${
               isEditingCoords
                 ? 'max-w-[220px] opacity-100 pr-2 pl-0.5'
                 : 'max-w-0 opacity-0 delay-0 group-hover/coords:delay-200 group-hover/coords:max-w-[220px] group-hover/coords:opacity-100 group-hover/coords:pr-2 group-hover/coords:pl-0.5'
@@ -700,7 +700,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div ref={clockDropdownRef} className="relative">
           <div
             onClick={() => setIsClockOpen(!isClockOpen)}
-            className={`group/clock flex items-center h-[30px] rounded-md border transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
+            className={`group/clock flex items-center h-[30px] rounded-md border transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
               theme === 'light'
                 ? 'bg-[var(--surface)] border-[var(--border-subtle)] shadow-xs hover:border-[var(--accent)]/50'
                 : 'bg-[var(--bg-surface-elevated)]/90 border-[var(--hud-border)] hover:border-sky-500/50 shadow-xs'
@@ -714,7 +714,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* On Hover or when Open: Smoothly expand to show City + Offset + Chevron */}
             <div
-              className={`overflow-hidden transition-all duration-250 ease-out flex items-center gap-1 text-[var(--text-secondary)] group-hover/clock:text-[var(--text-primary)] ${
+              className={`overflow-hidden transition-colors duration-250 ease-out flex items-center gap-1 text-[var(--text-secondary)] group-hover/clock:text-[var(--text-primary)] ${
                 isClockOpen
                   ? 'max-w-[200px] opacity-100 pr-2 pl-0.5'
                   : 'max-w-0 opacity-0 delay-0 group-hover/clock:delay-200 group-hover/clock:max-w-[200px] group-hover/clock:opacity-100 group-hover/clock:pr-2 group-hover/clock:pl-0.5'
@@ -930,7 +930,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="More tactical controls"
-            className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md transition-all cursor-pointer ${
+            className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md transition-colors cursor-pointer ${
               isMobileMenuOpen
                 ? theme === 'light'
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/40'
@@ -1049,7 +1049,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onSelectTimeRange(tr);
                         setIsMobileMenuOpen(false);
                       }}
-                      className={`min-h-[36px] rounded text-[10px] uppercase font-bold flex items-center justify-center transition-all cursor-pointer ${
+                      className={`min-h-[36px] rounded text-[10px] uppercase font-bold flex items-center justify-center transition-colors cursor-pointer ${
                         timeRange.toLowerCase() === tr.toLowerCase()
                           ? 'bg-sky-500 text-slate-950 shadow-sm'
                           : 'bg-white/5 text-slate-300 hover:bg-white/10'

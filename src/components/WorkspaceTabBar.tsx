@@ -83,7 +83,7 @@ export const WorkspaceTabBar: React.FC<WorkspaceTabBarProps> = ({
             key={tab.id}
             onClick={() => onSelectTab(tab.id)}
             onDoubleClick={(e) => handleStartRename(e, tab)}
-            className={`group relative transition-all duration-150 ${
+            className={`group relative transition-colors duration-150 ${
               isDark
                 ? !isActive
                   ? 'hover:bg-white/[0.04]'

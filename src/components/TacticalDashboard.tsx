@@ -542,8 +542,15 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   }, [theme]);
 
   const handleToggleTheme = () => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
     React.startTransition(() => {
       setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
     });
   };
 
@@ -2138,14 +2145,14 @@ return (
             className="absolute left-0 top-0 bottom-0 w-[6px] -translate-x-[3px] z-50 cursor-ew-resize group select-none flex items-center justify-center"
           >
             <div
-              className={`w-[2px] h-full transition-all ${
+              className={`w-[2px] h-full transition-colors ${
                 isDraggingAnyResizer
                   ? 'bg-[#38BDF8] shadow-[0_0_12px_#38BDF8]'
                   : 'bg-transparent group-hover:bg-[#38BDF8]/60 group-hover:shadow-[0_0_8px_#38BDF8]'
               }`}
             />
             <div
-              className={`absolute top-1/2 -translate-y-1/2 -left-3.5 w-3.5 h-8 rounded-l-md rounded-r-none border-r-0 flex items-center justify-center transition-all ${
+              className={`absolute top-1/2 -translate-y-1/2 -left-3.5 w-3.5 h-8 rounded-l-md rounded-r-none border-r-0 flex items-center justify-center transition-colors ${
                 isDraggingAnyResizer
                   ? 'bg-sky-500 text-slate-950 shadow-[0_0_12px_#38BDF8]'
                   : theme === 'light'
@@ -2420,7 +2427,7 @@ return (
 
       {/* 7. History HUD Notification (Ctrl+Z / Ctrl+Y Feedback) */}
       {historyToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none select-none transition-all duration-300">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none select-none transition-colors duration-300">
           <div
             className={`px-4 py-1.5 rounded-full font-mono text-[11px] font-bold tracking-wide flex items-center gap-2 shadow-2xl backdrop-blur-md border ${
               theme === 'light'
