@@ -177,6 +177,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [activeTheater, setActiveTheater] = useState<TheaterId>('indo');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [scrolledPastTop, setScrolledPastTop] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [utcClock, setUtcClock] = useState(() => formatUtcClock(new Date()));
   const { trackRef: tickerTrackRef, isDragging: tickerDragging, trackHandlers: tickerHandlers } =
@@ -184,7 +185,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const onScroll = () => setScrolledPastTop(window.scrollY > 8);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolledPastTop(y > 8);
+      setAtTop(y <= 16);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
@@ -280,7 +285,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       {/* MOVING UPDATES TICKER (Matches Dashboard AlertTicker) */}
-      <div className="ticker-strip" role="region" aria-label="Live telemetry dispatches">
+      <div
+        className={`ticker-strip${atTop ? '' : ' is-hidden'}`}
+        role="region"
+        aria-label="Live telemetry dispatches"
+        aria-hidden={!atTop}
+      >
         <div className="ticker-label">
           <span className="ticker-dot animate-pulse" aria-hidden="true" />
           <span>DISPATCH</span>

@@ -51,7 +51,7 @@
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
-  padding-top: 64px;
+  padding-top: 100px;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -275,7 +275,10 @@
 
 /* ---------- Moving Updates Ticker (Matches Dashboard AlertTicker) ---------- */
 .mv-landing .ticker-strip {
-  position: relative;
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
   z-index: 90;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-surface-subtle, var(--bg-sunken));
@@ -285,6 +288,19 @@
   align-items: center;
   gap: 12px;
   overflow: hidden;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.mv-landing .ticker-strip.is-hidden {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scaleY(0.92);
+  transform-origin: top center;
+  pointer-events: none;
 }
 
 /* Match main's pixel speed (redesign duplicates LIVE_TICKERS for a seamless loop) */
