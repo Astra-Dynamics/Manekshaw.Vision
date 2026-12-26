@@ -2,6 +2,16 @@ import { createHash } from 'crypto';
 import { createRequire } from 'module';
 import type { SourceTier } from '../src/lib/newsSources';
 import type { AlsoReportedSource } from '../src/lib/feedUtils';
+import {
+  HARD_SUPABASE_TIMEOUT_MS,
+  fetchWithTimeout,
+  findNewestItemAt,
+  isLiveDataStale,
+  readSnapshotWithFallback,
+  writeSnapshotThrough,
+  type SnapshotMeta,
+  type SnapshotSource,
+} from './_snapshots.js';
 
 interface RegistrySourceEntry {
   id: string;
@@ -722,8 +732,9 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
   }
 }
 
-    // Direct Native fetch against Supabase PostgREST
-    if (supabaseKey) {
+    // Direct Native fetch against Supabase PostgREST (hard 6s timeout)
+    const forceOutage = process.env.SNAPSHOT_TEST_FORCE_OUTAGE === '1';
+    if (supabaseKey && !forceOutage) {
       try {
         // Key events only: the judge step (scripts/judge-key-events.ts) sets is_key_event. Selection/caps happen below.
         let articlesUrl = `${supabaseUrl}/rest/v1/articles?published_at=gte.${cutoffIso}&merged_into=is.null&is_key_event=eq.true&order=published_at.desc,id.desc&limit=1000`;
@@ -742,10 +753,12 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
         const articleHeaders = { ...headers, Prefer: 'count=exact' };
 
         const [artResInitial, clsRes, hsRes, tcRes] = await Promise.allSettled([
-          fetch(articlesUrl, { headers: articleHeaders }),
-          fetch(clustersUrl, { headers }),
-          fetch(hotspotUrl, { headers }),
-          includeCommunity && !beforeTs ? fetch(trendClustersUrl, { headers }) : Promise.resolve(new Response('[]', { status: 200 }))
+          fetchWithTimeout(articlesUrl, { headers: articleHeaders }, HARD_SUPABASE_TIMEOUT_MS),
+          fetchWithTimeout(clustersUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS),
+          fetchWithTimeout(hotspotUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS),
+          includeCommunity && !beforeTs
+            ? fetchWithTimeout(trendClustersUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS)
+            : Promise.resolve(new Response('[]', { status: 200 }))
         ]);
 
         let artRes = artResInitial;
@@ -755,7 +768,11 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
           artRes.value.status === 400 &&
           articlesUrl.includes('&merged_into=is.null')
         ) {
-          const fallbackRes = await fetch(articlesUrl.replace('&merged_into=is.null', ''), { headers: articleHeaders });
+          const fallbackRes = await fetchWithTimeout(
+            articlesUrl.replace('&merged_into=is.null', ''),
+            { headers: articleHeaders },
+            HARD_SUPABASE_TIMEOUT_MS
+          );
           artRes = { status: 'fulfilled', value: fallbackRes };
         }
 
@@ -949,8 +966,33 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       hotspotsFetchFailed = true;
     }
 
-    // Graceful fallback to baseline if database has 0 rows or is offline
-    if (!fetchedFromSupabase) {
+    const rangeKey = TIME_LIMITS[timeRange] ? timeRange : '7d';
+    const snapshotKey = `feed:${rangeKey}`;
+    let responseSource: SnapshotSource = fetchedFromSupabase ? 'live' : 'static-sample';
+    let snapshotMeta: SnapshotMeta | undefined;
+
+    // Fallback chain when live Supabase failed: current snapshot -> previous snapshot -> static sample
+    if (!fetchedFromSupabase && supabaseKey) {
+      const snap = await readSnapshotWithFallback(supabaseUrl, supabaseKey, snapshotKey);
+      if (snap) {
+        responseSource = snap.source;
+        snapshotMeta = snap.snapshot;
+        const p = snap.payload;
+        articles = Array.isArray(p.dispatches) ? p.dispatches : Array.isArray(p.articles) ? p.articles : [];
+        articles = articles.map((a) => (a.publishedAt ? { ...a, timeAgo: formatRelativeTime(a.publishedAt) } : a));
+        clusters = Array.isArray(p.clusters) ? p.clusters : [];
+        hotspots = Array.isArray(p.hotspots) && p.hotspots.length > 0 ? p.hotspots : BASELINE_HOTSPOTS;
+        hotspotsFetchFailed = Boolean(p.hotspotsFetchFailed);
+        conflicts = Array.isArray(p.conflicts) && p.conflicts.length > 0 ? p.conflicts : BASELINE_CONFLICTS;
+        totalInRange = typeof p.totalInRange === 'number' ? p.totalInRange : articles.length;
+        hasMore = Boolean(p.hasMore);
+        nextCursor = p.nextCursor || null;
+      }
+    }
+
+    // Last-resort static sample fallback if database & snapshots are both unavailable
+    if (!fetchedFromSupabase && !snapshotMeta) {
+      responseSource = 'static-sample';
       articles = BASELINE_DISPATCHES.filter((item) => {
         if (item.publishedAt) {
           const t = new Date(item.publishedAt).getTime();
@@ -988,7 +1030,6 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
 
     // Key-event selection: by importance, capped per window, shown newest-first. Never padded.
     if (fetchedFromSupabase) {
-      const rangeKey = TIME_LIMITS[timeRange] ? timeRange : '7d';
       const community = articles.filter((a) => a.originType === 'community' || a.confidence === 'POSSIBILITY');
       const press = articles.filter((a) => !(a.originType === 'community' || a.confidence === 'POSSIBILITY'));
       articles = [...selectDigest(press, rangeKey, tzMinutes), ...community].sort(
@@ -1016,11 +1057,17 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
     }
 
+    const newestItemAt = fetchedFromSupabase ? findNewestItemAt(articles) : (snapshotMeta?.newestItemAt ?? null);
+    const stale = fetchedFromSupabase ? isLiveDataStale(newestItemAt) : false;
+
     const responsePayload = {
       status: 'ok',
       success: true,
-      dataSource: fetchedFromSupabase ? 'supabase' : 'fallback',
-      isFallback: !fetchedFromSupabase,
+      source: responseSource,
+      dataSource: fetchedFromSupabase ? 'supabase' : responseSource === 'static-sample' ? 'fallback' : responseSource,
+      isFallback: responseSource === 'static-sample',
+      stale,
+      ...(snapshotMeta ? { snapshot: snapshotMeta } : {}),
       hotspotsFetchFailed,
       count: articles.length,
       totalInRange,
@@ -1038,6 +1085,20 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       conflictZones: conflicts,
       conflicts
     };
+
+    // Non-blocking throttled write-through on clean live responses
+    if (fetchedFromSupabase && supabaseKey && !category && !hotspot && !region && !beforeTs && !includeCommunity) {
+      const writePromise = writeSnapshotThrough(supabaseUrl, supabaseKey, snapshotKey, {
+        source: 'live',
+        dataSource: 'supabase',
+        isFallback: false,
+        payload: responsePayload,
+      }).catch(() => {});
+      const waitUntil = (req as any)?.waitUntil || (globalThis as any)?.__vercel_waitUntil;
+      if (typeof waitUntil === 'function') {
+        waitUntil(writePromise);
+      }
+    }
 
     const etag = computeETag({
       count: articles.length,
@@ -1063,8 +1124,10 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     return res.status(200).json({
       status: 'ok',
       success: false,
+      source: 'static-sample' as SnapshotSource,
       dataSource: 'fallback',
       isFallback: true,
+      stale: false,
       error: err?.message || 'Serverless function fallback',
       count: BASELINE_DISPATCHES.length,
       timeRange: '7d',

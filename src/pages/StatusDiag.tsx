@@ -69,6 +69,14 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
     headerSummary: string;
     sources?: Array<{ id?: string; sourceId?: string; name: string; status: string; itemCount?: number; lastError?: string | null }>;
   } | null>(null);
+  const [snapshotSummary, setSnapshotSummary] = useState<{
+    totalSizeBytes: number;
+    snapshots: Array<{
+      key: string;
+      current: { ageMinutes: number; itemCount: number; newestItemAt: string | null; generatedAt: string; sizeBytes: number; lastWriteResult: string | null } | null;
+      previous: { ageMinutes: number; itemCount: number; newestItemAt: string | null; generatedAt: string; sizeBytes: number; lastWriteResult: string | null } | null;
+    }>;
+  } | null>(null);
 
   const fetchDiagnostics = async () => {
     setLoading(true);
@@ -97,13 +105,31 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
         }
       }
 
-      // 3. Fetch Per-Feed Ingest Health & Live Map Layer Timestamps
-      const [healthRes, eqItems, eonetItems, weatherItems] = await Promise.all([
+      // 3. Fetch Per-Feed Ingest Health, Snapshot Statuses & Live Map Layer Timestamps
+      const [healthRes, snapRes, eqItems, eonetItems, weatherItems] = await Promise.all([
         fetch('/data/ingest-health.json').catch(() => null),
+        fetch('/api/sensors?kind=status').catch(() => null),
         fetchLiveEarthquakes().catch(() => []),
         fetchNasaEonetEvents().catch(() => []),
         fetchWeatherAlerts().catch(() => [])
       ]);
+
+      if (snapRes && snapRes.ok) {
+        const sJson = await snapRes.json();
+        if (Array.isArray(sJson?.rows)) {
+          const grouped = new Map<string, { key: string; current: any; previous: any }>();
+          for (const r of sJson.rows) {
+            const entry = grouped.get(r.key) || { key: r.key, current: null, previous: null };
+            if (r.slot === 'current') entry.current = r;
+            else if (r.slot === 'previous') entry.previous = r;
+            grouped.set(r.key, entry);
+          }
+          setSnapshotSummary({
+            totalSizeBytes: Number(sJson.totalBytes || 0),
+            snapshots: Array.from(grouped.values())
+          });
+        }
+      }
 
       if (healthRes && healthRes.ok) {
         const hJson = await healthRes.json();
@@ -566,6 +592,57 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
             </table>
           </div>
         </section>
+
+        {/* Supabase Offline Snapshots Status */}
+        {snapshotSummary && (
+          <section className={`p-5 rounded-lg border space-y-3 ${cardBg}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-bold flex items-center gap-2 uppercase tracking-wider">
+                <Database size={16} className="text-sky-400" />
+                Supabase Offline Snapshots ({snapshotSummary.snapshots.length} Keys)
+              </h2>
+              <span className="text-[11px] font-mono text-slate-400">
+                Total Size: {(snapshotSummary.totalSizeBytes / 1024).toFixed(1)} KB
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className={`border-b text-[10px] uppercase tracking-wider ${isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'}`}>
+                    <th className="py-2 px-2">Key</th>
+                    <th className="py-2 px-2">Current Age</th>
+                    <th className="py-2 px-2">Items</th>
+                    <th className="py-2 px-2">Newest Item</th>
+                    <th className="py-2 px-2">Last Write</th>
+                    <th className="py-2 px-2">Previous Slot</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/40">
+                  {snapshotSummary.snapshots.map((row) => (
+                    <tr key={row.key} className="hover:bg-white/[0.02]">
+                      <td className="py-2 px-2 font-mono font-semibold">{row.key}</td>
+                      <td className="py-2 px-2 font-mono tabular-nums">
+                        {row.current ? `${row.current.ageMinutes} min` : 'MISSING'}
+                      </td>
+                      <td className="py-2 px-2 font-mono tabular-nums">
+                        {row.current ? row.current.itemCount : 0}
+                      </td>
+                      <td className="py-2 px-2 font-mono text-[11px] text-slate-400">
+                        {row.current?.newestItemAt || 'n/a'}
+                      </td>
+                      <td className="py-2 px-2 font-mono text-[11px]">
+                        {row.current?.lastWriteResult || 'n/a'}
+                      </td>
+                      <td className="py-2 px-2 font-mono text-[11px] text-slate-400">
+                        {row.previous ? `${row.previous.ageMinutes}m (${row.previous.itemCount} items)` : 'none'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         {/* Per-Feed Ingest Health */}
         {ingestHealth && (

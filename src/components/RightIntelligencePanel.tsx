@@ -60,6 +60,7 @@ import { AdminRefreshButton } from './AdminRefreshButton';
 import { OutletLogo, resolveOutletBrand } from './OutletLogo';
 import { formatHumanLabel } from '../utils/labelFormatter';
 import type { AskManVisBriefing } from '../lib/askManVisActions';
+import type { SnapshotStatusMeta } from '../services/sensorAdapter';
 
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
@@ -143,6 +144,7 @@ interface RightIntelligencePanelProps {
   currentTheater?: string;
   timeRange?: string;
   theme?: ThemeMode;
+  feedStatusMeta?: (SnapshotStatusMeta & { isFallback?: boolean }) | null;
   askBriefing?: AskManVisBriefing | null;
   onClearAskBriefing?: () => void;
 }
@@ -182,6 +184,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   onTogglePlayerMinimized,
   currentTheater,
   timeRange,
+  feedStatusMeta,
   askBriefing,
   onClearAskBriefing
 }) => {
@@ -1329,6 +1332,49 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
           isLight={isLight}
         />
       </div>
+
+      {/* Honesty / Snapshot Fallback Status Banner (auto-clears when live recovers) */}
+      {feedStatusMeta &&
+        (feedStatusMeta.source !== 'live' || feedStatusMeta.stale || feedStatusMeta.isFallback) && (
+          <div
+            role="status"
+            className="shrink-0 px-3 py-1.5 border-b flex items-center justify-between gap-2 text-[11px] font-mono"
+            style={{
+              background: 'var(--bg-surface-elevated)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{
+                  background:
+                    feedStatusMeta.source === 'static-sample' || feedStatusMeta.isFallback
+                      ? 'var(--badge-text-critical)'
+                      : 'var(--badge-text-high)',
+                }}
+              />
+              <span className="truncate">
+                {feedStatusMeta.source === 'static-sample' || feedStatusMeta.isFallback
+                  ? 'Sample data · live feed temporarily unavailable'
+                  : feedStatusMeta.source === 'live' && feedStatusMeta.stale
+                  ? `Live feed delayed · last update ${feedStatusMeta.snapshot?.ageMinutes ?? 90} min ago`
+                  : `Offline archive · saved ${feedStatusMeta.snapshot?.ageMinutes ?? 0} min ago`}
+              </span>
+            </div>
+            {onRefreshFeed && (
+              <button
+                type="button"
+                onClick={onRefreshFeed}
+                className="shrink-0 text-[10px] underline cursor-pointer"
+                style={{ color: 'var(--accent-text)' }}
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
 
       {/* 4. Tab Panels */}
       <div className="flex-1 overflow-y-auto feed-scrollbar">

@@ -1,4 +1,14 @@
 import { createHash } from 'crypto';
+import {
+  HARD_SUPABASE_TIMEOUT_MS,
+  fetchWithTimeout,
+  findNewestItemAt,
+  isLiveDataStale,
+  readSnapshotWithFallback,
+  writeSnapshotThrough,
+  type SnapshotMeta,
+  type SnapshotSource,
+} from './_snapshots.js';
 
 export interface VercelRequest {
   method?: string;
@@ -357,8 +367,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
 
     let streams: VideoStreamItem[] = [...BASELINE_STREAMS];
+    let fetchedLive = false;
+    const forceOutage = process.env.SNAPSHOT_TEST_FORCE_OUTAGE === '1';
 
-    if (supabaseKey) {
+    if (supabaseKey && !forceOutage) {
       try {
         const headers: Record<string, string> = {
           apikey: supabaseKey,
@@ -367,9 +379,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (supabaseKey.split('.').length === 3) {
           headers.Authorization = `Bearer ${supabaseKey}`;
         }
-        const resp = await fetch(`${supabaseUrl}/rest/v1/youtube_streams?order=checked_at.desc&limit=100`, {
-          headers
-        });
+        const resp = await fetchWithTimeout(
+          `${supabaseUrl}/rest/v1/youtube_streams?order=checked_at.desc&limit=100`,
+          { headers },
+          HARD_SUPABASE_TIMEOUT_MS
+        );
         if (resp.ok) {
           const raw = await resp.json();
           if (Array.isArray(raw) && raw.length > 0) {
@@ -390,6 +404,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                 checkedAt: live.checked_at
               };
             });
+            fetchedLive = true;
           }
         }
       } catch (dbErr) {
@@ -397,12 +412,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
+    let responseSource: SnapshotSource = fetchedLive ? 'live' : 'static-sample';
+    let snapshotMeta: SnapshotMeta | undefined;
+
+    if (!fetchedLive && supabaseKey) {
+      const snap = await readSnapshotWithFallback(supabaseUrl, supabaseKey, 'streams');
+      if (snap && Array.isArray(snap.payload.streams)) {
+        responseSource = snap.source;
+        snapshotMeta = snap.snapshot;
+        streams = snap.payload.streams;
+      }
+    }
+
+    const newestItemAt = fetchedLive ? findNewestItemAt(streams) : (snapshotMeta?.newestItemAt ?? null);
+    const stale = fetchedLive ? isLiveDataStale(newestItemAt) : false;
+
     const etag = computeETag(
       streams.map((s) => ({
         id: s.id,
         ch: s.channelId,
         live: s.isLive,
-        yt: s.youtubeId
+        yt: s.youtubeId,
+        src: responseSource,
       }))
     );
 
@@ -413,19 +444,43 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(304).end();
     }
 
-    return res.status(200).json({
+    const responsePayload = {
       status: 'ok',
       success: true,
+      source: responseSource,
+      dataSource: fetchedLive ? 'supabase' : responseSource === 'static-sample' ? 'fallback' : responseSource,
+      isFallback: responseSource === 'static-sample',
+      stale,
+      ...(snapshotMeta ? { snapshot: snapshotMeta } : {}),
       count: streams.length,
       timestamp: new Date().toISOString(),
       streams
-    });
+    };
+
+    if (fetchedLive && supabaseKey) {
+      const writePromise = writeSnapshotThrough(supabaseUrl, supabaseKey, 'streams', {
+        source: 'live',
+        dataSource: 'supabase',
+        isFallback: false,
+        payload: { streams },
+      }).catch(() => {});
+      const waitUntil = (req as any)?.waitUntil || (globalThis as any)?.__vercel_waitUntil;
+      if (typeof waitUntil === 'function') {
+        waitUntil(writePromise);
+      }
+    }
+
+    return res.status(200).json(responsePayload);
   } catch (err: any) {
     // 100% Crash-Proof Guarantee
     console.error('[API/streams] Handler caught error:', err);
     return res.status(200).json({
       status: 'ok',
       success: false,
+      source: 'static-sample' as SnapshotSource,
+      dataSource: 'fallback',
+      isFallback: true,
+      stale: false,
       error: err?.message || 'Serverless function fallback',
       count: BASELINE_STREAMS.length,
       timestamp: new Date().toISOString(),
