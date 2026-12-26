@@ -62,6 +62,88 @@ import { formatHumanLabel } from '../utils/labelFormatter';
 import type { AskManVisBriefing } from '../lib/askManVisActions';
 import type { SnapshotStatusMeta } from '../services/sensorAdapter';
 
+export interface FeedBannerState {
+  text: string;
+  tone: 'critical' | 'warning' | 'neutral';
+  showRetry: boolean;
+}
+
+const HEARTBEAT_STALE_MINUTES = 75;
+
+/** Matches the server's key-event rule (selectDigest: significance >= 3). */
+export function hasKeyItems(items: ReadonlyArray<{ significance?: number }>): boolean {
+  return items.some((item) => (item.significance ?? 0) >= 3);
+}
+
+/**
+ * Resolves the Intel feed status banner strictly from ingestion heartbeat & source state,
+ * never from item timestamps or client-side filtered results.
+ */
+export function getFeedBannerState(
+  meta: (SnapshotStatusMeta & { isFallback?: boolean }) | null | undefined,
+  hasKeyItems: boolean,
+  nowMs = Date.now()
+): FeedBannerState | null {
+  if (!meta) return null;
+
+  if (meta.source === 'static-sample' || meta.isFallback) {
+    return {
+      text: 'Sample data · live feed temporarily unavailable',
+      tone: 'critical',
+      showRetry: true,
+    };
+  }
+
+  if (meta.source !== 'live') {
+    return {
+      text: `Offline archive · saved ${meta.snapshot?.ageMinutes ?? 0} min ago`,
+      tone: 'warning',
+      showRetry: true,
+    };
+  }
+
+  const lastRunIso = meta.lastSuccessfulRun;
+  if (!lastRunIso) {
+    return {
+      text: 'Feed status unknown',
+      tone: 'warning',
+      showRetry: true,
+    };
+  }
+
+  const parsedTs = Date.parse(lastRunIso);
+  if (!Number.isFinite(parsedTs)) {
+    return {
+      text: 'Feed status unknown',
+      tone: 'warning',
+      showRetry: true,
+    };
+  }
+
+  const ageMinutes =
+    typeof meta.heartbeatAgeMinutes === 'number' && Number.isFinite(meta.heartbeatAgeMinutes)
+      ? Math.max(0, Math.round(meta.heartbeatAgeMinutes))
+      : Math.max(0, Math.round((nowMs - parsedTs) / 60000));
+
+  if (ageMinutes > HEARTBEAT_STALE_MINUTES) {
+    return {
+      text: `Live feed delayed · last checked ${ageMinutes} min ago`,
+      tone: 'warning',
+      showRetry: true,
+    };
+  }
+
+  if (!hasKeyItems) {
+    return {
+      text: 'Feed live · no new key items',
+      tone: 'neutral',
+      showRetry: false,
+    };
+  }
+
+  return null;
+}
+
 export const VIDEO_REGION_GROUPS = [
   { id: 'ALL', label: `ALL (${VIDEO_CATALOGUE.length})`, title: 'ALL GLOBAL BROADCASTERS & OSINT', color: '#38BDF8' },
   { id: 'ANALYSTS', label: '★ ANALYSTS', title: '★ SPECIAL ANALYSTS & DEFENSE THINK TANKS', color: '#F59E0B' },
@@ -1333,37 +1415,34 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         />
       </div>
 
-      {/* Honesty / Snapshot Fallback Status Banner (auto-clears when live recovers) */}
-      {feedStatusMeta &&
-        (feedStatusMeta.source !== 'live' || feedStatusMeta.stale || feedStatusMeta.isFallback) && (
+      {/* Feed Freshness / Snapshot Fallback Status Banner */}
+      {(() => {
+        const banner = getFeedBannerState(feedStatusMeta, hasKeyItems(news));
+        if (!banner) return null;
+        const dotColor =
+          banner.tone === 'critical'
+            ? 'var(--badge-text-critical)'
+            : banner.tone === 'warning'
+            ? 'var(--badge-text-high)'
+            : 'var(--text-muted)';
+        return (
           <div
             role="status"
             className="shrink-0 px-3 py-1.5 border-b flex items-center justify-between gap-2 text-[11px] font-mono"
             style={{
               background: 'var(--bg-surface-elevated)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-primary)',
+              borderColor: banner.tone === 'neutral' ? 'var(--border-subtle)' : 'var(--border-strong)',
+              color: banner.tone === 'neutral' ? 'var(--text-muted)' : 'var(--text-primary)',
             }}
           >
             <div className="flex items-center gap-1.5 min-w-0">
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{
-                  background:
-                    feedStatusMeta.source === 'static-sample' || feedStatusMeta.isFallback
-                      ? 'var(--badge-text-critical)'
-                      : 'var(--badge-text-high)',
-                }}
+                style={{ background: dotColor }}
               />
-              <span className="truncate">
-                {feedStatusMeta.source === 'static-sample' || feedStatusMeta.isFallback
-                  ? 'Sample data · live feed temporarily unavailable'
-                  : feedStatusMeta.source === 'live' && feedStatusMeta.stale
-                  ? `Live feed delayed · last update ${feedStatusMeta.snapshot?.ageMinutes ?? 90} min ago`
-                  : `Offline archive · saved ${feedStatusMeta.snapshot?.ageMinutes ?? 0} min ago`}
-              </span>
+              <span className="truncate">{banner.text}</span>
             </div>
-            {onRefreshFeed && (
+            {banner.showRetry && onRefreshFeed && (
               <button
                 type="button"
                 onClick={onRefreshFeed}
@@ -1374,7 +1453,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
               </button>
             )}
           </div>
-        )}
+        );
+      })()}
 
       {/* 4. Tab Panels */}
       <div className="flex-1 overflow-y-auto feed-scrollbar">

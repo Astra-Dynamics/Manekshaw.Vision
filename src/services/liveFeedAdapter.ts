@@ -14,6 +14,8 @@ interface CachedFeedPayload {
   source?: DataSourceKind;
   snapshot?: SnapshotStatusMeta['snapshot'];
   stale?: boolean;
+  lastSuccessfulRun?: string | null;
+  heartbeatAgeMinutes?: number | null;
   hotspotsFetchFailed?: boolean;
   hasMore?: boolean;
   nextCursor?: string | null;
@@ -177,6 +179,8 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
         const source: DataSourceKind = data.source || (isFallback ? 'static-sample' : 'live');
         const snapshot = data.snapshot || null;
         const stale = Boolean(data.stale);
+        const lastSuccessfulRun = typeof data.lastSuccessfulRun === 'string' ? data.lastSuccessfulRun : null;
+        const heartbeatAgeMinutes = typeof data.heartbeatAgeMinutes === 'number' ? data.heartbeatAgeMinutes : null;
         const etag = res.headers.get('ETag');
         if (etag && source === 'live') {
           try { localStorage.setItem(etagKey, etag); } catch (e) {}
@@ -192,6 +196,8 @@ async function fetchFeedPayload(timeRange: string = '7d'): Promise<CachedFeedPay
             source,
             snapshot,
             stale,
+            lastSuccessfulRun,
+            heartbeatAgeMinutes,
             hotspotsFetchFailed: Boolean(data.hotspotsFetchFailed || isFallback),
             hasMore: Boolean(data.hasMore),
             nextCursor: data.nextCursor || null,
@@ -298,6 +304,8 @@ export function getFeedStatusMeta(timeRange: string = '7d'): SnapshotStatusMeta 
     source: mem?.source ?? 'live',
     snapshot: mem?.snapshot ?? null,
     stale: Boolean(mem?.stale),
+    lastSuccessfulRun: mem?.lastSuccessfulRun ?? null,
+    heartbeatAgeMinutes: mem?.heartbeatAgeMinutes ?? null,
     isFallback: Boolean(mem?.isFallback),
   };
 }

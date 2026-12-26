@@ -1542,6 +1542,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
 
   const handleRefreshFeed = useCallback(async () => {
     try {
+      invalidateFeedCache();
       const [feed, hsRes] = await Promise.all([
         getAggregatedOsintFeed(timeRange),
         getLiveHotspotsWithMeta(timeRange)

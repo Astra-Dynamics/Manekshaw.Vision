@@ -33,6 +33,10 @@ import {
   summarizeFeedHealth,
   type FeedStatus,
 } from '../src/lib/feedHealth';
+import {
+  shouldPersistHeartbeat,
+  writeIngestHeartbeat,
+} from '../api/_snapshots';
 
 interface HttpCacheEntry {
   etag?: string;
@@ -452,6 +456,23 @@ async function main() {
       `Aborted: ${(failureRatio * 100).toFixed(1)}% of live feeds failed (>60% threshold).`
     );
     process.exit(1);
+  }
+
+  // Persist heartbeat on every successful run, even when 0 new items were fetched.
+  if (shouldPersistHeartbeat({ dryRun, okSourceCount: okLocks.length, failedCount: failedOkFeeds })) {
+    const hbRes = await writeIngestHeartbeat(supabaseUrl, serviceKey, {
+      lastSuccessfulRun: summary.generatedAt,
+      itemsFetched: summary.itemsFetched,
+      liveFeeds: summary.liveFeeds,
+      errorFeeds: summary.errorFeeds,
+      totalSources: summary.totalSources,
+      runtimeMs: summary.runtimeMs,
+    });
+    if (hbRes.written) {
+      console.log(`Heartbeat persisted: lastSuccessfulRun=${summary.generatedAt}`);
+    } else {
+      console.warn(`Heartbeat not persisted: ${hbRes.reason}`);
+    }
   }
 }
 

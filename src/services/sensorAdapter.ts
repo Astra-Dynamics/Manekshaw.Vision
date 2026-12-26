@@ -15,6 +15,8 @@ export interface SnapshotStatusMeta {
     newestItemAt: string | null;
   } | null;
   stale: boolean;
+  lastSuccessfulRun?: string | null;
+  heartbeatAgeMinutes?: number | null;
 }
 
 export type SensorKind = 'earthquakes' | 'eonet' | 'weather';
