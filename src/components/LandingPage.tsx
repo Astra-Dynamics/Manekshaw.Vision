@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Compass,
   Menu,
   Moon,
   Plus,
@@ -222,6 +223,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <header className={`site-header${scrolledPastTop ? ' is-scrolled' : ''}`}>
         <div className="container header-inner">
           <a className="brand" href="#platform" aria-label="Manekshaw.Vision home">
+            <Compass className="brand-mark" size={20} strokeWidth={1.75} aria-hidden="true" />
             <span className="brand-word">MANEKSHAW<span className="brand-dot">.</span>VISION</span>
           </a>
 
