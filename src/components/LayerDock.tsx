@@ -709,15 +709,16 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         <span className="truncate">© MANEKSHAW.VISION</span>
         <div className="flex items-center gap-2">
           {onOpenDataStatus && (
-            <button
-              type="button"
-              onClick={onOpenDataStatus}
+            <a
+              href="/status"
+              target="_blank"
+              rel="noopener noreferrer"
               className="underline hover:opacity-80 cursor-pointer"
             >
               Data Status
-            </button>
+            </a>
           )}
-          <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v1.5</span>
+          <span style={{ color: isLight ? 'var(--text-tertiary)' : '#64748B' }}>GEOINT v2.0</span>
         </div>
       </div>
 
