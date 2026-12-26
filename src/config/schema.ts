@@ -19,12 +19,12 @@ export const FAQ_DATA = [
   {
     question: 'What live telemetry and intelligence data sources are used?',
     answer:
-      'The platform integrates authoritative open-source intelligence (OSINT) telemetry including USGS real-time seismic sensors, NASA EONET hazard tracking, ACLED conflict reporting, FIRMS thermal sensors, military transponder tracking, and verified international news dispatches.'
+      'Live feeds come from USGS earthquake sensors, NASA EONET volcanic and wildfire events, NOAA / US NWS severe weather alerts, and ingested open-source news dispatches. Strategic layers such as fortified frontlines, military bases, nuclear sites, chokepoints, and the Oct 2024 Middle East strikes layer are curated static or historical reference datasets.'
   },
   {
     question: 'How often is the situational intelligence feed updated?',
     answer:
-      'The automated intelligence ingestion pipeline runs continuously every 30 minutes via GitHub Actions, and client streams refresh live seismic, environmental, and news data directly from upstream APIs.'
+      'The automated news ingestion pipeline is scheduled roughly every 30 minutes via GitHub Actions, while live seismic, environmental, and weather overlays poll upstream public APIs directly from the browser. Static reference and archive layers are updated manually when the repository changes.'
   },
   {
     question: 'Is Manekshaw.Vision affiliated with any government or defense agency?',
