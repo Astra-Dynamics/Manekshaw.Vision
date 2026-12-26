@@ -51,7 +51,7 @@
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -268,6 +268,9 @@
 
 /* ---------- Moving Updates Ticker (Matches Dashboard AlertTicker) ---------- */
 .mv-landing .ticker-strip {
+  position: sticky;
+  top: 64px;
+  z-index: 90;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-surface-subtle, var(--bg-sunken));
   height: 36px;
@@ -276,7 +279,13 @@
   align-items: center;
   gap: 12px;
   overflow: hidden;
-  position: relative;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.mv-landing .ticker-strip.is-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .mv-landing .ticker-label {
