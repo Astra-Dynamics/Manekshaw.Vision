@@ -15,7 +15,7 @@ import { FAQ_DATA } from '../config/schema';
 import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 import './LandingPage.css';
 
-const UserNav = React.lazy(() => import('./UserNav').then((m) => ({ default: m.UserNav })));
+import { UserNav } from './UserNav';
 
 interface LandingPageProps {
   onLaunchDashboard: () => void;
@@ -265,9 +265,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {activeTheme === 'dark' ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
             </button>
             {(onOpenAuthModal || onNavigateLogin) && (
-              <React.Suspense fallback={null}>
-                <UserNav onOpenAuthModal={onOpenAuthModal} onNavigateLogin={onNavigateLogin} />
-              </React.Suspense>
+              <UserNav onOpenAuthModal={onOpenAuthModal} onNavigateLogin={onNavigateLogin} />
             )}
             <button
               type="button"
@@ -420,6 +418,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <img
                   className="viewport-img"
                   src="/dashboard-preview.jpg"
+                  fetchPriority="high"
+                  decoding="async"
                   alt="The Manekshaw.Vision live tactical dashboard showing India's unbroken Survey of India boundary, tactical layers panel, live alert ticker, and the Intelligence Desk feed."
                 />
               </div>

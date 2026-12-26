@@ -734,7 +734,10 @@
 
 .mv-landing .viewport-img {
   width: 100%;
+  aspect-ratio: 1917 / 936;
+  object-fit: cover;
   display: block;
+  background: var(--bg-panel);
 }
 
 .mv-landing .viewport-caption {
