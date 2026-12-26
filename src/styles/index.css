@@ -626,3 +626,51 @@ body {
     animation: none;
   }
 }
+
+/* Shimmer loading placeholders (theme-aware, GPU-composited) */
+@keyframes mv-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.mv-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mv-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.09) 50%,
+    transparent 100%
+  );
+  animation: mv-shimmer 1.4s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .mv-skeleton,
+body.light-theme .mv-skeleton {
+  background: rgba(31, 30, 29, 0.075);
+}
+
+:root[data-theme="light"] .mv-skeleton::after,
+body.light-theme .mv-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-skeleton::after {
+    animation: none;
+  }
+}

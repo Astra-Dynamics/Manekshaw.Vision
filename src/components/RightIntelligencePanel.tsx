@@ -121,6 +121,7 @@ interface RightIntelligencePanelProps {
   onRefreshFeed?: () => void;
   onLoadMoreFeed?: () => void;
   hasMoreFeed?: boolean;
+  isLoadingFeed?: boolean;
   isLoadingMoreFeed?: boolean;
   totalInRange?: number | null;
 
@@ -163,6 +164,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   onRefreshFeed,
   onLoadMoreFeed,
   hasMoreFeed,
+  isLoadingFeed = false,
   isLoadingMoreFeed,
   totalInRange,
   activeSubTab: propsActiveSubTab,
@@ -1335,7 +1337,49 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
         {/* 1. Feed Tab */}
         {activeTab === 'feed' && (
           <div className="cq-bento-grid">
-            {filteredNews.length === 0 ? (
+            {isLoadingFeed && filteredNews.length === 0 ? (
+              <div aria-label="Loading intelligence feed">
+                <div
+                  className="px-[18px] pt-3 pb-1.5"
+                  style={{ background: isLight ? 'var(--bg-sunken)' : 'transparent' }}
+                >
+                  <div className="mv-skeleton" style={{ width: 64, height: 10 }} />
+                </div>
+                {[
+                  { meta: 96, l1: '92%', l2: '68%', src: 88 },
+                  { meta: 118, l1: '86%', l2: '54%', src: 72 },
+                  { meta: 82, l1: '95%', l2: '74%', src: 102 },
+                  { meta: 108, l1: '80%', l2: '48%', src: 80 },
+                  { meta: 90, l1: '90%', l2: '62%', src: 94 },
+                  { meta: 112, l1: '84%', l2: '58%', src: 76 },
+                ].map((s, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '11px 18px 11px 15px',
+                      boxSizing: 'border-box',
+                      borderBottom: '1px solid var(--border-subtle)',
+                      borderLeft: '3px solid var(--border-strong)',
+                      background: isLight ? 'var(--surface)' : 'var(--bg-surface-elevated)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="mv-skeleton" style={{ width: s.meta, height: 10 }} />
+                      <div className="mv-skeleton" style={{ width: 32, height: 10 }} />
+                    </div>
+                    <div className="mv-skeleton mb-1.5" style={{ width: s.l1, height: 13 }} />
+                    <div className="mv-skeleton mb-2.5" style={{ width: s.l2, height: 13 }} />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <div className="mv-skeleton" style={{ width: 14, height: 14, borderRadius: 3 }} />
+                        <div className="mv-skeleton" style={{ width: s.src, height: 10 }} />
+                      </div>
+                      <div className="mv-skeleton" style={{ width: 48, height: 10 }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredNews.length === 0 ? (
               <div className="text-center py-16 px-4 text-xs text-[var(--text-muted)] font-mono">
                 {!searchQuery && selectedSeverity === 'all' && timeRange
                   ? `No dispatches recorded in the last ${timeRange.toUpperCase()} window. Try switching to 6H, 24H, or 7D.`

@@ -41,6 +41,7 @@ interface HeaderProps {
   coordinates?: [number, number]; // [lon, lat]
   zoom?: number;
   alerts?: IntelNewsItem[];
+  isAlertsLoading?: boolean;
   onSelectAlert?: (alert: IntelNewsItem) => void;
   onOpenAuthModal?: () => void;
   onNavigateLogin?: () => void;
@@ -240,6 +241,7 @@ export const Header: React.FC<HeaderProps> = ({
   coordinates = [86.35, 25.06],
   zoom = 3.5,
   alerts = [],
+  isAlertsLoading = false,
   onSelectAlert,
   onOpenAuthModal,
   onNavigateLogin,
@@ -628,6 +630,16 @@ export const Header: React.FC<HeaderProps> = ({
                   <ChevronRight size={10} className={`text-[var(--text-muted)] ${theme === 'light' ? 'group-hover:text-[var(--accent-text)]' : 'group-hover:text-sky-400'}`} />
                 </div>
               ))
+            ) : isAlertsLoading ? (
+              <div className="inline-flex items-center gap-6" aria-label="Loading live dispatches">
+                {[180, 220, 150].map((w, i) => (
+                  <div key={i} className="inline-flex items-center gap-2">
+                    <span className="mv-skeleton" style={{ width: 44, height: 14, borderRadius: 3 }} />
+                    <span className="mv-skeleton" style={{ width: w, height: 12, borderRadius: 3 }} />
+                    <span className="mv-skeleton" style={{ width: 28, height: 10, borderRadius: 3 }} />
+                  </div>
+                ))}
+              </div>
             ) : (
               <span className="text-[var(--text-muted)]">ALL SENSORS NORMAL • MONITORING ACTIVE THEATERS</span>
             )}

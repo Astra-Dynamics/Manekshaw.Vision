@@ -1452,6 +1452,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [liveWeather, setLiveWeather] = useState<MapFeatureItem[]>([]);
   const [liveFetchFailed, setLiveFetchFailed] = useState<{ natural?: boolean; weather?: boolean; hotspots?: boolean }>({});
   const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>([]);
+  const [isLoadingFeed, setIsLoadingFeed] = useState<boolean>(true);
   const [liveHotspots, setLiveHotspots] = useState<IntelHotspot[]>(INTEL_HOTSPOTS);
 
   const [feedMeta, setFeedMeta] = useState<{ hasMore: boolean; nextCursor: string | null; totalInRange: number | null }>({
@@ -1492,12 +1493,17 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       });
 
     // Initial Live OSINT Feed & Hotspots fetch (re-runs when timeRange changes)
-    getAggregatedOsintFeed(timeRange).then((feed) => {
-      if (mounted && feed) {
-        setNewsFeed(feed);
-        setFeedMeta(getLiveFeedPaginationMeta(timeRange));
-      }
-    });
+    setIsLoadingFeed(true);
+    getAggregatedOsintFeed(timeRange)
+      .then((feed) => {
+        if (mounted && feed) {
+          setNewsFeed(feed);
+          setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+        }
+      })
+      .finally(() => {
+        if (mounted) setIsLoadingFeed(false);
+      });
 
     getLiveHotspotsWithMeta(timeRange)
       .then(({ hotspots: hs, fetchFailed }) => {
@@ -2081,6 +2087,7 @@ return (
           }
         }}
         alerts={filteredNewsFeed}
+        isAlertsLoading={isLoadingFeed}
         onSelectAlert={handleSelectAlert}
         onOpenAuthModal={() => handleOpenAuth('signin')}
         onNavigateLogin={() => handleNavigateLogin('signin')}
@@ -2183,6 +2190,7 @@ return (
             onRefreshFeed={handleRefreshFeed}
             onLoadMoreFeed={handleLoadMoreFeed}
             hasMoreFeed={feedMeta.hasMore}
+            isLoadingFeed={isLoadingFeed}
             isLoadingMoreFeed={isLoadingMoreFeed}
             totalInRange={feedMeta.totalInRange}
             activeSubTab={activeIntelDesk.activeSubTab}
