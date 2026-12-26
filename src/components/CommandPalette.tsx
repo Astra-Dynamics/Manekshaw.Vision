@@ -2,7 +2,28 @@ import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from 'r
 import {
   Search,
   Globe,
+  Mountain,
+  MountainSnow,
+  Compass,
+  Landmark,
+  Building2,
+  Trees,
+  Waves,
+  Snowflake,
+  Navigation,
+  Ship,
+  Anchor,
+  Radar,
+  Crosshair,
+  Radiation,
+  Route,
+  AlertTriangle,
+  Cable,
   Flame,
+  ShieldAlert,
+  Shield,
+  ShieldCheck,
+  Eye,
   Sun,
   Moon,
   ChevronRight,
@@ -83,6 +104,40 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: 'antarctica', name: 'Antarctica Polar Theater' },
     ];
 
+    const theaterIconMap: Partial<Record<TheaterView, React.ReactNode>> = {
+      global: <Globe size={14} style={{ color: isLight ? '#A6492A' : '#60A5FA' }} />,
+      asia: <Mountain size={14} style={{ color: isLight ? '#B45309' : '#F59E0B' }} />,
+      africa: <Compass size={14} style={{ color: isLight ? '#C2410C' : '#FB923C' }} />,
+      europe: <Landmark size={14} style={{ color: isLight ? '#1D4ED8' : '#818CF8' }} />,
+      'north-america': <Building2 size={14} style={{ color: isLight ? '#0369A1' : '#38BDF8' }} />,
+      'south-america': <Trees size={14} style={{ color: isLight ? '#047857' : '#34D399' }} />,
+      oceania: <Waves size={14} style={{ color: isLight ? '#0E7490' : '#22D3EE' }} />,
+      antarctica: <Snowflake size={14} style={{ color: isLight ? '#475569' : '#CBD5E1' }} />,
+    };
+
+    const hotspotIconMap: Record<string, React.ReactNode> = {
+      taiwan_strait: <Navigation size={14} style={{ color: isLight ? '#B91C1C' : '#F87171' }} />,
+      strait_of_hormuz: <Ship size={14} style={{ color: isLight ? '#C2410C' : '#FB923C' }} />,
+      red_sea_bab_el_mandeb: <Anchor size={14} style={{ color: isLight ? '#B45309' : '#FBBF24' }} />,
+      eastern_ladakh_lac: <MountainSnow size={14} style={{ color: isLight ? '#0369A1' : '#38BDF8' }} />,
+      south_china_sea: <Radar size={14} style={{ color: isLight ? '#0E7490' : '#22D3EE' }} />,
+      korean_dmz: <Crosshair size={14} style={{ color: isLight ? '#B91C1C' : '#F87171' }} />,
+      zaporizhzhia_npp: <Radiation size={14} style={{ color: isLight ? '#A16207' : '#FACC15' }} />,
+      golan_lebanon_border: <Flame size={14} style={{ color: isLight ? '#C2410C' : '#FB923C' }} />,
+      suwalki_gap: <Route size={14} style={{ color: isLight ? '#4338CA' : '#818CF8' }} />,
+      malacca_andaman_chokepoint: <Waves size={14} style={{ color: isLight ? '#0E7490' : '#22D3EE' }} />,
+      sahel_burkina_mali_niger: <AlertTriangle size={14} style={{ color: isLight ? '#B45309' : '#F59E0B' }} />,
+      baltic_critical_infra: <Cable size={14} style={{ color: isLight ? '#0369A1' : '#60A5FA' }} />,
+    };
+
+    const countryRiskIconMap: Record<CountryIntelDetails['ciiRiskLevel'], React.ReactNode> = {
+      Critical: <ShieldAlert size={14} style={{ color: isLight ? '#B91C1C' : '#F87171' }} />,
+      High: <AlertTriangle size={14} style={{ color: isLight ? '#C2410C' : '#FB923C' }} />,
+      Elevated: <Shield size={14} style={{ color: isLight ? '#B45309' : '#FBBF24' }} />,
+      Watchlist: <Eye size={14} style={{ color: isLight ? '#1D4ED8' : '#60A5FA' }} />,
+      Stable: <ShieldCheck size={14} style={{ color: isLight ? '#047857' : '#34D399' }} />,
+    };
+
     theaters.forEach((th) => {
       const subtitle = 'Theater preset camera';
       list.push({
@@ -92,7 +147,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         category: 'Theater',
         titleLower: th.name.toLowerCase(),
         searchText: `${th.name} ${subtitle} theater`.toLowerCase(),
-        icon: <Globe size={14} className={isLight ? 'text-[#A6492A]' : 'text-[#60A5FA]'} />,
+        icon: theaterIconMap[th.id] || <Globe size={14} style={{ color: isLight ? '#A6492A' : '#60A5FA' }} />,
         action: () => {
           onSelectView(th.id);
           onClose();
@@ -109,9 +164,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       searchText: `toggle switch theme ${theme === 'dark' ? 'light' : 'dark'} mode appearance`,
       icon:
         theme === 'dark' ? (
-          <Sun size={14} className="text-amber-400" />
+          <Sun size={14} style={{ color: '#FBBF24' }} />
         ) : (
-          <Moon size={14} className="text-[#5E5D59]" />
+          <Moon size={14} style={{ color: '#5E5D59' }} />
         ),
       action: () => {
         onToggleTheme();
@@ -129,7 +184,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         category: 'Country',
         titleLower: c.name.toLowerCase(),
         searchText: `${c.name} ${c.code} ${c.capital} country dossier`.toLowerCase(),
-        icon: <MapPin size={14} className={isLight ? 'text-[#5E5D59]' : 'text-[#94A3B8]'} />,
+        icon: countryRiskIconMap[c.ciiRiskLevel] || (
+          <MapPin size={14} style={{ color: isLight ? '#5E5D59' : '#94A3B8' }} />
+        ),
         action: () => {
           onSelectCountry(c.code, c.name);
           if (c.bounds) {
@@ -151,7 +208,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         category: 'Hotspot',
         titleLower: hs.name.toLowerCase(),
         searchText: `${hs.name} ${subtitle} hotspot`.toLowerCase(),
-        icon: <Flame size={14} className="text-amber-500" />,
+        icon: hotspotIconMap[hs.id] || <Flame size={14} style={{ color: isLight ? '#B45309' : '#F59E0B' }} />,
         action: () => {
           onCenterMap(hs.coordinates, 6.5);
           onClose();
