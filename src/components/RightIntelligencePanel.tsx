@@ -82,7 +82,8 @@ export function hasKeyItems(items: ReadonlyArray<{ significance?: number }>): bo
 export function getFeedBannerState(
   meta: (SnapshotStatusMeta & { isFallback?: boolean }) | null | undefined,
   hasKeyItems: boolean,
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  isLoading = false
 ): FeedBannerState | null {
   if (!meta) return null;
 
@@ -134,6 +135,7 @@ export function getFeedBannerState(
   }
 
   if (!hasKeyItems) {
+    if (isLoading) return null;
     return {
       text: 'Feed live · no new key items',
       tone: 'neutral',
@@ -1419,7 +1421,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
 
       {/* Feed Freshness / Snapshot Fallback Status Banner */}
       {(() => {
-        const banner = getFeedBannerState(feedStatusMeta, hasKeyItems(news));
+        const banner = getFeedBannerState(feedStatusMeta, hasKeyItems(news), Date.now(), isLoadingFeed);
         if (!banner) return null;
         const dotColor =
           banner.tone === 'critical'
