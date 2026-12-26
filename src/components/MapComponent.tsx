@@ -1746,7 +1746,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       {zoneLayer.draw && (
         <div
-          className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92%] flex items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
+          className="absolute top-[84px] left-1/2 -translate-x-1/2 z-30 max-w-[92%] flex items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
           role="status"
           aria-live="polite"
         >
