@@ -5,10 +5,10 @@ import type { AlsoReportedSource } from '../src/lib/feedUtils';
 import {
   HARD_SUPABASE_TIMEOUT_MS,
   fetchWithTimeout,
-  findNewestItemAt,
-  isLiveDataStale,
+  readIngestHeartbeat,
   readSnapshotWithFallback,
   writeSnapshotThrough,
+  type IngestHeartbeatStatus,
   type SnapshotMeta,
   type SnapshotSource,
 } from './_snapshots.js';
@@ -705,6 +705,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let hasMore = false;
     let nextCursor: string | null = null;
     let totalInRange: number | null = null;
+    let heartbeat: IngestHeartbeatStatus = { lastSuccessfulRun: null, ageMinutes: null, stale: false };
 
 const RAW_MEDIA_HOST_RE = /(^|\.)(i\.redd\.it|v\.redd\.it|i\.imgur\.com|imgur\.com|4chan\.org|4channel\.org|4cdn\.org|redgifs\.com|streamable\.com|giphy\.com)$/i;
 const RAW_MEDIA_EXT_RE = /\.(mp4|webm|mov|avi|mkv|jpg|jpeg|png|gif|webp|bmp)(\?|#|$)/i;
@@ -752,14 +753,19 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
         const headers = buildSupabaseHeaders(supabaseKey);
         const articleHeaders = { ...headers, Prefer: 'count=exact' };
 
-        const [artResInitial, clsRes, hsRes, tcRes] = await Promise.allSettled([
+        const [artResInitial, clsRes, hsRes, tcRes, hbRes] = await Promise.allSettled([
           fetchWithTimeout(articlesUrl, { headers: articleHeaders }, HARD_SUPABASE_TIMEOUT_MS),
           fetchWithTimeout(clustersUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS),
           fetchWithTimeout(hotspotUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS),
           includeCommunity && !beforeTs
             ? fetchWithTimeout(trendClustersUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS)
-            : Promise.resolve(new Response('[]', { status: 200 }))
+            : Promise.resolve(new Response('[]', { status: 200 })),
+          readIngestHeartbeat(supabaseUrl, supabaseKey),
         ]);
+
+        if (hbRes.status === 'fulfilled') {
+          heartbeat = hbRes.value;
+        }
 
         let artRes = artResInitial;
         if (
@@ -1057,8 +1063,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
     }
 
-    const newestItemAt = fetchedFromSupabase ? findNewestItemAt(articles) : (snapshotMeta?.newestItemAt ?? null);
-    const stale = fetchedFromSupabase ? isLiveDataStale(newestItemAt) : false;
+    // Freshness depends only on the ingestion heartbeat, never on item timestamps or filtered results.
+    const stale = fetchedFromSupabase ? heartbeat.stale : false;
 
     const responsePayload = {
       status: 'ok',
@@ -1067,6 +1073,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       dataSource: fetchedFromSupabase ? 'supabase' : responseSource === 'static-sample' ? 'fallback' : responseSource,
       isFallback: responseSource === 'static-sample',
       stale,
+      lastSuccessfulRun: heartbeat.lastSuccessfulRun,
+      heartbeatAgeMinutes: heartbeat.ageMinutes,
       ...(snapshotMeta ? { snapshot: snapshotMeta } : {}),
       hotspotsFetchFailed,
       count: articles.length,
@@ -1107,7 +1115,9 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       range: timeRange,
       before: rawBefore,
       limit: effectiveLimit,
-      isFallback: !fetchedFromSupabase
+      isFallback: !fetchedFromSupabase,
+      lastSuccessfulRun: heartbeat.lastSuccessfulRun,
+      stale,
     });
 
     res.setHeader('ETag', etag);
@@ -1128,6 +1138,8 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       dataSource: 'fallback',
       isFallback: true,
       stale: false,
+      lastSuccessfulRun: null,
+      heartbeatAgeMinutes: null,
       error: err?.message || 'Serverless function fallback',
       count: BASELINE_DISPATCHES.length,
       timeRange: '7d',

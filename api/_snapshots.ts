@@ -5,7 +5,55 @@ export const SNAPSHOT_SCHEMA_VERSION = 1;
 export const MAX_SNAPSHOT_BYTES = 800 * 1024; // 800 KB
 export const WRITE_THROTTLE_MS = 5 * 60 * 1000; // 5 minutes
 export const STALE_LIVE_MINUTES = 90;
+export const INGEST_HEARTBEAT_KEY = 'ingest:heartbeat';
+export const INGEST_STALE_MINUTES = 75;
 export const HARD_SUPABASE_TIMEOUT_MS = 6000;
+
+export interface IngestHeartbeatPayload {
+  lastSuccessfulRun: string;
+  itemsFetched?: number;
+  liveFeeds?: number;
+  errorFeeds?: number;
+  totalSources?: number;
+  runtimeMs?: number;
+}
+
+export interface IngestHeartbeatStatus {
+  lastSuccessfulRun: string | null;
+  ageMinutes: number | null;
+  stale: boolean;
+}
+
+export function shouldPersistHeartbeat(opts: {
+  dryRun: boolean;
+  okSourceCount: number;
+  failedCount: number;
+}): boolean {
+  if (opts.dryRun) return false;
+  if (opts.okSourceCount <= 0) return false;
+  if (opts.failedCount >= opts.okSourceCount) return false;
+  return opts.failedCount / opts.okSourceCount <= 0.6;
+}
+
+export function evaluateHeartbeatStatus(
+  lastSuccessfulRun: string | null | undefined,
+  nowMs = Date.now(),
+  thresholdMinutes = INGEST_STALE_MINUTES
+): IngestHeartbeatStatus {
+  if (!lastSuccessfulRun) {
+    return { lastSuccessfulRun: null, ageMinutes: null, stale: false };
+  }
+  const ts = Date.parse(lastSuccessfulRun);
+  if (!Number.isFinite(ts)) {
+    return { lastSuccessfulRun: null, ageMinutes: null, stale: false };
+  }
+  const ageMinutes = Math.max(0, Math.round((nowMs - ts) / 60000));
+  return {
+    lastSuccessfulRun: new Date(ts).toISOString(),
+    ageMinutes,
+    stale: nowMs - ts > thresholdMinutes * 60 * 1000,
+  };
+}
 
 export type SnapshotSource = 'live' | 'snapshot' | 'previous-snapshot' | 'static-sample';
 
@@ -548,6 +596,74 @@ export async function writeSnapshotThrough(
     };
   } catch (err: any) {
     return { written: false, reason: `write-error:${err?.message || 'unknown'}` };
+  }
+}
+
+export async function readIngestHeartbeat(
+  supabaseUrl: string,
+  serviceKey: string,
+  nowMs = Date.now(),
+  timeoutMs = HARD_SUPABASE_TIMEOUT_MS
+): Promise<IngestHeartbeatStatus> {
+  if (!supabaseUrl || !serviceKey) {
+    return { lastSuccessfulRun: null, ageMinutes: null, stale: false };
+  }
+  try {
+    const url = `${supabaseUrl}/rest/v1/feed_snapshots?key=eq.${encodeURIComponent(INGEST_HEARTBEAT_KEY)}&slot=eq.current&select=generated_at,payload`;
+    const res = await fetchWithTimeout(url, { headers: buildServiceHeaders(serviceKey) }, timeoutMs);
+    if (!res.ok) return { lastSuccessfulRun: null, ageMinutes: null, stale: false };
+    const rows = (await res.json()) as Array<{ generated_at?: string; payload?: { lastSuccessfulRun?: string } }>;
+    const row = Array.isArray(rows) ? rows[0] : undefined;
+    const rawIso = row?.payload?.lastSuccessfulRun || row?.generated_at || null;
+    return evaluateHeartbeatStatus(rawIso, nowMs);
+  } catch (err) {
+    console.warn('[Snapshots] Heartbeat read failed:', err);
+    return { lastSuccessfulRun: null, ageMinutes: null, stale: false };
+  }
+}
+
+export async function writeIngestHeartbeat(
+  supabaseUrl: string,
+  serviceKey: string,
+  payload: IngestHeartbeatPayload,
+  opts: { timeoutMs?: number } = {}
+): Promise<{ written: boolean; reason: string }> {
+  if (!supabaseUrl || !serviceKey) {
+    return { written: false, reason: 'missing-supabase-credentials' };
+  }
+  const timeoutMs = opts.timeoutMs ?? HARD_SUPABASE_TIMEOUT_MS;
+  const headers = buildServiceHeaders(serviceKey);
+  const json = JSON.stringify(payload);
+  try {
+    const res = await fetchWithTimeout(
+      `${supabaseUrl}/rest/v1/feed_snapshots?on_conflict=key,slot`,
+      {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify([
+          {
+            key: INGEST_HEARTBEAT_KEY,
+            slot: 'current',
+            payload,
+            schema_version: SNAPSHOT_SCHEMA_VERSION,
+            item_count: Number(payload.itemsFetched ?? 0),
+            newest_item_at: null,
+            generated_at: payload.lastSuccessfulRun,
+            checksum: computeChecksum(json),
+            size_bytes: Buffer.byteLength(json, 'utf8'),
+            last_write_result: 'ok',
+          },
+        ]),
+      },
+      timeoutMs
+    );
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      return { written: false, reason: `supabase-heartbeat-http-${res.status}:${errText.slice(0, 100)}` };
+    }
+    return { written: true, reason: 'ok' };
+  } catch (err: any) {
+    return { written: false, reason: `heartbeat-write-error:${err?.message || 'unknown'}` };
   }
 }
 
