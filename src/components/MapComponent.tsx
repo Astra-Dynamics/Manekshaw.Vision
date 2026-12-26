@@ -87,6 +87,17 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
   const analyzeModeRef = useRef(false);
   analyzeModeRef.current = analyzeMode;
   const lastHoveredCountryRef = useRef<string>('');
+  const appliedThemeRef = useRef<ThemeMode>(theme);
+  const hotspotsRef = useRef(hotspots);
+  const conflictsRef = useRef(conflicts);
+  const featuresRef = useRef(features);
+  const onSelectFeatureRef = useRef(onSelectFeature);
+  const onSelectCountryRef = useRef(onSelectCountry);
+  hotspotsRef.current = hotspots;
+  conflictsRef.current = conflicts;
+  featuresRef.current = features;
+  onSelectFeatureRef.current = onSelectFeature;
+  onSelectCountryRef.current = onSelectCountry;
   const [mapLoaded, setMapLoaded] = useState(false);
   const [is3D, setIs3D] = useState(false);
   // Draw-a-Zone: while true, every other map click handler stands down.
@@ -391,23 +402,200 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
     }
   }, [center, zoom]);
 
-  // Theme Switching (Carto Dark Matter vs Positron)
+  // Apply theme-dependent paint properties on custom overlay layers without rebuilding GeoJSON.
+  const applyCustomThemePaint = (map: maplibregl.Map, targetTheme: ThemeMode) => {
+    const isLight = targetTheme === 'light';
+    const setPaint = (layerId: string, prop: string, val: any) => {
+      if (map.getLayer(layerId)) {
+        try {
+          map.setPaintProperty(layerId, prop, val);
+        } catch (err) {
+          console.warn(`[CustomThemePaint] ${layerId}.${prop}:`, err);
+        }
+      }
+    };
+
+    const pointColorExpr: any = [
+      'case',
+      ['==', ['get', 'layer'], 'hotspots'],
+      [
+        'case',
+        ['>=', ['get', 'score'], 5], isLight ? getHotspotEscalationColor(5, 'light') : '#ef4444',
+        ['>=', ['get', 'score'], 4], isLight ? getHotspotEscalationColor(4, 'light') : '#f97316',
+        isLight ? getHotspotEscalationColor(3, 'light') : '#eab308',
+      ],
+      ['match', ['get', 'layer'],
+        'iranAttacks', isLight ? getLayerColor('iranAttacks', 'light') : '#ef4444',
+        'bases', isLight ? getLayerColor('bases', 'light') : '#3b82f6',
+        'nuclear', isLight ? getLayerColor('nuclear', 'light') : '#eab308',
+        'weather', isLight ? getLayerColor('weather', 'light') : '#60a5fa',
+        'natural', isLight ? getLayerColor('natural', 'light') : '#ea580c',
+        'waterways', isLight ? getLayerColor('waterways', 'light') : '#14b8a6',
+        'economic', isLight ? getLayerColor('economic', 'light') : '#10b981',
+        'sanctions', isLight ? getLayerColor('sanctions', 'light') : '#ec4899',
+        isLight ? getLayerColor('hotspots', 'light') : '#38bdf8'
+      ]
+    ];
+
+    setPaint('country-hover-border', 'line-color', isLight ? '#C6613F' : '#38bdf8');
+
+    setPaint('india-soi-fill', 'fill-color', isLight ? '#2F6F8F' : '#0ea5e9');
+    setPaint('india-soi-fill', 'fill-opacity', isLight ? 0.06 : 0.05);
+    setPaint('india-soi-glow', 'line-color', isLight ? '#2F6F8F' : '#38bdf8');
+    setPaint('india-soi-glow', 'line-width', isLight ? 2 : 5);
+    setPaint('india-soi-glow', 'line-blur', isLight ? 1 : 3);
+    setPaint('india-soi-glow', 'line-opacity', isLight ? 0.15 : 0.6);
+    setPaint('india-soi-line', 'line-color', isLight ? '#2F6F8F' : '#38bdf8');
+    setPaint('india-soi-line', 'line-width', isLight ? 1.5 : 2.2);
+
+    setPaint('india-territories-labels', 'text-color', isLight ? '#2F6F8F' : '#7dd3fc');
+    setPaint('india-territories-labels', 'text-halo-color', isLight ? '#F3F1EA' : '#020617');
+    setPaint('india-territories-labels', 'text-halo-width', isLight ? 1.5 : 2);
+
+    setPaint('conflicts-fill', 'fill-color', isLight ? '#B42318' : '#dc2626');
+    setPaint('conflicts-fill', 'fill-opacity', isLight ? 0.10 : 0.18);
+    setPaint('conflicts-outline', 'line-color', isLight ? '#B42318' : '#ef4444');
+    setPaint('conflicts-outline', 'line-width', isLight ? 1.25 : 2);
+    setPaint('conflicts-outline', 'line-opacity', isLight ? 0.75 : 1);
+
+    setPaint('adiz-fill', 'fill-color', isLight ? '#5B5BA6' : ['get', 'color']);
+    setPaint('adiz-line', 'line-color', isLight ? '#5B5BA6' : ['get', 'color']);
+    setPaint('adiz-line', 'line-width', isLight ? 1.25 : 2);
+    setPaint('adiz-line', 'line-opacity', isLight ? 0.75 : 0.85);
+
+    setPaint('fortified-borders-glow', 'line-color', isLight ? '#9F1D35' : ['get', 'color']);
+    setPaint('fortified-borders-glow', 'line-width', isLight ? 3 : 5);
+    setPaint('fortified-borders-glow', 'line-blur', isLight ? 1.5 : 2.5);
+    setPaint('fortified-borders-glow', 'line-opacity', isLight ? 0.25 : 0.5);
+    setPaint('fortified-borders-line', 'line-color', isLight ? '#9F1D35' : ['get', 'color']);
+    setPaint('fortified-borders-line', 'line-width', isLight ? 1.5 : 2.4);
+    setPaint('fortified-borders-line', 'line-opacity', isLight ? 0.85 : 0.95);
+
+    if (isLight) {
+      setPaint('points-halo', 'circle-radius', [
+        'case',
+        ['boolean', ['feature-state', 'selected'], false], 11,
+        ['boolean', ['feature-state', 'hover'], false], 10,
+        7
+      ]);
+      setPaint('points-halo', 'circle-color', 'rgba(31, 30, 29, 0.30)');
+      setPaint('points-halo', 'circle-opacity', [
+        'step', ['zoom'],
+        ['case', ['in', ['get', 'layer'], ['literal', ['weather', 'outages', 'canadaAlerts', 'economic', 'sanctions']]], 0.0, 0.8],
+        3.0, 0.8
+      ]);
+      setPaint('points-halo', 'circle-stroke-width', 0);
+      setPaint('points-halo', 'circle-stroke-opacity', 0);
+
+      setPaint('points-core', 'circle-radius', [
+        'case',
+        ['boolean', ['feature-state', 'selected'], false], 9,
+        ['boolean', ['feature-state', 'hover'], false], 8,
+        5
+      ]);
+      setPaint('points-core', 'circle-color', pointColorExpr);
+      setPaint('points-core', 'circle-stroke-width', 2);
+      setPaint('points-core', 'circle-stroke-color', '#FFFFFF');
+      setPaint('points-core', 'circle-opacity', [
+        'step', ['zoom'],
+        ['case', ['in', ['get', 'layer'], ['literal', ['weather', 'outages', 'canadaAlerts', 'economic', 'sanctions']]], 0.0, 1.0],
+        3.0, 1.0
+      ]);
+      setPaint('points-core', 'circle-stroke-opacity', [
+        'step', ['zoom'],
+        ['case', ['in', ['get', 'layer'], ['literal', ['weather', 'outages', 'canadaAlerts', 'economic', 'sanctions']]], 0.0, 1.0],
+        3.0, 1.0
+      ]);
+    } else {
+      setPaint('points-halo', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 2, 6, 8, 14]);
+      setPaint('points-halo', 'circle-color', pointColorExpr);
+      setPaint('points-halo', 'circle-opacity', 0.25);
+      setPaint('points-halo', 'circle-stroke-width', 1);
+      setPaint('points-halo', 'circle-stroke-color', pointColorExpr);
+      setPaint('points-halo', 'circle-stroke-opacity', 0.5);
+
+      setPaint('points-core', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 2, 3.5, 8, 6.5]);
+      setPaint('points-core', 'circle-color', pointColorExpr);
+      setPaint('points-core', 'circle-stroke-width', 1.5);
+      setPaint('points-core', 'circle-stroke-color', '#0c1017');
+      setPaint('points-core', 'circle-opacity', 1);
+      setPaint('points-core', 'circle-stroke-opacity', 1);
+    }
+
+    setPaint('points-label', 'text-color', isLight ? '#1F1E1D' : '#f8fafc');
+    setPaint('points-label', 'text-halo-color', isLight ? '#F3F1EA' : '#020617');
+  };
+
+  // Theme Switching: let UI repaint first (rAF -> setTimeout 0), then swap basemap preserving custom sources/layers.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    const targetStyle = theme === 'light'
-      ? 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+    if (!map || !mapLoaded) return;
+    if (appliedThemeRef.current === theme) return;
 
-    setMapLoaded(false);
-    map.setStyle(targetStyle);
-    map.once('style.load', () => {
-      if (theme === 'light') {
-        applyLightModeBasemapStyling(map);
-      }
-      setMapLoaded(true);
+    let cancelled = false;
+    let timeoutId: number | null = null;
+    const rafId = requestAnimationFrame(() => {
+      timeoutId = window.setTimeout(() => {
+        if (cancelled || !mapRef.current) return;
+        const activeMap = mapRef.current;
+        const targetStyle = theme === 'light'
+          ? 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
+          : 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+
+        const CUSTOM_SOURCES = new Set([
+          'country-boundaries',
+          'india-soi-source',
+          'india-territories-source',
+          'conflicts-source',
+          'adiz-source',
+          'fortified-borders-source',
+          'points-source',
+          'chokepoints-impact-source',
+          'globe-analysis-circle-source',
+          'globe-analysis-pin-source',
+          'ask-highlight-radius-source',
+          'ask-highlight-pins-source',
+          'zones-saved',
+          'zones-draft',
+        ]);
+
+        appliedThemeRef.current = theme;
+        activeMap.setStyle(targetStyle, {
+          transformStyle: (previousStyle, nextStyle) => {
+            if (!previousStyle) return nextStyle;
+            const mergedSources: Record<string, any> = { ...(nextStyle.sources || {}) };
+            for (const srcId of CUSTOM_SOURCES) {
+              if (previousStyle.sources?.[srcId]) {
+                mergedSources[srcId] = previousStyle.sources[srcId];
+              }
+            }
+            const preservedLayers = (previousStyle.layers || []).filter((l: any) =>
+              l.source && CUSTOM_SOURCES.has(l.source)
+            );
+            return {
+              ...nextStyle,
+              sources: mergedSources,
+              layers: [...(nextStyle.layers || []), ...preservedLayers],
+            };
+          },
+        });
+
+        activeMap.once('style.load', () => {
+          if (cancelled) return;
+          if (theme === 'light') {
+            applyLightModeBasemapStyling(activeMap);
+          }
+          applyCustomThemePaint(activeMap, theme);
+        });
+      }, 0);
     });
-  }, [theme]);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    };
+  }, [theme, mapLoaded]);
 
   // Floating Control Handlers
   const handleToggle3D = () => {
@@ -590,7 +778,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         minzoom: 3.5,
         layout: {
           'text-field': ['get', 'label'],
-          'text-font': ['Open Sans Semibold'],
+          'text-font': ['Open Sans Bold'],
           'text-size': 11,
           'text-letter-spacing': 0.08,
           'text-transform': 'uppercase'
@@ -716,9 +904,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
     }
 
 
-    const adizVis = activeLayers.adizZones ? 'visible' : 'none';
-    if (map.getLayer('adiz-fill')) map.setLayoutProperty('adiz-fill', 'visibility', adizVis);
-    if (map.getLayer('adiz-line')) map.setLayoutProperty('adiz-line', 'visibility', adizVis);
+    // Layer visibility handled by dedicated effect below.
 
     // 1d. Fortified Frontlines & Border Demarcations
     const fortifiedBordersGeoJson: GeoJSON.FeatureCollection = {
@@ -775,10 +961,6 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
       });
     }
 
-
-    const bordersVis = activeLayers.fortifiedBorders ? 'visible' : 'none';
-    if (map.getLayer('fortified-borders-glow')) map.setLayoutProperty('fortified-borders-glow', 'visibility', bordersVis);
-    if (map.getLayer('fortified-borders-line')) map.setLayoutProperty('fortified-borders-line', 'visibility', bordersVis);
 
     // Ensure Survey of India Sovereign Boundary stays topmost
     const beforePointsLayer = map.getLayer('points-halo') ? 'points-halo' : undefined;
@@ -985,7 +1167,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         minzoom: 4,
         layout: {
           'text-field': ['get', 'name'],
-          'text-font': ['Open Sans Semibold'],
+          'text-font': ['Open Sans Bold'],
           'text-size': 11,
           'text-offset': [0, 1.2],
           'text-anchor': 'top',
@@ -1044,11 +1226,11 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
         // Find the original item
         if (p.layer === 'hotspots') {
-          const match = hotspots.find((h) => h.id === p.id);
-          if (match) onSelectFeature(match);
+          const match = hotspotsRef.current.find((h) => h.id === p.id);
+          if (match) onSelectFeatureRef.current(match);
         } else {
-          const match = features.find((f) => f.id === p.id);
-          if (match) onSelectFeature(match);
+          const match = featuresRef.current.find((f) => f.id === p.id);
+          if (match) onSelectFeatureRef.current(match);
         }
       });
 
@@ -1057,8 +1239,8 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         if (drawingRef.current) return; // Draw-a-Zone is active: clicks belong to the drawing
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
-        const match = conflicts.find((c) => c.id === p.id);
-        if (match) onSelectFeature(match);
+        const match = conflictsRef.current.find((c) => c.id === p.id);
+        if (match) onSelectFeatureRef.current(match);
       });
 
       // Click on ADIZ polygons
@@ -1067,7 +1249,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
         const match = ADIZ_ZONES.find((a) => a.id === p.id);
-        if (match) onSelectFeature(match);
+        if (match) onSelectFeatureRef.current(match);
       });
 
       // Click on Fortified Borders
@@ -1076,7 +1258,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         if (!e.features || e.features.length === 0) return;
         const p = e.features[0].properties;
         const match = FORTIFIED_BORDERS.find((b) => b.id === p.id);
-        if (match) onSelectFeature(match);
+        if (match) onSelectFeatureRef.current(match);
       });
 
       // Pointer cursor on tactical defense layers
@@ -1159,8 +1341,8 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         const props = e.features[0].properties;
         const code = props['ISO3166-1-Alpha-2'];
         const name = props['name'];
-        if (code && onSelectCountry) {
-          onSelectCountry({ code, name });
+        if (code && onSelectCountryRef.current) {
+          onSelectCountryRef.current({ code, name });
         }
       });
     }
@@ -1170,7 +1352,19 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
       if (map.getLayer(id)) map.removeLayer(id);
     });
     if (map.getSource('natural-source')) map.removeSource('natural-source');
-  }, [mapLoaded, activeLayers, hotspots, conflicts, features, theme]);
+  }, [mapLoaded, activeLayers, hotspots, conflicts, features]);
+
+  // Dedicated visibility effect (does not rebuild GeoJSON layers)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
+    const adizVis = activeLayers.adizZones ? 'visible' : 'none';
+    if (map.getLayer('adiz-fill')) map.setLayoutProperty('adiz-fill', 'visibility', adizVis);
+    if (map.getLayer('adiz-line')) map.setLayoutProperty('adiz-line', 'visibility', adizVis);
+    const bordersVis = activeLayers.fortifiedBorders ? 'visible' : 'none';
+    if (map.getLayer('fortified-borders-glow')) map.setLayoutProperty('fortified-borders-glow', 'visibility', bordersVis);
+    if (map.getLayer('fortified-borders-line')) map.setLayoutProperty('fortified-borders-line', 'visibility', bordersVis);
+  }, [mapLoaded, activeLayers.adizZones, activeLayers.fortifiedBorders]);
 
   // Click-to-Analyze geodesic circle, dropped marker, and Chokepoint clickable markers
   const onAnalyzePointRef = useRef(onAnalyzePoint);
@@ -1552,7 +1746,7 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
 
       {zoneLayer.draw && (
         <div
-          className="absolute top-3 left-1/2 -translate-x-1/2 z-30 max-w-[92%] flex items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
+          className="absolute top-[84px] left-1/2 -translate-x-1/2 z-30 max-w-[92%] flex items-center gap-2 rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-mono text-[var(--text-primary)] shadow-lg"
           role="status"
           aria-live="polite"
         >

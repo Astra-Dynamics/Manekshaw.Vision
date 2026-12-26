@@ -66,6 +66,14 @@ export async function setZoneEnabled(id: string, enabled: boolean): Promise<void
   if (error) throw new Error(friendly(error.message));
 }
 
+export async function updateZoneName(id: string, name: string): Promise<string> {
+  const trimmed = name.trim().slice(0, 60);
+  if (!trimmed) throw new Error('Give the zone a name.');
+  const { error } = await supabase.from('alert_zones').update({ name: trimmed }).eq('id', id);
+  if (error) throw new Error(friendly(error.message));
+  return trimmed;
+}
+
 export async function deleteZone(id: string): Promise<void> {
   const { error } = await supabase.from('alert_zones').delete().eq('id', id);
   if (error) throw new Error(friendly(error.message));

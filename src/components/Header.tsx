@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { TheaterView, ThemeMode, IntelNewsItem } from '../types';
 import { UserNav } from './UserNav';
+import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 
 interface HeaderProps {
   currentView: TheaterView;
@@ -40,6 +41,7 @@ interface HeaderProps {
   coordinates?: [number, number]; // [lon, lat]
   zoom?: number;
   alerts?: IntelNewsItem[];
+  isAlertsLoading?: boolean;
   onSelectAlert?: (alert: IntelNewsItem) => void;
   onOpenAuthModal?: () => void;
   onNavigateLogin?: () => void;
@@ -97,7 +99,7 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
       type="button"
       onClick={onClick}
       aria-label={typeof label === "string" ? label : title || "Dashboard Control"}
-      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
+      className={`group relative inline-flex items-center h-[30px] px-2 rounded-md transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none ${
         theme === 'light' ? 'font-sans' : 'font-mono'
       } text-[11px] shrink-0 border border-transparent ${
         active
@@ -239,6 +241,7 @@ export const Header: React.FC<HeaderProps> = ({
   coordinates = [86.35, 25.06],
   zoom = 3.5,
   alerts = [],
+  isAlertsLoading = false,
   onSelectAlert,
   onOpenAuthModal,
   onNavigateLogin,
@@ -258,6 +261,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Editable coordinates state
   const [isEditingCoords, setIsEditingCoords] = useState<boolean>(false);
+  const tickerAlertsList = (alerts || []).slice(0, 14);
+  const tickerDurationSec = Math.max(120, tickerAlertsList.length * 16);
+  const { trackRef: headerTickerRef, isDragging: headerTickerDragging, trackHandlers: headerTickerHandlers } =
+    useDraggableMarquee(tickerDurationSec, tickerAlertsList.length > 0);
   const [coordsInput, setCoordsInput] = useState<string>('');
   const coordsInputRef = useRef<HTMLInputElement>(null);
   const clockDropdownRef = useRef<HTMLDivElement>(null);
@@ -401,35 +408,31 @@ export const Header: React.FC<HeaderProps> = ({
             setTimeout(() => document.body.removeChild(ghost), 0);
           }}
         >
-          <div className={`relative flex items-center justify-center w-6 h-6 rounded-md transition-colors ${
-            theme === 'light'
-              ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--accent-text)] group-hover:border-[var(--accent)]'
-              : 'bg-sky-500/10 border border-sky-500/30 text-sky-400 group-hover:border-sky-400'
-          }`}>
-            <Radio size={13} className="animate-pulse" />
-            <span className={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${
-              theme === 'light' ? 'bg-[var(--sev-ok)]' : 'bg-emerald-400 shadow-[0_0_6px_#10b981]'
-            }`} />
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
-              MANEKSHAW<span className="text-[var(--accent-text)]">.VISION</span>
-            </span>
-            <span className="hidden xl:inline-block px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-[var(--badge-bg-ok)] text-[var(--badge-text-ok)] border border-[var(--badge-border-ok)]">
-              LIVE
+          <div className="flex items-center gap-2">
+            <Compass
+              size={19}
+              strokeWidth={1.75}
+              style={{ color: 'var(--accent)' }}
+              className="shrink-0"
+              aria-hidden="true"
+            />
+            <span
+              className="font-mono font-bold text-[13px] tracking-[0.08em] transition-opacity group-hover:opacity-85"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              MANEKSHAW<span style={{ color: 'var(--accent)' }}>.</span>VISION
             </span>
           </div>
         </a>
 
-        {/* Divider */}
-        <div className="hud-divider" />
+        {/* Spacer preserving gap where LIVE badge and divider sat */}
+        <div className="w-8 shrink-0" aria-hidden="true" />
 
         {/* Theater View Selector */}
         <div ref={theaterDropdownRef} className="relative">
           <button
             onClick={() => setIsTheaterOpen(!isTheaterOpen)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-[var(--text-primary)] transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] text-[var(--text-primary)] transition-colors cursor-pointer ${
               theme === 'light'
                 ? 'bg-[var(--surface)] hover:bg-[var(--bg-sunken)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-sans'
                 : 'bg-[var(--bg-surface-elevated)]/90 hover:bg-[var(--bg-surface-hover)] border border-[var(--hud-border)] hover:border-sky-500/40 font-mono'
@@ -528,7 +531,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* 1.3 Left-Side Time Range Selector (Hover-Expandable Micro-Pill) */}
         <div
-          className={`relative group/timerange hidden sm:flex items-center h-[30px] rounded-md transition-all duration-250 ease-out overflow-hidden select-none text-[10px] ${
+          className={`relative group/timerange hidden sm:flex items-center h-[30px] rounded-md transition-colors duration-250 ease-out overflow-hidden select-none text-[10px] ${
             theme === 'light'
               ? 'border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface)] font-sans'
               : 'border border-[var(--hud-border)] hover:border-sky-500/40 bg-[var(--bg-surface-elevated)]/90 font-mono'
@@ -543,7 +546,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* On Hover: Smoothly expand horizontally to reveal all 5 range buttons */}
-          <div className="max-w-0 opacity-0 group-hover/timerange:delay-200 group-hover/timerange:max-w-[200px] group-hover/timerange:opacity-100 transition-all duration-250 ease-out delay-0 overflow-hidden flex items-center gap-[2px] pr-1.5">
+          <div className="max-w-0 opacity-0 group-hover/timerange:delay-200 group-hover/timerange:max-w-[200px] group-hover/timerange:opacity-100 transition-colors duration-250 ease-out delay-0 overflow-hidden flex items-center gap-[2px] pr-1.5">
             <div className={`w-[1px] h-3.5 mx-0.5 opacity-80 ${theme === 'light' ? 'bg-[var(--border-subtle)]' : 'bg-[var(--hud-border)]'}`} />
             {timeRanges.map((tr) => {
               const isActive = timeRange.toLowerCase() === tr.toLowerCase();
@@ -555,7 +558,7 @@ export const Header: React.FC<HeaderProps> = ({
                     e.stopPropagation();
                     onSelectTimeRange(tr);
                   }}
-                  className={`px-1.5 py-0.5 rounded-[2px] uppercase font-semibold transition-all cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded-[2px] uppercase font-semibold transition-colors cursor-pointer ${
                     isActive
                       ? theme === 'light'
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-bold border border-[var(--accent)]/30'
@@ -575,8 +578,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Center: Seamless Integrated Alert Dispatch Marquee with Mask Fade */}
       {(() => {
-        const tickerAlerts = (alerts || []).slice(0, 14);
-        const marqueeDurationSec = Math.max(120, tickerAlerts.length * 16);
+        const tickerAlerts = tickerAlertsList;
         return (
       <div className="flex-1 min-w-0 mx-2.5 hidden md:flex items-center overflow-hidden h-full">
         <div
@@ -587,8 +589,11 @@ export const Header: React.FC<HeaderProps> = ({
           }}
         >
           <div
-            className="animate-marquee-dashboard flex items-center gap-8 whitespace-nowrap font-mono text-[11px]"
-            style={{ animationDuration: `${marqueeDurationSec}s` }}
+            ref={headerTickerRef}
+            {...headerTickerHandlers}
+            className={`flex items-center gap-8 whitespace-nowrap w-max font-mono text-[11px] select-none touch-pan-y will-change-transform ${
+              headerTickerDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
           >
             {tickerAlerts.length > 0 ? (
               tickerAlerts.concat(tickerAlerts).map((item, idx) => (
@@ -625,6 +630,16 @@ export const Header: React.FC<HeaderProps> = ({
                   <ChevronRight size={10} className={`text-[var(--text-muted)] ${theme === 'light' ? 'group-hover:text-[var(--accent-text)]' : 'group-hover:text-sky-400'}`} />
                 </div>
               ))
+            ) : isAlertsLoading ? (
+              <div className="inline-flex items-center gap-6" aria-label="Loading live dispatches">
+                {[180, 220, 150].map((w, i) => (
+                  <div key={i} className="inline-flex items-center gap-2">
+                    <span className="mv-skeleton" style={{ width: 44, height: 14, borderRadius: 3 }} />
+                    <span className="mv-skeleton" style={{ width: w, height: 12, borderRadius: 3 }} />
+                    <span className="mv-skeleton" style={{ width: 28, height: 10, borderRadius: 3 }} />
+                  </div>
+                ))}
+              </div>
             ) : (
               <span className="text-[var(--text-muted)]">ALL SENSORS NORMAL • MONITORING ACTIVE THEATERS</span>
             )}
@@ -638,7 +653,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="hidden lg:flex items-center gap-1.5 shrink-0 relative mr-1">
         {/* Compass / Coordinates Readout Pill (Hover Expandable + In-Place Editable) */}
         <div
-          className={`group/coords flex items-center h-[30px] rounded-md border transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
+          className={`group/coords flex items-center h-[30px] rounded-md border transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
             theme === 'light'
               ? 'bg-[var(--surface)] border-[var(--border-subtle)] shadow-xs hover:border-[var(--accent)]/50'
               : 'bg-[var(--bg-surface-elevated)]/90 border-[var(--hud-border)] hover:border-sky-500/50 shadow-xs'
@@ -657,7 +672,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* On Hover (or while editing): Expand to show full coordinates */}
           <div
-            className={`overflow-hidden transition-all duration-250 ease-out flex items-center whitespace-nowrap ${
+            className={`overflow-hidden transition-colors duration-250 ease-out flex items-center whitespace-nowrap ${
               isEditingCoords
                 ? 'max-w-[220px] opacity-100 pr-2 pl-0.5'
                 : 'max-w-0 opacity-0 delay-0 group-hover/coords:delay-200 group-hover/coords:max-w-[220px] group-hover/coords:opacity-100 group-hover/coords:pr-2 group-hover/coords:pl-0.5'
@@ -697,7 +712,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div ref={clockDropdownRef} className="relative">
           <div
             onClick={() => setIsClockOpen(!isClockOpen)}
-            className={`group/clock flex items-center h-[30px] rounded-md border transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
+            className={`group/clock flex items-center h-[30px] rounded-md border transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10.5px] ${
               theme === 'light'
                 ? 'bg-[var(--surface)] border-[var(--border-subtle)] shadow-xs hover:border-[var(--accent)]/50'
                 : 'bg-[var(--bg-surface-elevated)]/90 border-[var(--hud-border)] hover:border-sky-500/50 shadow-xs'
@@ -711,7 +726,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* On Hover or when Open: Smoothly expand to show City + Offset + Chevron */}
             <div
-              className={`overflow-hidden transition-all duration-250 ease-out flex items-center gap-1 text-[var(--text-secondary)] group-hover/clock:text-[var(--text-primary)] ${
+              className={`overflow-hidden transition-colors duration-250 ease-out flex items-center gap-1 text-[var(--text-secondary)] group-hover/clock:text-[var(--text-primary)] ${
                 isClockOpen
                   ? 'max-w-[200px] opacity-100 pr-2 pl-0.5'
                   : 'max-w-0 opacity-0 delay-0 group-hover/clock:delay-200 group-hover/clock:max-w-[200px] group-hover/clock:opacity-100 group-hover/clock:pr-2 group-hover/clock:pl-0.5'
@@ -927,7 +942,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="More tactical controls"
-            className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md transition-all cursor-pointer ${
+            className={`flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md transition-colors cursor-pointer ${
               isMobileMenuOpen
                 ? theme === 'light'
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/40'
@@ -1046,7 +1061,7 @@ export const Header: React.FC<HeaderProps> = ({
                         onSelectTimeRange(tr);
                         setIsMobileMenuOpen(false);
                       }}
-                      className={`min-h-[36px] rounded text-[10px] uppercase font-bold flex items-center justify-center transition-all cursor-pointer ${
+                      className={`min-h-[36px] rounded text-[10px] uppercase font-bold flex items-center justify-center transition-colors cursor-pointer ${
                         timeRange.toLowerCase() === tr.toLowerCase()
                           ? 'bg-sky-500 text-slate-950 shadow-sm'
                           : 'bg-white/5 text-slate-300 hover:bg-white/10'

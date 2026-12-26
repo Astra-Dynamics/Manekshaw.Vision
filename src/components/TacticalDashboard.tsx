@@ -22,7 +22,8 @@ const MapComponent = React.lazy(() => import('./MapComponent').then(m => ({ defa
 const ZonesPanel = React.lazy(() => import('./zones/ZonesPanel').then(m => ({ default: m.ZonesPanel })));
 const AskManVis = React.lazy(() => import('./AskManVis').then(m => ({ default: m.AskManVis })));
 const CountryBriefModal = React.lazy(() => import('./CountryBriefModal').then(m => ({ default: m.CountryBriefModal })));
-const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette })));
+const loadCommandPalette = () => import('./CommandPalette').then(m => ({ default: m.CommandPalette }));
+const CommandPalette = React.lazy(loadCommandPalette);
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
 const AuthModal = React.lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
 
@@ -316,7 +317,17 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   };
 
   // ---- Draw-a-Zone (alert zones) ----
-  const [zonesOpen, setZonesOpen] = useState(false);
+  const [zonesOpen, setZonesOpen] = useState(() => {
+    try {
+      if (sessionStorage.getItem('manvis_restore_zones') === '1') {
+        sessionStorage.removeItem('manvis_restore_zones');
+        return true;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return false;
+  });
   const [zoneDrawMode, setZoneDrawMode] = useState<DrawMode | null>(null);
   const [draftZone, setDraftZone] = useState<ZoneShape | null>(null);
   const zoneAlerts = useZoneAlerts(Boolean(user));
@@ -505,6 +516,23 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     return 'dark';
   });
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [shouldMountMap, setShouldMountMap] = useState<boolean>(false);
+
+  // Paint the lightweight dashboard shell + skeleton first, then initialize MapLibre
+  useEffect(() => {
+    let cancelled = false;
+    let timerId: number | null = null;
+    const rafId = requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        if (!cancelled) setShouldMountMap(true);
+      }, 0);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -525,8 +553,28 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   }, [theme]);
 
   const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    React.startTransition(() => {
+      setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
   };
+
+  // Preload CommandPalette chunk when idle so Ctrl+K opens immediately
+  useEffect(() => {
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => { void loadCommandPalette(); }, { timeout: 2000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => { void loadCommandPalette(); }, 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -1416,6 +1464,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   const [liveFetchFailed, setLiveFetchFailed] = useState<{ natural?: boolean; weather?: boolean; hotspots?: boolean }>({});
   const [newsFeed, setNewsFeed] = useState<IntelNewsItem[]>([]);
   const [feedStatusMeta, setFeedStatusMeta] = useState<(SnapshotStatusMeta & { isFallback: boolean }) | null>(null);
+  const [isLoadingFeed, setIsLoadingFeed] = useState<boolean>(true);
   const [liveHotspots, setLiveHotspots] = useState<IntelHotspot[]>(INTEL_HOTSPOTS);
 
   const [feedMeta, setFeedMeta] = useState<{ hasMore: boolean; nextCursor: string | null; totalInRange: number | null }>({
@@ -1456,13 +1505,18 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       });
 
     // Initial Live OSINT Feed & Hotspots fetch (re-runs when timeRange changes)
-    getAggregatedOsintFeed(timeRange).then((feed) => {
-      if (mounted && feed) {
-        setNewsFeed(feed);
-        setFeedMeta(getLiveFeedPaginationMeta(timeRange));
-        setFeedStatusMeta(getFeedStatusMeta(timeRange));
-      }
-    });
+    setIsLoadingFeed(true);
+    getAggregatedOsintFeed(timeRange)
+      .then((feed) => {
+        if (mounted && feed) {
+          setNewsFeed(feed);
+          setFeedMeta(getLiveFeedPaginationMeta(timeRange));
+          setFeedStatusMeta(getFeedStatusMeta(timeRange));
+        }
+      })
+      .finally(() => {
+        if (mounted) setIsLoadingFeed(false);
+      });
 
     getLiveHotspotsWithMeta(timeRange)
       .then(({ hotspots: hs, fetchFailed }) => {
@@ -1936,11 +1990,12 @@ return (
     <div className="relative w-screen h-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)] font-sans select-none transition-colors">
       {/* 1. Full-Bleed Map Canvas (100vw x 100vh) */}
       <div className="absolute inset-0 w-full h-full">
+        {shouldMountMap ? (
         <React.Suspense
           fallback={
-            <div className="w-full h-full bg-[#06090e] flex items-center justify-center font-mono text-xs text-sky-400">
+            <div className="w-full h-full bg-[var(--bg-app)] flex items-center justify-center font-mono text-xs text-[var(--text-muted)]">
               <div className="flex flex-col items-center gap-2">
-                <div className="w-8 h-8 rounded-full border-2 border-sky-400/20 border-t-sky-400 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--accent)] animate-spin" />
                 <span>INITIALIZING TACTICAL VECTOR TILES...</span>
               </div>
             </div>
@@ -1973,6 +2028,14 @@ return (
             onToggleZonesPanel={handleToggleZones}
           />
         </React.Suspense>
+        ) : (
+          <div className="w-full h-full bg-[var(--bg-app)] flex items-center justify-center font-mono text-xs text-[var(--text-muted)]">
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-8 h-8 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--accent)] animate-spin" />
+              <span>INITIALIZING TACTICAL VECTOR TILES...</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 1.5 Map-Area Overlay for Ask ManVis (bounded below header and left of Intelligence Desk) */}
@@ -2028,7 +2091,7 @@ return (
                   visibleFeedCount: filteredNewsFeed.length,
                   topHeadlines: filteredNewsFeed.slice(0, 5).map((n) => n.title),
                 }}
-                onOpenAuthModal={() => handleOpenAuth('signin')}
+                onOpenAuthModal={() => handleNavigateLogin('signin')}
                 onApplyAction={handleApplyAskAction}
               />
             </React.Suspense>
@@ -2065,6 +2128,7 @@ return (
           }
         }}
         alerts={filteredNewsFeed}
+        isAlertsLoading={isLoadingFeed}
         onSelectAlert={handleSelectAlert}
         onOpenAuthModal={() => handleOpenAuth('signin')}
         onNavigateLogin={() => handleNavigateLogin('signin')}
@@ -2129,14 +2193,14 @@ return (
             className="absolute left-0 top-0 bottom-0 w-[6px] -translate-x-[3px] z-50 cursor-ew-resize group select-none flex items-center justify-center"
           >
             <div
-              className={`w-[2px] h-full transition-all ${
+              className={`w-[2px] h-full transition-colors ${
                 isDraggingAnyResizer
                   ? 'bg-[#38BDF8] shadow-[0_0_12px_#38BDF8]'
                   : 'bg-transparent group-hover:bg-[#38BDF8]/60 group-hover:shadow-[0_0_8px_#38BDF8]'
               }`}
             />
             <div
-              className={`absolute top-1/2 -translate-y-1/2 -left-3.5 w-3.5 h-8 rounded-l-md rounded-r-none border-r-0 flex items-center justify-center transition-all ${
+              className={`absolute top-1/2 -translate-y-1/2 -left-3.5 w-3.5 h-8 rounded-l-md rounded-r-none border-r-0 flex items-center justify-center transition-colors ${
                 isDraggingAnyResizer
                   ? 'bg-sky-500 text-slate-950 shadow-[0_0_12px_#38BDF8]'
                   : theme === 'light'
@@ -2167,6 +2231,7 @@ return (
             onRefreshFeed={handleRefreshFeed}
             onLoadMoreFeed={handleLoadMoreFeed}
             hasMoreFeed={feedMeta.hasMore}
+            isLoadingFeed={isLoadingFeed}
             isLoadingMoreFeed={isLoadingMoreFeed}
             totalInRange={feedMeta.totalInRange}
             activeSubTab={activeIntelDesk.activeSubTab}
@@ -2390,7 +2455,10 @@ return (
               open={zonesOpen}
               onClose={() => { setZonesOpen(false); setZoneDrawMode(null); }}
               signedIn={Boolean(user)}
-              onSignIn={() => handleOpenAuth('signin')}
+              onSignIn={() => {
+                try { sessionStorage.setItem('manvis_restore_zones', '1'); } catch { /* ignore */ }
+                handleNavigateLogin('signin');
+              }}
               api={zoneAlerts}
               drawMode={zoneDrawMode}
               onStartDraw={handleStartZoneDraw}
@@ -2412,7 +2480,7 @@ return (
 
       {/* 7. History HUD Notification (Ctrl+Z / Ctrl+Y Feedback) */}
       {historyToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none select-none transition-all duration-300">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none select-none transition-colors duration-300">
           <div
             className={`px-4 py-1.5 rounded-full font-mono text-[11px] font-bold tracking-wide flex items-center gap-2 shadow-2xl backdrop-blur-md border ${
               theme === 'light'

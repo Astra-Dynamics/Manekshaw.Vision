@@ -109,7 +109,7 @@ const WorkspaceHeaderButton: React.FC<WorkspaceHeaderButtonProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative inline-flex items-center h-[26px] px-2 rounded transition-all duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10px] shrink-0 border border-transparent ${
+      className={`group relative inline-flex items-center h-[26px] px-2 rounded transition-colors duration-200 cursor-pointer overflow-hidden whitespace-nowrap select-none font-mono text-[10px] shrink-0 border border-transparent ${
         active ? resolvedActiveClassName : inactiveClassName
       } ${className}`}
     >
@@ -1034,7 +1034,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
     return (
       <div
         onClick={onToggleMinimize}
-        className="absolute top-[76px] bottom-0 right-0 z-35 flex flex-col items-center py-4 gap-4 cursor-pointer transition-all border-l shadow-2xl select-none"
+        className="absolute top-[76px] bottom-0 right-0 z-35 flex flex-col items-center py-4 gap-4 cursor-pointer transition-colors border-l shadow-2xl select-none"
         style={{
           width: '36px',
           background: isDark ? 'rgba(7, 10, 18, 0.96)' : 'var(--bg-panel)',
@@ -1099,7 +1099,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
         >
           {/* Glowing Highlight line */}
           <div
-            className={`w-[2px] h-full transition-all ${
+            className={`w-[2px] h-full transition-colors ${
               isDark
                 ? isResizingDrawer || isDraggingResizer
                   ? 'bg-[#38BDF8] shadow-[0_0_12px_#38BDF8]'
@@ -1112,7 +1112,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
 
           {/* Centered Pill Grip Icon */}
           <div
-            className={`absolute top-1/2 -translate-y-1/2 w-3.5 h-8 rounded-full flex items-center justify-center transition-all ${
+            className={`absolute top-1/2 -translate-y-1/2 w-3.5 h-8 rounded-full flex items-center justify-center transition-colors ${
               isDark
                 ? isResizingDrawer || isDraggingResizer
                   ? 'bg-sky-500 text-slate-950 shadow-[0_0_12px_#38BDF8]'
@@ -1248,7 +1248,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
               onDoubleClick={(e) => handleStartRename(e, tab)}
-              className="group relative transition-all duration-150"
+              className="group relative transition-colors duration-150"
               style={{
                 height: '26px',
                 padding: '0 8px',
@@ -1380,7 +1380,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
           type="button"
           onClick={handleClearActiveTab}
           disabled={allItems.length === 0}
-          className={`px-2 py-0.5 rounded text-[9.5px] font-mono flex items-center gap-1 transition-all ${
+          className={`px-2 py-0.5 rounded text-[9.5px] font-mono flex items-center gap-1 transition-colors ${
             allItems.length === 0
               ? isDark
                 ? 'opacity-35 cursor-not-allowed text-slate-500'
@@ -1419,7 +1419,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
             }}
             onDragLeave={() => setActiveDropTarget(null)}
             onDrop={(e) => handleRowSlotDrop(e, 0)}
-            className={`h-full min-h-[260px] flex flex-col items-center justify-center p-8 text-center border-2 border-dashed rounded-xl transition-all ${
+            className={`h-full min-h-[260px] flex flex-col items-center justify-center p-8 text-center border-2 border-dashed rounded-xl transition-colors ${
               isDark
                 ? activeDropTarget?.type === 'row_slot'
                   ? 'border-sky-400 bg-sky-500/10 text-sky-300 shadow-[0_0_20px_rgba(56,189,248,0.25)]'
@@ -1471,7 +1471,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               className="relative py-2.5 -mt-1.5 mb-1 z-30 cursor-pointer group"
             >
               <div
-                className={`h-[3px] rounded-full transition-all flex items-center justify-center relative ${
+                className={`h-[3px] rounded-full transition-colors flex items-center justify-center relative ${
                   isDark
                     ? activeDropTarget?.type === 'row_slot' && activeDropTarget.targetRowIndex === 0
                       ? 'bg-[#38BDF8] shadow-[0_0_14px_#38BDF8] opacity-100 scale-y-125'
@@ -1497,7 +1497,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
               return (
                 <React.Fragment key={row.rowId}>
                   <div
-                    className={`relative group/row rounded-xl border p-1.5 transition-all ${
+                    className={`relative group/row rounded-xl border p-1.5 transition-colors ${
                       isDark
                         ? 'border-slate-800/90 bg-[#090d16]/70 hover:border-slate-700 shadow-md'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:border-[var(--border-strong)] shadow-[var(--shadow-sm)]'
@@ -1576,19 +1576,19 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                         {colIdx > 0 && (
                           <div
                             onMouseDown={(e) => handleStartColumnSplitterResize(row.rowId, colIdx - 1, e)}
-                            className={`w-2.5 hover:w-3.5 cursor-col-resize transition-all select-none flex items-center justify-center -mx-1 z-30 group/split shrink-0 self-stretch relative ${
+                            className={`w-2.5 hover:w-3.5 cursor-col-resize transition-colors select-none flex items-center justify-center -mx-1 z-30 group/split shrink-0 self-stretch relative ${
                               isDark ? 'hover:bg-sky-400/25' : 'hover:bg-[var(--accent)]/20'
                             }`}
                           >
                             {/* Glowing vertical line */}
-                            <div className={`w-[2px] h-full transition-all ${
+                            <div className={`w-[2px] h-full transition-colors ${
                               isDark
                                 ? 'bg-slate-800 group-hover/split:bg-[#38BDF8] group-hover/split:shadow-[0_0_10px_#38BDF8]'
                                 : 'bg-[var(--border-strong)] group-hover/split:bg-[var(--accent)] group-hover/split:shadow-[0_0_8px_rgba(198,97,63,0.35)]'
                             }`} />
 
                             {/* Centered pill grip icon */}
-                            <div className={`absolute top-1/2 -translate-y-1/2 w-3.5 h-6 rounded-full border flex items-center justify-center transition-all shadow-md pointer-events-none ${
+                            <div className={`absolute top-1/2 -translate-y-1/2 w-3.5 h-6 rounded-full border flex items-center justify-center transition-colors shadow-md pointer-events-none ${
                               isDark
                                 ? 'bg-slate-900 border-slate-700 group-hover/split:border-sky-400 group-hover/split:bg-sky-500 text-slate-400 group-hover/split:text-slate-950'
                                 : 'bg-[var(--surface)] border-[var(--border-strong)] group-hover/split:border-[var(--accent)] group-hover/split:bg-[var(--accent)] text-[var(--text-secondary)] group-hover/split:text-white'
@@ -1607,7 +1607,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                             flex: col.widthFlex || 1,
                             minWidth: '220px'
                           }}
-                          className={`relative flex flex-col rounded-xl border group/card transition-all ${
+                          className={`relative flex flex-col rounded-xl border group/card transition-colors ${
                             isDark
                               ? activeDropTarget?.type === 'card' &&
                                 activeDropTarget.rowId === row.rowId &&
@@ -1690,7 +1690,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                               <div
                                 draggable="true"
                                 onDragStart={(e) => handleDragStartExistingCard(e, row.rowId, col.id, item)}
-                                className={`px-1 py-0.5 -ml-1 rounded cursor-grab active:cursor-grabbing shrink-0 transition-all flex items-center justify-center select-none ${
+                                className={`px-1 py-0.5 -ml-1 rounded cursor-grab active:cursor-grabbing shrink-0 transition-colors flex items-center justify-center select-none ${
                                   isDark
                                     ? 'text-slate-500 hover:text-sky-300 hover:bg-white/10'
                                     : 'text-[var(--text-tertiary)] hover:text-[var(--accent-text)] hover:bg-[var(--bg-sunken)]'
@@ -1964,7 +1964,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                                 isDark ? 'hover:bg-sky-500/20' : 'hover:bg-[var(--accent-soft)]'
                               }`}
                             >
-                              <div className={`h-0.5 rounded-full transition-all ${
+                              <div className={`h-0.5 rounded-full transition-colors ${
                                 isDark
                                   ? 'w-12 bg-slate-600 group-hover/height:bg-sky-400 group-hover/height:w-16'
                                   : 'w-12 bg-[var(--border-strong)] group-hover/height:bg-[var(--accent)] group-hover/height:w-16'
@@ -1976,7 +1976,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                               onMouseDown={(e) =>
                                 handleStartCardCornerResize(row.rowId, col.id, colIdx, customHeight, e)
                               }
-                              className={`h-full w-5 hover:w-6 cursor-nwse-resize flex items-center justify-center transition-all border-l group/corner ${
+                              className={`h-full w-5 hover:w-6 cursor-nwse-resize flex items-center justify-center transition-colors border-l group/corner ${
                                 isDark
                                   ? 'hover:bg-sky-500/30 text-slate-500 hover:text-sky-300 border-white/[0.04]'
                                   : 'hover:bg-[var(--accent-soft)] text-[var(--text-tertiary)] hover:text-[var(--accent-text)] border-[var(--border-subtle)]'
@@ -2016,7 +2016,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
                 className="relative py-2.5 -my-1 z-30 cursor-pointer group"
               >
                 <div
-                  className={`h-[3px] rounded-full transition-all flex items-center justify-center relative ${
+                  className={`h-[3px] rounded-full transition-colors flex items-center justify-center relative ${
                     isDark
                       ? activeDropTarget?.type === 'row_slot' && activeDropTarget.targetRowIndex === rowIdx + 1
                         ? 'bg-[#38BDF8] shadow-[0_0_14px_#38BDF8] opacity-100 scale-y-125'
@@ -2061,7 +2061,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
             }
           }}
           onDrop={(e) => handleRowSlotDrop(e, localRows.length)}
-          className={`min-h-[72px] mt-2 mb-6 rounded-lg border-2 border-dashed transition-all flex flex-col items-center justify-center p-3 text-center cursor-pointer ${
+          className={`min-h-[72px] mt-2 mb-6 rounded-lg border-2 border-dashed transition-colors flex flex-col items-center justify-center p-3 text-center cursor-pointer ${
             isDark
               ? activeDropTarget?.type === 'row_slot' && activeDropTarget.targetRowIndex === localRows.length
                 ? 'border-[#38BDF8] bg-sky-500/10 text-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.2)]'

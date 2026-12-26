@@ -14,7 +14,7 @@ export const FAQ_DATA = [
   {
     question: 'Who created Manekshaw.Vision?',
     answer:
-      'Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN), an engineering team competing in WRO Future Engineers 2026. The platform is dedicated to Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008).'
+      'Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN), an engineering team with prior experience in preparations for the World Robot Olympiad (WRO). The platform is dedicated to Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008).'
   },
   {
     question: 'What live telemetry and intelligence data sources are used?',

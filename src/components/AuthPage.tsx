@@ -1,19 +1,18 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Radar,
   Eye,
   EyeOff,
   AlertCircle,
   CheckCircle2,
   ArrowLeft,
   ChevronRight,
-  Shield
+  Compass,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import {
-  PasswordRequirements,
-  getPasswordConditions
-} from './PasswordRequirements';
+import { ThemeMode } from '../types';
+import { getPasswordConditions } from './PasswordRequirements';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { GithubSignInButton } from './GithubSignInButton';
 
@@ -21,6 +20,7 @@ interface AuthPageProps {
   onNavigateHome: () => void;
   onNavigateDashboard: () => void;
   onAuthSuccess?: () => void;
+  onBack?: () => void;
   initialMode?: 'signin' | 'signup' | 'forgot';
 }
 
@@ -28,6 +28,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
   onAuthSuccess,
+  onBack,
   initialMode = 'signin'
 }) => {
   const { signIn, signUp, signInWithGoogle, signInWithGithub, resetPassword, isConfigured } = useAuth();
@@ -40,6 +41,27 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
+
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return (localStorage.getItem('manvis_theme_mode') as ThemeMode) || 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const isLight = theme === 'light';
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('manvis_theme_mode', next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const isSignUp = mode === 'signup';
   const conditions = useMemo(
@@ -62,6 +84,18 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
       return () => clearTimeout(timer);
     }
   }, [shakeActive]);
+
+  const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 12,
+      ry: (px - 0.5) * 14,
+      gx: px * 100,
+      gy: py * 100,
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +130,6 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
       return;
     }
 
-    // Password guidelines only enforced on signup
     if (mode === 'signup' && !allConditionsMet) {
       setErrorMsg('Please satisfy all password conditions before proceeding.');
       triggerShake();
@@ -144,148 +177,171 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
     }
   };
 
+  const ui = isLight
+    ? {
+        page: 'bg-[#FAF9F5] text-[#1F1E1D]',
+        card: 'bg-white border-[#E8E6DC] shadow-[0_24px_64px_-24px_rgba(31,30,29,0.16)]',
+        showcase: 'bg-[#F5F4ED] border-[#E8E6DC]',
+        input: 'bg-[#FAF9F5] border-[#D6D3C6] text-[#1F1E1D] placeholder-[#75746E] focus:border-[#C6613F] focus:ring-[#C6613F]/30',
+        label: 'text-[#5E5D59]',
+        muted: 'text-[#75746E]',
+        divider: 'border-[#E8E6DC]',
+        dividerText: 'bg-white text-[#75746E]',
+        accent: 'text-[#A6492A]',
+        accentBtn: 'bg-[#C6613F] hover:bg-[#B5552F] text-white',
+        iconBtn: 'border-[#E8E6DC] bg-white text-[#5E5D59] hover:text-[#1F1E1D] hover:border-[#D6D3C6]',
+        ringColor: 'rgba(198,97,63,0.22)',
+        ringDash: 'rgba(31,30,29,0.14)',
+        gridLine: 'rgba(31,30,29,0.045)',
+        sheen: 'rgba(255,255,255,0.45)',
+      }
+    : {
+        page: 'bg-[#090B0F] text-[#F1F5F9]',
+        card: 'bg-[#0F1218] border-white/[0.08] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.85)]',
+        showcase: 'bg-[#0B0E14] border-white/[0.07]',
+        input: 'bg-[#151922] border-white/[0.12] text-[#F1F5F9] placeholder-[#64748B] focus:border-[#60A5FA] focus:ring-[#60A5FA]/25',
+        label: 'text-[#CBD5E1]',
+        muted: 'text-[#64748B]',
+        divider: 'border-white/[0.08]',
+        dividerText: 'bg-[#0F1218] text-[#64748B]',
+        accent: 'text-[#60A5FA]',
+        accentBtn: 'bg-[#3B82F6] hover:bg-[#60A5FA] text-white',
+        iconBtn: 'border-white/[0.08] bg-[#131720] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-white/[0.16]',
+        ringColor: 'rgba(96,165,250,0.28)',
+        ringDash: 'rgba(255,255,255,0.12)',
+        gridLine: 'rgba(255,255,255,0.03)',
+        sheen: 'rgba(96,165,250,0.18)',
+      };
+
+  const switchMode = (next: 'signin' | 'signup' | 'forgot') => {
+    setMode(next);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+  };
+
   return (
-    <div className="min-h-screen w-full bg-[#06090e] text-slate-100 flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950 font-sans">
-      {/* Top Bar with back link */}
-      <header className="w-full px-6 py-4 flex items-center justify-between">
+    <div className={`min-h-screen w-full flex flex-col font-sans transition-colors relative overflow-hidden ${ui.page}`}>
+      {/* Subtle architectural background grid */}
+      <div
+        className="pointer-events-none fixed inset-0"
+        aria-hidden="true"
+        style={{
+          backgroundImage: `linear-gradient(to right, ${ui.gridLine} 1px, transparent 1px), linear-gradient(to bottom, ${ui.gridLine} 1px, transparent 1px)`,
+          backgroundSize: '64px 64px',
+        }}
+      />
+
+      {/* Minimal Top Bar */}
+      <header className="relative z-10 w-full px-5 sm:px-8 py-4 flex items-center justify-between">
         <button
-          onClick={onNavigateHome}
-          className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white transition-colors cursor-pointer group"
+          type="button"
+          onClick={onBack || onNavigateHome}
+          className={`inline-flex items-center gap-2 text-xs font-mono transition-colors cursor-pointer group ${ui.muted} hover:opacity-90`}
         >
           <ArrowLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />
-          <span>BACK TO HOME</span>
+          <span>Back</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onNavigateDashboard}
-            className="text-xs font-mono text-slate-400 hover:text-sky-400 transition-colors"
-          >
-            VIEW DASHBOARD
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+          title={isLight ? 'Switch to dark mode' : 'Switch to dark mode'}
+          className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer ${ui.iconBtn}`}
+        >
+          {isLight ? <Moon size={14} strokeWidth={1.75} /> : <Sun size={14} strokeWidth={1.75} />}
+        </button>
       </header>
 
-      {/* Main Centered Sign-in / Sign-up Card */}
-      <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-8">
-        <div
-          className={`w-full bg-[#0c121e] border border-slate-800/90 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 ${
-            mode === 'signup'
-              ? 'max-w-[440px] md:max-w-[840px] p-6 sm:p-8 md:p-9'
-              : 'max-w-[440px] p-8 sm:p-10'
-          }`}
-        >
-          {mode === 'signup' ? (
-            /* ==============================================================
-               HORIZONTAL 2-COLUMN SIGN-UP LAYOUT (DESKTOP) / 1-COL (MOBILE)
-               ============================================================== */
-            <div className="grid grid-cols-1 md:grid-cols-2 md:gap-8 items-start">
-              {/* Left Column: Branding, Title, Google OAuth, Quick Switcher */}
-              <div className="flex flex-col justify-between h-full">
-                <div>
-                  {/* Brand */}
-                  <div className="flex items-center gap-2.5 mb-5">
-                    <div className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shadow-xs">
-                      <Radar size={20} />
-                    </div>
-                    <div>
-                      <span className="font-mono font-bold text-sm tracking-wider text-white">
-                        MANEKSHAW.VISION
-                      </span>
-                    </div>
-                  </div>
+      {/* Main Split Card */}
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 pb-6 pt-1">
+        <div className={`w-full max-w-[960px] rounded-2xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors ${ui.card}`}>
+          {/* Left Column: Auth Form */}
+          <div className={`lg:col-span-6 flex flex-col justify-center ${mode === 'signup' ? 'p-6 sm:px-8 sm:py-6' : 'p-7 sm:p-10'}`}>
+            {/* Brand */}
+            <div className={`flex items-center gap-2 ${mode === 'signup' ? 'mb-4' : 'mb-6'}`}>
+              <Compass size={19} strokeWidth={1.75} className={`shrink-0 ${ui.accent}`} aria-hidden="true" />
+              <span className="font-mono font-bold text-[13px] tracking-[0.09em]">
+                MANEKSHAW<span className={ui.accent}>.</span>VISION
+              </span>
+            </div>
 
-                  <h1 className="text-2xl font-semibold text-white tracking-tight mb-2">
-                    Create an account
-                  </h1>
-                  <p className="text-sm text-slate-400 mb-6">
-                    Enter your details to get started
-                  </p>
+            {/* Heading */}
+            <div className={mode === 'signup' ? 'mb-4' : 'mb-6'}>
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {mode === 'signin'
+                  ? 'Welcome back'
+                  : mode === 'signup'
+                  ? 'Create an account'
+                  : 'Reset password'}
+              </h1>
+              <p className={`text-sm mt-1 ${ui.muted}`}>
+                {mode === 'signin'
+                  ? 'Sign in to continue to Manekshaw.Vision.'
+                  : mode === 'signup'
+                  ? 'Set up your account in a few seconds.'
+                  : 'Enter your email and we will send a reset link.'}
+              </p>
+            </div>
 
-                  {/* OAuth Sign-in */}
-                  <div className="mb-5 space-y-2">
-                    <GoogleSignInButton
-                      onSuccess={() => {
-                        setSuccessMsg('Signed in successfully');
-                        setTimeout(() => {
-                          handleCompleteAuth();
-                        }, 600);
-                      }}
-                      onError={(msg) => setErrorMsg(msg)}
-                      fallbackSignIn={signInWithGoogle}
-                    />
+            {!isConfigured && (
+              <div className="mb-3 p-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs">
+                Auth service is not configured in this environment.
+              </div>
+            )}
 
-                    <GithubSignInButton
-                      onSuccess={() => {
-                        setSuccessMsg('Signed in successfully');
-                        setTimeout(() => {
-                          handleCompleteAuth();
-                        }, 600);
-                      }}
-                      onError={(msg) => setErrorMsg(msg)}
-                      fallbackSignIn={signInWithGithub}
-                    />
+            {errorMsg && (
+              <div className="mb-3 flex items-start gap-2 p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs leading-relaxed">
+                <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
-                    <div className="relative my-4">
-                      <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-slate-800"></div>
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase font-mono tracking-wider">
-                        <span className="bg-[#0c121e] px-3 text-slate-500">Or continue with email</span>
-                      </div>
-                    </div>
-                  </div>
+            {successMsg && (
+              <div className="mb-3 flex items-start gap-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs leading-relaxed">
+                <CheckCircle2 size={14} className="shrink-0 mt-0.5" />
+                <span>{successMsg}</span>
+              </div>
+            )}
 
-                  {/* Security & Privacy Badge */}
-                  <div className="hidden md:block p-3.5 rounded-lg bg-[#080d16] border border-slate-800/80 text-[11px] font-mono text-slate-400 space-y-1">
-                    <div className="text-sky-400 font-semibold flex items-center gap-1.5">
-                      <Shield size={13} />
-                      <span>SECURE & PRIVATE</span>
-                    </div>
-                    <p className="text-slate-400 leading-relaxed text-[11px]">
-                      Your account is protected with strong encryption. We respect your privacy and will never share your personal data.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Desktop Sign in switch */}
-                <div className="hidden md:flex items-center justify-between pt-5 mt-4 border-t border-slate-800/80">
-                  <span className="text-xs text-slate-400">Already registered?</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('signin');
-                      setErrorMsg(null);
-                      setSuccessMsg(null);
+            {/* OAuth Providers */}
+            {mode !== 'forgot' && (
+              <div className={mode === 'signup' ? 'mb-3.5' : 'mb-5'}>
+                <div className={mode === 'signup' ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'space-y-2.5'}>
+                  <GoogleSignInButton
+                    onSuccess={() => {
+                      setSuccessMsg('Signed in successfully');
+                      setTimeout(() => handleCompleteAuth(), 600);
                     }}
-                    className="text-xs font-semibold text-sky-400 hover:text-sky-300 transition-colors cursor-pointer flex items-center gap-1"
-                  >
-                    <span>Sign in instead</span>
-                    <ChevronRight size={13} />
-                  </button>
+                    onError={(msg) => setErrorMsg(msg)}
+                    fallbackSignIn={signInWithGoogle}
+                  />
+                  <GithubSignInButton
+                    onSuccess={() => {
+                      setSuccessMsg('Signed in successfully');
+                      setTimeout(() => handleCompleteAuth(), 600);
+                    }}
+                    onError={(msg) => setErrorMsg(msg)}
+                    fallbackSignIn={signInWithGithub}
+                  />
+                </div>
+                <div className={`relative ${mode === 'signup' ? 'pt-3 pb-0.5' : 'pt-3 pb-1'}`}>
+                  <div className="absolute inset-0 top-2 flex items-center">
+                    <div className={`w-full border-t ${ui.divider}`} />
+                  </div>
+                  <div className="relative flex justify-center text-[10px] uppercase font-mono tracking-widest">
+                    <span className={`px-3 ${ui.dividerText}`}>or email</span>
+                  </div>
                 </div>
               </div>
+            )}
 
-              {/* Right Column: Name, Email, Password, Password Requirements & Next button */}
-              <div className="mt-4 md:mt-0">
-                {/* Alert Messages */}
-                {errorMsg && (
-                  <div className="mb-3.5 flex items-start gap-2.5 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs leading-relaxed animate-fade-in">
-                    <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-400" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-
-                {successMsg && (
-                  <div className="mb-3.5 flex items-start gap-2.5 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs leading-relaxed animate-fade-in">
-                    <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-400" />
-                    <span>{successMsg}</span>
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-3">
+            {/* Form */}
+            <form onSubmit={handleSubmit} className={mode === 'signup' ? 'space-y-2.5' : 'space-y-3.5'}>
+              {mode === 'signup' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                    <label className={`block text-xs font-medium mb-1 ${ui.label}`}>
                       Name
                     </label>
                     <input
@@ -294,13 +350,12 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                       autoFocus
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. Operator"
-                      className="w-full px-3.5 py-2 text-sm bg-[#080d16] border border-slate-700/80 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-lg outline-none text-slate-100 placeholder-slate-500 transition-colors"
+                      placeholder="Your name"
+                      className={`w-full px-3 py-2 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
                     />
                   </div>
-
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                    <label className={`block text-xs font-medium mb-1 ${ui.label}`}>
                       Email
                     </label>
                     <input
@@ -309,173 +364,13 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full px-3.5 py-2 text-sm bg-[#080d16] border border-slate-700/80 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-lg outline-none text-slate-100 placeholder-slate-500 transition-colors"
+                      className={`w-full px-3 py-2 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
                     />
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="w-full pl-3.5 pr-10 py-2 text-sm bg-[#080d16] border border-slate-700/80 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-lg outline-none text-slate-100 placeholder-slate-500 transition-colors"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 cursor-pointer p-1"
-                      >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-
-                    {/* Password guidelines ONLY visible during sign up */}
-                    <PasswordRequirements
-                      conditions={conditions}
-                      shakeActive={shakeActive}
-                    />
-                  </div>
-
-                  {/* Action Row */}
-                  <div className="pt-2 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('signin');
-                        setErrorMsg(null);
-                        setSuccessMsg(null);
-                      }}
-                      className="md:hidden text-sm font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
-                    >
-                      Sign in instead
-                    </button>
-                    <div className="hidden md:block">
-                      <span className="text-[11px] font-mono text-slate-500">
-                        {allConditionsMet ? (
-                          <span className="text-emerald-400">✓ Ready to register</span>
-                        ) : (
-                          `${conditions.filter((c) => c.satisfied).length}/5 conditions met`
-                        )}
-                      </span>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="px-7 py-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-semibold text-sm rounded-lg transition-all shadow-md cursor-pointer flex items-center gap-2"
-                    >
-                      {loading ? (
-                        <Radar size={16} className="animate-spin text-slate-950" />
-                      ) : (
-                        'Next'
-                      )}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          ) : (
-            /* ==============================================================
-               STANDARD 1-COLUMN LAYOUT (SIGN-IN & RECOVERY)
-               ============================================================== */
-            <>
-              {/* Logo & Header */}
-              <div className="mb-6">
-                <div className="flex items-center gap-2.5 mb-5">
-                  <div className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shadow-xs">
-                    <Radar size={20} />
-                  </div>
-                  <div>
-                    <span className="font-mono font-bold text-sm tracking-wider text-white">
-                      MANEKSHAW.VISION
-                    </span>
-                  </div>
                 </div>
-
-                {mode === 'signin' && (
-                  <>
-                    <h1 className="text-2xl font-semibold text-white tracking-tight mb-2">
-                      Sign in
-                    </h1>
-                    <p className="text-sm text-slate-400">
-                      to continue to Manekshaw.Vision
-                    </p>
-                  </>
-                )}
-
-                {mode === 'forgot' && (
-                  <>
-                    <h1 className="text-2xl font-semibold text-white tracking-tight mb-2">
-                      Account recovery
-                    </h1>
-                    <p className="text-sm text-slate-400">
-                      Enter your email to receive a password reset link
-                    </p>
-                  </>
-                )}
-              </div>
-
-              {/* Alert Messages */}
-              {errorMsg && (
-                <div className="mb-5 flex items-start gap-2.5 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs leading-relaxed animate-fade-in">
-                  <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-400" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              {successMsg && (
-                <div className="mb-5 flex items-start gap-2.5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs leading-relaxed animate-fade-in">
-                  <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-400" />
-                  <span>{successMsg}</span>
-                </div>
-              )}
-
-              {/* OAuth Sign-in */}
-              {mode !== 'forgot' && (
-                <div className="mb-6 space-y-2">
-                  <GoogleSignInButton
-                    onSuccess={() => {
-                      setSuccessMsg('Signed in successfully');
-                      setTimeout(() => {
-                        handleCompleteAuth();
-                      }, 600);
-                    }}
-                    onError={(msg) => setErrorMsg(msg)}
-                    fallbackSignIn={signInWithGoogle}
-                  />
-
-                  <GithubSignInButton
-                    onSuccess={() => {
-                      setSuccessMsg('Signed in successfully');
-                      setTimeout(() => {
-                        handleCompleteAuth();
-                      }, 600);
-                    }}
-                    onError={(msg) => setErrorMsg(msg)}
-                    fallbackSignIn={signInWithGithub}
-                  />
-
-                  <div className="relative my-4">
-                    <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-slate-800"></div>
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase font-mono tracking-wider">
-                      <span className="bg-[#0c121e] px-3 text-slate-500">Or continue with email</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-5">
+              ) : (
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className={`block text-xs font-medium mb-1.5 ${ui.label}`}>
                     Email
                   </label>
                   <input
@@ -485,127 +380,229 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#080d16] border border-slate-700/80 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-lg outline-none text-slate-100 placeholder-slate-500 transition-colors"
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${ui.input}`}
                   />
                 </div>
+              )}
 
-                {mode !== 'forgot' && (
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              {mode !== 'forgot' && (
+                <div>
+                  <div className={`flex items-center justify-between ${mode === 'signup' ? 'mb-1' : 'mb-1.5'}`}>
+                    <label className={`text-xs font-medium ${ui.label}`}>
                       Password
                     </label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-[#080d16] border border-slate-700/80 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 rounded-lg outline-none text-slate-100 placeholder-slate-500 transition-colors"
-                      />
+                    {mode === 'signin' && (
                       <button
                         type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 cursor-pointer p-1"
+                        onClick={() => switchMode('forgot')}
+                        className={`text-xs font-medium hover:underline cursor-pointer ${ui.accent}`}
                       >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        Forgot?
                       </button>
-                    </div>
-
-                    <div className="mt-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('forgot');
-                          setErrorMsg(null);
-                          setSuccessMsg(null);
-                        }}
-                        className="text-xs text-sky-400 hover:text-sky-300 transition-colors cursor-pointer font-medium"
-                      >
-                        Forgot password?
-                      </button>
-                    </div>
+                    )}
                   </div>
-                )}
-
-                {/* Action Row */}
-                <div className="pt-4 flex items-center justify-between">
-                  {mode === 'signin' && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('signup');
-                          setErrorMsg(null);
-                          setSuccessMsg(null);
-                        }}
-                        className="text-sm font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
-                      >
-                        Create account
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-semibold text-sm rounded-lg transition-all shadow-md cursor-pointer flex items-center gap-2"
-                      >
-                        {loading ? (
-                          <Radar size={16} className="animate-spin text-slate-950" />
-                        ) : (
-                          'Sign in'
-                        )}
-                      </button>
-                    </>
-                  )}
-
-                  {mode === 'forgot' && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMode('signin');
-                          setErrorMsg(null);
-                          setSuccessMsg(null);
-                        }}
-                        className="text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
-                      >
-                        Back to sign in
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-semibold text-sm rounded-lg transition-all shadow-md cursor-pointer flex items-center gap-2"
-                      >
-                        {loading ? (
-                          <Radar size={16} className="animate-spin text-slate-950" />
-                        ) : (
-                          'Send link'
-                        )}
-                      </button>
-                    </>
-                  )}
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      className={`w-full pr-10 text-sm border rounded-lg outline-none focus:ring-2 transition-colors ${
+                        mode === 'signup' ? 'px-3 py-2' : 'px-3.5 py-2.5'
+                      } ${ui.input}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer ${ui.muted}`}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
                 </div>
-              </form>
-            </>
-          )}
+              )}
+
+              {mode === 'signup' && (
+                <div
+                  className={`rounded-lg border px-2.5 py-2 ${ui.divider} ${
+                    isLight ? 'bg-[#FAF9F5]' : 'bg-[#0B0E14]'
+                  } ${shakeActive ? 'animate-shake' : ''}`}
+                >
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                    {conditions.map((c) => (
+                      <span
+                        key={c.id}
+                        className={`inline-flex items-center gap-1.5 text-[10.5px] font-mono truncate ${
+                          c.satisfied ? 'text-emerald-400' : isLight ? 'text-[#75746E]' : 'text-[#94A3B8]'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            c.satisfied ? 'bg-emerald-400' : 'bg-amber-400/80'
+                          }`}
+                        />
+                        <span className="truncate">{c.label.replace(/^At least /, '')}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 cursor-pointer ${
+                  mode === 'signup' ? 'mt-0.5' : 'mt-1'
+                } ${ui.accentBtn}`}
+              >
+                {loading
+                  ? 'Please wait...'
+                  : mode === 'signin'
+                  ? 'Sign in'
+                  : mode === 'signup'
+                  ? 'Create account'
+                  : 'Send reset link'}
+              </button>
+            </form>
+
+            {/* Mode Switch */}
+            <div className={`${mode === 'signup' ? 'mt-4 pt-3.5' : 'mt-6 pt-5'} border-t flex items-center justify-between text-xs ${ui.divider}`}>
+              {mode === 'signin' ? (
+                <>
+                  <span className={ui.muted}>New here?</span>
+                  <button
+                    type="button"
+                    onClick={() => switchMode('signup')}
+                    className={`font-semibold inline-flex items-center gap-0.5 hover:underline cursor-pointer ${ui.accent}`}
+                  >
+                    <span>Create account</span>
+                    <ChevronRight size={13} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className={ui.muted}>Already have an account?</span>
+                  <button
+                    type="button"
+                    onClick={() => switchMode('signin')}
+                    className={`font-semibold inline-flex items-center gap-0.5 hover:underline cursor-pointer ${ui.accent}`}
+                  >
+                    <span>Sign in</span>
+                    <ChevronRight size={13} />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Interactive 3D-Tilt Portrait Showcase */}
+          <div
+            onMouseMove={handlePortraitMove}
+            className={`hidden lg:flex lg:col-span-6 border-l flex-col items-center justify-center p-10 relative overflow-hidden ${ui.showcase}`}
+          >
+            {/* Slowly orbiting meridian rings */}
+            <svg
+              className="pointer-events-none absolute inset-0 w-full h-full"
+              viewBox="0 0 460 540"
+              aria-hidden="true"
+            >
+              <g style={{ transformOrigin: '230px 235px', animation: 'auth-orbit 48s linear infinite' }}>
+                <circle cx="230" cy="235" r="185" fill="none" stroke={ui.ringDash} strokeWidth="1" strokeDasharray="3 8" />
+                <circle cx="230" cy="50" r="2.5" fill={ui.ringColor} />
+                <circle cx="415" cy="235" r="2" fill={ui.ringColor} />
+              </g>
+              <g style={{ transformOrigin: '230px 235px', animation: 'auth-orbit-rev 64s linear infinite' }}>
+                <circle cx="230" cy="235" r="152" fill="none" stroke={ui.ringColor} strokeWidth="1" strokeDasharray="24 14" />
+                <circle cx="230" cy="387" r="2.5" fill={ui.ringColor} />
+              </g>
+              <line x1="230" y1="30" x2="230" y2="440" stroke={ui.gridLine} strokeWidth="1" />
+              <line x1="25" y1="235" x2="435" y2="235" stroke={ui.gridLine} strokeWidth="1" />
+            </svg>
+
+            {/* 3D-Tilt Portrait Card */}
+            <div
+              className="relative z-10 w-[238px] aspect-[317/391] rounded-2xl overflow-hidden border transition-transform duration-200 ease-out"
+              style={{
+                borderColor: isLight ? 'rgba(31,30,29,0.14)' : 'rgba(255,255,255,0.14)',
+                boxShadow: isLight
+                  ? '0 28px 50px -20px rgba(31,30,29,0.32)'
+                  : '0 32px 60px -18px rgba(0,0,0,0.85), 0 0 0 1px rgba(96,165,250,0.15)',
+                transform: `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(16px)`,
+                animation: tilt.rx === 0 && tilt.ry === 0 ? 'auth-float 7s ease-in-out infinite' : 'none',
+              }}
+            >
+              <img
+                src="/logo.webp"
+                width="317"
+                height="391"
+                alt="Field Marshal Sam Manekshaw, MC"
+                className="w-full h-full object-cover object-top select-none"
+                draggable={false}
+              />
+              {/* Subtle specular sheen reacting to cursor */}
+              <div
+                className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+                style={{
+                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, ${ui.sheen}, transparent 58%)`,
+                  opacity: 0.75,
+                }}
+              />
+              {/* Gentle bottom vignette */}
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
+                style={{
+                  background: isLight
+                    ? 'linear-gradient(to top, rgba(31,30,29,0.45), transparent)'
+                    : 'linear-gradient(to top, rgba(9,11,15,0.75), transparent)',
+                }}
+              />
+              <div className="absolute bottom-3 left-3.5 right-3.5 text-white">
+                <div className="text-[11px] font-mono uppercase tracking-widest opacity-85">
+                  1914 — 2008
+                </div>
+                <div className="text-xs font-semibold tracking-tight">
+                  Field Marshal Sam Manekshaw, MC
+                </div>
+              </div>
+            </div>
+
+            {/* Quiet Tribute Quote */}
+            <blockquote className="relative z-10 max-w-[330px] text-center mt-8 space-y-2">
+              <p
+                className="text-[13.5px] leading-relaxed italic"
+                style={{ fontFamily: 'var(--font-serif, Georgia, serif)' }}
+              >
+                “Professional knowledge and professional competence are the main attributes of leadership.”
+              </p>
+              <cite className={`block not-italic font-mono text-[10px] uppercase tracking-[0.14em] ${ui.muted}`}>
+                Sam Bahadur
+              </cite>
+            </blockquote>
+          </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full px-8 py-5 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-mono gap-3">
-        <div>
-          <span>MANEKSHAW.VISION</span> • <span>ASTRA DYNAMICS</span>
-        </div>
-        <div className="flex items-center gap-6 text-slate-400">
-          <button onClick={onNavigateHome} className="hover:text-slate-200 transition-colors cursor-pointer">
-            Home
-          </button>
-          <button onClick={onNavigateDashboard} className="hover:text-slate-200 transition-colors cursor-pointer">
-            Dashboard
-          </button>
-          <span className="text-slate-600">•</span>
-          <span className="text-slate-500">Secure Authentication</span>
-        </div>
-      </footer>
+      <style>{`
+        @keyframes auth-orbit {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes auth-orbit-rev {
+          from { transform: rotate(360deg); }
+          to { transform: rotate(0deg); }
+        }
+        @keyframes auth-float {
+          0%, 100% { transform: perspective(1100px) translateY(0px); }
+          50% { transform: perspective(1100px) translateY(-7px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          @keyframes auth-orbit { from, to { transform: none; } }
+          @keyframes auth-orbit-rev { from, to { transform: none; } }
+          @keyframes auth-float { from, to { transform: none; } }
+        }
+      `}</style>
     </div>
   );
 };

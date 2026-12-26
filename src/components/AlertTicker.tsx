@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Radio, ChevronRight, X, ChevronUp, ChevronDown } from 'lucide-react';
 import { IntelNewsItem } from '../types';
+import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 
 interface AlertTickerProps {
   alerts: IntelNewsItem[];
@@ -9,11 +10,12 @@ interface AlertTickerProps {
 
 export const AlertTicker: React.FC<AlertTickerProps> = ({ alerts, onSelectAlert }) => {
   const [isDismissed, setIsDismissed] = useState<boolean>(false);
-
-  if (!alerts || alerts.length === 0 || isDismissed) return null;
-
-  const tickerAlerts = alerts.slice(0, 14);
+  const tickerAlerts = (alerts || []).slice(0, 14);
   const marqueeDurationSec = Math.max(120, tickerAlerts.length * 16);
+  const enabled = tickerAlerts.length > 0 && !isDismissed;
+  const { trackRef, isDragging, trackHandlers } = useDraggableMarquee(marqueeDurationSec, enabled);
+
+  if (!enabled) return null;
 
   return (
     <div className="w-full bg-[var(--bg-sunken)] dark:bg-[var(--bg-surface-subtle)] border-b border-[var(--border-subtle)] px-3 py-1 flex items-center gap-3 overflow-hidden select-none z-20 text-xs font-sans dark:font-mono backdrop-blur-md transition-colors">
@@ -26,8 +28,11 @@ export const AlertTicker: React.FC<AlertTickerProps> = ({ alerts, onSelectAlert 
       {/* Marquee Content */}
       <div className="flex-1 overflow-hidden relative">
         <div
-          className="animate-marquee-dashboard hover:pause flex items-center gap-8 whitespace-nowrap"
-          style={{ animationDuration: `${marqueeDurationSec}s` }}
+          ref={trackRef}
+          {...trackHandlers}
+          className={`flex items-center gap-8 whitespace-nowrap w-max select-none touch-pan-y will-change-transform ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
         >
           {tickerAlerts.concat(tickerAlerts).map((item, idx) => (
             <div

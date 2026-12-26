@@ -293,7 +293,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
       >
         <button
           onClick={() => setIsOpen(true)}
-          className={`flex items-center gap-2 px-2.5 py-1.2 rounded-[6px] font-mono text-xs shadow-xl transition-all group border ${
+          className={`flex items-center gap-2 px-2.5 py-1.2 rounded-[6px] font-mono text-xs shadow-xl transition-colors group border ${
             isLight
               ? 'bg-white/95 text-[#0F172A] border-[#CBD5E1] hover:border-sky-500'
               : 'bg-[rgba(13,19,30,0.84)] text-slate-200 border-white/10 hover:border-sky-500/50'
@@ -729,7 +729,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         className="absolute right-0 top-0 bottom-0 w-[6px] -translate-x-[1px] cursor-ew-resize select-none z-30 group"
       >
         <div
-          className={`w-[2px] h-full ml-auto transition-all ${
+          className={`w-[2px] h-full ml-auto transition-colors ${
             isResizing === 'x' || isResizing === 'corner'
               ? 'bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
               : 'bg-transparent group-hover:bg-[#38BDF8]/60'
@@ -743,7 +743,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
         className="absolute left-0 right-0 bottom-0 h-[6px] -translate-y-[1px] cursor-ns-resize select-none z-30 group"
       >
         <div
-          className={`h-[2px] w-full mt-auto transition-all ${
+          className={`h-[2px] w-full mt-auto transition-colors ${
             isResizing === 'y' || isResizing === 'corner'
               ? 'bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
               : 'bg-transparent group-hover:bg-[#38BDF8]/60'
@@ -761,7 +761,7 @@ export const LayerDock: React.FC<LayerDockProps> = ({
           height="8"
           viewBox="0 0 8 8"
           fill="none"
-          className={`transition-all ${
+          className={`transition-colors ${
             isResizing === 'corner'
               ? 'text-sky-400 scale-110 drop-shadow-[0_0_6px_#38BDF8]'
               : 'text-slate-500 group-hover:text-sky-400'

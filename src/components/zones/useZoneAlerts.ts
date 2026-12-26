@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  createZone, deleteChannel, deleteZone, listChannels, listZones, setChannelEnabled, setZoneEnabled,
+  createZone, deleteChannel, deleteZone, listChannels, listZones, setChannelEnabled, setZoneEnabled, updateZoneName,
   type ChannelInfo, type EventKind, type SavedZone,
 } from '../../services/zones';
 import type { ZoneShape } from '../../lib/geofence';
@@ -14,6 +14,7 @@ export interface ZoneAlertsApi {
   reloadChannels: () => Promise<void>;
   addZone: (input: { name: string; shape: ZoneShape; event_types: EventKind[]; min_magnitude: number }) => Promise<SavedZone>;
   toggleZone: (id: string, enabled: boolean) => Promise<void>;
+  renameZone: (id: string, name: string) => Promise<void>;
   removeZone: (id: string) => Promise<void>;
   toggleChannel: (id: string, enabled: boolean) => Promise<void>;
   removeChannel: (id: string) => Promise<void>;
@@ -68,6 +69,12 @@ export function useZoneAlerts(signedIn: boolean, enabled = true): ZoneAlertsApi 
     setZones((prev) => prev.map((z) => (z.id === id ? { ...z, enabled: on } : z)));
     try { await setZoneEnabled(id, on); } catch (e) { await reload(); throw e; }
   };
+  const renameZone = async (id: string, name: string) => {
+    const trimmed = name.trim().slice(0, 60);
+    if (!trimmed) throw new Error('Give the zone a name.');
+    setZones((prev) => prev.map((z) => (z.id === id ? { ...z, name: trimmed } : z)));
+    try { await updateZoneName(id, trimmed); } catch (e) { await reload(); throw e; }
+  };
   const removeZone = async (id: string) => {
     await deleteZone(id);
     setZones((prev) => prev.filter((z) => z.id !== id));
@@ -81,5 +88,5 @@ export function useZoneAlerts(signedIn: boolean, enabled = true): ZoneAlertsApi 
     setChannels((prev) => prev.filter((c) => c.id !== id));
   };
 
-  return { zones, channels, loading, error, reload, reloadChannels, addZone, toggleZone, removeZone, toggleChannel, removeChannel };
+  return { zones, channels, loading, error, reload, reloadChannels, addZone, toggleZone, renameZone, removeZone, toggleChannel, removeChannel };
 }
