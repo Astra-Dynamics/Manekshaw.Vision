@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ArrowLeft,
   ChevronRight,
+  Compass,
   Moon,
   Sun,
 } from 'lucide-react';
@@ -256,7 +257,8 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
           {/* Left Column: Auth Form */}
           <div className={`lg:col-span-6 flex flex-col justify-center ${mode === 'signup' ? 'p-6 sm:px-8 sm:py-6' : 'p-7 sm:p-10'}`}>
             {/* Brand */}
-            <div className={mode === 'signup' ? 'mb-4' : 'mb-6'}>
+            <div className={`flex items-center gap-2 ${mode === 'signup' ? 'mb-4' : 'mb-6'}`}>
+              <Compass size={19} strokeWidth={1.75} className={`shrink-0 ${ui.accent}`} aria-hidden="true" />
               <span className="font-mono font-bold text-[13px] tracking-[0.09em]">
                 MANEKSHAW<span className={ui.accent}>.</span>VISION
               </span>
