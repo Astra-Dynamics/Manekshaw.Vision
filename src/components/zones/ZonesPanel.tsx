@@ -518,7 +518,7 @@ export const ZonesPanel: React.FC<Props> = ({
       >
         <p
           className="text-[11px] text-[var(--text-secondary)]"
-          style={{ margin: 0, lineHeight: 1.5 }}
+          style={{ margin: 0, lineHeight: 1.5, textAlign: 'center' }}
         >
           Draw an area on the map to get alerted on earthquakes, conflicts, or GPS interference.
         </p>
@@ -538,7 +538,7 @@ export const ZonesPanel: React.FC<Props> = ({
               Sign in to create zones and choose where alerts go.
             </p>
             <button type="button" className={btnAmber} onClick={onSignIn}>
-              Sign in or sign up
+              Login
             </button>
           </div>
         ) : (
