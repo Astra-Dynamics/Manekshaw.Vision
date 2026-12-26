@@ -89,11 +89,44 @@ function ytLiveDevPlugin(): Plugin {
   };
 }
 
+function preloadCriticalFontsPlugin(): Plugin {
+  const WANTED = [
+    /inter-latin-400-normal.*\.woff2$/,
+    /inter-latin-600-normal.*\.woff2$/,
+    /jetbrains-mono-latin-400-normal.*\.woff2$/,
+    /jetbrains-mono-latin-700-normal.*\.woff2$/,
+  ];
+  return {
+    name: 'preload-critical-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const links = Object.keys(ctx.bundle)
+          .filter((file) => WANTED.some((re) => re.test(file)))
+          .map((file) => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: '',
+              href: `/${file}`,
+            },
+            injectTo: 'head' as const,
+          }));
+        return links;
+      },
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     ytLiveDevPlugin(),
+    preloadCriticalFontsPlugin(),
   ],
   resolve: {
     alias: {

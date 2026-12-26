@@ -417,7 +417,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="viewport-media">
                 <img
                   className="viewport-img"
-                  src="/dashboard-preview.jpg"
+                  src="/dashboard-preview.webp"
                   fetchPriority="high"
                   decoding="async"
                   alt="The Manekshaw.Vision live tactical dashboard showing India's unbroken Survey of India boundary, tactical layers panel, live alert ticker, and the Intelligence Desk feed."
