@@ -408,7 +408,7 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <div className="flex items-center gap-1.5">
             <span className="text-xs font-mono font-bold tracking-wider text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
-              MANEKSHAW<span className="text-[var(--accent-text)]">.VISION</span>
+              MANEKSHAW<span className="text-[var(--accent-text)] group-hover:text-[var(--text-primary)] transition-colors">.VISION</span>
             </span>
           </div>
         </a>
