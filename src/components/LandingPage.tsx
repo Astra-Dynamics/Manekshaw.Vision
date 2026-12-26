@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ThemeMode } from '../types';
 import { FAQ_DATA } from '../config/schema';
+import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 import './LandingPage.css';
 
 const UserNav = React.lazy(() => import('./UserNav').then((m) => ({ default: m.UserNav })));
@@ -178,6 +179,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [scrolledPastTop, setScrolledPastTop] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [utcClock, setUtcClock] = useState(() => formatUtcClock(new Date()));
+  const { trackRef: tickerTrackRef, isDragging: tickerDragging, trackHandlers: tickerHandlers } =
+    useDraggableMarquee(90, true);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -283,7 +286,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <span>DISPATCH</span>
         </div>
         <div className="ticker-track-wrap">
-          <div className="animate-marquee">
+          <div
+            ref={tickerTrackRef}
+            {...tickerHandlers}
+            className={tickerDragging ? 'ticker-track is-dragging' : 'ticker-track'}
+            style={{
+              display: 'flex',
+              width: 'max-content',
+              willChange: 'transform',
+              cursor: tickerDragging ? 'grabbing' : 'grab',
+              userSelect: 'none',
+              touchAction: 'pan-y',
+            }}
+          >
             {[...LIVE_TICKERS, ...LIVE_TICKERS].map((item, idx) => (
               <span className="ticker-item" key={`${item.category}-${idx}`}>
                 <span className={`ticker-cat ticker-cat--${item.tone}`}>{item.category}</span>

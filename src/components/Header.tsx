@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { TheaterView, ThemeMode, IntelNewsItem } from '../types';
 import { UserNav } from './UserNav';
+import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 
 interface HeaderProps {
   currentView: TheaterView;
@@ -258,6 +259,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Editable coordinates state
   const [isEditingCoords, setIsEditingCoords] = useState<boolean>(false);
+  const tickerAlertsList = (alerts || []).slice(0, 14);
+  const tickerDurationSec = Math.max(120, tickerAlertsList.length * 16);
+  const { trackRef: headerTickerRef, isDragging: headerTickerDragging, trackHandlers: headerTickerHandlers } =
+    useDraggableMarquee(tickerDurationSec, tickerAlertsList.length > 0);
   const [coordsInput, setCoordsInput] = useState<string>('');
   const coordsInputRef = useRef<HTMLInputElement>(null);
   const clockDropdownRef = useRef<HTMLDivElement>(null);
@@ -575,8 +580,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Center: Seamless Integrated Alert Dispatch Marquee with Mask Fade */}
       {(() => {
-        const tickerAlerts = (alerts || []).slice(0, 14);
-        const marqueeDurationSec = Math.max(120, tickerAlerts.length * 16);
+        const tickerAlerts = tickerAlertsList;
         return (
       <div className="flex-1 min-w-0 mx-2.5 hidden md:flex items-center overflow-hidden h-full">
         <div
@@ -587,8 +591,11 @@ export const Header: React.FC<HeaderProps> = ({
           }}
         >
           <div
-            className="animate-marquee-dashboard flex items-center gap-8 whitespace-nowrap font-mono text-[11px]"
-            style={{ animationDuration: `${marqueeDurationSec}s` }}
+            ref={headerTickerRef}
+            {...headerTickerHandlers}
+            className={`flex items-center gap-8 whitespace-nowrap w-max font-mono text-[11px] select-none touch-pan-y will-change-transform ${
+              headerTickerDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
           >
             {tickerAlerts.length > 0 ? (
               tickerAlerts.concat(tickerAlerts).map((item, idx) => (
