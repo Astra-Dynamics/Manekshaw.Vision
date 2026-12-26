@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
 import {
   Search,
   Globe,
@@ -46,18 +46,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onToggleTheme,
 }) => {
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
+  const [resultsReady, setResultsReady] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const isLight = theme === 'light';
 
-  // Focus input immediately on open
+  // Paint shell + focused input first, then render results on the next frame
   useEffect(() => {
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
+      setResultsReady(false);
+      const id = requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        setResultsReady(true);
+      });
+      return () => cancelAnimationFrame(id);
     }
+    setResultsReady(false);
   }, [isOpen]);
 
   // Build searchable items with pre-lowercased fields for instant filtering
@@ -154,9 +162,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return list;
   }, [theme, isLight, onSelectView, onClose, onToggleTheme, onSelectCountry, onCenterMap]);
 
-  // Ranked instant search: prefix matches first, then contains
+  // Ranked instant search: prefix matches first, then contains (deferred for smooth typing)
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    if (!resultsReady) return [];
+    const q = deferredQuery.trim().toLowerCase();
     if (!q) return items.slice(0, 12);
     const prefix: PaletteItem[] = [];
     const other: PaletteItem[] = [];
@@ -170,7 +179,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       if (prefix.length >= 15) break;
     }
     return prefix.concat(other).slice(0, 15);
-  }, [items, query]);
+  }, [items, deferredQuery, resultsReady]);
 
   // Keyboard navigation + auto-scroll active item into view
   useEffect(() => {
@@ -361,7 +370,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             gap: '2px',
           }}
         >
-          {filtered.length === 0 ? (
+          {!resultsReady ? (
+            <div style={{ padding: '16px', fontSize: '12px', fontFamily: 'var(--font-mono)', color: ui.faint }}>
+              Loading…
+            </div>
+          ) : filtered.length === 0 ? (
             <div
               style={{
                 padding: '40px 16px',

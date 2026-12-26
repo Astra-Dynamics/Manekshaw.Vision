@@ -22,7 +22,8 @@ const MapComponent = React.lazy(() => import('./MapComponent').then(m => ({ defa
 const ZonesPanel = React.lazy(() => import('./zones/ZonesPanel').then(m => ({ default: m.ZonesPanel })));
 const AskManVis = React.lazy(() => import('./AskManVis').then(m => ({ default: m.AskManVis })));
 const CountryBriefModal = React.lazy(() => import('./CountryBriefModal').then(m => ({ default: m.CountryBriefModal })));
-const CommandPalette = React.lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette })));
+const loadCommandPalette = () => import('./CommandPalette').then(m => ({ default: m.CommandPalette }));
+const CommandPalette = React.lazy(loadCommandPalette);
 const IntelWorkspaceDrawer = React.lazy(() => import('./IntelWorkspaceDrawer').then(m => ({ default: m.IntelWorkspaceDrawer })));
 const AuthModal = React.lazy(() => import('./AuthModal').then(m => ({ default: m.AuthModal })));
 
@@ -528,6 +529,17 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
     });
   };
+
+  // Preload CommandPalette chunk when idle so Ctrl+K opens immediately
+  useEffect(() => {
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => { void loadCommandPalette(); }, { timeout: 2000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => { void loadCommandPalette(); }, 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
   useEffect(() => {
