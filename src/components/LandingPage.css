@@ -98,29 +98,31 @@
   --badge-border-ok: rgba(46, 125, 91, 0.22);
 }
 
-.mv-landing *,
-.mv-landing *::before,
-.mv-landing *::after {
-  box-sizing: border-box;
-}
+@layer base {
+  .mv-landing *,
+  .mv-landing *::before,
+  .mv-landing *::after {
+    box-sizing: border-box;
+  }
 
-.mv-landing img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
+  .mv-landing img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
 
-.mv-landing a {
-  color: inherit;
-  text-decoration: none;
-}
+  .mv-landing a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-.mv-landing button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
+  .mv-landing button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
 }
 
 .mv-landing :focus-visible {
@@ -366,6 +368,8 @@
   padding: 11px 18px;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: 8px;
   border: 1px solid transparent;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
