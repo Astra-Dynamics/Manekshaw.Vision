@@ -372,7 +372,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                   <div className="posture-row">
                     <dt>Tactical layers</dt>
-                    <dd>16 overlays</dd>
+                    <dd>11 overlays</dd>
                   </div>
                   <div className="posture-row">
                     <dt>Boundary standard</dt>
@@ -398,20 +398,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
                 <div className="viewport-bar-right">
                   <span className="viewport-tag">GLOBAL / INDIA</span>
-                  <span className="viewport-tag">16 LAYERS</span>
+                  <span className="viewport-tag">11 LAYERS</span>
                 </div>
               </div>
               <div className="viewport-media">
                 <img
                   className="viewport-img"
-                  src="/screenshot-3.webp"
-                  width="1917"
-                  height="911"
-                  alt="The Manekshaw.Vision live tactical map showing fortified frontlines, bases, ADIZ perimeters, and conflict overlays."
+                  src="/dashboard-preview.jpg"
+                  alt="The Manekshaw.Vision live tactical dashboard showing India's unbroken Survey of India boundary, tactical layers panel, live alert ticker, and the Intelligence Desk feed."
                 />
               </div>
               <figcaption className="viewport-caption">
-                <span>FIG 01 —</span> Fortified frontlines, ADIZ perimeters, GNSS interference corridors, and maritime chokepoints read together.
+                <span>FIG 01 —</span> Live tactical dashboard with unbroken Survey of India boundaries, tactical layer controls, maritime chokepoints, and the Intelligence Desk feed.
               </figcaption>
             </figure>
           </div>
