@@ -37,7 +37,7 @@
       "worldMaritimeSharePct": 26.2,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
@@ -410,7 +410,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -453,7 +453,7 @@
       "worldMaritimeSharePct": 29.1,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
@@ -826,7 +826,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -871,7 +871,7 @@
       "worldMaritimeSharePct": 5.3,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
     },
@@ -1244,7 +1244,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -1288,7 +1288,7 @@
       "worldMaritimeSharePct": 6.1,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "note": "EIA figure includes SUMED Pipeline.",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
@@ -1662,7 +1662,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -1707,7 +1707,7 @@
       "worldMaritimeSharePct": 4.6,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "note": "EIA reports combined Turkish Straits.",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
@@ -2081,7 +2081,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -2126,7 +2126,7 @@
       "worldMaritimeSharePct": 6.1,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "note": "Excludes Kiel Canal; PortWatch tracks Oresund Strait.",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
@@ -2500,7 +2500,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -2543,7 +2543,7 @@
       "worldMaritimeSharePct": 2.9,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "note": "EIA reports by fiscal year (Oct 1–Sep 30).",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
@@ -2917,7 +2917,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
@@ -2960,7 +2960,7 @@
       "worldMaritimeSharePct": 11.4,
       "worldSharePeriod": "1H25",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "note": "Alternative route, not a strait.",
       "source": "US EIA — World Oil Transit Chokepoints",
       "sourceUrl": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints"
@@ -3334,7 +3334,7 @@
       ],
       "asOfDate": "2026-12-20",
       "status": "live",
-      "updatedAt": "2026-12-25T15:16:44.955Z",
+      "updatedAt": "2026-12-26T11:42:30.307Z",
       "source": "IMF PortWatch",
       "sourceUrl": "https://portwatch.imf.org/",
       "caveat": "AIS gaps and GNSS jamming can undercount vessel transits."
