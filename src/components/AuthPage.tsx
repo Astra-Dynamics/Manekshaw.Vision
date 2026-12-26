@@ -255,15 +255,8 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
         <div className={`w-full max-w-[960px] rounded-2xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors ${ui.card}`}>
           {/* Left Column: Auth Form */}
           <div className={`lg:col-span-6 flex flex-col justify-center ${mode === 'signup' ? 'p-6 sm:px-8 sm:py-6' : 'p-7 sm:p-10'}`}>
-            {/* Brand with Field Marshal Sam Manekshaw portrait */}
-            <div className={`flex items-center gap-3 ${mode === 'signup' ? 'mb-4' : 'mb-7'}`}>
-              <div className={`w-9 h-9 rounded-lg overflow-hidden border shrink-0 ${ui.divider}`}>
-                <img
-                  src="/logo.webp"
-                  alt="Field Marshal Sam Manekshaw"
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
+            {/* Brand */}
+            <div className={mode === 'signup' ? 'mb-4' : 'mb-6'}>
               <span className="font-mono font-bold text-[13px] tracking-[0.09em]">
                 MANEKSHAW<span className={ui.accent}>.</span>VISION
               </span>
