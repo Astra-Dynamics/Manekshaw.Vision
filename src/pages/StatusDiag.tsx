@@ -116,10 +116,17 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
 
       if (snapRes && snapRes.ok) {
         const sJson = await snapRes.json();
-        if (sJson?.success && Array.isArray(sJson.snapshots)) {
+        if (Array.isArray(sJson?.rows)) {
+          const grouped = new Map<string, { key: string; current: any; previous: any }>();
+          for (const r of sJson.rows) {
+            const entry = grouped.get(r.key) || { key: r.key, current: null, previous: null };
+            if (r.slot === 'current') entry.current = r;
+            else if (r.slot === 'previous') entry.previous = r;
+            grouped.set(r.key, entry);
+          }
           setSnapshotSummary({
-            totalSizeBytes: Number(sJson.totalSizeBytes || 0),
-            snapshots: sJson.snapshots
+            totalSizeBytes: Number(sJson.totalBytes || 0),
+            snapshots: Array.from(grouped.values())
           });
         }
       }

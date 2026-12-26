@@ -119,21 +119,22 @@ async function main() {
 
   const summary = await listSnapshotStatuses(supabaseUrl, serviceKey, Date.now(), 10000);
   console.log(
-    `[snapshot-feeds] Table summary: totalSizeBytes=${summary.totalSizeBytes} (${(summary.totalSizeBytes / 1024).toFixed(1)} KB)`
+    `[snapshot-feeds] Table summary: totalBytes=${summary.totalBytes} (${(summary.totalBytes / 1024).toFixed(1)} KB)`
   );
 
-  const byKey = new Map(summary.snapshots.map((s) => [s.key, s]));
+  const currentByKey = new Map(
+    summary.rows.filter((r) => r.slot === 'current').map((r) => [r.key, r])
+  );
   const failures: string[] = [];
 
   for (const target of TARGETS) {
-    const row = byKey.get(target.key);
-    if (!row || !row.current) {
+    const c = currentByKey.get(target.key);
+    if (!c) {
       failures.push(`${target.key}: missing current snapshot`);
       console.error(`  - ${target.key}: MISSING`);
       continue;
     }
 
-    const c = row.current;
     console.log(
       `  - ${target.key}: age=${c.ageMinutes}m, items=${c.itemCount}, bytes=${c.sizeBytes}, newestItemAt=${c.newestItemAt || 'n/a'}, lastWrite=${c.lastWriteResult || 'n/a'}`
     );
