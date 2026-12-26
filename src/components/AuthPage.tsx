@@ -94,10 +94,6 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
     });
   };
 
-  const handlePortraitLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -507,7 +503,6 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
           {/* Right Column: Interactive 3D-Tilt Portrait Showcase */}
           <div
             onMouseMove={handlePortraitMove}
-            onMouseLeave={handlePortraitLeave}
             className={`hidden lg:flex lg:col-span-6 border-l flex-col items-center justify-center p-10 relative overflow-hidden ${ui.showcase}`}
           >
             {/* Slowly orbiting meridian rings */}
