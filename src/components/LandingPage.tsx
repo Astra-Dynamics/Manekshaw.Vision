@@ -670,7 +670,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="footer-top">
             <div className="footer-brand">
               <span className="brand-word">MANEKSHAW<span className="brand-dot">.</span>VISION</span>
-              <p>Open-source situational awareness.<br />Built by Team Astra Dynamics, New Delhi.</p>
+              <p>Open-source situational awareness.<br />Built by Team Astra Dynamics, India.</p>
             </div>
             <nav className="footer-nav" aria-label="Footer">
               <a href="#platform">Platform</a>
