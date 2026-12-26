@@ -7,12 +7,9 @@ import {
   Info,
   Loader2,
   Locate,
-  Mail,
-  MessageSquare,
   MoreVertical,
   Pencil,
   Pentagon,
-  Send,
   Trash2,
   X,
 } from 'lucide-react';
@@ -43,11 +40,51 @@ interface Props {
 }
 
 const ALL_KINDS: EventKind[] = ['earthquake', 'acled', 'gps_jamming'];
+
+const TelegramLogo: React.FC = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+    <circle cx="12" cy="12" r="12" fill="#229ED9" />
+    <path
+      d="M17.3 7.6 15.4 16.5c-.1.6-.5.8-1 .5l-2.7-2-1.3 1.2c-.1.1-.3.3-.6.3l.2-2.8 5.1-4.6c.2-.2-.1-.3-.3-.1l-6.3 4-2.7-.8c-.6-.2-.6-.6.1-.9l10.5-4c.5-.2.9.1.8.7Z"
+      fill="#fff"
+    />
+  </svg>
+);
+
+const DiscordLogo: React.FC = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+    <rect width="24" height="24" rx="6" fill="#5865F2" />
+    <path
+      d="M16.9 8.2a10.4 10.4 0 0 0-2.6-.8l-.3.6a9.6 9.6 0 0 0-4 0l-.3-.6c-.9.2-1.8.4-2.6.8-1.6 2.4-2.1 4.7-1.9 7 1.1.8 2.2 1.3 3.2 1.6l.6-1a6.4 6.4 0 0 1-1-.5l.2-.2a7.5 7.5 0 0 0 6.6 0l.2.2c-.3.2-.7.4-1 .5l.6 1c1-.3 2.1-.8 3.2-1.6.3-2.6-.4-4.9-1.9-7ZM9.7 13.7c-.6 0-1.1-.6-1.1-1.3s.5-1.3 1.1-1.3 1.1.6 1.1 1.3-.5 1.3-1.1 1.3Zm4.6 0c-.6 0-1.1-.6-1.1-1.3s.5-1.3 1.1-1.3 1.1.6 1.1 1.3-.5 1.3-1.1 1.3Z"
+      fill="#fff"
+    />
+  </svg>
+);
+
+const EmailLogo: React.FC = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+    <rect width="24" height="24" rx="6" fill="#EA4335" />
+    <path
+      d="M6.5 8.5h11a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Zm0 .7 5.5 3.8 5.5-3.8"
+      stroke="#fff"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 const CHANNEL_META = {
-  telegram: { title: 'Telegram', icon: Send },
-  discord: { title: 'Discord', icon: MessageSquare },
-  email: { title: 'Email', icon: Mail },
+  telegram: { title: 'Telegram', Logo: TelegramLogo },
+  discord: { title: 'Discord', Logo: DiscordLogo },
+  email: { title: 'Email', Logo: EmailLogo },
 } as const;
+
+function cleanChannelLabel(kind: keyof typeof CHANNEL_META, rawLabel: string): string {
+  const trimmed = (rawLabel || '').trim();
+  if (!trimmed) return CHANNEL_META[kind].title;
+  return trimmed.replace(/^(telegram|discord|email)\s*[·•-]\s*/i, '');
+}
 
 function kindSummary(z: SavedZone): string {
   return z.event_types
@@ -62,9 +99,9 @@ function kindSummary(z: SavedZone): string {
 }
 
 const btn =
-  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-[var(--hud-border)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer';
+  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-[var(--hud-border)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer shrink-0';
 const btnAmber =
-  'inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-amber-500/55 bg-amber-500/12 text-amber-400 hover:bg-amber-500/20 cursor-pointer';
+  'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed border-amber-500/55 bg-amber-500/12 text-amber-400 hover:bg-amber-500/20 cursor-pointer';
 
 export const ZonesPanel: React.FC<Props> = ({
   open,
@@ -94,6 +131,14 @@ export const ZonesPanel: React.FC<Props> = ({
   const [showSourceInfo, setShowSourceInfo] = useState(false);
   const [telegramLink, setTelegramLink] = useState<string | null>(null);
 
+  // Compact default width; auto height stays above map scale & chokepoints chip.
+  // User can drag-resize (extend) right/bottom edges or corner just like Tactical Layers.
+  const [panelWidth, setPanelWidth] = useState(300);
+  const [panelHeight, setPanelHeight] = useState<number | null>(null);
+  const [isResizing, setIsResizing] = useState<'none' | 'x' | 'y' | 'xy'>('none');
+  const resizeStartRef = useRef({ x: 0, y: 0, w: 300, h: 420 });
+  const panelRef = useRef<HTMLElement | null>(null);
+
   const pollRef = useRef<number | null>(null);
   const renameInputRef = useRef<HTMLInputElement | null>(null);
   const reloadChannelsRef = useRef(api.reloadChannels);
@@ -115,10 +160,45 @@ export const ZonesPanel: React.FC<Props> = ({
     }
   }, [editingZoneId]);
 
+  useEffect(() => {
+    if (isResizing === 'none') return;
+    const onMove = (e: MouseEvent) => {
+      const dx = e.clientX - resizeStartRef.current.x;
+      const dy = e.clientY - resizeStartRef.current.y;
+      if (isResizing === 'x' || isResizing === 'xy') {
+        const nextW = Math.max(268, Math.min(window.innerWidth - 60, resizeStartRef.current.w + dx));
+        setPanelWidth(nextW);
+      }
+      if (isResizing === 'y' || isResizing === 'xy') {
+        const nextH = Math.max(240, Math.min(window.innerHeight - 104, resizeStartRef.current.h + dy));
+        setPanelHeight(nextH);
+      }
+    };
+    const onUp = () => setIsResizing('none');
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, [isResizing]);
+
+  const startResize = (axis: 'x' | 'y' | 'xy', e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = panelRef.current?.getBoundingClientRect();
+    resizeStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      w: rect?.width ?? panelWidth,
+      h: rect?.height ?? panelHeight ?? 420,
+    };
+    setIsResizing(axis);
+  };
+
   const byKind = useMemo(() => new Map<string, ChannelInfo>(channels.map((c) => [c.kind, c])), [channels]);
   const hasWorkingChannel = channels.some((c) => c.verified && c.enabled);
 
-  // While waiting for the user to press Start in Telegram, check every 3 seconds for up to 15 minutes.
   const tg = byKind.get('telegram');
   const waitingForTelegram = Boolean(telegramLink && tg && !tg.verified);
   useEffect(() => {
@@ -235,37 +315,30 @@ export const ZonesPanel: React.FC<Props> = ({
     );
 
   const renderChannel = (kind: keyof typeof CHANNEL_META) => {
-    const meta = CHANNEL_META[kind];
-    const Icon = meta.icon;
+    const { title, Logo } = CHANNEL_META[kind];
     const c = byKind.get(kind);
     const connected = Boolean(c?.verified);
     const menuOpen = openMenuKind === kind;
+    const displayLabel = connected ? cleanChannelLabel(kind, c!.label) : title;
 
     return (
       <div
         key={kind}
-        className="relative rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-subtle)]/40 px-3 py-2.5 transition-colors hover:border-white/[0.14]"
+        className="relative rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-subtle)]/40 px-2.5 py-2 transition-colors hover:border-white/[0.14]"
       >
-        <div className="flex items-center gap-2.5">
-          <Icon size={14} className="text-[var(--text-secondary)] shrink-0" />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                {meta.title}
-              </span>
-              {connected && c!.label && (
-                <span className="text-[11px] text-[var(--text-muted)] truncate">
-                  {c!.label}
-                </span>
-              )}
-            </div>
-            {connected && c!.last_error && (
-              <p className="mt-0.5 text-[10.5px] text-amber-400 truncate">{c!.last_error}</p>
-            )}
-          </div>
+        <div className="flex items-center gap-2 min-w-0">
+          <Logo />
+          <span
+            className={`min-w-0 flex-1 text-xs font-medium text-[var(--text-primary)] ${
+              connected ? 'truncate' : 'whitespace-nowrap'
+            }`}
+            title={connected ? `${title}: ${displayLabel}` : title}
+          >
+            {displayLabel}
+          </span>
 
           {connected ? (
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                   c!.enabled
@@ -278,10 +351,10 @@ export const ZonesPanel: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setOpenMenuKind(menuOpen ? null : kind)}
-                className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
-                aria-label={`${meta.title} actions`}
+                className="rounded-md p-0.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                aria-label={`${title} actions`}
               >
-                <MoreVertical size={14} />
+                <MoreVertical size={13} />
               </button>
             </div>
           ) : kind === 'discord' ? (
@@ -356,7 +429,7 @@ export const ZonesPanel: React.FC<Props> = ({
         {/* Telegram waiting disclosure */}
         {!connected && kind === 'telegram' && waitingForTelegram && (
           <div className="mt-2 pt-2 border-t border-[var(--hud-border)] flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[var(--text-secondary)]">
+            <span className="text-[10.5px] text-[var(--text-secondary)]">
               Press <b>Start</b> in Telegram.
             </span>
             <div className="flex gap-1.5 shrink-0">
@@ -372,9 +445,9 @@ export const ZonesPanel: React.FC<Props> = ({
 
         {/* Discord progressive disclosure */}
         {!connected && kind === 'discord' && discordExpanded && (
-          <div className="mt-2.5 pt-2.5 border-t border-[var(--hud-border)] space-y-2">
-            <label className="block text-[11px] text-[var(--text-muted)]" htmlFor="discord-url">
-              Webhook URL (Server settings → Integrations → Webhooks)
+          <div className="mt-2 pt-2 border-t border-[var(--hud-border)] space-y-2">
+            <label className="block text-[10.5px] text-[var(--text-muted)]" htmlFor="discord-url">
+              Webhook URL (Integrations → Webhooks)
             </label>
             <input
               id="discord-url"
@@ -384,7 +457,7 @@ export const ZonesPanel: React.FC<Props> = ({
               autoComplete="off"
               spellCheck={false}
               placeholder="https://discord.com/api/webhooks/…"
-              className="w-full rounded-md border border-[var(--hud-border)] bg-transparent px-2.5 py-1.5 text-[11px] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-400/70"
+              className="w-full rounded-md border border-[var(--hud-border)] bg-transparent px-2 py-1.5 text-[11px] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-400/70"
             />
             <button
               type="button"
@@ -403,38 +476,45 @@ export const ZonesPanel: React.FC<Props> = ({
 
   return (
     <aside
-      className="fixed left-[44px] top-[84px] bottom-4 z-40 w-[332px] max-w-[calc(100vw-56px)] flex flex-col overflow-hidden rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] shadow-2xl"
+      ref={panelRef}
       aria-label="Alert Zones"
+      className="fixed left-[44px] top-[84px] z-40 flex flex-col overflow-hidden rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] shadow-2xl"
+      style={{
+        width: `${panelWidth}px`,
+        maxWidth: 'calc(100vw - 56px)',
+        height: panelHeight ? `${panelHeight}px` : undefined,
+        maxHeight: panelHeight ? `${panelHeight}px` : 'calc(100vh - 156px)',
+      }}
     >
       {/* Header */}
-      <header className="shrink-0 flex items-center gap-2 border-b border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3.5 py-3">
-        <Hexagon size={15} className="text-amber-400 shrink-0" />
-        <h2 className="text-xs font-mono font-semibold tracking-wider text-[var(--text-primary)]">
+      <header className="shrink-0 flex items-center gap-2 border-b border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-3 py-2.5">
+        <Hexagon size={14} className="text-amber-400 shrink-0" />
+        <h2 className="text-[11px] font-mono font-semibold tracking-wider text-[var(--text-primary)]">
           ALERT ZONES
         </h2>
         {signedIn && (
-          <span className="text-[11px] font-mono text-[var(--text-muted)]">
+          <span className="text-[10.5px] font-mono text-[var(--text-muted)]">
             {zones.length}/{ZONE_LIMITS.maxZonesPerUser}
           </span>
         )}
         <button
           type="button"
           onClick={onClose}
-          className="ml-auto rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
+          className="ml-auto rounded-md p-0.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer"
           aria-label="Close"
         >
-          <X size={14} />
+          <X size={13} />
         </button>
       </header>
 
-      {/* Body */}
-      <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-6">
-        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+      {/* Body (compact auto height by default so chokepoints & scale stay visible) */}
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+        <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
           Draw an area on the map to get alerted on earthquakes, conflicts, or GPS interference.
         </p>
 
         {!signedIn ? (
-          <div className="rounded-lg border border-[var(--hud-border)] p-4 text-center space-y-3">
+          <div className="rounded-lg border border-[var(--hud-border)] p-3 text-center space-y-2.5">
             <p className="text-xs text-[var(--text-primary)]">
               Sign in to create zones and choose where alerts go.
             </p>
@@ -447,7 +527,7 @@ export const ZonesPanel: React.FC<Props> = ({
             {notice && (
               <p
                 role={notice.tone === 'error' ? 'alert' : 'status'}
-                className={`rounded-md border px-2.5 py-2 text-[11px] ${
+                className={`rounded-md border px-2.5 py-1.5 text-[11px] ${
                   notice.tone === 'error'
                     ? 'border-red-500/40 bg-red-500/10 text-red-400'
                     : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
@@ -464,15 +544,15 @@ export const ZonesPanel: React.FC<Props> = ({
 
             {/* 1. Draw Tools */}
             {!draftShape && (
-              <section aria-label="Draw a zone" className="space-y-2 py-0.5">
-                <div className="flex gap-2.5">
+              <section aria-label="Draw a zone" className="space-y-1.5">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     className={`${btnAmber} flex-1 justify-center`}
                     disabled={zones.length >= ZONE_LIMITS.maxZonesPerUser || drawMode === 'circle'}
                     onClick={() => onStartDraw('circle')}
                   >
-                    <CircleIcon size={13} />
+                    <CircleIcon size={12} />
                     Draw circle
                   </button>
                   <button
@@ -481,7 +561,7 @@ export const ZonesPanel: React.FC<Props> = ({
                     disabled={zones.length >= ZONE_LIMITS.maxZonesPerUser || drawMode === 'polygon'}
                     onClick={() => onStartDraw('polygon')}
                   >
-                    <Pentagon size={13} />
+                    <Pentagon size={12} />
                     Draw outline
                   </button>
                 </div>
@@ -490,11 +570,6 @@ export const ZonesPanel: React.FC<Props> = ({
                     Cancel drawing
                   </button>
                 )}
-                {zones.length >= ZONE_LIMITS.maxZonesPerUser && (
-                  <p className="text-[11px] text-amber-400">
-                    Limit of {ZONE_LIMITS.maxZonesPerUser} zones reached. Delete one to add another.
-                  </p>
-                )}
               </section>
             )}
 
@@ -502,11 +577,11 @@ export const ZonesPanel: React.FC<Props> = ({
             {draftShape && (
               <section
                 aria-label="New zone"
-                className="space-y-3 rounded-lg border border-amber-400/40 bg-amber-500/[0.04] p-3"
+                className="space-y-2.5 rounded-lg border border-amber-400/40 bg-amber-500/[0.04] p-2.5"
               >
-                <p className="text-[11px] font-mono text-amber-400">{describeShape(draftShape)}</p>
+                <p className="text-[10.5px] font-mono text-amber-400">{describeShape(draftShape)}</p>
                 <div>
-                  <label htmlFor="zone-name" className="block text-[11px] text-[var(--text-muted)] mb-1">
+                  <label htmlFor="zone-name" className="block text-[10.5px] text-[var(--text-muted)] mb-1">
                     Name
                   </label>
                   <input
@@ -514,11 +589,11 @@ export const ZonesPanel: React.FC<Props> = ({
                     value={name}
                     maxLength={60}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-md border border-[var(--hud-border)] bg-transparent px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:border-amber-400/70"
+                    className="w-full rounded-md border border-[var(--hud-border)] bg-transparent px-2 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:border-amber-400/70"
                   />
                 </div>
-                <fieldset className="space-y-1.5">
-                  <legend className="text-[11px] text-[var(--text-muted)] mb-1">Alert me about</legend>
+                <fieldset className="space-y-1">
+                  <legend className="text-[10.5px] text-[var(--text-muted)] mb-0.5">Alert me about</legend>
                   {ALL_KINDS.map((k) => (
                     <label key={k} className="flex items-center gap-2 text-xs text-[var(--text-primary)] cursor-pointer">
                       <input type="checkbox" checked={kinds.includes(k)} onChange={() => toggleKind(k)} />
@@ -528,14 +603,14 @@ export const ZonesPanel: React.FC<Props> = ({
                 </fieldset>
                 {kinds.includes('earthquake') && (
                   <div>
-                    <label htmlFor="zone-mag" className="block text-[11px] text-[var(--text-muted)] mb-1">
+                    <label htmlFor="zone-mag" className="block text-[10.5px] text-[var(--text-muted)] mb-1">
                       Minimum magnitude
                     </label>
                     <select
                       id="zone-mag"
                       value={minMag}
                       onChange={(e) => setMinMag(Number(e.target.value))}
-                      className="rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+                      className="rounded-md border border-[var(--hud-border)] bg-[var(--bg-surface-elevated)] px-2 py-1 text-xs text-[var(--text-primary)]"
                     >
                       {MAGNITUDE_CHOICES.map((m) => (
                         <option key={m} value={m}>
@@ -545,14 +620,14 @@ export const ZonesPanel: React.FC<Props> = ({
                     </select>
                   </div>
                 )}
-                <div className="flex gap-2 pt-1">
+                <div className="flex gap-2 pt-0.5">
                   <button
                     type="button"
                     className={btnAmber}
                     disabled={busy === 'save' || !name.trim() || !kinds.length}
                     onClick={saveZone}
                   >
-                    {busy === 'save' ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
+                    {busy === 'save' ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />}
                     Save zone
                   </button>
                   <button type="button" className={btn} onClick={onDiscardDraft}>
@@ -563,30 +638,30 @@ export const ZonesPanel: React.FC<Props> = ({
             )}
 
             {/* 3. Your Zones */}
-            <section aria-label="Your zones" className="space-y-2.5">
-              <h3 className="text-[11px] font-semibold tracking-wider text-[var(--text-muted)]">
+            <section aria-label="Your zones" className="space-y-2">
+              <h3 className="text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)]">
                 YOUR ZONES
               </h3>
 
               {api.loading && <p className="text-xs text-[var(--text-muted)]">Loading…</p>}
 
               {!api.loading && zones.length === 0 && (
-                <div className="rounded-lg border border-dashed border-[var(--hud-border)] px-3 py-3.5 text-center text-[11px] text-[var(--text-muted)]">
+                <div className="rounded-lg border border-dashed border-[var(--hud-border)] px-2.5 py-2.5 text-center text-[11px] text-[var(--text-muted)]">
                   No zones yet — pick a draw tool above to start.
                 </div>
               )}
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {zones.map((z) => {
                   const isEditing = editingZoneId === z.id;
                   return (
                     <div
                       key={z.id}
-                      className="rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-subtle)]/40 p-2.5"
+                      className="rounded-lg border border-[var(--hud-border)] bg-[var(--bg-surface-subtle)]/40 p-2"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <span
-                          className={`h-2 w-2 rounded-full shrink-0 ${
+                          className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                             z.enabled ? 'bg-amber-400' : 'bg-slate-500'
                           }`}
                         />
@@ -639,9 +714,9 @@ export const ZonesPanel: React.FC<Props> = ({
                               }}
                               title={`Rename ${z.name}`}
                               aria-label={`Rename ${z.name}`}
-                              className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer shrink-0"
+                              className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] cursor-pointer shrink-0"
                             >
-                              <Pencil size={11} />
+                              <Pencil size={10.5} />
                             </button>
                             <button
                               type="button"
@@ -649,25 +724,25 @@ export const ZonesPanel: React.FC<Props> = ({
                               aria-checked={z.enabled}
                               aria-label={`${z.enabled ? 'Pause' : 'Resume'} ${z.name}`}
                               onClick={() => run(`z-${z.id}`, () => api.toggleZone(z.id, !z.enabled))}
-                              className={`relative h-4 w-7 rounded-full transition-colors cursor-pointer shrink-0 ${
+                              className={`relative h-3.5 w-6 rounded-full transition-colors cursor-pointer shrink-0 ${
                                 z.enabled ? 'bg-amber-400' : 'bg-slate-600'
                               }`}
                             >
                               <span
-                                className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${
-                                  z.enabled ? 'left-3.5' : 'left-0.5'
+                                className={`absolute top-0.5 h-2.5 w-2.5 rounded-full bg-white transition-all ${
+                                  z.enabled ? 'left-3' : 'left-0.5'
                                 }`}
                               />
                             </button>
                           </>
                         )}
                       </div>
-                      <p className="mt-1.5 text-[10.5px] text-[var(--text-muted)]">
+                      <p className="mt-1 text-[10px] text-[var(--text-muted)]">
                         {describeShape(z.shape)} · {kindSummary(z)}
                       </p>
-                      <div className="mt-2 flex gap-1.5">
+                      <div className="mt-1.5 flex gap-1.5">
                         <button type="button" className={btn} onClick={() => onFlyTo(z.shape)}>
-                          <Locate size={11} />
+                          <Locate size={10} />
                           Show
                         </button>
                         {confirmDelete === z.id ? (
@@ -695,7 +770,7 @@ export const ZonesPanel: React.FC<Props> = ({
                               );
                             }}
                           >
-                            <Trash2 size={11} />
+                            <Trash2 size={10} />
                             Delete
                           </button>
                         )}
@@ -706,20 +781,20 @@ export const ZonesPanel: React.FC<Props> = ({
               </div>
             </section>
 
-            {/* 4. Where Alerts Go (Slim rows + progressive disclosure) */}
-            <section aria-label="Notification channels" className="space-y-2.5">
-              <h3 className="text-[11px] font-semibold tracking-wider text-[var(--text-muted)]">
+            {/* 4. Where Alerts Go */}
+            <section aria-label="Notification channels" className="space-y-2">
+              <h3 className="text-[10.5px] font-semibold tracking-wider text-[var(--text-muted)]">
                 WHERE ALERTS GO
               </h3>
               {zones.length > 0 && !hasWorkingChannel && (
                 <p
                   role="status"
-                  className="rounded-md border border-amber-400/40 bg-amber-400/10 px-2.5 py-2 text-[11px] text-amber-400"
+                  className="rounded-md border border-amber-400/40 bg-amber-400/10 px-2.5 py-1.5 text-[10.5px] text-amber-400"
                 >
                   Connect at least one channel below to receive alerts.
                 </p>
               )}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {(['telegram', 'discord', 'email'] as const).map(renderChannel)}
               </div>
             </section>
@@ -728,9 +803,9 @@ export const ZonesPanel: React.FC<Props> = ({
       </div>
 
       {/* Compact Footer with expandable source info */}
-      <footer className="shrink-0 border-t border-[var(--hud-border)] px-3.5 py-2.5 bg-[var(--bg-surface-elevated)]">
-        <div className="flex items-center justify-between gap-2 text-[10.5px] text-[var(--text-muted)]">
-          <span>Updated ~10 min · Sources: USGS, ACLED, GPSJam</span>
+      <footer className="shrink-0 border-t border-[var(--hud-border)] px-3 py-2 bg-[var(--bg-surface-elevated)]">
+        <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--text-muted)]">
+          <span className="truncate">Updated ~10 min · USGS, ACLED, GPSJam</span>
           <button
             type="button"
             onClick={() => setShowSourceInfo((v) => !v)}
@@ -738,15 +813,32 @@ export const ZonesPanel: React.FC<Props> = ({
             aria-label="Alert source schedule and details"
             title="View schedule details"
           >
-            <Info size={12} />
+            <Info size={11.5} />
           </button>
         </div>
         {showSourceInfo && (
-          <p className="mt-2 pt-2 border-t border-[var(--hud-border)] text-[10.5px] leading-relaxed text-[var(--text-muted)]">
-            Checked every ~10 minutes. Earthquakes: USGS. Conflict events: ACLED (publishes weekly). GPS interference: GPSJam (daily, newly flagged areas). Only new events appearing after you save a zone trigger alerts. Messages are batched with a daily limit per channel.
+          <p className="mt-1.5 pt-1.5 border-t border-[var(--hud-border)] text-[10px] leading-relaxed text-[var(--text-muted)]">
+            Checked every ~10 minutes. Earthquakes: USGS. Conflict events: ACLED (weekly). GPS interference: GPSJam (daily, newly flagged areas). Only new events after saving trigger alerts.
           </p>
         )}
       </footer>
+
+      {/* Drag-resize (extend) handles matching Tactical Layers */}
+      <div
+        onMouseDown={(e) => startResize('x', e)}
+        className="absolute right-0 top-0 bottom-0 w-[6px] cursor-ew-resize select-none z-30"
+        title="Drag to widen"
+      />
+      <div
+        onMouseDown={(e) => startResize('y', e)}
+        className="absolute left-0 right-0 bottom-0 h-[6px] cursor-ns-resize select-none z-30"
+        title="Drag to extend"
+      />
+      <div
+        onMouseDown={(e) => startResize('xy', e)}
+        className="absolute right-0 bottom-0 w-[12px] h-[12px] cursor-nwse-resize select-none z-40"
+        title="Drag to resize"
+      />
     </aside>
   );
 };
