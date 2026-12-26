@@ -570,10 +570,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
 
             {/* Quiet Tribute Quote */}
             <blockquote className="relative z-10 max-w-[330px] text-center mt-8 space-y-2">
-              <p
-                className="text-[13.5px] leading-relaxed italic"
-                style={{ fontFamily: 'var(--font-serif, Georgia, serif)' }}
-              >
+              <p className="text-[13.5px] leading-relaxed italic">
                 “Professional knowledge and professional competence are the main attributes of leadership.”
               </p>
               <cite className={`block not-italic font-mono text-[10px] uppercase tracking-[0.14em] ${ui.muted}`}>
