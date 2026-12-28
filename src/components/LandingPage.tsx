@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronRight, Hash, Lock, MessageSquare } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Hash, Lock, MessageSquare } from 'lucide-react';
 import { IntelNewsItem, ThemeMode } from '../types';
 import { fetchLiveNewsDispatches } from '../services/newsService';
 import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
@@ -139,6 +139,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     };
   }, []);
 
+  const handleOpenDispatchDossier = (item: IntelNewsItem) => {
+    try {
+      sessionStorage.setItem('mv_pending_dispatch_alert', JSON.stringify(item));
+    } catch {
+      // ignore storage errors
+    }
+    onLaunchDashboard();
+  };
+
   const marqueeDurationSec = Math.max(120, liveDispatches.length * 16);
   const marqueeEnabled = liveDispatches.length > 0;
   const { trackRef: tickerTrackRef, isDragging: tickerDragging, trackHandlers: tickerHandlers } =
@@ -210,7 +219,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         })}
       </nav>
 
-      {/* Live Dispatch Ticker (Editorial theme + dual-theme Instagram-style skeleton) */}
+      {/* Live Dispatch Ticker (matches sample styling + dual-theme Instagram-style skeleton) */}
       <div className="mv-ed-ticker" role="region" aria-label="Live telemetry dispatches">
         <span className="mv-ed-ticker-label">
           <span
@@ -241,17 +250,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     key={`${item.id}-${idx}`}
                     type="button"
-                    onClick={onLaunchDashboard}
+                    onClick={() => handleOpenDispatchDossier(item)}
                     className="mv-ed-ticker-item mv-ed-ticker-item--btn"
+                    title="Open in dashboard dossier"
                   >
                     <span className={`mv-ed-ticker-cat mv-ed-ticker-cat--${tone}`}>
                       {item.category}
                     </span>
                     <span className="mv-ed-ticker-headline">{item.title}</span>
-                    <span className="mv-ed-ticker-meta">
-                      {item.source} · {item.timeAgo}
-                    </span>
-                    <ChevronRight size={12} className="mv-ed-ticker-chevron" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -262,11 +268,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               role="status"
               aria-label="Loading live dispatches"
             >
-              {[220, 260, 190, 240, 200].map((w, i) => (
+              {[240, 290, 220, 260, 230].map((w, i) => (
                 <div key={i} className="mv-ed-ticker-skeleton-item" aria-hidden="true">
                   <span className="mv-skeleton mv-ed-skel-cat" />
                   <span className="mv-skeleton mv-ed-skel-title" style={{ width: w }} />
-                  <span className="mv-skeleton mv-ed-skel-meta" />
                 </div>
               ))}
             </div>

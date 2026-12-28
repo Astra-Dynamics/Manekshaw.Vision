@@ -82,14 +82,21 @@ export function useDraggableMarquee(durationSeconds: number, enabled = true) {
     didDragRef.current = false;
     startXRef.current = e.clientX;
     startOffsetRef.current = offsetRef.current;
-    setIsDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     const dx = e.clientX - startXRef.current;
-    if (Math.abs(dx) > 4) didDragRef.current = true;
+    if (Math.abs(dx) > 4 && !didDragRef.current) {
+      didDragRef.current = true;
+      setIsDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer cannot be captured
+      }
+    }
+    if (!didDragRef.current) return;
 
     const el = trackRef.current;
     const halfWidth = halfWidthRef.current;

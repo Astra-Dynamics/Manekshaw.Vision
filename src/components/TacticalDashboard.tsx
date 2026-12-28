@@ -1936,7 +1936,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   );
 
   const handleSelectAlert = (alert: IntelNewsItem) => {
-    if (alert.coordinates) {
+    if (alert.coordinates && (alert.coordinates[0] !== 0 || alert.coordinates[1] !== 0)) {
       setMapCenter(alert.coordinates);
       setMapZoom(6.0);
     }
@@ -1953,10 +1953,27 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
       source: alert.source,
       link: alert.link
     });
+    setIsRightPanelOpen(true);
     updateActiveTabIntelDesk({
       activeSubTab: 'dossier'
     });
   };
+
+  // Open a dispatch clicked from the landing page ticker directly in the Dossier tab
+  useEffect(() => {
+    if (!isDashboard) return;
+    try {
+      const raw = sessionStorage.getItem('mv_pending_dispatch_alert');
+      if (!raw) return;
+      sessionStorage.removeItem('mv_pending_dispatch_alert');
+      const alert = JSON.parse(raw) as IntelNewsItem;
+      if (alert && alert.id && alert.title) {
+        handleSelectAlert(alert);
+      }
+    } catch {
+      // ignore malformed sessionStorage payload
+    }
+  }, [isDashboard]);
 
   const handleSelectCountry = useCallback(
     ({ code, name }: { code: string; name: string }) => {
