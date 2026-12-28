@@ -1636,9 +1636,28 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                             </span>
                           )}
                         </div>
-                        <span className={`flex items-center gap-0.5 font-bold text-[10.5px] shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-600 dark:text-sky-400'}`}>
-                          Dossier <ChevronRight size={11} />
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {import.meta.env.VITE_ENABLE_PRAGYA === 'true' && (
+                            <a
+                              href={`/pragya?news=${encodeURIComponent(item.id)}`}
+                              target="_blank"
+                              rel="noopener"
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`Ask Pragya about ${item.title}`}
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] border text-[10px] font-mono font-semibold transition-opacity hover:opacity-85"
+                              style={{
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--accent-text)',
+                                background: 'var(--bg-surface-elevated)'
+                              }}
+                            >
+                              Ask Pragya
+                            </a>
+                          )}
+                          <span className={`flex items-center gap-0.5 font-bold text-[10.5px] shrink-0 ${isLight ? 'text-[var(--accent-text)]' : 'text-sky-600 dark:text-sky-400'}`}>
+                            Dossier <ChevronRight size={11} />
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </React.Fragment>

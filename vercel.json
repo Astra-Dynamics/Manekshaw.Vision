@@ -65,6 +65,14 @@
     {
       "source": "/theatre",
       "destination": "/theatre/index.html"
+    },
+    {
+      "source": "/pragya",
+      "destination": "https://pragya-rho.vercel.app/pragya"
+    },
+    {
+      "source": "/pragya/:path*",
+      "destination": "https://pragya-rho.vercel.app/pragya/:path*"
     }
   ]
 }
