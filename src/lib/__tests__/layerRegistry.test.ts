@@ -9,7 +9,6 @@ import {
   formatPopoverDateLabel,
   getLayerConfig,
   validateLayerRegistry,
-  type LayerRegistryEntry,
 } from '../layerRegistry';
 import { normalizeFeedStatus, summarizeFeedHealth } from '../feedHealth';
 

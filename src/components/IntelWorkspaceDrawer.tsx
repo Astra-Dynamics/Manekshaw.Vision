@@ -1,18 +1,17 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createCanvaDragGhost } from '../lib/dragGhost';
 import {
   X,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   Minimize2,
-  Play,
   ExternalLink,
   Plus,
   Tv,
   FileText,
   Flame,
   Swords,
-  Shield,
   Crosshair,
   Trash2,
   Radio,
@@ -21,9 +20,7 @@ import {
   Rows,
   ArrowUp,
   ArrowDown,
-  Sparkles,
-  MoveHorizontal,
-  MoveVertical
+  MoveHorizontal
 } from 'lucide-react';
 import {
   WorkspaceDrawerTab,
@@ -32,7 +29,6 @@ import {
   WorkspaceColumn,
   ThemeMode
 } from '../types';
-import { getYouTubeEmbedUrl } from '../utils/youtubeResolver';
 import { LiveStreamCard } from './LiveStreamCard';
 
 interface IntelWorkspaceDrawerProps {
@@ -91,7 +87,7 @@ const WorkspaceHeaderButton: React.FC<WorkspaceHeaderButtonProps> = ({
   active = false,
   activeClassName,
   onClick,
-  title,
+  title: _title,
   className = '',
   isLight = false
 }) => {
@@ -166,7 +162,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
   const [isConfirmingCloseAll, setIsConfirmingCloseAll] = useState(false);
   const confirmCloseAllTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [isDragOver, setIsDragOver] = useState(false);
+  const [, setIsDragOver] = useState(false);
   const [editingTabId, setEditingTabId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
   const [isResizingDrawer, setIsResizingDrawer] = useState(false);
@@ -211,7 +207,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
 
   // Flattened items for badges & counts
   const allItems = localRows.flatMap((r) => r.columns.map((c) => c.item));
-  const videoCount = allItems.filter((i) => i.type === 'video').length;
 
   // Reset tab confirmation when active tab changes
   useEffect(() => {
@@ -644,41 +639,6 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
   };
 
   // -------------------------------------------------------------
-  // Canva-Style Drag Ghost Token
-  // -------------------------------------------------------------
-  const createCanvaDragGhost = (e: React.DragEvent, tokenType: string, label: string) => {
-    const isLight = !isDark;
-    const ghost = document.createElement('div');
-    ghost.style.position = 'absolute';
-    ghost.style.top = '-1000px';
-    ghost.style.left = '-1000px';
-    ghost.style.width = '140px';
-    ghost.style.height = '36px';
-    ghost.style.background = isLight ? '#C6613F' : '#0EA5E9';
-    ghost.style.color = isLight ? '#FFFFFF' : '#080C14';
-    ghost.style.border = isLight ? '1px solid #FAF9F5' : '1px solid #F8FAFC';
-    ghost.style.borderRadius = '4px';
-    ghost.style.boxShadow = isLight ? '0 8px 20px rgba(31, 30, 29, 0.25)' : '0 12px 24px rgba(0, 0, 0, 0.7)';
-    ghost.style.fontFamily = 'monospace';
-    ghost.style.fontSize = '11px';
-    ghost.style.fontWeight = '700';
-    ghost.style.display = 'flex';
-    ghost.style.alignItems = 'center';
-    ghost.style.gap = '6px';
-    ghost.style.padding = '0 10px';
-    ghost.style.zIndex = '99999';
-    ghost.style.pointerEvents = 'none';
-    ghost.innerHTML = `<span style="background:${isLight ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.25)'};padding:2px 4px;border-radius:2px;font-size:10px;">${tokenType}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80px;">${label}</span>`;
-    document.body.appendChild(ghost);
-    e.dataTransfer.setDragImage(ghost, 70, 18);
-    setTimeout(() => {
-      if (document.body.contains(ghost)) {
-        document.body.removeChild(ghost);
-      }
-    }, 0);
-  };
-
-  // -------------------------------------------------------------
   // 2D Row/Column Placement Engine
   // -------------------------------------------------------------
   const insertColumnAtTarget = (
@@ -755,7 +715,7 @@ export const IntelWorkspaceDrawer: React.FC<IntelWorkspaceDrawerProps> = ({
   ) => {
     e.stopPropagation();
     const tokenType = item.type === 'video' ? '▶ VID' : item.type === 'hotspot' ? '🔥 HOT' : '📄 INTEL';
-    createCanvaDragGhost(e, tokenType, item.title);
+    createCanvaDragGhost(e, tokenType, item.title, !isDark);
 
     const payload = {
       source: 'INTEL_WORKSPACE',

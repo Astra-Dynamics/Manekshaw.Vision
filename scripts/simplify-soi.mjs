@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 const inputPath = path.resolve('src/data/india-soi.json');
-const outputPath = path.resolve('src/data/indiaOfficialBoundary.ts');
+const outputPath = path.resolve('public/data/india-official-boundary.geojson');
 
 // Ramer-Douglas-Peucker simplification algorithm
 function getSqDist(p1, p2) {
@@ -132,13 +132,7 @@ const simplifiedGeoJson = {
   ]
 };
 
-const outputContent = `// Official Sovereign Boundary of the Republic of India as published by Survey of India (SOI)
-// Encompassing Jammu & Kashmir and Ladakh (including PoK, Gilgit-Baltistan and Aksai Chin)
-
-export const INDIA_OFFICIAL_BOUNDARY: GeoJSON.FeatureCollection = ${JSON.stringify(simplifiedGeoJson, null, 2)};
-`;
-
-fs.writeFileSync(outputPath, outputContent, 'utf-8');
+fs.writeFileSync(outputPath, JSON.stringify(simplifiedGeoJson), 'utf-8');
 
 console.log(`Original points: ${totalOriginalPoints} -> Simplified points: ${totalSimplifiedPoints}`);
 console.log(`Output written to ${outputPath}`);

@@ -77,8 +77,8 @@ async function sendTelegramText(token: string, chatId: string, text: string, f: 
 
 async function sendEmailTest(env: ChannelsDeps['env'], to: string, f: F): Promise<{ ok: boolean; error?: string }> {
   const subject = 'Manekshaw.Vision: your zone alerts are connected';
-  const text = 'This is a test. Alerts for your zones will arrive at this address.\nManage your zones: https://manvis.tech';
-  const html = `<p style="font:15px/1.5 system-ui,sans-serif">This is a test. Alerts for your zones will arrive at this address.</p><p><a href="https://manvis.tech">Manage your zones</a></p>`;
+  const text = 'This is a test. Alerts for your zones will arrive at this address.\nManage your zones: https://www.manvis.tech';
+  const html = `<p style="font:15px/1.5 system-ui,sans-serif">This is a test. Alerts for your zones will arrive at this address.</p><p><a href="https://www.manvis.tech">Manage your zones</a></p>`;
   const fromName = env.fromName || 'Manekshaw.Vision';
   let req: { url: string; headers: Record<string, string>; body: unknown };
   if (env.brevoKey && env.fromEmail) {
@@ -151,8 +151,18 @@ export async function handleChannels(deps: ChannelsDeps, authHeader: string | un
 
 /* ------------------------------------------------------------------ Vercel entry point */
 
+const ALLOWED_ORIGINS = new Set([
+  'https://www.manvis.tech',
+  'https://manvis.tech',
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+]);
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = Array.isArray(req.headers?.origin) ? req.headers.origin[0] : req.headers?.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Cache-Control', 'no-store');

@@ -12,23 +12,17 @@ import {
   CheckCircle,
   Crosshair,
   ChevronLeft,
-  Tv,
   Play,
-  PlaySquare,
-  Minimize2,
   Maximize2,
   Minus,
   Plus,
   GripVertical,
   PlusSquare,
-  ArrowUpRight,
   Shield,
   Target,
   Activity,
   Anchor,
-  Plane,
-  Layers,
-  Compass
+  Plane
 } from 'lucide-react';
 import { LAYER_REGISTRY_MAP } from '../lib/layerRegistry';
 import {
@@ -61,6 +55,9 @@ import { OutletLogo, resolveOutletBrand } from './OutletLogo';
 import { formatHumanLabel } from '../utils/labelFormatter';
 import type { AskManVisBriefing } from '../lib/askManVisActions';
 import type { SnapshotStatusMeta } from '../services/sensorAdapter';
+import { createCanvaDragGhost } from '../lib/dragGhost';
+
+export { createCanvaDragGhost };
 
 export interface FeedBannerState {
   text: string;
@@ -158,39 +155,6 @@ export const VIDEO_REGION_GROUPS = [
   { id: 'AFRICA', label: '🌍 AFRICA', title: '🌍 AFRICA', color: '#FBBF24' }
 ];
 
-// Canva-style compact tactical drag ghost token
-export const createCanvaDragGhost = (e: React.DragEvent, tokenType: string, label: string) => {
-  const isLight = typeof document !== 'undefined' && document.body.classList.contains('light-theme');
-  const ghost = document.createElement('div');
-  ghost.style.position = 'absolute';
-  ghost.style.top = '-1000px';
-  ghost.style.left = '-1000px';
-  ghost.style.width = '140px';
-  ghost.style.height = '36px';
-  ghost.style.background = isLight ? '#C6613F' : '#0EA5E9';
-  ghost.style.color = isLight ? '#FFFFFF' : '#080C14';
-  ghost.style.border = isLight ? '1px solid #FAF9F5' : '1px solid #F8FAFC';
-  ghost.style.borderRadius = '4px';
-  ghost.style.boxShadow = isLight ? '0 8px 20px rgba(31, 30, 29, 0.25)' : '0 12px 24px rgba(0, 0, 0, 0.7)';
-  ghost.style.fontFamily = 'monospace';
-  ghost.style.fontSize = '11px';
-  ghost.style.fontWeight = '700';
-  ghost.style.display = 'flex';
-  ghost.style.alignItems = 'center';
-  ghost.style.gap = '6px';
-  ghost.style.padding = '0 10px';
-  ghost.style.zIndex = '99999';
-  ghost.style.pointerEvents = 'none';
-  ghost.innerHTML = `<span style="background:${isLight ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.25)'};padding:2px 4px;border-radius:2px;font-size:10px;">${tokenType}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80px;">${label}</span>`;
-  document.body.appendChild(ghost);
-  e.dataTransfer.setDragImage(ghost, 70, 18);
-  setTimeout(() => {
-    if (document.body.contains(ghost)) {
-      document.body.removeChild(ghost);
-    }
-  }, 0);
-};
-
 interface RightIntelligencePanelProps {
   isOpen: boolean;
   onClose: () => void;
@@ -260,7 +224,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
   severityFilter: propsSeverityFilter,
   onChangeSeverityFilter,
   videoCategoryFilter: propsVideoCategoryFilter,
-  onChangeVideoCategoryFilter,
+  onChangeVideoCategoryFilter: _onChangeVideoCategoryFilter,
   videoRegionFilter: propsVideoRegionFilter,
   onChangeVideoRegionFilter,
   activeVideoChannelId: propsActiveVideoChannelId,
@@ -395,12 +359,8 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
     setCollapsedVideoSections((prev) => ({ ...prev, [sectionKey]: !prev[sectionKey] }));
   };
 
-  const [internalSelectedVideoCategory, setInternalSelectedVideoCategory] = useState<string>('ALL');
+  const [internalSelectedVideoCategory] = useState<string>('ALL');
   const selectedVideoCategory = propsVideoCategoryFilter !== undefined ? propsVideoCategoryFilter : internalSelectedVideoCategory;
-  const setSelectedVideoCategory = (cat: string) => {
-    setInternalSelectedVideoCategory(cat);
-    if (onChangeVideoCategoryFilter) onChangeVideoCategoryFilter(cat);
-  };
 
   const handleDragStartItem = (e: React.DragEvent, drawerItem: WorkspaceDrawerItem) => {
     const tokenType = drawerItem.type === 'video' ? '▶ VID' : drawerItem.type === 'hotspot' ? '🔥 HOT' : '📄 INTEL';

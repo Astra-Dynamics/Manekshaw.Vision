@@ -1,4 +1,5 @@
 import { IntelNewsItem } from '../types';
+import { getLiveIntelDispatches } from './liveFeedAdapter';
 
 export const BREAKING_INTEL_DISPATCHES: IntelNewsItem[] = [
   // ==========================================
@@ -371,7 +372,6 @@ export const BREAKING_INTEL_DISPATCHES: IntelNewsItem[] = [
 
 export async function fetchLiveNewsDispatches(timeRange: string = '7d'): Promise<IntelNewsItem[]> {
   try {
-    const { getLiveIntelDispatches } = await import('./liveFeedAdapter');
     return await getLiveIntelDispatches(timeRange);
   } catch (e) {
     return BREAKING_INTEL_DISPATCHES;

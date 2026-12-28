@@ -17,6 +17,8 @@ import re
 import time
 import base64
 import hashlib
+import ipaddress
+import socket
 import urllib.request
 import urllib.parse
 import urllib.error
@@ -141,6 +143,35 @@ def is_valid_article_url(url: str) -> bool:
     except Exception:
         return False
 
+MAX_REDIRECT_FETCH_BYTES = 64 * 1024
+
+def is_safe_public_url(url: str) -> bool:
+    """Blocks non-HTTP(S) schemes and private/loopback/link-local/metadata IP targets (SSRF guard)."""
+    try:
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+            return False
+        host = parsed.hostname.lower()
+        if host in ('localhost', 'metadata.google.internal'):
+            return False
+        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+        if not infos:
+            return False
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0])
+            if (
+                ip.is_private
+                or ip.is_loopback
+                or ip.is_link_local
+                or ip.is_multicast
+                or ip.is_reserved
+                or ip.is_unspecified
+            ):
+                return False
+        return True
+    except Exception:
+        return False
+
 def resolve_article_url(raw_link: str) -> tuple:
     """
     Follows up to one redirect to get the canonical article URL.
@@ -154,7 +185,9 @@ def resolve_article_url(raw_link: str) -> tuple:
         parsed = urllib.parse.urlparse(raw_link)
         domain = parsed.netloc.lower().lstrip('www.')
         return clean_url(raw_link), domain
-    # Google News / other redirect – follow HEAD to get the real URL
+    # Google News / other redirect – validate URL against SSRF before fetching
+    if not is_safe_public_url(raw_link):
+        return None, ''
     try:
         req = urllib.request.Request(
             raw_link,
@@ -168,11 +201,12 @@ def resolve_article_url(raw_link: str) -> tuple:
         try:
             req = urllib.request.Request(raw_link, headers={'User-Agent': USER_AGENT})
             with urllib.request.urlopen(req, timeout=4) as resp:
+                resp.read(MAX_REDIRECT_FETCH_BYTES)
                 final = resp.geturl()
         except Exception:
             return None, ''
     final = clean_url(final)
-    if not is_valid_article_url(final):
+    if not is_safe_public_url(final) or not is_valid_article_url(final):
         return None, ''
     domain = urllib.parse.urlparse(final).netloc.lower().lstrip('www.')
     return final, domain

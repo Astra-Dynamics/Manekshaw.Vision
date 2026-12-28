@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX, Square, Radio, ExternalLink } from 'lucide-react';
+import { Volume2, VolumeX, Square } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 
 interface NowPlayingMiniBarProps {
@@ -12,7 +12,6 @@ export const NowPlayingMiniBar: React.FC<NowPlayingMiniBarProps> = ({ onOpenVide
     activeStream,
     isPlaying,
     isMuted,
-    playerState,
     isAutoplayBlocked,
     toggleMute,
     unmuteAndPlay,

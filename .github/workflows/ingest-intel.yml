@@ -1,9 +1,8 @@
 name: Headless Intel Ingestion Pipeline
 
 on:
-  schedule:
-    # Public repo (unlimited free Actions minutes): run every 30 minutes
-    - cron: '*/30 * * * *'
+  # Triggered every 30 minutes via Cloudflare Worker cron (realtime/wrangler.toml)
+  # to avoid duplicate runs with GitHub Actions' native schedule trigger.
   workflow_dispatch:
 
 concurrency:
@@ -90,8 +89,3 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_KEY }}
         run: npx tsx scripts/score-hotspots.ts
-
-      - name: Refresh Globe Analysis Static Datasets
-        env:
-          UCDP_TOKEN: ${{ secrets.UCDP_TOKEN }}
-        run: npx tsx scripts/build-globe-data.ts

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Radio,
   Clock,
   Compass,
   PanelRightClose,
@@ -129,7 +128,7 @@ export const HoverExpandButton: React.FC<HoverExpandButtonProps> = ({
 export function parseCoordinatesInput(
   rawInput: string,
   currentCenter: [number, number] = [86.35, 25.06],
-  currentZoom: number = 3.5
+  _currentZoom: number = 3.5
 ): { coords: [number, number]; zoom?: number } | null {
   if (!rawInput || !rawInput.trim()) return null;
   let text = rawInput.trim().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');

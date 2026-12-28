@@ -1,17 +1,6 @@
-export interface VercelRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  query: Record<string, string | string[] | undefined>;
-  body?: any;
-}
-
-export interface VercelResponse {
-  status(code: number): VercelResponse;
-  json(body: any): VercelResponse;
-  setHeader(name: string, value: string | number | readonly string[]): VercelResponse;
-  write?(chunk: string): boolean;
-  end(chunk?: any): VercelResponse;
-}
+import { XMLParser } from 'fast-xml-parser';
+import type { VercelRequest, VercelResponse } from './_types';
+export type { VercelRequest, VercelResponse };
 
 interface GroundingSource {
   title: string;
@@ -33,8 +22,12 @@ const userRateMap = new Map<string, { count: number; resetAt: number }>();
 
 function checkUserRateLimit(userId: string): { allowed: boolean; remaining: number } {
   const now = Date.now();
+  // Prune expired windows so warm instances do not grow unbounded
+  for (const [key, val] of userRateMap) {
+    if (now > val.resetAt) userRateMap.delete(key);
+  }
   const entry = userRateMap.get(userId);
-  if (!entry || now > entry.resetAt) {
+  if (!entry) {
     userRateMap.set(userId, { count: 1, resetAt: now + RATE_WINDOW_MS });
     return { allowed: true, remaining: DAILY_USER_LIMIT - 1 };
   }
@@ -165,7 +158,7 @@ async function fetchYahooQuote(symbol: string, label?: string): Promise<string |
     const res = await fetch(
       `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=15m`,
       {
-        headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
+        headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://www.manvis.tech)' },
         signal: AbortSignal.timeout(3000),
       }
     );
@@ -234,7 +227,7 @@ async function fetchLiveMarketSnapshot(userMessage: string): Promise<string> {
       const searchRes = await fetch(
         `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(cleanedQuery)}&quotesCount=4&newsCount=3`,
         {
-          headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
+          headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://www.manvis.tech)' },
           signal: AbortSignal.timeout(3000),
         }
       );
@@ -298,20 +291,32 @@ async function fetchLiveWebNews(userMessage: string): Promise<string> {
     const res = await fetch(
       `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`,
       {
-        headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://manvis.tech)' },
+        headers: { 'User-Agent': 'ManekshawVisionBot/1.0 (+https://www.manvis.tech)' },
         signal: AbortSignal.timeout(3000),
       }
     );
     if (!res.ok) return '';
     const xml = await res.text();
-    const items = [...xml.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/gi)].slice(0, 5);
+    const parser = new XMLParser({
+      ignoreAttributes: true,
+      processEntities: true,
+      trimValues: true,
+    });
+    const parsed = parser.parse(xml);
+    const rawItems = parsed?.rss?.channel?.item;
+    const itemList = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
+    const items = itemList.slice(0, 5);
     if (items.length === 0) return '';
 
-    const lines = items.map((m) => {
-      const title = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').trim();
-      const pubDate = m[2] ? m[2].trim() : '';
-      return `- ${title}${pubDate ? ` (${pubDate})` : ''}`;
-    });
+    const lines = items
+      .map((item: any) => {
+        const title = typeof item?.title === 'string' ? item.title.trim() : '';
+        if (!title) return '';
+        const pubDate = typeof item?.pubDate === 'string' ? item.pubDate.trim() : '';
+        return `- ${title}${pubDate ? ` (${pubDate})` : ''}`;
+      })
+      .filter(Boolean);
+    if (lines.length === 0) return '';
     return `LIVE WEB NEWS HEADLINES (Google News RSS):\n${lines.join('\n')}`;
   } catch {
     return '';
@@ -569,8 +574,58 @@ async function callGroqFallback(
   return text;
 }
 
+const ALLOWED_ORIGINS = new Set([
+  'https://www.manvis.tech',
+  'https://manvis.tech',
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+]);
+
+async function checkDurableRateLimit(
+  supabaseUrl: string,
+  serviceKey: string,
+  userId: string
+): Promise<{ allowed: boolean; remaining: number }> {
+  // Prefer atomic Supabase RPC so the 25/day limit holds across all Vercel instances
+  if (serviceKey) {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const res = await fetch(`${supabaseUrl}/rest/v1/rpc/increment_chat_usage`, {
+        method: 'POST',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          p_day: today,
+          p_user_id: userId,
+          p_limit: DAILY_USER_LIMIT,
+        }),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{ allowed?: boolean; remaining?: number }>;
+        if (Array.isArray(rows) && rows[0] && typeof rows[0].allowed === 'boolean') {
+          return {
+            allowed: rows[0].allowed,
+            remaining: typeof rows[0].remaining === 'number' ? rows[0].remaining : 0,
+          };
+        }
+      }
+    } catch {
+      // Fall back to pruned in-memory limiter if migration 016 is not yet applied
+    }
+  }
+  console.warn('[api/chat] Durable rate limit RPC unavailable; using in-memory fallback');
+  return checkUserRateLimit(userId);
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = Array.isArray(req.headers?.origin) ? req.headers.origin[0] : req.headers?.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
@@ -611,14 +666,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(401).json({ error: 'Invalid or expired session. Please sign in again.' });
   }
 
-  const rate = checkUserRateLimit(user.id);
+  const rate = await checkDurableRateLimit(supabaseUrl, supabaseServiceKey, user.id);
   if (!rate.allowed) {
     return res.status(429).json({
       error: `Daily limit (${DAILY_USER_LIMIT} queries/day) reached. Please try again tomorrow.`,
     });
   }
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body: any = {};
+  if (typeof req.body === 'string') {
+    try {
+      body = JSON.parse(req.body || '{}');
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON body.' });
+    }
+  } else {
+    body = req.body || {};
+  }
   const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
   if (!rawMessage) {
     return res.status(400).json({ error: 'Message is required.' });
@@ -745,7 +809,7 @@ MAP DIRECTIVES: Only when the operator asks to show, locate, fly to, filter, hig
     .filter(Boolean)
     .join('\n');
 
-  const wantsStream = req.body?.stream === true;
+  const wantsStream = body?.stream === true;
 
   if (wantsStream && typeof res.write === 'function') {
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import LZString from 'lz-string';
 import { Radio, GripVertical, Anchor } from 'lucide-react';
 import { Header } from './Header';
-import { AlertTicker } from './AlertTicker';
 import { LayerDock } from './LayerDock';
 import { RightIntelligencePanel } from './RightIntelligencePanel';
 import { WorkspaceTabBar } from './WorkspaceTabBar';
@@ -35,7 +34,6 @@ import {
   TheaterView,
   MapFeatureItem,
   IntelHotspot,
-  ConflictZoneFeature,
   StrategicFeature,
   IntelNewsItem,
   ThemeMode,
@@ -75,7 +73,6 @@ import {
 import { fetchLiveEarthquakes } from '../services/earthquakes';
 import { fetchNasaEonetEvents } from '../services/nasaEonet';
 import { fetchWeatherAlerts } from '../services/weatherAlerts';
-import { BREAKING_INTEL_DISPATCHES } from '../services/newsService';
 import { getAggregatedOsintFeed } from '../services/osintFeedService';
 
 export interface TacticalDashboardProps {
@@ -284,16 +281,6 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     }
     document.title = 'Manekshaw.Vision';
   }, [currentPath]);
-
-  const handleLaunchDashboard = () => {
-    const saved = getSavedWorkspaceConfig(user?.id);
-    window.history.pushState({}, '', '/dashboard');
-    setCurrentPath('/dashboard');
-    if (!saved) {
-      setMapCenter([86.35, 25.06]);
-      setMapZoom(3.5);
-    }
-  };
 
   const handleNavigateHome = () => {
     onNavigateHome();
@@ -593,7 +580,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
     if (sharedConfig?.isRightPanelOpen !== undefined) return sharedConfig.isRightPanelOpen;
     return true;
   });
-  const [isLayerDockOpen, setIsLayerDockOpen] = useState<boolean>(true);
+  const [isLayerDockOpen] = useState<boolean>(true);
   const [selectedFeature, setSelectedFeature] = useState<StrategicFeature | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<CountryIntelDetails | null>(null);
 
@@ -1084,7 +1071,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
   };
 
   const handleDropDrawerItem = useCallback(
-    (tabId: string, item: WorkspaceDrawerItem) => {
+    (_tabId: string, _item: WorkspaceDrawerItem) => {
       updateActiveTabRightDrawer({ isOpen: true, isMinimized: false });
     },
     [updateActiveTabRightDrawer]
@@ -2007,7 +1994,7 @@ const TacticalDashboardInner: React.FC<TacticalDashboardProps> = ({ onNavigateHo
 return (
     <div className="relative w-screen h-screen overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)] font-sans select-none transition-colors">
       {/* 1. Full-Bleed Map Canvas (100vw x 100vh) */}
-      <div className="absolute inset-0 w-full h-full">
+      <div id="main-content" tabIndex={-1} className="absolute inset-0 w-full h-full focus:outline-none">
         {shouldMountMap ? (
         <React.Suspense
           fallback={

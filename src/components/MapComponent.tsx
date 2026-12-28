@@ -10,7 +10,6 @@ import {
   StrategicFeature,
   ThemeMode
 } from '../types';
-import { INDIA_OFFICIAL_BOUNDARY } from '../data/indiaOfficialBoundary';
 import { ADIZ_ZONES } from '../data/adizZones';
 import { FORTIFIED_BORDERS } from '../data/fortifiedBorders';
 import { getFlagEmoji } from '../data/countryIntel';
@@ -21,6 +20,17 @@ import { PillTooltip } from './PillTooltip';
 import type { ZoneShape } from '../lib/geofence';
 import type { DrawMode } from '../lib/zoneDrawing';
 import type { SavedZone } from '../services/zones';
+
+const EMPTY_GEOJSON: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+let indiaBoundaryCache: Promise<GeoJSON.FeatureCollection | null> | null = null;
+function loadIndiaOfficialBoundary(): Promise<GeoJSON.FeatureCollection | null> {
+  if (!indiaBoundaryCache) {
+    indiaBoundaryCache = fetch('/data/india-official-boundary.geojson')
+      .then((res) => (res.ok ? (res.json() as Promise<GeoJSON.FeatureCollection>) : null))
+      .catch(() => null);
+  }
+  return indiaBoundaryCache;
+}
 
 const EMPTY_ZONES: SavedZone[] = [];
 
@@ -700,7 +710,12 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
     if (!map.getSource('india-soi-source')) {
       map.addSource('india-soi-source', {
         type: 'geojson',
-        data: INDIA_OFFICIAL_BOUNDARY
+        data: EMPTY_GEOJSON
+      });
+      void loadIndiaOfficialBoundary().then((geojson) => {
+        if (!geojson) return;
+        const src = map.getSource('india-soi-source') as maplibregl.GeoJSONSource | undefined;
+        src?.setData(geojson);
       });
 
       // Subtle sovereign territory fill
@@ -1189,24 +1204,62 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
         const geom = f.geometry as GeoJSON.Point;
         const p = f.properties;
 
-        const html = `
-            <div style="font-family: var(--font-sans); font-size: 11px; padding: 2px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 4px;">
-                <span style="color: ${p.color}; font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em;">
-                  ${p.layer}
-                </span>
-                ${p.score ? `<span style="background: var(--badge-bg-critical); color: var(--badge-text-critical); border: 1px solid var(--badge-border-critical); padding: 1px 5px; border-radius: 3px; font-family: var(--font-mono); font-weight: 700; font-size: 9.5px;">LEVEL ${p.score}</span>` : ''}
-              </div>
-              <div style="font-family: var(--font-sans); font-weight: 600; color: var(--text-primary); font-size: 12.5px; margin-bottom: 4px; line-height: 1.3;">
-                ${p.name}
-              </div>
-              <div style="color: var(--text-secondary); font-size: 10.5px; line-height: 1.4; font-family: var(--font-sans);">
-                ${p.description ? p.description.slice(0, 115) + '...' : ''}
-              </div>
-            </div>
-          `;
+        const popupEl = document.createElement('div');
+        popupEl.style.fontFamily = 'var(--font-sans)';
+        popupEl.style.fontSize = '11px';
+        popupEl.style.padding = '2px';
 
-        popupRef.current.setLngLat(geom.coordinates as [number, number]).setHTML(html).addTo(map);
+        const headerRow = document.createElement('div');
+        headerRow.style.display = 'flex';
+        headerRow.style.alignItems = 'center';
+        headerRow.style.justifyContent = 'space-between';
+        headerRow.style.gap = '8px';
+        headerRow.style.marginBottom = '5px';
+        headerRow.style.borderBottom = '1px solid var(--border-subtle)';
+        headerRow.style.paddingBottom = '4px';
+
+        const layerSpan = document.createElement('span');
+        layerSpan.style.color = String(p.color ?? '');
+        layerSpan.style.fontFamily = 'var(--font-mono)';
+        layerSpan.style.fontWeight = '700';
+        layerSpan.style.textTransform = 'uppercase';
+        layerSpan.style.fontSize = '10px';
+        layerSpan.style.letterSpacing = '0.05em';
+        layerSpan.textContent = String(p.layer ?? '');
+        headerRow.appendChild(layerSpan);
+
+        if (p.score) {
+          const scoreSpan = document.createElement('span');
+          scoreSpan.style.background = 'var(--badge-bg-critical)';
+          scoreSpan.style.color = 'var(--badge-text-critical)';
+          scoreSpan.style.border = '1px solid var(--badge-border-critical)';
+          scoreSpan.style.padding = '1px 5px';
+          scoreSpan.style.borderRadius = '3px';
+          scoreSpan.style.fontFamily = 'var(--font-mono)';
+          scoreSpan.style.fontWeight = '700';
+          scoreSpan.style.fontSize = '9.5px';
+          scoreSpan.textContent = `LEVEL ${p.score}`;
+          headerRow.appendChild(scoreSpan);
+        }
+
+        const titleEl = document.createElement('div');
+        titleEl.style.fontFamily = 'var(--font-sans)';
+        titleEl.style.fontWeight = '600';
+        titleEl.style.color = 'var(--text-primary)';
+        titleEl.style.fontSize = '12.5px';
+        titleEl.style.marginBottom = '4px';
+        titleEl.style.lineHeight = '1.3';
+        titleEl.textContent = String(p.name ?? '');
+
+        const descEl = document.createElement('div');
+        descEl.style.color = 'var(--text-secondary)';
+        descEl.style.fontSize = '10.5px';
+        descEl.style.lineHeight = '1.4';
+        descEl.style.fontFamily = 'var(--font-sans)';
+        descEl.textContent = p.description ? String(p.description).slice(0, 115) + '...' : '';
+
+        popupEl.replaceChildren(headerRow, titleEl, descEl);
+        popupRef.current.setLngLat(geom.coordinates as [number, number]).setDOMContent(popupEl).addTo(map);
       };
 
 
@@ -1297,19 +1350,43 @@ export const MapComponent: React.FC<MapComponentProps> = React.memo(({
             map.getCanvas().style.cursor = 'pointer';
 
             const flag = getFlagEmoji(code);
-            const html = `
-                <div style="font-family: var(--font-sans); font-size: 11px;">
-                  <div style="display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-primary); font-size: 13px;">
-                    <span>${flag}</span> <span>${name}</span> <span style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-text); background: var(--accent-soft); padding: 1px 4px; border-radius: 3px; font-weight: 600;">${code}</span>
-                  </div>
-                  <div style="color: var(--text-secondary); font-size: 10px; margin-top: 3px;">
-                    Click for Country Dossier · Alt+Click to Analyze Point
-                  </div>
-                </div>
-              `;
+            const countryEl = document.createElement('div');
+            countryEl.style.fontFamily = 'var(--font-sans)';
+            countryEl.style.fontSize = '11px';
+
+            const rowEl = document.createElement('div');
+            rowEl.style.display = 'flex';
+            rowEl.style.alignItems = 'center';
+            rowEl.style.gap = '6px';
+            rowEl.style.fontWeight = '600';
+            rowEl.style.color = 'var(--text-primary)';
+            rowEl.style.fontSize = '13px';
+
+            const flagSpan = document.createElement('span');
+            flagSpan.textContent = flag;
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = String(name ?? '');
+            const codeSpan = document.createElement('span');
+            codeSpan.style.fontFamily = 'var(--font-mono)';
+            codeSpan.style.fontSize = '10px';
+            codeSpan.style.color = 'var(--accent-text)';
+            codeSpan.style.background = 'var(--accent-soft)';
+            codeSpan.style.padding = '1px 4px';
+            codeSpan.style.borderRadius = '3px';
+            codeSpan.style.fontWeight = '600';
+            codeSpan.textContent = String(code);
+            rowEl.replaceChildren(flagSpan, nameSpan, codeSpan);
+
+            const hintEl = document.createElement('div');
+            hintEl.style.color = 'var(--text-secondary)';
+            hintEl.style.fontSize = '10px';
+            hintEl.style.marginTop = '3px';
+            hintEl.textContent = 'Click for Country Dossier · Alt+Click to Analyze Point';
+
+            countryEl.replaceChildren(rowEl, hintEl);
 
             if (popupRef.current) {
-              popupRef.current.setLngLat(e.lngLat).setHTML(html).addTo(map);
+              popupRef.current.setLngLat(e.lngLat).setDOMContent(countryEl).addTo(map);
             }
           } else if (popupRef.current) {
             popupRef.current.setLngLat(e.lngLat);

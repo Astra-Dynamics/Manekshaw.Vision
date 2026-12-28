@@ -254,7 +254,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
       </header>
 
       {/* Main Split Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 pb-6 pt-1">
+      <main id="main-content" className="relative z-10 flex-1 flex items-center justify-center px-4 pb-6 pt-1">
         <div className={`w-full max-w-[960px] rounded-2xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors ${ui.card}`}>
           {/* Left Column: Auth Form */}
           <div className={`lg:col-span-6 flex flex-col justify-center ${mode === 'signup' ? 'p-6 sm:px-8 sm:py-6' : 'p-7 sm:p-10'}`}>
@@ -570,7 +570,7 @@ const AuthPageInner: React.FC<AuthPageProps> = ({
 
             {/* Quiet Tribute Quote */}
             <blockquote className="relative z-10 max-w-[330px] text-center mt-8 space-y-2">
-              <p className="text-[13.5px] leading-relaxed italic">
+              <p className="text-[13.5px] leading-relaxed italic font-sans">
                 “Professional knowledge and professional competence are the main attributes of leadership.”
               </p>
               <cite className={`block not-italic font-mono text-[10px] uppercase tracking-[0.14em] ${ui.muted}`}>

@@ -40,6 +40,7 @@ from scripts.ingest import (
     USER_AGENT,
     GAZETTEER_FILE,
     build_supabase_headers,
+    is_safe_public_url,
     is_service_role_key,
     upsert_supabase,
     hash_id,
@@ -126,7 +127,12 @@ def _topic_key_from_text(text: str, related_hotspot: Optional[str] = None) -> st
     return " ".join(sorted(set(core))) if core else text[:48].lower()
 
 
+MAX_RESPONSE_BYTES = 3 * 1024 * 1024  # 3 MB cap to avoid OOM on oversized feeds
+
+
 def _http_get_json(url: str, timeout: int = 7) -> Optional[Any]:
+    if not is_safe_public_url(url):
+        return None
     req = urllib.request.Request(
         url,
         headers={
@@ -136,12 +142,17 @@ def _http_get_json(url: str, timeout: int = 7) -> Optional[Any]:
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8", errors="ignore"))
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                return None
+            return json.loads(raw.decode("utf-8", errors="ignore"))
     except Exception:
         return None
 
 
 def _http_get_bytes(url: str, timeout: int = 7) -> Optional[bytes]:
+    if not is_safe_public_url(url):
+        return None
     req = urllib.request.Request(
         url,
         headers={
@@ -151,7 +162,10 @@ def _http_get_bytes(url: str, timeout: int = 7) -> Optional[bytes]:
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read()
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+            if len(raw) > MAX_RESPONSE_BYTES:
+                return None
+            return raw
     except Exception:
         return None
 

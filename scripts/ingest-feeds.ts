@@ -14,7 +14,6 @@ import {
   decodeHtmlEntities,
   normalizePublishedDate,
   sanitizeSnippet,
-  type AlsoReportedSource,
 } from '../src/lib/feedUtils';
 import { safeFetchText } from './lib/httpSafe';
 import { parseFeedXml, parsePibHtmlReleases } from './lib/feedParser';

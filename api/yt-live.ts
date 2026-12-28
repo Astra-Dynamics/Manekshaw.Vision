@@ -1,16 +1,5 @@
-export interface VercelRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  query: Record<string, string | string[] | undefined>;
-  body?: any;
-}
-
-export interface VercelResponse {
-  status(code: number): VercelResponse;
-  json(body: any): VercelResponse;
-  setHeader(name: string, value: string | number | readonly string[]): VercelResponse;
-  end(chunk?: any): VercelResponse;
-}
+import type { VercelRequest, VercelResponse } from './_types';
+export type { VercelRequest, VercelResponse };
 
 export interface YTLiveResponsePayload {
   success: boolean;
@@ -111,7 +100,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let requestPromise = inflightRequests.get(channelId);
   if (!requestPromise) {
     requestPromise = (async (): Promise<YTLiveResponsePayload> => {
-      const apiKey = process.env.YOUTUBE_API_KEY || process.env.VITE_YOUTUBE_API_KEY;
+      const apiKey = process.env.YOUTUBE_API_KEY;
 
       // Fallback path: No API key configured
       if (!apiKey) {
@@ -151,7 +140,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
                 clearTimeout(timeoutId);
                 const title = decodeHtmlEntities(vItem.snippet?.title || '');
                 // Full volume by default: NO mute=1
-                const embedUrl = `https://www.youtube.com/embed/${lastKnownId}?autoplay=1&playsinline=1&enablejsapi=1`;
+                const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(lastKnownId)}?autoplay=1&playsinline=1&enablejsapi=1`;
 
                 const payload: YTLiveResponsePayload = {
                   success: true,
@@ -215,7 +204,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           const videoId = liveItem.id.videoId;
           const title = decodeHtmlEntities(liveItem.snippet?.title || '');
           // Full volume by default: NO mute=1
-          const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&enablejsapi=1`;
+          const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&enablejsapi=1`;
 
           // Track for future 1-unit verifications
           lastKnownVideoIds.set(channelId, videoId);

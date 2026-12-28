@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Volume2, VolumeX, Square, ExternalLink, Radio, AlertCircle, Loader2 } from 'lucide-react';
+import { Play, Volume2, VolumeX, Square, ExternalLink, Radio, Loader2 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 
 export interface LiveStreamItem {
@@ -23,7 +23,6 @@ export const LiveStreamCard: React.FC<LiveStreamCardProps> = ({ item, className 
   const isLight = propIsLight ?? (typeof document !== 'undefined' && document.body.classList.contains('light-theme'));
   const {
     activeStream,
-    isPlaying,
     isMuted,
     playerState,
     isAutoplayBlocked,

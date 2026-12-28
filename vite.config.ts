@@ -14,7 +14,7 @@ function ytLiveDevPlugin(): Plugin {
             const channelId = url.searchParams.get('channelId') || '';
             const fallbackEmbedUrl = `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(channelId)}`;
 
-            const apiKey = process.env.YOUTUBE_API_KEY || process.env.VITE_YOUTUBE_API_KEY;
+            const apiKey = process.env.YOUTUBE_API_KEY;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.setHeader('Access-Control-Allow-Origin', '*');
             res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -58,7 +58,7 @@ function ytLiveDevPlugin(): Plugin {
                 channelId,
                 videoId: item.id.videoId,
                 title: item.snippet?.title || '',
-                embedUrl: `https://www.youtube.com/embed/${item.id.videoId}?autoplay=1&playsinline=1&enablejsapi=1`,
+                embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(item.id.videoId)}?autoplay=1&playsinline=1&enablejsapi=1`,
                 fallbackEmbedUrl
               }));
             }

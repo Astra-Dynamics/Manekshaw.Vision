@@ -1,9 +1,50 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { LandingPage } from './components/LandingPage';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { getSafeRedirectUrl, isExternalUrl } from './lib/redirect';
 import { getSharedThemeCookie, setSharedThemeCookie } from './services/supabaseClient';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { ThemeMode } from './types';
+
+// Runs inside AuthProvider so /auth/callback waits for Supabase session exchange
+const AuthCallbackRedirect: React.FC<{ onDone: (returnTo: string) => void }> = ({ onDone }) => {
+  const { user, loading } = useAuth();
+  const doneRef = useRef(false);
+
+  const finish = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    let returnTo = '/dashboard';
+    try {
+      const saved = getSafeRedirectUrl(sessionStorage.getItem('manvis_oauth_return_to'));
+      sessionStorage.removeItem('manvis_oauth_return_to');
+      if (saved) {
+        returnTo = saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    onDone(returnTo);
+  }, [onDone]);
+
+  useEffect(() => {
+    if (user || !loading) {
+      finish();
+      return;
+    }
+    const timer = setTimeout(finish, 5000);
+    return () => clearTimeout(timer);
+  }, [user, loading, finish]);
+
+  return (
+    <div className="w-full min-h-screen bg-[#06090e] flex items-center justify-center font-mono text-xs text-sky-400">
+      <div className="flex flex-col items-center gap-2">
+        <div className="w-8 h-8 rounded-full border-2 border-sky-400/20 border-t-sky-400 animate-spin" />
+        <span>COMPLETING SIGN IN...</span>
+      </div>
+    </div>
+  );
+};
 
 // Code-split / Lazy-loaded components for optimal initial landing bundle
 const TacticalDashboard = React.lazy(() => import('./components/TacticalDashboard').then(m => ({ default: m.TacticalDashboard })));
@@ -149,28 +190,14 @@ export const App: React.FC = () => {
     }
   }, [isAuthPage]);
 
-  // Handle OAuth redirect callback (Google / GitHub)
-  useEffect(() => {
-    if (currentPath.toLowerCase().startsWith('/auth/callback')) {
-      const timer = setTimeout(() => {
-        let returnTo = '/dashboard';
-        try {
-          const saved = getSafeRedirectUrl(sessionStorage.getItem('manvis_oauth_return_to'));
-          sessionStorage.removeItem('manvis_oauth_return_to');
-          if (saved) returnTo = saved;
-        } catch {
-          // Ignore storage errors
-        }
-        if (isExternalUrl(returnTo)) {
-          window.location.assign(returnTo);
-          return;
-        }
-        window.history.replaceState({}, '', returnTo);
-        setCurrentPath(returnTo.split('?')[0].split('#')[0] || '/');
-      }, 300);
-      return () => clearTimeout(timer);
+  const handleAuthCallbackDone = useCallback((returnTo: string) => {
+    if (isExternalUrl(returnTo)) {
+      window.location.assign(returnTo);
+      return;
     }
-  }, [currentPath]);
+    window.history.replaceState({}, '', returnTo);
+    setCurrentPath(returnTo.split('?')[0].split('#')[0] || '/');
+  }, []);
 
   const handleLaunchDashboard = useCallback(() => {
     window.history.pushState({}, '', '/dashboard');
@@ -300,6 +327,10 @@ export const App: React.FC = () => {
   );
 
   const renderRoute = () => {
+  if (currentPath.toLowerCase().startsWith('/auth/callback')) {
+    return <AuthCallbackRedirect onDone={handleAuthCallbackDone} />;
+  }
+
   if (isAuthPage) {
     return (
       <React.Suspense fallback={pageFallback}>
@@ -452,7 +483,19 @@ export const App: React.FC = () => {
   );
   };
 
-  return <AuthProvider>{renderRoute()}</AuthProvider>;
+  return (
+    <ErrorBoundary>
+      {currentPath !== '/' && currentPath !== '' && (
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[99999] focus:px-3 focus:py-2 focus:rounded focus:bg-sky-500 focus:text-slate-950 focus:font-mono focus:text-xs focus:font-bold focus:outline-none focus:ring-2 focus:ring-white"
+        >
+          Skip to content
+        </a>
+      )}
+      <AuthProvider>{renderRoute()}</AuthProvider>
+    </ErrorBoundary>
+  );
 };
 
 export default App;

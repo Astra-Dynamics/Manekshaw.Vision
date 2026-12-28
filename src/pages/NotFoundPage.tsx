@@ -11,7 +11,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   onNavigateDashboard
 }) => {
   useEffect(() => {
-    document.title = 'Manekshaw.Vision';
+    document.title = '404 Not Found — Manekshaw.Vision';
     // Ensure search engines do not index 404 pages
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
@@ -42,7 +42,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-4">
+      <main id="main-content" className="flex-1 flex items-center justify-center p-4">
         <div className="max-w-md w-full p-8 rounded border border-rose-500/30 bg-rose-950/10 backdrop-blur-xl text-center space-y-6 shadow-[0_0_40px_rgba(244,63,94,0.1)]">
           <div className="w-14 h-14 rounded-full bg-rose-500/10 border border-rose-500/30 mx-auto flex items-center justify-center text-rose-400">
             <ShieldAlert size={28} />
