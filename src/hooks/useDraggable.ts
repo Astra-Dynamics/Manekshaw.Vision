@@ -100,6 +100,7 @@ export function useDraggable({
     const onResize = () => syncFromBounds();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+    // reclampDeps is a caller-supplied dependency array spread
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncFromBounds, ...reclampDeps]);
 

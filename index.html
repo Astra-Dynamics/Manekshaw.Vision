@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Manekshaw.Vision</title>
+    <title>Manekshaw.Vision — Live Geopolitical &amp; OSINT Dashboard</title>
     <meta name="description" content="Manekshaw.Vision v2.0: real-time geospatial intelligence, 11 map layers, 129 OSINT sources, maritime chokepoints, and SOI-aligned India borders." />
     <meta name="author" content="Team Astra Dynamics" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -153,21 +153,7 @@
     </script>
   </head>
   <body class="dark-theme">
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem('manvis_theme_mode');
-          if (t === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            document.body.className = 'light-theme';
-            document.body.style.background = '#faf9f5';
-          } else {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.body.style.background = '#0b0e14';
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <div id="root"></div>
     <noscript>
       <header style="background:#0b0e14;color:#cbd5e1;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;font-family:system-ui,-apple-system,sans-serif;">

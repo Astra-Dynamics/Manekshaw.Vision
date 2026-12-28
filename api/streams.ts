@@ -10,19 +10,8 @@ import {
   type SnapshotSource,
 } from './_snapshots.js';
 
-export interface VercelRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  query: Record<string, string | string[] | undefined>;
-  body?: any;
-}
-
-export interface VercelResponse {
-  status(code: number): VercelResponse;
-  json(body: any): VercelResponse;
-  setHeader(name: string, value: string | number | readonly string[]): VercelResponse;
-  end(chunk?: any): VercelResponse;
-}
+import type { VercelRequest, VercelResponse } from './_types';
+export type { VercelRequest, VercelResponse };
 
 export interface VideoStreamItem {
   id: string;
@@ -474,8 +463,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (err: any) {
     // 100% Crash-Proof Guarantee
     console.error('[API/streams] Handler caught error:', err);
-    return res.status(200).json({
-      status: 'ok',
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-ManVis-Degraded', '1');
+    return res.status(503).json({
+      status: 'degraded',
       success: false,
       source: 'static-sample' as SnapshotSource,
       dataSource: 'fallback',

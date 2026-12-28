@@ -1,6 +1,52 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase, isSupabaseConfigured, UserProfile } from '../services/supabaseClient';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import type { User, Session } from '@supabase/supabase-js';
+import type { UserProfile } from '../services/supabaseClient';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://fahbbsdgurtwmfjhtxkh.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+
+const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+  supabaseAnonKey &&
+  supabaseAnonKey !== 'your_supabase_anon_public_key_here' &&
+  !supabaseAnonKey.includes('placeholder')
+);
+
+const AUTH_EAGER_PREFIXES = [
+  '/dashboard',
+  '/theatre',
+  '/forums',
+  '/login',
+  '/signin',
+  '/auth',
+  '/signup',
+];
+
+function shouldInitAuthOnLoad(): boolean {
+  if (typeof window === 'undefined') return false;
+  const lowerPath = window.location.pathname.toLowerCase();
+  if (AUTH_EAGER_PREFIXES.some((prefix) => lowerPath.startsWith(prefix))) {
+    return true;
+  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && /^sb-.*-auth-token/.test(key)) return true;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
+
+type SupabaseModule = typeof import('../services/supabaseClient');
+let supabaseModulePromise: Promise<SupabaseModule> | null = null;
+function loadSupabase(): Promise<SupabaseModule> {
+  if (!supabaseModulePromise) {
+    supabaseModulePromise = import('../services/supabaseClient');
+  }
+  return supabaseModulePromise;
+}
 
 interface AuthContextType {
   user: User | null;
@@ -37,11 +83,14 @@ const AuthContext = createContext<AuthContextType>({
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(() => isSupabaseConfigured && shouldInitAuthOnLoad());
+  const subscribedRef = useRef(false);
+  const unsubscribeRef = useRef<(() => void) | null>(null);
 
   const fetchProfile = useCallback(async (userId: string, email: string) => {
     if (!isSupabaseConfigured) return;
     try {
+      const { supabase } = await loadSupabase();
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
@@ -50,7 +99,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (error) {
         console.warn('[Auth] Failed to load profile:', error.message);
-        // Fallback default profile if trigger hasn't completed or table is new
         setProfile({
           id: userId,
           email,
@@ -63,7 +111,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (data) {
         setProfile(data as UserProfile);
       } else {
-        // If not found yet, create default representation
         setProfile({
           id: userId,
           email,
@@ -76,6 +123,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const ensureAuthInitialized = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return null;
+    }
+    const mod = await loadSupabase();
+    if (!subscribedRef.current) {
+      subscribedRef.current = true;
+      const {
+        data: { subscription }
+      } = mod.supabase.auth.onAuthStateChange(async (_event: string, session: Session | null) => {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+        if (currentUser) {
+          await fetchProfile(currentUser.id, currentUser.email || '');
+        } else {
+          setProfile(null);
+        }
+        setLoading(false);
+      });
+      unsubscribeRef.current = () => subscription.unsubscribe();
+    }
+    return mod;
+  }, [fetchProfile]);
+
   const refreshProfile = useCallback(async () => {
     if (user) {
       await fetchProfile(user.id, user.email || '');
@@ -83,54 +155,53 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user, fetchProfile]);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !shouldInitAuthOnLoad()) {
       setLoading(false);
       return;
     }
 
-    // 1. Check initial active session
-    supabase.auth.getSession().then(({ data: { session } }: { data: { session: Session | null } }) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      if (currentUser) {
-        fetchProfile(currentUser.id, currentUser.email || '').finally(() => setLoading(false));
-      } else {
-        setLoading(false);
-      }
-    });
-
-    // 2. Listen to Auth State Changes
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange(async (_event: string, session: Session | null) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      if (currentUser) {
-        await fetchProfile(currentUser.id, currentUser.email || '');
-      } else {
-        setProfile(null);
-      }
-      setLoading(false);
+    let cancelled = false;
+    ensureAuthInitialized().then((mod) => {
+      if (!mod || cancelled) return;
+      mod.supabase.auth.getSession().then(({ data: { session } }: { data: { session: Session | null } }) => {
+        if (cancelled) return;
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
+        if (currentUser) {
+          fetchProfile(currentUser.id, currentUser.email || '').finally(() => {
+            if (!cancelled) setLoading(false);
+          });
+        } else {
+          setLoading(false);
+        }
+      });
     });
 
     return () => {
-      subscription.unsubscribe();
+      cancelled = true;
+      if (unsubscribeRef.current) {
+        unsubscribeRef.current();
+        unsubscribeRef.current = null;
+        subscribedRef.current = false;
+      }
     };
-  }, [fetchProfile]);
+  }, [ensureAuthInitialized, fetchProfile]);
 
   const signIn = async (email: string, password: string) => {
-    if (!isSupabaseConfigured) {
+    const mod = await ensureAuthInitialized();
+    if (!mod) {
       return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await mod.supabase.auth.signInWithPassword({ email, password });
     return { error };
   };
 
   const signUp = async (email: string, password: string, fullName: string) => {
-    if (!isSupabaseConfigured) {
+    const mod = await ensureAuthInitialized();
+    if (!mod) {
       return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.'), user: null };
     }
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await mod.supabase.auth.signUp({
       email,
       password,
       options: {
@@ -147,7 +218,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (typeof window === 'undefined') return;
       const path = window.location.pathname;
       const lower = path.toLowerCase();
-      // If initiating OAuth from /login, /signup, /auth, preserve any return path already saved (e.g. '/' or '/theatre')
       if (['/login', '/signin', '/signup', '/auth', '/auth/callback'].includes(lower)) {
         return;
       }
@@ -162,12 +232,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithGoogle = async () => {
-    if (!isSupabaseConfigured) {
+    const mod = await ensureAuthInitialized();
+    if (!mod) {
       return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
     }
     saveOAuthReturnTo();
     const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error } = await mod.supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: callbackUrl
@@ -177,12 +248,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithGithub = async () => {
-    if (!isSupabaseConfigured) {
+    const mod = await ensureAuthInitialized();
+    if (!mod) {
       return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
     }
     saveOAuthReturnTo();
     const callbackUrl = typeof window !== 'undefined' ? `${window.location.origin}/auth/callback` : undefined;
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error } = await mod.supabase.auth.signInWithOAuth({
       provider: 'github',
       options: {
         redirectTo: callbackUrl
@@ -192,10 +264,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetPassword = async (email: string) => {
-    if (!isSupabaseConfigured) {
+    const mod = await ensureAuthInitialized();
+    if (!mod) {
       return { error: new Error('Authentication service is currently initializing. Please refresh in a moment.') };
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await mod.supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/login`
     });
     return { error };
@@ -203,7 +276,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     if (!isSupabaseConfigured) return;
-    await supabase.auth.signOut();
+    const mod = await ensureAuthInitialized();
+    if (!mod) return;
+    await mod.supabase.auth.signOut();
     setUser(null);
     setProfile(null);
   };

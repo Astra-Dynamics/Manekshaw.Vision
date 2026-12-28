@@ -271,7 +271,6 @@ export type ClusteredFeedItem<T extends ClusterableItem> = T & {
   alsoReportedBy: AlsoReportedSource[];
 };
 
-const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000;
 
 interface ArticleIdPatternConfig {

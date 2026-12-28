@@ -427,7 +427,7 @@ const notFoundRoot = `<div id="root">
 
 let notFoundHtml = htmlBeforeRoot + notFoundRoot + htmlAfterRoot;
 notFoundHtml = notFoundHtml
-  .replace(/<title>[\s\S]*?<\/title>/i, '<title>Manekshaw.Vision</title>')
+  .replace(/<title>[\s\S]*?<\/title>/i, '<title>404 Sector Not Found — Manekshaw.Vision</title>')
   .replace(/<meta name="description" content="[\s\S]*?" \/>/i, '<meta name="description" content="The requested route does not exist. Return to Manekshaw.Vision." />')
   .replace(/<meta name="robots" content="[\s\S]*?" \/>/i, '<meta name="robots" content="noindex, nofollow" />');
 

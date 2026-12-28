@@ -1,16 +1,5 @@
-export interface VercelRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  query: Record<string, string | string[] | undefined>;
-  body?: any;
-}
-
-export interface VercelResponse {
-  status(code: number): VercelResponse;
-  json(body: any): VercelResponse;
-  setHeader(name: string, value: string | number | readonly string[]): VercelResponse;
-  end(chunk?: any): VercelResponse;
-}
+import type { VercelRequest, VercelResponse } from '../_types';
+export type { VercelRequest, VercelResponse };
 
 const GITHUB_OWNER = process.env.GITHUB_OWNER || 'Astra-Dynamics';
 const GITHUB_REPO = process.env.GITHUB_REPO || 'Manekshaw.Vision';
@@ -30,14 +19,31 @@ function buildSupabaseHeaders(key: string, bearerJwt?: string): Record<string, s
   return headers;
 }
 
+const ALLOWED_ORIGINS = new Set([
+  'https://www.manvis.tech',
+  'https://manvis.tech',
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+]);
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // CORS & Security headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  const origin = Array.isArray(req.headers?.origin) ? req.headers.origin[0] : req.headers?.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({
+      success: false,
+      error: 'Method not allowed'
+    });
   }
 
   try {
@@ -56,6 +62,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(401).json({
         success: false,
         error: 'Unauthorized: Missing or invalid Authorization Bearer token.'
+      });
+    }
+
+    if (!supabaseAnonKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'Auth service not configured.'
       });
     }
 

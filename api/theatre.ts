@@ -1,3 +1,4 @@
+import { randomBytes } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -668,7 +669,7 @@ export async function handleTheatreAction(
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 32);
-    const slug = `${baseSlug || 'room'}-${Math.random().toString(36).slice(2, 6)}`;
+    const slug = `${baseSlug || 'room'}-${randomBytes(3).toString('hex')}`;
 
     const { data: room, error: roomErr } = await deps.supabaseAdmin
       .from('rooms')
@@ -990,6 +991,28 @@ export async function handleTheatreAction(
       const removeOffending = body?.removeOffending !== false;
       if (!targetUserId) return { status: 400, json: { error: 'targetUserId required.' } };
 
+      // Prevent banning or muting another administrator (profiles.role or app_metadata.role)
+      const [{ data: targetRoleRow }, authUserLookup] = await Promise.all([
+        deps.supabaseAdmin
+          .from('profiles')
+          .select('role')
+          .eq('id', targetUserId)
+          .maybeSingle(),
+        deps.supabaseAdmin.auth?.admin?.getUserById
+          ? deps.supabaseAdmin.auth.admin.getUserById(targetUserId).catch((err: unknown) => {
+              console.warn('[theatre] getUserById failed during admin guard:', err);
+              return { data: { user: null }, error: err };
+            })
+          : Promise.resolve({ data: { user: null }, error: null }),
+      ]);
+      const targetAuthUser = (authUserLookup as any)?.data?.user || null;
+      if ((authUserLookup as any)?.error) {
+        return { status: 503, json: { error: 'Unable to verify target user role. Try again.' } };
+      }
+      if (targetRoleRow?.role === 'admin' || targetAuthUser?.app_metadata?.role === 'admin') {
+        return { status: 403, json: { error: 'Cannot ban or mute an administrator.' } };
+      }
+
       const expiresAt = hours ? new Date(Date.now() + hours * 3600 * 1000).toISOString() : null;
 
       // Capture offending message/thread + recent messages for support-appeal audit log
@@ -1006,7 +1029,7 @@ export async function handleTheatreAction(
           .eq('id', offendingId)
           .maybeSingle();
 
-        if (offRow) {
+        if (offRow && offRow.author_id === targetUserId) {
           capturedText =
             offendingType === 'thread'
               ? `${offRow.title || ''}\n${offRow.body || ''}`.trim()
@@ -1029,7 +1052,7 @@ export async function handleTheatreAction(
         }
       }
 
-      const [{ data: recentMsgs }, { data: targetProfile }, authUserLookup] = await Promise.all([
+      const [{ data: recentMsgs }, { data: targetProfile }] = await Promise.all([
         deps.supabaseAdmin
           .from('messages')
           .select('id, room_id, body, status, created_at')
@@ -1041,12 +1064,9 @@ export async function handleTheatreAction(
           .select('handle')
           .eq('user_id', targetUserId)
           .maybeSingle(),
-        deps.supabaseAdmin.auth?.admin?.getUserById
-          ? deps.supabaseAdmin.auth.admin.getUserById(targetUserId).catch(() => ({ data: { user: null } }))
-          : Promise.resolve({ data: { user: null } }),
       ]);
 
-      const targetEmail = (authUserLookup as any)?.data?.user?.email || null;
+      const targetEmail = targetAuthUser?.email || null;
       const targetHandle = targetProfile?.handle || null;
       const evidenceSummary = (recentMsgs || [])
         .filter((m: any) => m.body)
@@ -1112,7 +1132,6 @@ export async function handleTheatreAction(
         metadata: {
           expiresAt,
           targetHandle,
-          targetEmail,
           offendingId: offendingId || null,
           offendingType: offendingId ? offendingType : null,
           recentMessages: evidenceSummary,
@@ -1154,8 +1173,18 @@ export async function handleTheatreAction(
   return { status: 400, json: { error: 'Unknown action.' } };
 }
 
+const ALLOWED_ORIGINS = new Set([
+  'https://www.manvis.tech',
+  'https://manvis.tech',
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:3000'] : []),
+]);
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = Array.isArray(req.headers?.origin) ? req.headers.origin[0] : req.headers?.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
@@ -1171,7 +1200,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const rawAuth = Array.isArray(authHeader) ? authHeader[0] : authHeader;
   const token = rawAuth?.startsWith('Bearer ') ? rawAuth.slice(7).trim() : '';
 
-  const result = await handleTheatreAction(req.body || {}, token, {
+  let parsedBody: any = {};
+  if (typeof req.body === 'string') {
+    try {
+      parsedBody = JSON.parse(req.body || '{}');
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON body.' });
+    }
+  } else {
+    parsedBody = req.body || {};
+  }
+
+  const result = await handleTheatreAction(parsedBody, token, {
     supabaseAdmin,
     openAiApiKey: process.env.OPENAI_API_KEY || '',
     workerUrl: process.env.THEATRE_WORKER_URL || '',

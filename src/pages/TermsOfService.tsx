@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Shield, Scale, AlertTriangle, CheckCircle2, Globe, FileCode } from 'lucide-react';
+import { ArrowLeft, Scale, AlertTriangle, Globe } from 'lucide-react';
 
 interface TermsOfServiceProps {
   onNavigateHome: () => void;
@@ -33,7 +33,7 @@ export const TermsOfService: React.FC<TermsOfServiceProps> = ({
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-10 sm:py-14">
+      <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-6 py-10 sm:py-14">
         {/* Title & Metadata */}
         <div className="mb-10 pb-8 border-b border-slate-800">
           <div className="flex items-center gap-2.5 text-sky-400 mb-3 font-mono text-xs tracking-wider uppercase">

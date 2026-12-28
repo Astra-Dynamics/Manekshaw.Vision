@@ -150,6 +150,7 @@ export const ZonesPanel: React.FC<Props> = ({
       setKinds(ALL_KINDS);
       setMinMag(4.5);
     }
+    // Reset draft form only when a new draftShape is supplied, not when zones.length updates
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftShape]);
 

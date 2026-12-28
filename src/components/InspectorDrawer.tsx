@@ -3,9 +3,6 @@ import {
   X,
   MapPin,
   ExternalLink,
-  Shield,
-  Flame,
-  Radio,
   CheckCircle,
   Copy,
   Crosshair
@@ -220,7 +217,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <a
                 href={feature.link}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex items-center gap-1 text-sky-400 hover:underline"
               >
                 External Briefing <ExternalLink size={12} />

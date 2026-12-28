@@ -20,7 +20,7 @@ export const UserNav: React.FC<UserNavProps> = ({
   theme
 }) => {
   const isLight = theme === 'light' || (typeof document !== 'undefined' && document.body.classList.contains('light-theme'));
-  const { user, profile, role, isAdmin, signOut } = useAuth();
+  const { user, profile, isAdmin, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 

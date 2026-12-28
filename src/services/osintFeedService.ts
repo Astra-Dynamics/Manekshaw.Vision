@@ -1,5 +1,4 @@
 import { IntelNewsItem } from '../types';
-import { BREAKING_INTEL_DISPATCHES } from './newsService';
 import { getLiveIntelDispatches } from './liveFeedAdapter';
 
 const OSINT_CACHE_KEY = 'manvis_osint_feed_cache_v2';

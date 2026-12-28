@@ -1,21 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
-  MapPin,
-  Shield,
-  Radio,
   Copy,
   CheckCircle,
-  ExternalLink,
-  Flame,
   AlertTriangle,
   TrendingUp,
   TrendingDown,
   Minus,
   Crosshair,
-  Activity,
-  Layers,
-  Globe
+  Activity
 } from 'lucide-react';
 import { CountryIntelDetails } from '../data/countryIntel';
 import { IntelNewsItem, MapFeatureItem } from '../types';
@@ -34,7 +27,7 @@ export const CountryBriefModal: React.FC<CountryBriefModalProps> = ({
   onClose,
   onCenterMap,
   relatedNews,
-  relatedAssets,
+  relatedAssets: _relatedAssets,
   isLight: propIsLight
 }) => {
   const isLight = propIsLight ?? (typeof document !== 'undefined' && document.body.classList.contains('light-theme'));

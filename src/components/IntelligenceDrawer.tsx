@@ -2,12 +2,8 @@ import React, { useState, useMemo } from 'react';
 import {
   Search,
   Flame,
-  ShieldAlert,
   Radio,
-  Building,
-  Target,
   ChevronRight,
-  Filter,
   X
 } from 'lucide-react';
 import { IntelHotspot, ConflictZoneFeature, MapFeatureItem, IntelNewsItem } from '../types';

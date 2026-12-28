@@ -33,14 +33,19 @@ jobs:
       - name: Refresh Chokepoints JSON Datasets
         run: npx tsx scripts/refresh-chokepoints.ts
 
-      - name: Commit Updated Chokepoints Data If Changed
+      - name: Refresh Globe Analysis Static Datasets
+        env:
+          UCDP_TOKEN: ${{ secrets.UCDP_TOKEN }}
+        run: npx tsx scripts/build-globe-data.ts
+
+      - name: Commit Updated Globe & Chokepoints Data If Changed
         run: |
-          if [ -n "$(git status --porcelain public/data/globe-analysis/chokepoints.json public/data/globe-analysis/advisories.json public/data/globe-analysis/chokepoints-status.json)" ]; then
+          if [ -n "$(git status --porcelain public/data/globe-analysis)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data/globe-analysis/chokepoints.json public/data/globe-analysis/advisories.json public/data/globe-analysis/chokepoints-status.json
+            git add public/data/globe-analysis
             git commit -m "chore(chokepoints): refresh PortWatch, EIA, and advisory data"
             git push origin main
           else
-            echo "No chokepoint data changes."
+            echo "No globe analysis data changes."
           fi

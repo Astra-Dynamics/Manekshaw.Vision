@@ -15,19 +15,20 @@ async function optimize() {
     console.log('Generated logo.webp');
   }
 
-  // 2. screenshot-3.png -> screenshot-3.webp & 1200x630 OG image og-image.webp / og-image.png
-  if (fs.existsSync(path.join(publicDir, 'screenshot-3.png'))) {
-    await sharp(path.join(publicDir, 'screenshot-3.png'))
+  // 2. scripts/assets/screenshot-3.png -> public/screenshot-3.webp & 1200x630 OG image og-image.webp / og-image.png
+  const sourceScreenshot = path.resolve('scripts/assets/screenshot-3.png');
+  if (fs.existsSync(sourceScreenshot)) {
+    await sharp(sourceScreenshot)
       .resize(1200, 630, { fit: 'cover' })
       .webp({ quality: 82 })
       .toFile(path.join(publicDir, 'og-image.webp'));
 
-    await sharp(path.join(publicDir, 'screenshot-3.png'))
+    await sharp(sourceScreenshot)
       .resize(1200, 630, { fit: 'cover' })
       .png({ quality: 80, compressionLevel: 8 })
       .toFile(path.join(publicDir, 'og-image.png'));
 
-    await sharp(path.join(publicDir, 'screenshot-3.png'))
+    await sharp(sourceScreenshot)
       .webp({ quality: 80 })
       .toFile(path.join(publicDir, 'screenshot-3.webp'));
 

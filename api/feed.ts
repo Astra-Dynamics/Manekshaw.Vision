@@ -56,19 +56,8 @@ function sourceForUrl(url: string): RegistrySourceEntry | undefined {
 }
 
 // Standard Vercel Serverless Function request & response interfaces
-export interface VercelRequest {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  query: Record<string, string | string[] | undefined>;
-  body?: any;
-}
-
-export interface VercelResponse {
-  status(code: number): VercelResponse;
-  json(body: any): VercelResponse;
-  setHeader(name: string, value: string | number | readonly string[]): VercelResponse;
-  end(chunk?: any): VercelResponse;
-}
+import type { VercelRequest, VercelResponse } from './_types';
+export type { VercelRequest, VercelResponse };
 
 export interface IntelNewsItem {
   id: string;
@@ -138,7 +127,7 @@ export interface CorroboratedIntelCluster {
   confidence: 'CONFIRMED' | 'REPORTED';
   category: string;
   severity: string;
-  coordinates: [number, number];
+  coordinates?: [number, number];
   relatedHotspot?: string;
   countryCode?: string;
   sources: string[];
@@ -410,10 +399,6 @@ function numbersDifferReadTime(a: string, b: string): boolean {
   return false;
 }
 
-const READ_TIER_PRIORITY: Record<string, number> = {
-  official: 7, wire: 6, specialist: 5, media: 4, analysis: 3, 'think-tank': 2, 'state-media': 1,
-};
-
 export function dedupeFeedPage<T extends IntelNewsItem & { identityKey?: string | null }>(items: T[]): T[] {
   const seenIdentity = new Set<string>();
   const seenUrls = new Set<string>();
@@ -454,8 +439,6 @@ export function dedupeFeedPage<T extends IntelNewsItem & { identityKey?: string 
     }
 
     if (duplicateOf) {
-      const pTier = READ_TIER_PRIORITY[duplicateOf.item.tier || 'media'] ?? 4;
-      const cTier = READ_TIER_PRIORITY[item.tier || 'media'] ?? 4;
       if (
         item.sourceId &&
         item.sourceId !== duplicateOf.item.sourceId &&
@@ -471,9 +454,6 @@ export function dedupeFeedPage<T extends IntelNewsItem & { identityKey?: string 
           });
           duplicateOf.item.alsoReportedBy = list;
         }
-      }
-      if (cTier > pTier && item.sourceId && duplicateOf.item.sourceId !== item.sourceId) {
-        // Keep existing primary position in sorted feed, only upgrade metadata if needed
       }
       continue;
     }
@@ -672,23 +652,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ? Math.max(1, Math.min(MAX_PAGE_LIMIT, Math.floor(rawLimit)))
       : 350;
 
-    const rawBefore = req.query?.before ? String(req.query.before).trim() : '';
-    let beforeTs = '';
-    let beforeId = '';
-    if (rawBefore) {
-      const pipeIdx = rawBefore.indexOf('|');
-      if (pipeIdx > 0) {
-        beforeTs = rawBefore.slice(0, pipeIdx);
-        beforeId = rawBefore.slice(pipeIdx + 1);
-      } else {
-        beforeTs = rawBefore;
-      }
-      if (Number.isNaN(Date.parse(beforeTs))) {
-        beforeTs = '';
-        beforeId = '';
-      }
-    }
-
     // Unverified community trend signals (Reddit/HN/Mastodon/GDELT) are opt-in: ?community=1
     const includeCommunity = String(req.query?.community || '') === '1';
 
@@ -757,7 +720,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
           fetchWithTimeout(articlesUrl, { headers: articleHeaders }, HARD_SUPABASE_TIMEOUT_MS),
           fetchWithTimeout(clustersUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS),
           fetchWithTimeout(hotspotUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS),
-          includeCommunity && !beforeTs
+          includeCommunity
             ? fetchWithTimeout(trendClustersUrl, { headers }, HARD_SUPABASE_TIMEOUT_MS)
             : Promise.resolve(new Response('[]', { status: 200 })),
           readIngestHeartbeat(supabaseUrl, supabaseKey),
@@ -803,7 +766,11 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                   catch { return a.source || 'OSINT Wire'; }
                 })();
               return {
-                id: String(a.id || Math.random().toString(36).slice(2)),
+                id: String(
+                  a.id ||
+                  a.identity_key ||
+                  createHash('sha1').update(`${a.title || ''}|${a.published_at || ''}`).digest('hex').slice(0, 16)
+                ),
                 identityKey: a.identity_key || undefined,
                 title: a.title,
                 // Briefing = the article's own excerpt when it adds information; otherwise the one-line brief.
@@ -841,7 +808,6 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                 originType: (a.origin_type as IntelNewsItem['originType']) || 'press',
               };
             });
-            fetchedFromSupabase = true;
           }
         }
 
@@ -885,7 +851,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
                   severity: tc.severity || 'medium',
                   coordinates: Array.isArray(tc.coordinates) && tc.coordinates.length === 2
                     ? [Number(tc.coordinates[0]), Number(tc.coordinates[1])]
-                    : [86.35, 25.06],
+                    : undefined,
                   relatedHotspot: tc.related_hotspot || undefined,
                   region: tc.region || undefined,
                   countryCode: tc.country_code || undefined,
@@ -924,7 +890,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
               severity: c.severity || 'medium',
               coordinates: Array.isArray(c.coordinates) && c.coordinates.length === 2
                 ? [Number(c.coordinates[0]), Number(c.coordinates[1])]
-                : [86.35, 25.06],
+                : undefined,
               relatedHotspot: c.related_hotspot || undefined,
               countryCode: c.country_code || 'GLOBAL',
               sources: Array.isArray(c.sources) ? c.sources : [],
@@ -1095,7 +1061,7 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     };
 
     // Non-blocking throttled write-through on clean live responses
-    if (fetchedFromSupabase && supabaseKey && !category && !hotspot && !region && !beforeTs && !includeCommunity) {
+    if (fetchedFromSupabase && supabaseKey && !category && !hotspot && !region && !includeCommunity) {
       const writePromise = writeSnapshotThrough(supabaseUrl, supabaseKey, snapshotKey, {
         source: 'live',
         dataSource: 'supabase',
@@ -1113,7 +1079,6 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
       topId: articles[0]?.id || '',
       items: articles.map((a) => [a.id, a.brief, a.significance, a.outletCount, a.coordinates?.[0] ?? null]),
       range: timeRange,
-      before: rawBefore,
       limit: effectiveLimit,
       isFallback: !fetchedFromSupabase,
       lastSuccessfulRun: heartbeat.lastSuccessfulRun,
@@ -1131,8 +1096,10 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
   } catch (err: any) {
     // 100% Crash-Proof Guarantee: NEVER throw 500 FUNCTION_INVOCATION_FAILED
     console.error('[API/feed] Critical handler catch:', err);
-    return res.status(200).json({
-      status: 'ok',
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-ManVis-Degraded', '1');
+    return res.status(503).json({
+      status: 'degraded',
       success: false,
       source: 'static-sample' as SnapshotSource,
       dataSource: 'fallback',

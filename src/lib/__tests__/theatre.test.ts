@@ -250,4 +250,33 @@ describe('/theatre security, moderation & rate limiting', () => {
     expect(dailyRes.status).toBe(429);
     expect(dailyInserts).toHaveLength(0);
   });
+
+  it('prevents banning an administrator whose role is set only in app_metadata', async () => {
+    const { mockClient, inserts } = createMockSupabase();
+    mockClient.auth.getUser = vi.fn(async () => ({
+      data: {
+        user: {
+          id: 'admin-1',
+          created_at: new Date(Date.now() - 48 * 3600 * 1000).toISOString(),
+          app_metadata: { role: 'admin' },
+        },
+      },
+      error: null,
+    }));
+    mockClient.auth.admin = {
+      getUserById: vi.fn(async () => ({
+        data: { user: { id: 'admin-2', app_metadata: { role: 'admin' } } },
+        error: null,
+      })),
+    };
+
+    const res = await handleTheatreAction(
+      { action: 'admin_action', op: 'ban', targetUserId: 'admin-2', reason: 'test' },
+      'admin-jwt',
+      { supabaseAdmin: mockClient, openAiApiKey: 'test-key', workerUrl: '', workerSecret: '' }
+    );
+
+    expect(res.status).toBe(403);
+    expect(inserts).toHaveLength(0);
+  });
 });

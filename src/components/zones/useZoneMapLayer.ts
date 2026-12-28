@@ -155,6 +155,7 @@ export function useZoneMapLayer(opts: ZoneMapLayerOptions) {
     map.on('dblclick', onDbl);
     window.addEventListener('keydown', onKey);
     return stop;
+    // Rebind map listeners only on drawMode/mapLoaded; callbacks read via cb.current/drawRef.current
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawMode, mapLoaded]);
 

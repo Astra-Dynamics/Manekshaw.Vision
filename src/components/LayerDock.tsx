@@ -4,17 +4,8 @@ import {
   X,
   ChevronDown,
   ChevronUp,
-  RotateCcw,
-  Shield,
-  Zap,
-  Globe2,
-  Swords,
   Check,
-  Radio,
-  Clock,
   AlertTriangle,
-  Archive,
-  Database,
   ExternalLink
 } from 'lucide-react';
 import { LayerKey, LayerMetadata, ThemeMode } from '../types';
@@ -173,7 +164,7 @@ function getCompactStatusMark(
 export const LayerDock: React.FC<LayerDockProps> = ({
   activeLayers,
   onToggleLayer,
-  onSetAllLayers,
+  onSetAllLayers: _onSetAllLayers,
   counts,
   runtimeStates,
   onOpenDataStatus,

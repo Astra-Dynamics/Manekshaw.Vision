@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { VolumeX, Volume2, Play, ExternalLink, AlertCircle, Loader2 } from 'lucide-react';
+import { VolumeX, Play, Loader2 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 
 interface PersistentPlayerHostProps {
@@ -11,7 +11,6 @@ export const PersistentPlayerHost: React.FC<PersistentPlayerHostProps> = ({ isVi
   const {
     activeStream,
     isPlaying,
-    isMuted,
     playerState,
     isAutoplayBlocked,
     embedUrl,

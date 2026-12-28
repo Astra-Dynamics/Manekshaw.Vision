@@ -6,7 +6,6 @@ import {
   Video, 
   Database, 
   Cpu, 
-  Clock, 
   RefreshCw, 
   ArrowLeft, 
   ShieldCheck, 
@@ -18,7 +17,6 @@ import {
   LAYER_REGISTRY,
   computeLayerFreshness,
   formatAgeLabel,
-  formatPopoverDateLabel,
   type LayerRuntimeState
 } from '../lib/layerRegistry';
 import { normalizeFeedStatus, summarizeFeedHealth } from '../lib/feedHealth';
@@ -271,7 +269,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+      <main id="main-content" className="max-w-7xl mx-auto px-6 py-8 space-y-6">
         
         {/* Core Status Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

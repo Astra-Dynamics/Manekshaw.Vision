@@ -17,8 +17,6 @@ import {
   RotateCcw,
   BookOpen,
   UserX,
-  Wifi,
-  WifiOff,
   Loader2,
   Lock,
   Moon,
@@ -450,13 +448,13 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
     if (activeRoom) {
       loadRoomContent(activeRoom, null);
     }
-  }, [activeRoom?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeRoom?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: reload only on room change
 
   useEffect(() => {
     if (activeRoom?.kind === 'forum') {
       loadRoomContent(activeRoom, activeThreadId);
     }
-  }, [activeThreadId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeThreadId]); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: reload only on thread change
 
   const handleLoadOlder = async () => {
     if (!activeRoom || messages.length === 0) return;
@@ -643,7 +641,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       closeSocket();
     };
-  }, [activeRoom?.id, profile?.user_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeRoom?.id, profile?.user_id]); // eslint-disable-line react-hooks/exhaustive-deps -- intentional: reconnect WS on room/user change
 
   const handleOnboardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1087,7 +1085,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             </button>
           </div>
         </header>
-        <main className="flex-1 flex items-center justify-center p-6">
+        <main id="main-content" className="flex-1 flex items-center justify-center p-6">
           <div className={`max-w-md w-full p-7 rounded-2xl border space-y-4 text-center ${ui.card}`}>
             <div className={`w-12 h-12 rounded-xl border flex items-center justify-center mx-auto ${ui.sunken} ${ui.accent}`}>
               <Lock size={20} />
@@ -1185,7 +1183,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
             {themeToggleBtn}
           </div>
         </header>
-        <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <main id="main-content" className="flex-1 flex items-center justify-center p-4 sm:p-6">
           <form
             onSubmit={handleOnboardSubmit}
             className={`max-w-lg w-full p-6 rounded-2xl border space-y-4 ${ui.card}`}
@@ -1436,7 +1434,7 @@ const TheatreInner: React.FC<TheatrePageProps> = ({
       </aside>
 
       {/* Main Discord-style Channel Workspace */}
-      <main className="flex-1 flex flex-col min-w-0">
+      <main id="main-content" className="flex-1 flex flex-col min-w-0">
         {/* Clean Single-Row Channel Header */}
         <header className={`h-13 px-3 sm:px-4 border-b flex items-center justify-between gap-2 shrink-0 ${ui.topbar}`}>
           <div className="flex items-center gap-2 min-w-0">

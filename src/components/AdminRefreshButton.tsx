@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { RefreshCw, Loader2, CheckCircle2, AlertCircle, ShieldAlert } from 'lucide-react';
+import { RefreshCw, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
 import { invalidateFeedCache } from '../services/liveFeedAdapter';

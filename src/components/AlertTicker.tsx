@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Radio, ChevronRight, X, ChevronUp, ChevronDown } from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import { IntelNewsItem } from '../types';
 import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 

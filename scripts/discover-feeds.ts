@@ -170,7 +170,7 @@ async function testFeedCandidate(
 
 async function discoverPibEnglish(
   seeds: string[],
-  nowIso: string
+  _nowIso: string
 ): Promise<{
   feedUrl: string | null;
   status: 'ok' | 'no-feed' | 'error';
