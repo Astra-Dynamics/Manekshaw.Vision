@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { LandingPage } from './components/LandingPage';
 import { AuthProvider } from './context/AuthContext';
+import { getSafeRedirectUrl, isExternalUrl } from './lib/redirect';
+import { getSharedThemeCookie, setSharedThemeCookie } from './services/supabaseClient';
 import { ThemeMode } from './types';
 
 // Code-split / Lazy-loaded components for optimal initial landing bundle
@@ -21,6 +23,8 @@ export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname);
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
+      const fromCookie = getSharedThemeCookie();
+      if (fromCookie) return fromCookie;
       return (localStorage.getItem('manvis_theme_mode') as ThemeMode) || 'dark';
     } catch {
       return 'dark';
@@ -36,8 +40,10 @@ export const App: React.FC = () => {
     root.classList.toggle('light', theme === 'light');
     document.body.className = theme === 'light' ? 'light-theme' : 'dark-theme';
     document.body.style.background = theme === 'light' ? '#faf9f5' : '#090b0f';
+    setSharedThemeCookie(theme);
     try {
       localStorage.setItem('manvis_theme_mode', theme);
+      localStorage.setItem('manvis_theme', theme);
     } catch {
       // Ignore storage errors
     }
@@ -52,8 +58,13 @@ export const App: React.FC = () => {
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [authReturnTo, setAuthReturnTo] = useState<string>(() => {
     try {
-      const saved = sessionStorage.getItem('manvis_oauth_return_to');
-      if (saved && saved.startsWith('/') && !saved.startsWith('//')) return saved;
+      const fromQuery = getSafeRedirectUrl(new URLSearchParams(window.location.search).get('redirect'));
+      if (fromQuery) {
+        sessionStorage.setItem('manvis_oauth_return_to', fromQuery);
+        return fromQuery;
+      }
+      const saved = getSafeRedirectUrl(sessionStorage.getItem('manvis_oauth_return_to'));
+      if (saved) return saved;
     } catch {
       // Ignore storage errors
     }
@@ -123,19 +134,36 @@ export const App: React.FC = () => {
     }
   }, [isAuthPage, isTheatre]);
 
+  // Capture validated ?redirect= on universal auth routes (/login, /signin, /signup, /auth)
+  useEffect(() => {
+    if (!isAuthPage) return;
+    try {
+      const param = new URLSearchParams(window.location.search).get('redirect');
+      const safe = getSafeRedirectUrl(param);
+      if (safe) {
+        setAuthReturnTo(safe);
+        sessionStorage.setItem('manvis_oauth_return_to', safe);
+      }
+    } catch {
+      // Ignore URL parsing errors
+    }
+  }, [isAuthPage]);
+
   // Handle OAuth redirect callback (Google / GitHub)
   useEffect(() => {
     if (currentPath.toLowerCase().startsWith('/auth/callback')) {
       const timer = setTimeout(() => {
         let returnTo = '/dashboard';
         try {
-          const saved = sessionStorage.getItem('manvis_oauth_return_to');
+          const saved = getSafeRedirectUrl(sessionStorage.getItem('manvis_oauth_return_to'));
           sessionStorage.removeItem('manvis_oauth_return_to');
-          if (saved && saved.startsWith('/') && !saved.startsWith('//')) {
-            returnTo = saved;
-          }
+          if (saved) returnTo = saved;
         } catch {
           // Ignore storage errors
+        }
+        if (isExternalUrl(returnTo)) {
+          window.location.assign(returnTo);
+          return;
         }
         window.history.replaceState({}, '', returnTo);
         setCurrentPath(returnTo.split('?')[0].split('#')[0] || '/');
@@ -222,25 +250,29 @@ export const App: React.FC = () => {
   }, [authReturnTo]);
 
   const handleAuthBack = useCallback(() => {
-    const target = authReturnTo && authReturnTo.startsWith('/') && !authReturnTo.startsWith('//')
-      ? authReturnTo
-      : '/';
-    window.history.pushState({}, '', target);
-    setCurrentPath(target.split('?')[0].split('#')[0] || '/');
+    const safe = getSafeRedirectUrl(authReturnTo) || '/';
+    if (isExternalUrl(safe)) {
+      window.location.assign(safe);
+      return;
+    }
+    window.history.pushState({}, '', safe);
+    setCurrentPath(safe.split('?')[0].split('#')[0] || '/');
     window.scrollTo(0, 0);
   }, [authReturnTo]);
 
   const handleAuthSuccess = useCallback(() => {
-    const target = authReturnTo && authReturnTo.startsWith('/') && !authReturnTo.startsWith('//')
-      ? authReturnTo
-      : '/dashboard';
+    const safe = getSafeRedirectUrl(authReturnTo) || '/dashboard';
     try {
       sessionStorage.removeItem('manvis_oauth_return_to');
     } catch {
       // Ignore storage errors
     }
-    window.history.pushState({}, '', target);
-    setCurrentPath(target.split('?')[0].split('#')[0] || '/');
+    if (isExternalUrl(safe)) {
+      window.location.assign(safe);
+      return;
+    }
+    window.history.pushState({}, '', safe);
+    setCurrentPath(safe.split('?')[0].split('#')[0] || '/');
     window.scrollTo(0, 0);
   }, [authReturnTo]);
 
