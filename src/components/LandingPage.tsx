@@ -118,7 +118,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     fetchLiveNewsDispatches('7d')
       .then((items) => {
         if (!active) return;
-        setLiveDispatches((items || []).slice(0, 14));
+        const parseTs = (iso?: string) => {
+          const ms = iso ? Date.parse(iso) : NaN;
+          return Number.isFinite(ms) ? ms : 0;
+        };
+        const sorted = [...(items || [])].sort(
+          (a, b) => parseTs(b.publishedAt) - parseTs(a.publishedAt)
+        );
+        setLiveDispatches(sorted.slice(0, 14));
       })
       .catch(() => {
         if (!active) return;
@@ -203,10 +210,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         })}
       </nav>
 
-      {/* Live Dispatch Ticker */}
+      {/* Live Dispatch Ticker (Editorial theme + dual-theme Instagram-style skeleton) */}
       <div className="mv-ed-ticker" role="region" aria-label="Live telemetry dispatches">
-        <span className="mv-ed-ticker-label mv-ed-ticker-label--live">
-          <span className="mv-ed-ticker-dot mv-ed-ticker-dot--live" aria-hidden="true" />
+        <span className="mv-ed-ticker-label">
+          <span
+            className={`mv-ed-ticker-dot${liveDispatches.length > 0 ? ' is-live' : ''}`}
+            aria-hidden="true"
+          />
           <span>DISPATCH</span>
         </span>
         <div className="mv-ed-ticker-viewport">
@@ -239,18 +249,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </span>
                     <span className="mv-ed-ticker-headline">{item.title}</span>
                     <span className="mv-ed-ticker-meta">
-                      {item.source} • {item.timeAgo}
+                      {item.source} · {item.timeAgo}
                     </span>
                     <ChevronRight size={12} className="mv-ed-ticker-chevron" aria-hidden="true" />
                   </button>
                 );
               })}
             </div>
+          ) : !dispatchesLoaded ? (
+            <div
+              className="mv-ed-ticker-skeletons"
+              role="status"
+              aria-label="Loading live dispatches"
+            >
+              {[220, 260, 190, 240, 200].map((w, i) => (
+                <div key={i} className="mv-ed-ticker-skeleton-item" aria-hidden="true">
+                  <span className="mv-skeleton mv-ed-skel-cat" />
+                  <span className="mv-skeleton mv-ed-skel-title" style={{ width: w }} />
+                  <span className="mv-skeleton mv-ed-skel-meta" />
+                </div>
+              ))}
+            </div>
           ) : (
-            <div className="mv-ed-ticker-loading">
-              {dispatchesLoaded
-                ? 'Live dispatch stream temporarily unavailable — launch dashboard to retry.'
-                : 'Connecting to live dispatch stream…'}
+            <div className="mv-ed-ticker-empty">
+              Live dispatch stream temporarily unavailable — launch dashboard to retry.
             </div>
           )}
         </div>
