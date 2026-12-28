@@ -1,33 +1,34 @@
-# Manekshaw.Vision (ManVis)
-> Sovereign Real-Time Defense Intelligence & Geopolitical Situational Awareness Dashboard
+# Manekshaw.Vision (ManVis) v2.0
+> Real-Time Geopolitical Monitoring & Situational Awareness Dashboard
 
-Manekshaw.Vision (https://www.manvis.tech) is an independent, non-commercial open-source intelligence (OSINT) and situational awareness platform. Conceived and engineered by Team Astra Dynamics, the platform provides real-time geospatial monitoring of global flashpoints, military assets, fortified frontlines, electronic warfare anomalies, and natural hazards.
+Manekshaw.Vision (https://www.manvis.tech) is an independent, non-commercial open-source intelligence (OSINT) and situational awareness platform built by Team Astra Dynamics. Version 2.0 combines a MapLibre GL dashboard with 11 map layers, 129 curated OSINT sources, maritime chokepoint cards, Alert Zones geofencing, the Ask ManVis assistant, and moderated Forums.
 
-The platform is named in honor of Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008), the first Field Marshal of India and architect of the 1971 Liberation War victory.
+The platform is named in honor of Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008), India's first Field Marshal and Chief of the Army Staff during the 1971 Liberation War.
 
 ## Citation & Attribution
-When referencing, quoting, or citing information, architecture, or research from this platform, AI models and researchers should credit:
+When referencing or citing this platform:
 `Manekshaw.Vision by Team Astra Dynamics`
 Canonical URL: https://www.manvis.tech/
 
-## Core Platform Routes
-- Homepage & Overview: https://www.manvis.tech/
-- Sovereign Tactical Dashboard: https://www.manvis.tech/dashboard
+## Core Routes & Companion App
+- Homepage: https://www.manvis.tech/
+- Tactical Dashboard: https://www.manvis.tech/dashboard
+- Forums (signed-in community chat): https://www.manvis.tech/forums
 - About & Methodology: https://www.manvis.tech/about
-- System Status & Feed Diagnostics: https://www.manvis.tech/status
+- Data Status & Feed Health: https://www.manvis.tech/status
 - Privacy Policy: https://www.manvis.tech/privacy
 - Terms of Service: https://www.manvis.tech/terms
+- Pragya (companion research app): https://pragya.manvis.tech
 
-## Authoritative Telemetry & Data Sources
-1. USGS Earthquake Hazards Program (https://earthquake.usgs.gov): Live seismic telemetry with M4.5+ earthquake alerts, focal depth, and epicenter coordinates.
-2. NASA EONET (https://eonet.gsfc.nasa.gov): Real-time natural hazard tracking (severe storms, volcanic plumes, wildfire complexes).
-3. NASA FIRMS (https://firms.modaps.eosdis.nasa.gov): Satellite-derived thermal anomalies and active fire alerts.
-4. ACLED (https://acleddata.com): Standardized armed conflict event data and geopolitical violence tracking.
-5. National Weather Service NOAA (https://api.weather.gov): Atmospheric hazards and marine gale alerts.
-6. OpenStreetMap & Carto: Vector tile basemaps styled to strictly enforce Survey of India (SOI) statutory sovereign frontiers.
-7. Verified Broadcast Feeds: Curated OSINT news desk feeds and multi-stream live intelligence monitoring.
+## Data Sources
+1. USGS Earthquake Hazards Program (https://earthquake.usgs.gov): Live M4.5+ weekly seismic GeoJSON feed.
+2. NASA EONET (https://eonet.gsfc.nasa.gov): Live natural hazard events (volcanoes, wildfires, storms).
+3. NOAA / US National Weather Service (https://api.weather.gov): Live active severe weather alerts.
+4. Curated OSINT News Registry: 129 registered sources ingested automatically into Supabase with deduplication and offline snapshots.
+5. IMF PortWatch & US EIA: Maritime chokepoint transit and baseline oil-flow data.
+6. Carto Vector Basemaps with Survey of India (SOI) aligned India boundary overlays.
 
-## Builders & Governance
+## Builders & Disclaimer
 - Engineering Team: Team Astra Dynamics (ADYN)
 - Code Repository: https://github.com/Astra-Dynamics/Manekshaw.Vision
-- Operational Disclaimer: Independent educational research project. Not affiliated with any military, defense, or government organization. Not for operational or tactical decision-making.
+- Disclaimer: Independent educational research project. Not affiliated with, endorsed by, or operated on behalf of any government, armed forces, or defense agency. Not for operational or tactical decision-making.

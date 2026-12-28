@@ -3,31 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Manekshaw.Vision</title>
-    <meta name="description" content="Sovereign defense intelligence & real-time situational awareness by Team Astra Dynamics. Honoring Field Marshal Sam Manekshaw with live OSINT telemetry." />
+    <title>Manekshaw.Vision — Live Geopolitical &amp; OSINT Dashboard</title>
+    <meta name="description" content="Manekshaw.Vision v2.0: real-time geospatial intelligence, 11 map layers, 129 OSINT sources, maritime chokepoints, and SOI-aligned India borders." />
     <meta name="author" content="Team Astra Dynamics" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://www.manvis.tech/" />
-    <meta name="theme-color" content="#06090e" />
+    <meta name="theme-color" content="#0b0e14" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Manekshaw.Vision" />
     <meta property="og:url" content="https://www.manvis.tech/" />
-    <meta property="og:title" content="Manekshaw.Vision | Sovereign Defense Intelligence Dashboard" />
-    <meta property="og:description" content="Sovereign defense intelligence & real-time situational awareness by Team Astra Dynamics. Honoring Field Marshal Sam Manekshaw with live OSINT telemetry." />
+    <meta property="og:title" content="Manekshaw.Vision — Live Geopolitical &amp; OSINT Dashboard" />
+    <meta property="og:description" content="Manekshaw.Vision v2.0: real-time geospatial intelligence, 11 map layers, 129 OSINT sources, maritime chokepoints, and SOI-aligned India borders." />
     <meta property="og:image" content="https://www.manvis.tech/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Manekshaw.Vision Sovereign Defense Intelligence Interface" />
+    <meta property="og:image:alt" content="Manekshaw.Vision v2.0 tactical dashboard showing the map, 11 layers, and live OSINT feed" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://www.manvis.tech/" />
-    <meta name="twitter:title" content="Manekshaw.Vision | Sovereign Defense Intelligence Dashboard" />
-    <meta name="twitter:description" content="Sovereign defense intelligence & real-time situational awareness by Team Astra Dynamics. Honoring Field Marshal Sam Manekshaw with live OSINT telemetry." />
+    <meta name="twitter:title" content="Manekshaw.Vision — Live Geopolitical &amp; OSINT Dashboard" />
+    <meta name="twitter:description" content="Manekshaw.Vision v2.0: real-time geospatial intelligence, 11 map layers, 129 OSINT sources, maritime chokepoints, and SOI-aligned India borders." />
     <meta name="twitter:image" content="https://www.manvis.tech/og-image.png" />
+    <meta name="twitter:image:alt" content="Manekshaw.Vision v2.0 tactical dashboard showing the map, 11 layers, and live OSINT feed" />
 
     <!-- Icons & Manifest -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -35,7 +37,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Preload LCP Image -->
+    <!-- Preload LCP Images -->
     <link rel="preload" as="image" href="/logo.webp" type="image/webp" fetchpriority="high" />
     <link rel="preload" as="image" href="/dashboard-preview.webp" type="image/webp" fetchpriority="high" />
 
@@ -50,7 +52,7 @@
           "url": "https://www.manvis.tech/",
           "name": "Manekshaw.Vision",
           "alternateName": "ManVis",
-          "description": "Sovereign defense intelligence & real-time situational awareness by Team Astra Dynamics. Honoring Field Marshal Sam Manekshaw with live OSINT telemetry.",
+          "description": "Manekshaw.Vision v2.0: real-time geospatial intelligence, 11 map layers, 129 OSINT sources, maritime chokepoints, and SOI-aligned India borders.",
           "inLanguage": "en-US",
           "publisher": {
             "@id": "https://www.manvis.tech/#organization"
@@ -62,7 +64,7 @@
           "name": "Manekshaw.Vision",
           "url": "https://www.manvis.tech/",
           "logo": "https://www.manvis.tech/logo.webp",
-          "description": "Sovereign defense intelligence and geopolitical monitoring initiative.",
+          "description": "Independent open-source geopolitical monitoring and situational awareness platform.",
           "creator": {
             "@id": "https://www.manvis.tech/#team"
           },
@@ -78,7 +80,7 @@
           "@id": "https://www.manvis.tech/#team",
           "name": "Team Astra Dynamics",
           "url": "https://www.manvis.tech/about",
-          "description": "High school engineering team specializing in autonomous robotics, software architecture, and sovereign open-source situational awareness tools.",
+          "description": "Independent engineering team building open-source situational awareness software.",
           "sameAs": [
             "https://github.com/Astra-Dynamics"
           ]
@@ -88,8 +90,10 @@
           "@id": "https://www.manvis.tech/#webapp",
           "name": "Manekshaw.Vision Dashboard",
           "url": "https://www.manvis.tech/dashboard",
-          "applicationCategory": "SecurityApplication",
+          "softwareVersion": "2.0",
+          "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "Web",
+          "description": "MapLibre GL situational awareness workstation with 11 map layers, 129 curated OSINT sources, PortWatch/EIA maritime chokepoints, Ask ManVis assistant, and Alert Zones.",
           "offers": {
             "@type": "Offer",
             "price": "0",
@@ -108,7 +112,7 @@
               "name": "What is Manekshaw.Vision (ManVis)?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Manekshaw.Vision is an open-source, sovereign situational awareness and defense intelligence platform designed to aggregate, analyze, and visualize geopolitical events, military postures, active conflict zones, and strategic natural events in real time."
+                "text": "Manekshaw.Vision v2.0 is an independent, open-source situational awareness and geopolitical monitoring platform aggregating 129 curated OSINT sources, 11 map layers, maritime chokepoints, and live hazard telemetry in one browser interface."
               }
             },
             {
@@ -116,23 +120,23 @@
               "name": "Who created Manekshaw.Vision?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN), an engineering team competing in WRO Future Engineers 2026. The platform is dedicated to Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008)."
+                "text": "Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN) and dedicated to Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008)."
               }
             },
             {
               "@type": "Question",
-              "name": "What live telemetry and intelligence data sources are used?",
+              "name": "What live telemetry and data sources are used?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "The platform integrates authoritative open-source intelligence (OSINT) telemetry including USGS real-time seismic sensors, NASA EONET hazard tracking, ACLED conflict reporting, FIRMS thermal sensors, military transponder tracking, and verified international news dispatches."
+                "text": "Live layers use USGS seismic feeds (M4.5+), NASA EONET natural hazards, and NOAA/NWS severe weather alerts. Maritime chokepoint cards use IMF PortWatch and US EIA data, and news feeds ingest 129 curated OSINT sources with offline snapshot fallbacks."
               }
             },
             {
               "@type": "Question",
-              "name": "How often is the situational intelligence feed updated?",
+              "name": "How often is the intelligence feed updated?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "The automated intelligence ingestion pipeline runs continuously every 30 minutes via GitHub Actions, and client streams refresh live seismic, environmental, and news data directly from upstream APIs."
+                "text": "The automated ingestion pipeline is scheduled every 30 minutes to refresh OSINT articles and hotspot scores, while live hazard layers poll upstream APIs every 3 minutes. Offline snapshots provide fallback when upstream feeds fail."
               }
             },
             {
@@ -140,7 +144,7 @@
               "name": "Is Manekshaw.Vision affiliated with any government or defense agency?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "No. Manekshaw.Vision is an independent, non-commercial open-source research initiative. It is not affiliated with, endorsed by, or operated on behalf of any government, armed forces, or defense agency."
+                "text": "No. Manekshaw.Vision is an independent, non-commercial open-source research project based in India. It is not affiliated with, endorsed by, or operated on behalf of any government, armed forces, or defense agency."
               }
             }
           ]
@@ -178,38 +182,38 @@
       </header>
 
       <main style="background:#0b0e14;color:#f1f5f9;padding:48px 24px;max-width:1100px;margin:0 auto;line-height:1.6;font-family:system-ui,-apple-system,sans-serif;">
-        <p style="color:#60a5fa;font-family:monospace;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;font-size:12px;">Situational Awareness & Geopolitical Monitoring</p>
+        <p style="color:#60a5fa;font-family:monospace;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;font-size:12px;">Version 2.0 · Situational Awareness &amp; Geopolitical Monitoring</p>
         <h1 style="font-size:36px;font-weight:700;margin-top:8px;margin-bottom:16px;line-height:1.2;">Manekshaw.Vision — Live Geospatial Intelligence Dashboard</h1>
         <p style="font-size:18px;color:#94a3b8;max-width:850px;margin-bottom:28px;">
-          Built by <strong>Team Astra Dynamics (ADYN)</strong> and dedicated to <strong>Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008)</strong>. Live geopolitical monitoring, maritime chokepoints, and open-source intelligence feeds in one browser interface.
+          Built by <strong>Team Astra Dynamics (ADYN)</strong> and dedicated to <strong>Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008)</strong>. Live geopolitical monitoring, 11 map layers, 129 curated OSINT sources, maritime chokepoints, and moderated Forums in one browser interface.
         </p>
 
         <div style="margin-bottom:40px;">
           <a href="/dashboard" style="display:inline-block;padding:10px 24px;background:#60a5fa;color:#0b0e14;font-weight:700;text-decoration:none;border-radius:6px;font-size:14px;">Open dashboard →</a>
-          <a href="/about" style="display:inline-block;padding:10px 20px;color:#94a3b8;text-decoration:none;margin-left:12px;">Methodology & sources</a>
+          <a href="/about" style="display:inline-block;padding:10px 20px;color:#94a3b8;text-decoration:none;margin-left:12px;">Methodology &amp; sources</a>
         </div>
 
         <section style="margin-top:48px;padding-top:32px;border-top:1px solid rgba(255,255,255,0.08);">
           <h2 style="font-size:22px;font-weight:600;color:#f1f5f9;">Built by Team Astra Dynamics</h2>
           <p style="color:#94a3b8;">
-            Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN), an engineering team with prior experience in preparations for the World Robot Olympiad (WRO).
+            Manekshaw.Vision is engineered by Team Astra Dynamics (ADYN), an independent engineering team building open-source situational awareness tools.
           </p>
         </section>
 
         <section style="margin-top:40px;">
           <h2 style="font-size:22px;font-weight:600;color:#f1f5f9;">Dedicated to Field Marshal Sam Manekshaw, MC</h2>
           <p style="color:#94a3b8;">
-            As Chief of the Army Staff during the 1971 Liberation War, Field Marshal Sam Manekshaw led the armed forces to a decisive victory culminating in the creation of Bangladesh. Manekshaw.Vision strictly upholds official Survey of India (SOI) cartographic demarcations across Jammu &amp; Kashmir, Ladakh, and Arunachal Pradesh.
+            As Chief of the Army Staff during the 1971 Liberation War, Field Marshal Sam Manekshaw led the armed forces to a decisive victory culminating in the creation of Bangladesh. Manekshaw.Vision aligns its India boundary overlays with official Survey of India (SOI) cartographic demarcations across Jammu &amp; Kashmir, Ladakh, and Arunachal Pradesh.
           </p>
         </section>
 
         <section style="margin-top:40px;">
-          <h2 style="font-size:22px;font-weight:600;color:#f1f5f9;">11 Live Tactical Intelligence Layers</h2>
+          <h2 style="font-size:22px;font-weight:600;color:#f1f5f9;">11 Tactical Map Layers</h2>
           <ul style="color:#94a3b8;line-height:1.8;">
-            <li><strong>Kinetic &amp; Conflict:</strong> Intel hotspots, Mideast strikes archive, and active frontlines.</li>
-            <li><strong>Military &amp; Strategic:</strong> Air defense, military bases, and nuclear sites.</li>
-            <li><strong>Infrastructure &amp; Environment:</strong> Live USGS earthquakes, severe weather alerts, and maritime chokepoints.</li>
-            <li><strong>Geo &amp; Economics:</strong> Financial centers and sanctions layers.</li>
+            <li><strong>Kinetic &amp; Conflict:</strong> Intel hotspots (ingested), fortified frontlines (reference), and Middle East strikes (Oct 2024 archive).</li>
+            <li><strong>Military &amp; Strategic:</strong> Air defense (ADIZ), military bases, and nuclear sites (reference).</li>
+            <li><strong>Infrastructure &amp; Environment:</strong> Live USGS earthquakes &amp; NASA EONET hazards, live NOAA/NWS severe weather alerts, and maritime chokepoints (PortWatch/EIA cards).</li>
+            <li><strong>Geo &amp; Economics:</strong> Financial centers and sanctions regimes (reference).</li>
           </ul>
         </section>
 
@@ -217,7 +221,7 @@
           <h2 style="font-size:22px;font-weight:600;color:#f1f5f9;">Frequently Asked Questions</h2>
           <div style="margin-top:16px;">
             <h3 style="font-size:15px;color:#60a5fa;margin-bottom:4px;">Who created Manekshaw.Vision?</h3>
-            <p style="color:#94a3b8;margin-top:0;margin-bottom:16px;">Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN), an engineering team with prior experience in preparations for the World Robot Olympiad (WRO). The platform is dedicated to Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008).</p>
+            <p style="color:#94a3b8;margin-top:0;margin-bottom:16px;">Manekshaw.Vision was engineered by Team Astra Dynamics (ADYN) and dedicated to Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008).</p>
 
             <h3 style="font-size:15px;color:#60a5fa;margin-bottom:4px;">Is Manekshaw.Vision affiliated with any government or defense agency?</h3>
             <p style="color:#94a3b8;margin-top:0;margin-bottom:16px;">No. Manekshaw.Vision is an independent, non-commercial open-source research project based in India. It is not affiliated with, endorsed by, or operated on behalf of any government, armed forces, or defense agency.</p>

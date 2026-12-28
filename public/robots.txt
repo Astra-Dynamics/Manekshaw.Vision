@@ -1,10 +1,11 @@
 # https://www.manvis.tech/robots.txt
-# Manekshaw.Vision - Sovereign Situational Awareness & Defense Intelligence
+# Manekshaw.Vision v2.0 - Geopolitical Monitoring & Situational Awareness
 # Built by Team Astra Dynamics
 
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /auth/
 
 # AI and LLM Search Crawlers explicitly permitted
 User-agent: GPTBot

@@ -1,11 +1,11 @@
 {
   "name": "Manekshaw.Vision",
   "short_name": "ManVis",
-  "description": "Sovereign Real-Time Geopolitical Situational Awareness & Defense Intelligence Dashboard",
+  "description": "Real-time geopolitical monitoring and situational awareness dashboard with 11 map layers and 129 curated OSINT sources.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#06090e",
-  "theme_color": "#06090e",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
   "orientation": "any",
   "icons": [
     {
