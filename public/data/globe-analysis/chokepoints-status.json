@@ -1,11 +1,44 @@
 {
-  "updatedAt": "2026-12-27T11:12:15.231Z",
+  "updatedAt": "2026-12-28T13:14:31.620Z",
   "sources": {
     "portwatch": {
-      "status": "live",
-      "okCount": 8,
+      "status": "unavailable",
+      "okCount": 0,
       "totalCount": 8,
-      "failed": [],
+      "failed": [
+        {
+          "id": "choke_hormuz",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_malacca",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_bab_el_mandeb",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_suez",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_bosporus",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_danish",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_panama",
+          "reason": "IMF PortWatch returned unexpected payload"
+        },
+        {
+          "id": "choke_cape",
+          "reason": "IMF PortWatch returned unexpected payload"
+        }
+      ],
       "sourceUrl": "https://portwatch.imf.org/"
     },
     "eia": {
