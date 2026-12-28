@@ -991,13 +991,25 @@ export async function handleTheatreAction(
       const removeOffending = body?.removeOffending !== false;
       if (!targetUserId) return { status: 400, json: { error: 'targetUserId required.' } };
 
-      // Prevent banning or muting another administrator
-      const { data: targetRoleRow } = await deps.supabaseAdmin
-        .from('profiles')
-        .select('role')
-        .eq('id', targetUserId)
-        .maybeSingle();
-      if (targetRoleRow?.role === 'admin') {
+      // Prevent banning or muting another administrator (profiles.role or app_metadata.role)
+      const [{ data: targetRoleRow }, authUserLookup] = await Promise.all([
+        deps.supabaseAdmin
+          .from('profiles')
+          .select('role')
+          .eq('id', targetUserId)
+          .maybeSingle(),
+        deps.supabaseAdmin.auth?.admin?.getUserById
+          ? deps.supabaseAdmin.auth.admin.getUserById(targetUserId).catch((err: unknown) => {
+              console.warn('[theatre] getUserById failed during admin guard:', err);
+              return { data: { user: null }, error: err };
+            })
+          : Promise.resolve({ data: { user: null }, error: null }),
+      ]);
+      const targetAuthUser = (authUserLookup as any)?.data?.user || null;
+      if ((authUserLookup as any)?.error) {
+        return { status: 503, json: { error: 'Unable to verify target user role. Try again.' } };
+      }
+      if (targetRoleRow?.role === 'admin' || targetAuthUser?.app_metadata?.role === 'admin') {
         return { status: 403, json: { error: 'Cannot ban or mute an administrator.' } };
       }
 
@@ -1040,7 +1052,7 @@ export async function handleTheatreAction(
         }
       }
 
-      const [{ data: recentMsgs }, { data: targetProfile }, authUserLookup] = await Promise.all([
+      const [{ data: recentMsgs }, { data: targetProfile }] = await Promise.all([
         deps.supabaseAdmin
           .from('messages')
           .select('id, room_id, body, status, created_at')
@@ -1052,12 +1064,9 @@ export async function handleTheatreAction(
           .select('handle')
           .eq('user_id', targetUserId)
           .maybeSingle(),
-        deps.supabaseAdmin.auth?.admin?.getUserById
-          ? deps.supabaseAdmin.auth.admin.getUserById(targetUserId).catch(() => ({ data: { user: null } }))
-          : Promise.resolve({ data: { user: null } }),
       ]);
 
-      const targetEmail = (authUserLookup as any)?.data?.user?.email || null;
+      const targetEmail = targetAuthUser?.email || null;
       const targetHandle = targetProfile?.handle || null;
       const evidenceSummary = (recentMsgs || [])
         .filter((m: any) => m.body)
