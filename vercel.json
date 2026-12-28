@@ -55,6 +55,16 @@
       "source": "/signin",
       "destination": "/login",
       "permanent": true
+    },
+    {
+      "source": "/pragya",
+      "destination": "https://pragya.manvis.tech/",
+      "permanent": true
+    },
+    {
+      "source": "/pragya/:path*",
+      "destination": "https://pragya.manvis.tech/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -65,14 +75,6 @@
     {
       "source": "/theatre",
       "destination": "/theatre/index.html"
-    },
-    {
-      "source": "/pragya",
-      "destination": "https://pragya-rho.vercel.app/pragya"
-    },
-    {
-      "source": "/pragya/:path*",
-      "destination": "https://pragya-rho.vercel.app/pragya/:path*"
     }
   ]
 }

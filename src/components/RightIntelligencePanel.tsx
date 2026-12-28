@@ -1639,7 +1639,7 @@ export const RightIntelligencePanel: React.FC<RightIntelligencePanelProps> = ({
                         <div className="flex items-center gap-2 shrink-0">
                           {import.meta.env.VITE_ENABLE_PRAGYA === 'true' && (
                             <a
-                              href={`/pragya?news=${encodeURIComponent(item.id)}`}
+                              href={`https://pragya.manvis.tech/?news=${encodeURIComponent(item.id)}`}
                               target="_blank"
                               rel="noopener"
                               onClick={(e) => e.stopPropagation()}
