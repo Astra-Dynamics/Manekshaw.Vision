@@ -33,7 +33,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'FAQs — Manekshaw.Vision v2.0';
+    document.title = 'Manekshaw.Vision';
 
     const scriptId = 'mv-faq-jsonld';
     const existing = document.getElementById(scriptId);

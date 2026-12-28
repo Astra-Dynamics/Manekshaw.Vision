@@ -33,7 +33,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'About & Methodology — Manekshaw.Vision v2.0';
+    document.title = 'Manekshaw.Vision';
   }, []);
 
   return (

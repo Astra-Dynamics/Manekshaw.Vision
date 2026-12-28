@@ -344,8 +344,8 @@ for (const route of routes) {
 
   let html = htmlBeforeRoot + rootContent + htmlAfterRoot;
 
-  // 1. Replace Title
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${route.title}</title>`);
+  // 1. Replace browser tab Title uniformly (Pragya is a separate app)
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>Manekshaw.Vision</title>');
 
   // 2. Replace Description
   html = html.replace(
@@ -427,7 +427,7 @@ const notFoundRoot = `<div id="root">
 
 let notFoundHtml = htmlBeforeRoot + notFoundRoot + htmlAfterRoot;
 notFoundHtml = notFoundHtml
-  .replace(/<title>[\s\S]*?<\/title>/i, '<title>404 — Page Not Found | Manekshaw.Vision</title>')
+  .replace(/<title>[\s\S]*?<\/title>/i, '<title>Manekshaw.Vision</title>')
   .replace(/<meta name="description" content="[\s\S]*?" \/>/i, '<meta name="description" content="The requested route does not exist. Return to Manekshaw.Vision." />')
   .replace(/<meta name="robots" content="[\s\S]*?" \/>/i, '<meta name="robots" content="noindex, nofollow" />');
 

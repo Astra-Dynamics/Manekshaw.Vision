@@ -26,7 +26,7 @@ export const SdgsPage: React.FC<SdgsPageProps> = ({
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = 'UN Sustainable Development Goals — Manekshaw.Vision v2.0';
+    document.title = 'Manekshaw.Vision';
   }, []);
 
   const handleRouteClick = (

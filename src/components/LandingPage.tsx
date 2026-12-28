@@ -115,7 +115,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   useScrollReveal('/');
 
   useEffect(() => {
-    document.title = 'Manekshaw.Vision — Live Geopolitical & OSINT Dashboard';
+    document.title = 'Manekshaw.Vision';
 
     const sections = CHAPTER_RAIL.map((c) => document.getElementById(c.id)).filter(
       (el): el is HTMLElement => Boolean(el)
