@@ -50,7 +50,7 @@ const routes = [
           <a href="/" style="color:#60a5fa;text-decoration:none;font-weight:700;font-size:14px;">← RETURN TO HOMEPAGE</a>
           <h1 style="font-size:28px;color:#fff;margin:16px 0 8px 0;letter-spacing:-0.01em;">Manekshaw.Vision v2.0 Tactical Operations Workstation</h1>
           <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0;">
-            Interactive MapLibre GL situational awareness dashboard combining 11 map layers, 129 curated OSINT sources, maritime chokepoints, and live hazard telemetry.
+            Interactive MapLibre GL situational awareness dashboard combining 11 map layers, 129 curated OSINT sources, maritime chokepoints, and live hazard feeds.
           </p>
         </header>
         <section style="margin-bottom:32px;">
@@ -81,7 +81,7 @@ const routes = [
           <a href="/" style="color:#60a5fa;text-decoration:none;font-weight:700;font-size:14px;">← RETURN TO HOMEPAGE</a>
           <h1 style="font-size:28px;color:#fff;margin:16px 0 8px 0;">Manekshaw.Vision Forums — Moderated Community Chat &amp; Discussions</h1>
           <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0;">
-            Signed-in discussion channels and analytical threads for regional OSINT, maritime chokepoints, and technical telemetry.
+            Signed-in discussion channels and analytical threads for regional OSINT, maritime chokepoints, and feed methodology.
           </p>
         </header>
       </main>
@@ -100,7 +100,7 @@ const routes = [
           <a href="/" style="color:#60a5fa;text-decoration:none;font-weight:700;font-size:14px;">← RETURN TO HOMEPAGE</a>
           <h1 style="font-size:28px;color:#fff;margin:16px 0 8px 0;">Manekshaw.Vision Forums — Moderated Community Chat &amp; Discussions</h1>
           <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0;">
-            Signed-in discussion channels and analytical threads for regional OSINT, maritime chokepoints, and technical telemetry.
+            Signed-in discussion channels and analytical threads for regional OSINT, maritime chokepoints, and feed methodology.
           </p>
         </header>
       </main>
@@ -276,13 +276,13 @@ const routes = [
     dir: 'status',
     title: 'Data Status & Feed Health — Manekshaw.Vision v2.0',
     description: 'Live status for Manekshaw.Vision v2.0 data feeds: USGS seismic, NASA EONET, NOAA/NWS weather, 129-source OSINT pipeline, and offline snapshots.',
-    h1: 'Data Status & Telemetry Feed Health',
+    h1: 'Data Status & Feed Health',
     robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     summary: `
       <main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:monospace;color:#e2e8f0;background:#0b0e14;min-height:100vh;">
         <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:24px;">
           <a href="/" style="color:#60a5fa;text-decoration:none;font-weight:700;font-size:14px;">← MANEKSHAW.VISION HOME</a>
-          <h1 style="font-size:28px;color:#fff;margin:16px 0 8px 0;">Data Status &amp; Telemetry Feed Health</h1>
+          <h1 style="font-size:28px;color:#fff;margin:16px 0 8px 0;">Data Status &amp; Feed Health</h1>
           <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0;">Feed freshness, offline snapshot status, and ingestion pipeline diagnostics.</p>
         </header>
 

@@ -564,6 +564,9 @@ def _apply_llm_classifications(items: List[Dict[str, Any]], raw_ans: str) -> boo
 def _discover_groq_models() -> List[str]:
     """Queries Groq /models and returns candidate chat model IDs, preferring fast open-weights models."""
     preferred = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile']
+    env_model = (os.environ.get('GROQ_MODEL') or '').strip()
+    if env_model:
+        preferred = [env_model] + [m for m in preferred if m != env_model]
     try:
         req = urllib.request.Request(
             "https://api.groq.com/openai/v1/models",
@@ -587,6 +590,9 @@ def _discover_groq_models() -> List[str]:
 def _discover_gemini_models() -> List[str]:
     """Queries Gemini v1beta/models and returns candidate Flash generateContent model IDs."""
     preferred = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash']
+    env_model = (os.environ.get('GEMINI_MODEL') or '').strip()
+    if env_model:
+        preferred = [env_model] + [m for m in preferred if m != env_model]
     try:
         req = urllib.request.Request(
             "https://generativelanguage.googleapis.com/v1beta/models",
@@ -1515,7 +1521,11 @@ def run_pipeline():
             print(f"[ERROR] Failed to persist critical tables to Supabase: {', '.join(critical_failures)}")
             sys.exit(1)
 
-        prune_supabase_records()
+        skip_legacy = os.environ.get('SKIP_LEGACY_RSS') == '1'
+        if all_articles or skip_legacy:
+            prune_supabase_records()
+        else:
+            print("[WARN] Skipping prune_supabase_records() because 0 articles were ingested in this batch.")
         print("[DB] Supabase synchronization complete.")
     elif in_ci:
         print("[ERROR] SUPABASE_SERVICE_ROLE_KEY is missing or is a read-only anon/publishable key in CI. Aborting instead of faking success.")

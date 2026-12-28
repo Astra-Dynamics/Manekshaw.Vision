@@ -1026,8 +1026,15 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     });
 
     if (!fetchedFromSupabase) {
-      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=30');
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-ManVis-Degraded', '1');
     }
+
+    const mode: 'live' | 'cached' | 'degraded' = fetchedFromSupabase
+      ? 'live'
+      : responseSource === 'static-sample'
+        ? 'degraded'
+        : 'cached';
 
     // Freshness depends only on the ingestion heartbeat, never on item timestamps or filtered results.
     const stale = fetchedFromSupabase ? heartbeat.stale : false;
@@ -1035,12 +1042,15 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     const responsePayload = {
       status: 'ok',
       success: true,
+      mode,
       source: responseSource,
       dataSource: fetchedFromSupabase ? 'supabase' : responseSource === 'static-sample' ? 'fallback' : responseSource,
       isFallback: responseSource === 'static-sample',
       stale,
       lastSuccessfulRun: heartbeat.lastSuccessfulRun,
+      lastIngestAt: heartbeat.lastSuccessfulRun,
       heartbeatAgeMinutes: heartbeat.ageMinutes,
+      snapshotAgeMinutes: snapshotMeta?.ageMinutes ?? null,
       ...(snapshotMeta ? { snapshot: snapshotMeta } : {}),
       hotspotsFetchFailed,
       count: articles.length,
@@ -1101,12 +1111,15 @@ function sanitizeCanonicalUrl(rawLink: string): string | undefined {
     return res.status(503).json({
       status: 'degraded',
       success: false,
+      mode: 'degraded' as const,
       source: 'static-sample' as SnapshotSource,
       dataSource: 'fallback',
       isFallback: true,
       stale: false,
       lastSuccessfulRun: null,
+      lastIngestAt: null,
       heartbeatAgeMinutes: null,
+      snapshotAgeMinutes: null,
       error: err?.message || 'Serverless function fallback',
       count: BASELINE_DISPATCHES.length,
       timeRange: '7d',

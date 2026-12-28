@@ -34,7 +34,7 @@ const SEEDED_FORUM_ROOMS: Array<{
 }> = [
   { slug: 'general', name: 'General Briefing', kind: 'chat', description: 'Open unclassified strategic discussion and platform updates.' },
   { slug: 'indo-pacific', name: 'Indo-Pacific', kind: 'chat', description: 'Maritime domain awareness, island chains, and naval posture.' },
-  { slug: 'south-asia', name: 'South Asia', kind: 'chat', description: 'Regional border telemetry, LoC/LAC updates, and defense policy.' },
+  { slug: 'south-asia', name: 'South Asia', kind: 'chat', description: 'Regional border updates, LoC/LAC developments, and defense policy.' },
   { slug: 'middle-east', name: 'Middle East', kind: 'chat', description: 'Red Sea, Persian Gulf, Levant, and airspace corridor watch.' },
   { slug: 'europe', name: 'Europe', kind: 'chat', description: 'Black Sea, Eastern flank, NATO posture, and energy security.' },
   { slug: 'tech-and-cyber', name: 'Tech & Cyber', kind: 'forum', description: 'EW/GNSS interference, space assets, cyber advisories, and OSINT methods.' },
@@ -220,7 +220,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </nav>
 
       {/* Live Dispatch Ticker (matches sample styling + dual-theme Instagram-style skeleton) */}
-      <div className="mv-ed-ticker" role="region" aria-label="Live telemetry dispatches">
+      <div className="mv-ed-ticker" role="region" aria-label="Live news dispatches">
         <span className="mv-ed-ticker-label">
           <span
             className={`mv-ed-ticker-dot${liveDispatches.length > 0 ? ' is-live' : ''}`}
@@ -772,7 +772,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div>
                 <p className="mv-ed-eyebrow" style={{ marginBottom: 10 }}>
                   <span className="mv-ed-eyebrow-num">01</span>
-                  <span>Map &amp; Telemetry</span>
+                  <span>Map &amp; Live Data</span>
                 </p>
                 <h3 className="mv-ed-h3">Tactical Dashboard</h3>
                 <p>
