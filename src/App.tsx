@@ -11,15 +11,43 @@ const StatusDiag = React.lazy(() => import('./pages/StatusDiag').then(m => ({ de
 const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
 const TermsOfService = React.lazy(() => import('./pages/TermsOfService').then(m => ({ default: m.TermsOfService })));
 const AboutPage = React.lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const SdgsPage = React.lazy(() => import('./pages/SdgsPage').then(m => ({ default: m.SdgsPage })));
+const FaqPage = React.lazy(() => import('./pages/FaqPage').then(m => ({ default: m.FaqPage })));
 const TheatrePage = React.lazy(() => import('./pages/TheatrePage').then(m => ({ default: m.TheatrePage })));
 const NotFoundPage = React.lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 export const App: React.FC = () => {
   // Routing State: '/' for Landing Page, '/dashboard' for live map
   const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname);
-  const [theme] = useState<ThemeMode>(() => {
-    return (localStorage.getItem('manvis_theme_mode') as ThemeMode) || 'dark';
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return (localStorage.getItem('manvis_theme_mode') as ThemeMode) || 'dark';
+    } catch {
+      return 'dark';
+    }
   });
+
+  // Keep DOM root theme attributes synchronized with zero-FOUT pre-paint script
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
+    document.body.className = theme === 'light' ? 'light-theme' : 'dark-theme';
+    document.body.style.background = theme === 'light' ? '#faf9f5' : '#090b0f';
+    try {
+      localStorage.setItem('manvis_theme_mode', theme);
+    } catch {
+      // Ignore storage errors
+    }
+    const raf = window.requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    return () => window.cancelAnimationFrame(raf);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [authReturnTo, setAuthReturnTo] = useState<string>(() => {
@@ -41,6 +69,10 @@ export const App: React.FC = () => {
     if (window.location.pathname.toLowerCase() === '/methodology') {
       window.history.replaceState({}, '', '/about');
       setCurrentPath('/about');
+    }
+    if (window.location.pathname.toLowerCase() === '/faqs') {
+      window.history.replaceState({}, '', '/faq');
+      setCurrentPath('/faq');
     }
   }, []);
 
@@ -160,11 +192,15 @@ export const App: React.FC = () => {
     window.scrollTo(0, 0);
   }, [forumsReturnTo]);
 
-  const handleNavigateHome = useCallback(() => {
-    window.history.pushState({}, '', '/');
-    setCurrentPath('/');
+  const handleNavigate = useCallback((path: string) => {
+    window.history.pushState({}, '', path);
+    setCurrentPath(path.split('?')[0].split('#')[0] || '/');
     window.scrollTo(0, 0);
   }, []);
+
+  const handleNavigateHome = useCallback(() => {
+    handleNavigate('/');
+  }, [handleNavigate]);
 
   const handleNavigateLogin = useCallback((mode: 'signin' | 'signup' = 'signin') => {
     const fromFull = `${window.location.pathname || '/'}${window.location.search || ''}${window.location.hash || ''}`;
@@ -284,8 +320,42 @@ export const App: React.FC = () => {
     return (
       <React.Suspense fallback={pageFallback}>
         <AboutPage
-          onNavigateHome={handleNavigateHome}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={handleNavigate}
           onNavigateDashboard={handleLaunchDashboard}
+          onNavigateTheatre={handleNavigateTheatre}
+          onNavigateLogin={handleNavigateLogin}
+        />
+      </React.Suspense>
+    );
+  }
+
+  if (currentPath.toLowerCase() === '/sdgs') {
+    return (
+      <React.Suspense fallback={pageFallback}>
+        <SdgsPage
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={handleNavigate}
+          onNavigateDashboard={handleLaunchDashboard}
+          onNavigateTheatre={handleNavigateTheatre}
+          onNavigateLogin={handleNavigateLogin}
+        />
+      </React.Suspense>
+    );
+  }
+
+  if (currentPath.toLowerCase() === '/faq' || currentPath.toLowerCase() === '/faqs') {
+    return (
+      <React.Suspense fallback={pageFallback}>
+        <FaqPage
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={handleNavigate}
+          onNavigateDashboard={handleLaunchDashboard}
+          onNavigateTheatre={handleNavigateTheatre}
+          onNavigateLogin={handleNavigateLogin}
         />
       </React.Suspense>
     );
@@ -317,12 +387,15 @@ export const App: React.FC = () => {
 
   if (!isDashboard) {
     return (
-      <div className="w-full min-h-screen overflow-y-auto bg-[#06090e]">
+      <div className="w-full min-h-screen overflow-y-auto">
         <LandingPage
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onNavigate={handleNavigate}
           onLaunchDashboard={handleLaunchDashboard}
           onNavigateTheatre={handleNavigateTheatre}
           onOpenAuthModal={() => handleOpenAuth('signin')}
-          onNavigateLogin={() => handleNavigateLogin('signin')}
+          onNavigateLogin={handleNavigateLogin}
         />
         <React.Suspense fallback={null}>
           {isAuthModalOpen && (

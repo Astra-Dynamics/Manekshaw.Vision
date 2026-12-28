@@ -55,6 +55,11 @@
       "source": "/signin",
       "destination": "/login",
       "permanent": true
+    },
+    {
+      "source": "/faqs",
+      "destination": "/faq",
+      "permanent": true
     }
   ],
   "rewrites": [

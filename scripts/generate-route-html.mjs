@@ -152,6 +152,56 @@ const routes = [
     `,
   },
   {
+    path: 'sdgs',
+    dir: 'sdgs',
+    title: 'UN Sustainable Development Goals — Manekshaw.Vision v2.0',
+    description: 'How Manekshaw.Vision v2.0 aligns with UN SDGs 16, 13, 11, 09, 04, and 17 through open OSINT, live hazards, chokepoints, and citation-verified research.',
+    h1: 'Open awareness serves peace and resilience.',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    summary: `
+      <main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:sans-serif;color:#e2e8f0;background:#090b0f;min-height:100vh;">
+        <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:24px;">
+          <a href="/" style="color:#60a5fa;text-decoration:none;font-weight:700;font-size:14px;font-family:monospace;">← MANEKSHAW.VISION HOME</a>
+          <h1 style="font-size:32px;font-weight:800;color:#fff;margin:16px 0 8px 0;">UN Sustainable Development Goals Alignment</h1>
+          <p style="color:#94a3b8;font-size:15px;line-height:1.6;margin:0;">How Manekshaw.Vision v2.0 supports SDGs 16, 13, 11, 09, 04, and 17 strictly through shipped open-source features.</p>
+        </header>
+        <ul style="color:#cbd5e1;line-height:1.9;font-size:14px;">
+          <li><strong>SDG 16 — Peace, Justice &amp; Strong Institutions:</strong> 129 curated OSINT sources, public /status diagnostics, moderated Forums, and citation-enforced Pragya briefings.</li>
+          <li><strong>SDG 13 — Climate Action:</strong> Live NASA EONET natural hazards and NOAA/NWS severe weather alerts.</li>
+          <li><strong>SDG 11 — Sustainable Cities &amp; Communities:</strong> USGS M4.5+ seismic tracking and Draw-a-Zone geofence alerting.</li>
+          <li><strong>SDG 09 — Industry, Innovation &amp; Infrastructure:</strong> IMF PortWatch &amp; US EIA monitoring of 8 maritime chokepoints.</li>
+          <li><strong>SDG 04 — Quality Education:</strong> Free access to 25 full country dossiers (42 total) and 78 curated news/analyst channels.</li>
+          <li><strong>SDG 17 — Partnerships for the Goals:</strong> MIT-licensed repository and public-good open datasets.</li>
+        </ul>
+      </main>
+    `,
+  },
+  {
+    path: 'faq',
+    dir: 'faq',
+    title: 'FAQs — Manekshaw.Vision v2.0 Platform & Methodology',
+    description: 'Frequently asked questions about Manekshaw.Vision v2.0, Dashboard, Forums, Pragya deep research, 129 OSINT sources, SOI boundaries, and privacy.',
+    h1: 'Understanding the platform.',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    summary: `
+      <main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:sans-serif;color:#e2e8f0;background:#090b0f;min-height:100vh;">
+        <header style="margin-bottom:32px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:24px;">
+          <a href="/" style="color:#60a5fa;text-decoration:none;font-weight:700;font-size:14px;font-family:monospace;">← MANEKSHAW.VISION HOME</a>
+          <h1 style="font-size:32px;font-weight:800;color:#fff;margin:16px 0 8px 0;">Frequently Asked Questions — Manekshaw.Vision v2.0</h1>
+          <p style="color:#94a3b8;font-size:15px;line-height:1.6;margin:0;">Platform ecosystem, 129 OSINT source curation, SOI-aligned cartography, privacy, and open-source support.</p>
+        </header>
+        <section style="color:#cbd5e1;line-height:1.75;font-size:14px;">
+          <h2 style="font-size:18px;color:#fff;">How do Dashboard, Forums, and Pragya work together?</h2>
+          <p>Start on the Tactical Dashboard (/dashboard) for spatial situational awareness, debate developing theatres in moderated Forums (/forums), and launch Pragya (pragya.manvis.tech) for citation-verified deep research and knowledge maps.</p>
+          <h2 style="font-size:18px;color:#fff;">Why SOI-aligned unbroken boundaries?</h2>
+          <p>Manekshaw.Vision overlays unbroken boundary geometry aligned with Survey of India (SOI) demarcations across Jammu &amp; Kashmir, Ladakh, and Arunachal Pradesh for every visitor.</p>
+          <h2 style="font-size:18px;color:#fff;">Is Manekshaw.Vision affiliated with any government or defense agency?</h2>
+          <p>No. It is an independent, non-commercial MIT-licensed research project built by Team Astra Dynamics in India.</p>
+        </section>
+      </main>
+    `,
+  },
+  {
     path: 'privacy',
     dir: 'privacy',
     title: 'Privacy Policy — Manekshaw.Vision Data & Security',
