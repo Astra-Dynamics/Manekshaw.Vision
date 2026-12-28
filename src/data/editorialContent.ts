@@ -26,20 +26,6 @@ export const LIVE_METRICS = {
   videoChannels: 78,
 } as const;
 
-export const SAMPLE_DISPATCHES: Array<{
-  category: string;
-  tone: 'critical' | 'high' | 'info';
-  text: string;
-  age: string;
-}> = [
-  { category: 'MARITIME', tone: 'info', text: 'IMF PortWatch transit baselines refreshed across 8 global chokepoints', age: 'Sample' },
-  { category: 'SEISMIC', tone: 'high', text: 'USGS M4.5+ weekly seismic feed streamed directly to the map canvas', age: 'Sample' },
-  { category: 'OSINT', tone: 'info', text: '129 curated feeds deduplicated with SimHash before key-event triage', age: 'Sample' },
-  { category: 'CARTOGRAPHY', tone: 'critical', text: 'SOI-aligned national boundaries stay unbroken across every zoom level', age: 'Sample' },
-  { category: 'WEATHER', tone: 'high', text: 'NOAA / US NWS active severe-weather advisories polled every 3 minutes', age: 'Sample' },
-  { category: 'RESEARCH', tone: 'info', text: 'Pragya pairs multi-step web synthesis with clickable [n] claim attribution', age: 'Sample' },
-];
-
 export const DASHBOARD_FEATURES: Array<{
   index: string;
   label: string;

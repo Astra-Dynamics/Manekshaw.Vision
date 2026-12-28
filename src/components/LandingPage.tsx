@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Hash, Lock, MessageSquare } from 'lucide-react';
-import { ThemeMode } from '../types';
+import { ArrowRight, ArrowUpRight, ChevronRight, Hash, Lock, MessageSquare } from 'lucide-react';
+import { IntelNewsItem, ThemeMode } from '../types';
+import { fetchLiveNewsDispatches } from '../services/newsService';
+import { useDraggableMarquee } from '../hooks/useDraggableMarquee';
 import {
   CHOKEPOINT_NAMES,
   DASHBOARD_FEATURES,
@@ -8,7 +10,6 @@ import {
   LIVE_METRICS,
   PRAGYA_HIGHLIGHTS,
   PRAGYA_URL,
-  SAMPLE_DISPATCHES,
 } from '../data/editorialContent';
 import { EditorialShell } from './editorial/EditorialChrome';
 import { useScrollReveal } from './editorial/useScrollReveal';
@@ -109,6 +110,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const [activeRoomSlug, setActiveRoomSlug] = useState(SEEDED_FORUM_ROOMS[1].slug);
   const [activeChapter, setActiveChapter] = useState('hero');
+  const [liveDispatches, setLiveDispatches] = useState<IntelNewsItem[]>([]);
+  const [dispatchesLoaded, setDispatchesLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveNewsDispatches('7d')
+      .then((items) => {
+        if (!active) return;
+        setLiveDispatches((items || []).slice(0, 14));
+      })
+      .catch(() => {
+        if (!active) return;
+        setLiveDispatches([]);
+      })
+      .finally(() => {
+        if (active) setDispatchesLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const marqueeDurationSec = Math.max(120, liveDispatches.length * 16);
+  const marqueeEnabled = liveDispatches.length > 0;
+  const { trackRef: tickerTrackRef, isDragging: tickerDragging, trackHandlers: tickerHandlers } =
+    useDraggableMarquee(marqueeDurationSec, marqueeEnabled);
   const activeRoom =
     SEEDED_FORUM_ROOMS.find((r) => r.slug === activeRoomSlug) ?? SEEDED_FORUM_ROOMS[0];
 
@@ -176,23 +203,56 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         })}
       </nav>
 
-      {/* Honest Sample Dispatch Ribbon */}
-      <div className="mv-ed-ticker" role="region" aria-label="Sample capability ticker">
-        <span className="mv-ed-ticker-label">
-          <span className="mv-ed-ticker-dot" aria-hidden="true" />
-          <span>Sample</span>
+      {/* Live Dispatch Ticker */}
+      <div className="mv-ed-ticker" role="region" aria-label="Live telemetry dispatches">
+        <span className="mv-ed-ticker-label mv-ed-ticker-label--live">
+          <span className="mv-ed-ticker-dot mv-ed-ticker-dot--live" aria-hidden="true" />
+          <span>DISPATCH</span>
         </span>
         <div className="mv-ed-ticker-viewport">
-          <div className="mv-ed-ticker-track">
-            {[...SAMPLE_DISPATCHES, ...SAMPLE_DISPATCHES].map((item, idx) => (
-              <span className="mv-ed-ticker-item" key={`${item.category}-${idx}`}>
-                <span className={`mv-ed-ticker-cat mv-ed-ticker-cat--${item.tone}`}>
-                  {item.category}
-                </span>
-                <span>{item.text}</span>
-              </span>
-            ))}
-          </div>
+          {liveDispatches.length > 0 ? (
+            <div
+              ref={tickerTrackRef}
+              {...tickerHandlers}
+              className={`mv-ed-ticker-track${tickerDragging ? ' is-dragging' : ''}`}
+              style={{
+                touchAction: 'pan-y',
+                cursor: tickerDragging ? 'grabbing' : 'grab',
+              }}
+            >
+              {liveDispatches.concat(liveDispatches).map((item, idx) => {
+                const tone =
+                  item.severity === 'critical'
+                    ? 'critical'
+                    : item.severity === 'high'
+                    ? 'high'
+                    : 'info';
+                return (
+                  <button
+                    key={`${item.id}-${idx}`}
+                    type="button"
+                    onClick={onLaunchDashboard}
+                    className="mv-ed-ticker-item mv-ed-ticker-item--btn"
+                  >
+                    <span className={`mv-ed-ticker-cat mv-ed-ticker-cat--${tone}`}>
+                      {item.category}
+                    </span>
+                    <span className="mv-ed-ticker-headline">{item.title}</span>
+                    <span className="mv-ed-ticker-meta">
+                      {item.source} • {item.timeAgo}
+                    </span>
+                    <ChevronRight size={12} className="mv-ed-ticker-chevron" aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mv-ed-ticker-loading">
+              {dispatchesLoaded
+                ? 'Live dispatch stream temporarily unavailable — launch dashboard to retry.'
+                : 'Connecting to live dispatch stream…'}
+            </div>
+          )}
         </div>
       </div>
 
