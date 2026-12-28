@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   discover:
@@ -30,15 +31,22 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         run: npx tsx scripts/discover-feeds.ts
 
-      - name: Commit feeds.lock.json if changed
+      - name: Open PR for feeds.lock.json if changed
         if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet config/feeds.lock.json; then
+            BRANCH="chore/discover-feeds-lock"
+            git checkout -B "$BRANCH"
             git add config/feeds.lock.json
             git commit -m "chore(feeds): update config/feeds.lock.json [skip ci]"
-            git push
+            git push --force origin "$BRANCH"
+            if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+              gh pr create --base main --head "$BRANCH" --title "chore(feeds): update config/feeds.lock.json" --body "Automated weekly feed discovery update."
+            fi
           else
             echo "No changes to config/feeds.lock.json"
           fi
