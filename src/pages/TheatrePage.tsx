@@ -179,10 +179,10 @@ const TheatreRulesContent: React.FC<{ isLight?: boolean }> = ({ isLight = false 
     >
       <strong className={isLight ? 'text-[#1F1E1D]' : 'text-[#F1F5F9]'}>Support and appeals:</strong>{' '}
       <a
-        href="mailto:support.manvis@proton.me"
+        href="mailto:support@manvis.tech"
         className={`hover:underline ${isLight ? 'text-[#A6492A]' : 'text-[#60A5FA]'}`}
       >
-        support.manvis@proton.me
+        support@manvis.tech
       </a>
     </div>
   </div>

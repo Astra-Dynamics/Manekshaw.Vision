@@ -1107,7 +1107,7 @@ export async function handleTheatreAction(
                 `Your access to Manekshaw.Vision Theatre has been ${op === 'ban' ? 'suspended across all rooms and sessions' : 'muted'} ${durationLabel}.`,
                 `Reason: ${reason || `Admin ${op}`}`,
                 '',
-                'Support and appeals: support.manvis@proton.me',
+                'Support and appeals: support@manvis.tech',
               ].join('\n'),
             }),
             signal: AbortSignal.timeout(5000),
