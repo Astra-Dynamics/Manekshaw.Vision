@@ -63,7 +63,7 @@ export const DASHBOARD_FEATURES: Array<{
   {
     index: '05',
     label: 'COPILOT',
-    title: 'Ask ManVis tactical analyst',
+    title: 'Ask ManVis research assistant',
     detail:
       'Streaming Gemini-powered assistant with grounded live lookups and direct map directives — fly to a theatre, drop a pin, measure a radius, or toggle layers straight from conversation.',
   },
@@ -72,7 +72,7 @@ export const DASHBOARD_FEATURES: Array<{
     label: 'WORKFLOW',
     title: 'Multi-tab workspaces & Command Palette',
     detail:
-      'Isolate regional views in parallel tabs, jump anywhere with Ctrl/Cmd+K (continent silhouettes & country flags), switch cleanly between dark and warm light themes, and share exact URL telemetry permalinks.',
+      'Isolate regional views in parallel tabs, jump anywhere with Ctrl/Cmd+K (continent silhouettes & country flags), switch cleanly between dark and warm light themes, and share exact URL map permalinks.',
   },
 ];
 
@@ -160,7 +160,7 @@ export const EVOLUTION_TIMELINE: Array<{
   {
     phase: 'v1.5',
     period: 'DEC 2026',
-    title: 'Intelligence Rigor & Spatial Telemetry',
+    title: 'Intelligence Rigor & Spatial Data',
     summary:
       'Hardened every data boundary from raw wire scraping into a structured, validated, and resilient intelligence pipeline.',
     milestones: [
@@ -265,7 +265,7 @@ export const SDG_PILLARS: SdgPillar[] = [
     accentDark: '#4ADE80',
     accentLight: '#2E7D5B',
     thesis:
-      'Environmental shocks rarely stay confined to one jurisdiction. Seeing hazard telemetry alongside regional reporting helps surface climate stress earlier.',
+      'Environmental shocks rarely stay confined to one jurisdiction. Seeing hazard data alongside regional reporting helps surface climate stress earlier.',
     features: [
       'Direct NASA EONET tracking of wildfires, volcanic eruptions, and severe storms across continents.',
       'Live NOAA / US NWS atmospheric advisories polled every 3 minutes without paywalls or API barriers.',
@@ -364,13 +364,13 @@ export const V2_FAQ_DATA: FaqEntry[] = [
     category: 'Platform & Ecosystem',
     question: 'What is Manekshaw.Vision (ManVis)?',
     answer:
-      'Manekshaw.Vision v2.0 is an independent, open-source geopolitical monitoring and situational awareness platform. It unifies a MapLibre GL map, 11 validated tactical layers, 129 curated OSINT sources, 8 maritime chokepoints, 78 video news channels, moderated Forums, and a companion deep-research workspace (Pragya) in one browser-based ecosystem.',
+      'Manekshaw.Vision v2.0 is an independent, open-source geopolitical monitoring and situational awareness platform. It unifies a MapLibre GL map, 11 validated map layers, 129 curated OSINT sources, 8 maritime chokepoints, 78 video news channels, moderated Forums, and a companion deep-research workspace (Pragya) in one browser-based ecosystem.',
   },
   {
     category: 'Platform & Ecosystem',
     question: 'How do Dashboard, Forums, and Pragya work together?',
     answer:
-      'Each surface handles one stage of understanding. Start in the Tactical Dashboard (/dashboard) to see where events are unfolding and inspect live telemetry. Move to Forums (/forums) to debate developing theatres in calm, moderated real-time rooms. Launch Pragya (pragya.manvis.tech) whenever a dispatch warrants multi-step, citation-verified deep research and an interactive knowledge map.',
+      'Each surface handles one stage of understanding. Start in the Live Dashboard (/dashboard) to see where events are unfolding and inspect live data feeds. Move to Forums (/forums) to debate developing theatres in calm, moderated real-time rooms. Launch Pragya (pragya.manvis.tech) whenever a dispatch warrants multi-step, citation-verified deep research and an interactive knowledge map.',
   },
   {
     category: 'Platform & Ecosystem',
@@ -412,7 +412,7 @@ export const V2_FAQ_DATA: FaqEntry[] = [
   },
   {
     category: 'Cartography & Boundaries',
-    question: 'What are the 11 tactical layers and 8 maritime chokepoints?',
+    question: 'What are the 11 map layers and 8 maritime chokepoints?',
     answer:
       'The Zod-validated registry (config/layers.json) includes 2 live hazard layers (Earthquakes & Volcanoes, Severe Weather), 1 ingested layer (Intel Hotspots), 7 curated reference layers (Fortified Frontlines, ADIZ, Military Bases, Nuclear Sites, Maritime Chokepoints, Financial Centers, Sanctions Regimes), and 1 historical archive (Middle East Strikes, Oct 2024). The 8 chokepoints cover Hormuz, Malacca, Bab el-Mandeb, Suez, Bosporus, Danish Straits, Panama, and Cape of Good Hope using IMF PortWatch and US EIA data.',
   },

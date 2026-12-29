@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import { VIDEO_CATALOGUE } from '../src/data/videoCatalogue.js';
 import {
   HARD_SUPABASE_TIMEOUT_MS,
   fetchWithTimeout,
@@ -34,305 +35,96 @@ export interface VideoStreamItem {
   checkedAt?: string;
 }
 
-// 100% Self-Contained Baseline 24/7 Live News & Special Analysts
-const BASELINE_STREAMS: VideoStreamItem[] = [
-  // India 24/7 Live News
-  {
-    id: 'dd_india',
-    title: 'DD India 24/7 Live',
-    channel: 'DD India',
-    channelId: 'UCGDQNvybfDDeGTf4GtigXaw',
-    uploadsPlaylistId: 'UUGDQNvybfDDeGTf4GtigXaw',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['Public Broadcaster', 'National Security', 'India'],
-    youtubeId: '0cK3B6X6q50',
-    externalUrl: 'https://www.youtube.com/@DDIndia',
-    description: 'India public service broadcaster providing authoritative government statements and defense dispatches.',
-    monogram: 'DDI'
-  },
-  {
-    id: 'wion_live',
-    title: 'WION: World Is One News Live',
-    channel: 'WION',
-    channelId: 'UC_gUM8rL-Lzy6Z832PDOzsA',
-    uploadsPlaylistId: 'UU_gUM8rL-Lzy6Z832PDOzsA',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['Indo-Pacific', 'Defense Analysis', 'Global Flashpoints'],
-    youtubeId: 'w_Ma8oQLmSM',
-    externalUrl: 'https://www.youtube.com/@WION',
-    description: 'International English news network focusing on global geopolitics and Indo-Pacific maritime security.',
-    monogram: 'WION'
-  },
-  {
-    id: 'ndtv_live',
-    title: 'NDTV 24x7 Live',
-    channel: 'NDTV 24x7',
-    channelId: 'UCZFMm1mMw0F81Z37aaEzTUA',
-    uploadsPlaylistId: 'UUZFMm1mMw0F81Z37aaEzTUA',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['National Security', 'South Asia', 'Breaking News'],
-    youtubeId: '3mYg1q0j1rU',
-    externalUrl: 'https://www.youtube.com/@ndtv',
-    description: 'Indian English news network delivering live coverage of national security and regional diplomacy.',
-    monogram: 'NDTV'
-  },
-  {
-    id: 'india_today_live',
-    title: 'India Today Live',
-    channel: 'India Today',
-    channelId: 'UCYPvAwZP8pZhSMW8qs7cVCw',
-    uploadsPlaylistId: 'UUYPvAwZP8pZhSMW8qs7cVCw',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['Defense News', 'Border Security', 'India'],
-    youtubeId: 'sKWWqV8mG40',
-    externalUrl: 'https://www.youtube.com/@indiatoday',
-    description: 'Frontline defense reporting, military procurement analysis, and South Asian strategic affairs.',
-    monogram: 'ITD'
-  },
-  {
-    id: 'aaj_tak_live',
-    title: 'Aaj Tak Live',
-    channel: 'Aaj Tak',
-    channelId: 'UCt4t-jeY85JegMlZ-E5UWtA',
-    uploadsPlaylistId: 'UUt4t-jeY85JegMlZ-E5UWtA',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['National Security', 'Hindi News', 'Breaking'],
-    youtubeId: 'Nq2wYlWFucg',
-    externalUrl: 'https://www.youtube.com/@aajtak',
-    description: 'Premier Indian news broadcaster delivering 24/7 breaking national defense and political coverage.',
-    monogram: 'ATK'
-  },
-  {
-    id: 'sansad_tv_live',
-    title: 'Sansad TV Live (Parliament of India)',
-    channel: 'Sansad TV',
-    channelId: 'UCv01OP4p0c1XnB3fG7B1P-w',
-    uploadsPlaylistId: 'UUv01OP4p0c1XnB3fG7B1P-w',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['Parliament of India', 'Lok Sabha', 'Rajya Sabha'],
-    youtubeId: '7T_2K1pX6pE',
-    externalUrl: 'https://www.youtube.com/@SansadTV',
-    description: 'Official broadcast of parliamentary proceedings, defense committee hearings, and legislative affairs.',
-    monogram: 'STV'
-  },
-  {
-    id: 'firstpost_live',
-    title: 'Firstpost Live (Vantage)',
-    channel: 'Firstpost',
-    channelId: 'UCz8QaiQxApLq8sLNcszYyJw',
-    uploadsPlaylistId: 'UUz8QaiQxApLq8sLNcszYyJw',
-    category: '24/7 LIVE NEWS',
-    region: 'India / S. Asia',
-    regionGroup: 'INDIA',
-    countryCode: 'IN',
-    isLive: true,
-    tags: ['Vantage', 'Palki Sharma', 'Geopolitics', 'Global South'],
-    youtubeId: 'H9bS51o1q3g',
-    externalUrl: 'https://www.youtube.com/@Firstpost',
-    description: 'Global geopolitical analysis and strategic affairs from an Indian and Global South perspective.',
-    monogram: 'FP'
-  },
+export type StreamResolutionMode = 'youtube-api' | 'rss-fallback' | 'cached';
 
-  // Global 24/7 Live News
-  {
-    id: 'aljazeera_live',
-    title: 'Al Jazeera English Live',
-    channel: 'Al Jazeera English',
-    channelId: 'UC6ZFN9Tx6xh-skXCuRHCDpQ',
-    uploadsPlaylistId: 'UU6ZFN9Tx6xh-skXCuRHCDpQ',
-    category: '24/7 LIVE NEWS',
-    region: 'Middle East',
-    regionGroup: 'MIDDLE_EAST',
-    countryCode: 'QA',
-    isLive: true,
-    tags: ['Middle East', 'Global News', 'Conflict Coverage'],
-    youtubeId: 'gCNeDWCI0vo',
-    externalUrl: 'https://www.youtube.com/@aljazeeraenglish',
-    description: 'Continuous 24/7 live news coverage with extensive field reporting across the Middle East and Africa.',
-    monogram: 'AJE'
-  },
-  {
-    id: 'dw_live',
-    title: 'Deutsche Welle News Live',
-    channel: 'DW News',
-    channelId: 'UCknLrEdhRCp1HK5ECQ9nkJw',
-    uploadsPlaylistId: 'UUknLrEdhRCp1HK5ECQ9nkJw',
-    category: '24/7 LIVE NEWS',
-    region: 'Europe / UK',
-    regionGroup: 'EUROPE',
-    countryCode: 'DE',
-    isLive: true,
-    tags: ['Europe', 'NATO', 'International Politics'],
-    youtubeId: 'Lu_mU817iF4',
-    externalUrl: 'https://www.youtube.com/@dwnews',
-    description: 'German international broadcaster covering European geopolitics, Ukraine conflict, and NATO affairs.',
-    monogram: 'DWN'
-  },
-  {
-    id: 'france24_live',
-    title: 'France 24 English Live',
-    channel: 'France 24 English',
-    channelId: 'UCQfwfsi5VrQ8yKZ-UWmAEFg',
-    uploadsPlaylistId: 'UUQfwfsi5VrQ8yKZ-UWmAEFg',
-    category: '24/7 LIVE NEWS',
-    region: 'Europe / UK',
-    regionGroup: 'EUROPE',
-    countryCode: 'FR',
-    isLive: true,
-    tags: ['France', 'European Union', 'Africa Diplomacy'],
-    youtubeId: 'h3MuIUNCCzI',
-    externalUrl: 'https://www.youtube.com/@France24_en',
-    description: 'International news television network offering a European perspective on world events.',
-    monogram: 'F24'
-  },
-  {
-    id: 'skynews_live',
-    title: 'Sky News UK Live',
-    channel: 'Sky News',
-    channelId: 'UCoMdktPbSTixAyNGwb-UYkQ',
-    uploadsPlaylistId: 'UUoMdktPbSTixAyNGwb-UYkQ',
-    category: '24/7 LIVE NEWS',
-    region: 'Europe / UK',
-    regionGroup: 'EUROPE',
-    countryCode: 'GB',
-    isLive: true,
-    tags: ['United Kingdom', 'Breaking News', 'Europe'],
-    youtubeId: '9Auq9mYxFEE',
-    externalUrl: 'https://www.youtube.com/@SkyNews',
-    description: '24-hour British television news channel reporting on UK security, European defense, and global politics.',
-    monogram: 'SKY'
-  },
-  {
-    id: 'cna_live',
-    title: 'CNA 24/7 Live (Singapore)',
-    channel: 'CNA',
-    channelId: 'UC83jt4dlz1Gjl58fzQ5KKGg',
-    uploadsPlaylistId: 'UU83jt4dlz1Gjl58fzQ5KKGg',
-    category: '24/7 LIVE NEWS',
-    region: 'East Asia / Indo-Pacific',
-    regionGroup: 'EAST_ASIA',
-    countryCode: 'SG',
-    isLive: true,
-    tags: ['Southeast Asia', 'Indo-Pacific', 'ASEAN'],
-    youtubeId: 'XWq5kBlakcQ',
-    externalUrl: 'https://www.youtube.com/@channelnewsasia',
-    description: 'Comprehensive coverage of Asian geopolitical flashpoints, trade corridors, and ASEAN diplomacy.',
-    monogram: 'CNA'
-  },
-  {
-    id: 'nhk_world_live',
-    title: 'NHK World-Japan Live',
-    channel: 'NHK World-Japan',
-    channelId: 'UCvdHQUPn9pnngnLBN_NqPNA',
-    uploadsPlaylistId: 'UUvdHQUPn9pnngnLBN_NqPNA',
-    category: '24/7 LIVE NEWS',
-    region: 'East Asia / Indo-Pacific',
-    regionGroup: 'EAST_ASIA',
-    countryCode: 'JP',
-    isLive: true,
-    tags: ['Japan', 'East Asia', 'Pacific Security'],
-    youtubeId: 'f0lYkdA-Gtw',
-    externalUrl: 'https://www.youtube.com/@NHKWORLDJAPAN',
-    description: 'International service of Japan public broadcaster reporting on East Asian security and diplomacy.',
-    monogram: 'NHK'
-  },
-  {
-    id: 'euronews_live',
-    title: 'Euronews English Live',
-    channel: 'Euronews',
-    channelId: 'UCSrZ3UV4jH3vfZWVfirpfGA',
-    uploadsPlaylistId: 'UUSrZ3UV4jH3vfZWVfirpfGA',
-    category: '24/7 LIVE NEWS',
-    region: 'Europe / UK',
-    regionGroup: 'EUROPE',
-    countryCode: 'EU',
-    isLive: true,
-    tags: ['European Union', 'NATO', 'Pan-European'],
-    youtubeId: 'pykpO5kQJ98',
-    externalUrl: 'https://www.youtube.com/@euronews',
-    description: 'Pan-European television news network covering EU governance, security policy, and continental affairs.',
-    monogram: 'EUR'
-  },
-  {
-    id: 'nasa_iss_live',
-    title: 'NASA Live: Earth & Space Views',
-    channel: 'NASA',
-    channelId: 'UCLA_DiR1FfKNvjuUpBHmylQ',
-    uploadsPlaylistId: 'UULA_DiR1FfKNvjuUpBHmylQ',
-    category: '24/7 LIVE NEWS',
-    region: 'Global Wire',
-    regionGroup: 'ALL',
-    countryCode: 'GLOBAL',
-    isLive: true,
-    tags: ['NASA', 'Space', 'ISS Views', 'Earth Observation'],
-    youtubeId: '21X5lGlDOfg',
-    externalUrl: 'https://www.youtube.com/@NASA',
-    description: 'Live continuous space exploration telemetry, International Space Station Earth views, and mission launches.',
-    monogram: 'NASA'
-  },
+// Full directory derived from single source of truth (src/data/videoCatalogue.ts)
+const DIRECTORY_STREAMS: VideoStreamItem[] = VIDEO_CATALOGUE.map((item) => ({
+  ...item,
+  // Unchecked directory entries are not claimed live until verified upstream.
+  isLive: false,
+}));
 
-  // Special Analysts Baseline
-  {
-    id: 'perun',
-    title: 'Perun Defense Economics',
-    channel: 'Perun',
-    channelId: 'UCC3ehuUksTyQ7bbjGntmx3Q',
-    uploadsPlaylistId: 'UUC3ehuUksTyQ7bbjGntmx3Q',
-    category: '★ SPECIAL ANALYSTS',
-    region: 'Global Wire',
-    regionGroup: 'ANALYSTS',
-    countryCode: 'AU',
-    isSpecialAnalyst: true,
-    isLive: false,
-    tags: ['Defense Economics', 'Logistics', 'Procurement'],
-    youtubeId: 'Hc2Wx-agDr0',
-    externalUrl: 'https://www.youtube.com/@PerunAU',
-    description: 'Deep-dive defense economics, military logistics, and force-structure procurement modeling.',
-    monogram: 'PRN'
-  },
-  {
-    id: 'caspian_report',
-    title: 'CaspianReport (Shirvan)',
-    channel: 'CaspianReport',
-    channelId: 'UCnZjF-jc2h8I1fKAce1vFog',
-    uploadsPlaylistId: 'UUnZjF-jc2h8I1fKAce1vFog',
-    category: '★ SPECIAL ANALYSTS',
-    region: 'Global Wire',
-    regionGroup: 'ANALYSTS',
-    countryCode: 'GLOBAL',
-    isSpecialAnalyst: true,
-    isLive: false,
-    tags: ['Geopolitics', 'Grand Strategy', 'Maritime Corridors'],
-    youtubeId: 'ckEywpMl82c',
-    externalUrl: 'https://www.youtube.com/@CaspianReport',
-    description: 'Objective historical and geopolitical strategic briefings across Eurasia and global maritime chokepoints.',
-    monogram: 'CAS'
+function isConfirmedLiveItem(s: VideoStreamItem): boolean {
+  return Boolean(
+    s.isLive &&
+      s.youtubeId &&
+      s.youtubeId !== 'videoseries' &&
+      !s.youtubeId.startsWith('UU')
+  );
+}
+
+function summarizeStreams(streams: VideoStreamItem[]) {
+  let monitored = 0;
+  let liveCount = 0;
+  let latestMs = 0;
+  for (const s of streams) {
+    if (s.checkedAt) {
+      monitored++;
+      const t = Date.parse(s.checkedAt);
+      if (Number.isFinite(t) && t > latestMs) latestMs = t;
+    }
+    if (isConfirmedLiveItem(s)) liveCount++;
   }
-];
+  return {
+    totalConfigured: streams.length,
+    monitored,
+    liveCount,
+    standbyCount: Math.max(0, monitored - liveCount),
+    lastCheckedAt: latestMs > 0 ? new Date(latestMs).toISOString() : null,
+  };
+}
+
+/**
+ * Batched YouTube Data API live check (50 video IDs per 1 quota unit, never search.list).
+ * Only called when server-side YOUTUBE_API_KEY is configured and DB check rows are unavailable.
+ */
+async function batchCheckLiveViaYouTubeApi(
+  streams: VideoStreamItem[],
+  apiKey: string
+): Promise<VideoStreamItem[] | null> {
+  const candidates = streams
+    .map((s, idx) => ({ idx, vid: s.youtubeId }))
+    .filter(({ vid }) => Boolean(vid && vid.length === 11 && !vid.startsWith('UU')));
+  if (candidates.length === 0) return null;
+
+  const liveMap = new Map<string, boolean>();
+  const checkedAt = new Date().toISOString();
+  let anyOk = false;
+
+  for (let i = 0; i < candidates.length; i += 50) {
+    const batch = candidates.slice(i, i + 50);
+    const ids = batch.map((b) => b.vid).join(',');
+    const url =
+      `https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails,snippet` +
+      `&id=${encodeURIComponent(ids)}&key=${encodeURIComponent(apiKey)}`;
+    try {
+      const resp = await fetchWithTimeout(url, {}, 3500);
+      if (!resp.ok) continue;
+      const json = await resp.json();
+      if (!Array.isArray(json?.items)) continue;
+      anyOk = true;
+      for (const item of json.items) {
+        const vid = String(item?.id || '');
+        if (!vid) continue;
+        const broadcastContent = item?.snippet?.liveBroadcastContent;
+        const details = item?.liveStreamingDetails;
+        const isLive =
+          broadcastContent === 'live' ||
+          Boolean(details?.actualStartTime && !details?.actualEndTime);
+        liveMap.set(vid, isLive);
+      }
+    } catch {
+      // Bound request latency; partial results are still useful.
+    }
+  }
+
+  if (!anyOk) return null;
+  return streams.map((s) =>
+    liveMap.has(s.youtubeId)
+      ? { ...s, isLive: Boolean(liveMap.get(s.youtubeId)), checkedAt }
+      : s
+  );
+}
 
 function computeETag(payload: unknown): string {
   const content = JSON.stringify(payload);
@@ -354,9 +146,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://fahbbsdgurtwmfjhtxkh.supabase.co';
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+    const youtubeApiKey = (process.env.YOUTUBE_API_KEY || '').trim();
 
-    let streams: VideoStreamItem[] = [...BASELINE_STREAMS];
+    let streams: VideoStreamItem[] = DIRECTORY_STREAMS.map((s) => ({ ...s }));
     let fetchedLive = false;
+    let resolutionMode: StreamResolutionMode = 'cached';
     const forceOutage = process.env.SNAPSHOT_TEST_FORCE_OUTAGE === '1';
 
     if (supabaseKey && !forceOutage) {
@@ -369,7 +163,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           headers.Authorization = `Bearer ${supabaseKey}`;
         }
         const resp = await fetchWithTimeout(
-          `${supabaseUrl}/rest/v1/youtube_streams?order=checked_at.desc&limit=100`,
+          `${supabaseUrl}/rest/v1/youtube_streams?order=checked_at.desc&limit=200`,
           { headers },
           HARD_SUPABASE_TIMEOUT_MS
         );
@@ -382,7 +176,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               if (r.id) dbMap.set(r.id, r);
             });
 
-            streams = BASELINE_STREAMS.map((item) => {
+            streams = DIRECTORY_STREAMS.map((item) => {
               const live = dbMap.get(item.channelId) || dbMap.get(item.id);
               if (!live) return item;
               return {
@@ -394,6 +188,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               };
             });
             fetchedLive = true;
+            resolutionMode = youtubeApiKey ? 'youtube-api' : 'rss-fallback';
           }
         }
       } catch (dbErr) {
@@ -406,25 +201,42 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (!fetchedLive && supabaseKey) {
       const snap = await readSnapshotWithFallback(supabaseUrl, supabaseKey, 'streams');
-      if (snap && Array.isArray(snap.payload.streams)) {
+      if (snap && Array.isArray(snap.payload.streams) && snap.payload.streams.length > 0) {
         responseSource = snap.source;
         snapshotMeta = snap.snapshot;
         streams = snap.payload.streams;
+        resolutionMode = 'cached';
       }
     }
 
+    if (!fetchedLive && youtubeApiKey && !forceOutage) {
+      const ytChecked = await batchCheckLiveViaYouTubeApi(streams, youtubeApiKey);
+      if (ytChecked) {
+        streams = ytChecked;
+        fetchedLive = true;
+        responseSource = 'live';
+        resolutionMode = 'youtube-api';
+      }
+    }
+
+    if (!fetchedLive && responseSource === 'static-sample') {
+      resolutionMode = 'rss-fallback';
+    }
+
+    const summary = {
+      ...summarizeStreams(streams),
+      totalConfigured: Math.max(DIRECTORY_STREAMS.length, streams.length),
+    };
     const newestItemAt = fetchedLive ? findNewestItemAt(streams) : (snapshotMeta?.newestItemAt ?? null);
     const stale = fetchedLive ? isLiveDataStale(newestItemAt) : false;
 
-    const etag = computeETag(
-      streams.map((s) => ({
-        id: s.id,
-        ch: s.channelId,
-        live: s.isLive,
-        yt: s.youtubeId,
-        src: responseSource,
-      }))
-    );
+    const etag = computeETag({
+      total: summary.totalConfigured,
+      monitored: summary.monitored,
+      live: summary.liveCount,
+      src: responseSource,
+      ids: streams.filter((s) => s.isLive).map((s) => `${s.id}:${s.youtubeId}`),
+    });
 
     res.setHeader('ETag', etag);
 
@@ -440,8 +252,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       dataSource: fetchedLive ? 'supabase' : responseSource === 'static-sample' ? 'fallback' : responseSource,
       isFallback: responseSource === 'static-sample',
       stale,
+      resolutionMode,
       ...(snapshotMeta ? { snapshot: snapshotMeta } : {}),
       count: streams.length,
+      totalConfigured: summary.totalConfigured,
+      monitored: summary.monitored,
+      liveCount: summary.liveCount,
+      standbyCount: summary.standbyCount,
+      lastCheckedAt: summary.lastCheckedAt,
       timestamp: new Date().toISOString(),
       streams
     };
@@ -465,6 +283,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error('[API/streams] Handler caught error:', err);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-ManVis-Degraded', '1');
+    const summary = summarizeStreams(DIRECTORY_STREAMS);
     return res.status(503).json({
       status: 'degraded',
       success: false,
@@ -472,10 +291,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       dataSource: 'fallback',
       isFallback: true,
       stale: false,
+      resolutionMode: 'cached' as StreamResolutionMode,
       error: err?.message || 'Serverless function fallback',
-      count: BASELINE_STREAMS.length,
+      count: DIRECTORY_STREAMS.length,
+      totalConfigured: summary.totalConfigured,
+      monitored: summary.monitored,
+      liveCount: summary.liveCount,
+      standbyCount: summary.standbyCount,
+      lastCheckedAt: summary.lastCheckedAt,
       timestamp: new Date().toISOString(),
-      streams: BASELINE_STREAMS
+      streams: DIRECTORY_STREAMS
     });
   }
 }

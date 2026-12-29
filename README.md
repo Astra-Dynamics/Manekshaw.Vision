@@ -6,7 +6,7 @@
 [![Ask DeepWiki](https://img.shields.io/badge/Ask%20DeepWiki-Manekshaw.Vision-007ec6?style=flat&logo=gitbook&logoColor=white)](https://deepwiki.com/Astra-Dynamics/Manekshaw.Vision)
 [![Architecture diagram](https://img.shields.io/badge/GitDiagram-Architecture-7c3aed?style=flat&logo=mermaid&logoColor=white)](https://gitdiagram.com/astra-dynamics/manekshaw.vision?utm_source=readme&utm_medium=badge)
 
-**Manekshaw.Vision (ManVis) v2.0** is an independent, open-source geopolitical monitoring and situational awareness platform. It brings together a MapLibre GL map, 11 validated map layers, 129 curated OSINT news sources, maritime chokepoint telemetry, moderated community Forums, geofence Alert Zones, and an AI assistant inside one browser interface.
+**Manekshaw.Vision (ManVis) v2.0** is an independent, open-source geopolitical monitoring and situational awareness platform. It brings together a MapLibre GL map, 11 validated map layers, 129 curated OSINT news sources, maritime chokepoint data, moderated community Forums, geofence Alert Zones, and an AI assistant inside one browser interface.
 
 Dedicated to **Field Marshal Sam Hormusji Framji Jamshedji Manekshaw, MC (1914–2008)**, Chief of the Army Staff during the 1971 Liberation War and India's first Field Marshal.
 

@@ -41,8 +41,18 @@ interface StreamDiagItem {
   isLive: boolean;
   region: string;
   category: string;
+  checkedAt?: string;
   lastChecked?: string;
   externalUrl?: string;
+}
+
+interface StreamSummaryMeta {
+  totalConfigured: number;
+  monitored: number;
+  liveCount: number;
+  standbyCount: number;
+  lastCheckedAt: string | null;
+  resolutionMode: string;
 }
 
 export const StatusDiag: React.FC<StatusDiagProps> = ({
@@ -51,11 +61,12 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
   theme = 'dark'
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
-  const [feedStatus, setFeedStatus] = useState<'healthy' | 'degraded' | 'syncing'>('syncing');
+  const [feedStatus, setFeedStatus] = useState<'healthy' | 'cached' | 'degraded' | 'syncing'>('syncing');
   const [lastSyncTime, setLastSyncTime] = useState<string>('Checking...');
   const [itemCount, setItemCount] = useState<number>(0);
   const [clusterCount, setClusterCount] = useState<number>(0);
   const [streams, setStreams] = useState<StreamDiagItem[]>([]);
+  const [streamMeta, setStreamMeta] = useState<StreamSummaryMeta | null>(null);
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
   const [layerStates, setLayerStates] = useState<Record<string, LayerRuntimeState>>({});
   const [ingestHealth, setIngestHealth] = useState<{
@@ -84,11 +95,18 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
       if (feedRes.ok) {
         const feedData = await feedRes.json();
         if (feedData.success) {
-          const isFallback = Boolean(feedData.isFallback || feedData.dataSource === 'fallback');
-          setItemCount(isFallback ? 0 : (feedData.dispatches?.length || 0));
-          setClusterCount(isFallback ? 0 : (feedData.clusters?.length || 0));
+          const articles = Array.isArray(feedData.articles)
+            ? feedData.articles
+            : Array.isArray(feedData.dispatches)
+              ? feedData.dispatches
+              : [];
+          const clusters = Array.isArray(feedData.clusters) ? feedData.clusters : [];
+          const isStaticFallback = Boolean(feedData.isFallback || feedData.dataSource === 'fallback' || feedData.mode === 'degraded');
+          const isCachedSnapshot = !isStaticFallback && (feedData.mode === 'cached' || feedData.source === 'snapshot' || feedData.source === 'previous-snapshot');
+          setItemCount(articles.length);
+          setClusterCount(clusters.length);
           setLastSyncTime(new Date().toLocaleTimeString());
-          setFeedStatus(isFallback ? 'degraded' : 'healthy');
+          setFeedStatus(isStaticFallback ? 'degraded' : isCachedSnapshot ? 'cached' : 'healthy');
         }
       } else {
         setFeedStatus('degraded');
@@ -100,6 +118,14 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
         const streamData = await streamsRes.json();
         if (streamData.success && Array.isArray(streamData.streams)) {
           setStreams(streamData.streams);
+          setStreamMeta({
+            totalConfigured: Number(streamData.totalConfigured ?? streamData.streams.length),
+            monitored: Number(streamData.monitored ?? streamData.streams.filter((s: any) => Boolean(s.checkedAt)).length),
+            liveCount: Number(streamData.liveCount ?? streamData.streams.filter((s: any) => s.isLive).length),
+            standbyCount: Number(streamData.standbyCount ?? 0),
+            lastCheckedAt: typeof streamData.lastCheckedAt === 'string' ? streamData.lastCheckedAt : null,
+            resolutionMode: typeof streamData.resolutionMode === 'string' ? streamData.resolutionMode : 'cached',
+          });
         }
       }
 
@@ -198,17 +224,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
       setLayerStates(computed);
     } catch (e) {
       console.warn('[StatusDiag] Diagnostics fetch notice:', e);
-      // Fallback baseline for local or disconnected mode
-      setFeedStatus('healthy');
-      setStreams([
-        { id: 'aljazeera_live', name: 'Al Jazeera English Live', channelId: 'UC6ZFN9Tx6xh-skXCuRHCDpQ', videoId: 'gCNeDWCI0vo', isLive: true, region: 'Middle East', category: 'News' },
-        { id: 'dw_live', name: 'Deutsche Welle News Live', channelId: 'UCknLrEdhRCp1HK5ECQ9nkJw', videoId: 'Lu_mU817iF4', isLive: true, region: 'Europe', category: 'News' },
-        { id: 'france24_live', name: 'France 24 English Live', channelId: 'UCQfwfsi5VrQ8yKZ-UWmAEFg', videoId: 'h3MuIUNCCzI', isLive: true, region: 'Europe', category: 'News' },
-        { id: 'skynews_live', name: 'Sky News UK Live', channelId: 'UCoMdktPbSTixAyNGwb-UYkQ', videoId: '9Auq9mYxFEE', isLive: true, region: 'Europe', category: 'News' },
-        { id: 'wion_live', name: 'WION Global South Live', channelId: 'UC_gUM8rL-Lzy6Z832PDOzsA', videoId: 'w_Ma8oQLmSM', isLive: true, region: 'South Asia', category: 'Geopolitics' },
-        { id: 'cna_live', name: 'CNA Singapore Indo-Pacific Live', channelId: 'UC83jt4dlz1Gjl58fzQ5KKGg', videoId: 'XWq5kBlakcQ', isLive: true, region: 'Indo-Pacific', category: 'Economy' },
-        { id: 'nasa_live', name: 'NASA ISS Live Spacefeed', channelId: 'UCLA_DiR1FfKNvjuUpBHmylQ', videoId: '21X5lGlDOfg', isLive: true, region: 'Global', category: 'Surveillance' }
-      ]);
+      setFeedStatus('degraded');
     } finally {
       setLoading(false);
     }
@@ -227,7 +243,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
 
   return (
     <div className={`min-h-screen w-full font-mono text-xs select-text ${isDark ? 'bg-[#06090e] text-slate-200' : 'bg-slate-50 text-slate-800'}`}>
-      {/* Top Telemetry Header */}
+      {/* Top Status Header */}
       <header className={`sticky top-0 z-50 px-6 py-3 border-b flex items-center justify-between backdrop-blur-md ${isDark ? 'bg-[#090d16]/90 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
         <div className="flex items-center gap-4">
           <button
@@ -243,9 +259,9 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
           </button>
           <div className="flex items-center gap-2">
             <Radio size={16} className="text-sky-400 animate-pulse" />
-            <span className="font-bold tracking-wider text-sm">MANVIS OSINT ENGINE // STATUS & TELEMETRY</span>
+            <span className="font-bold tracking-wider text-sm">MANEKSHAW.VISION // DATA STATUS</span>
             <span className="text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30">
-              STAGE 3 VERIFIED
+              OPEN-SOURCE STATUS
             </span>
           </div>
         </div>
@@ -282,11 +298,15 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
             <div className="flex items-baseline gap-2">
               {feedStatus === 'healthy' ? (
                 <span className="text-xl font-bold text-emerald-400 flex items-center gap-1.5">
-                  <CheckCircle2 size={16} /> OPERATIONAL
+                  <CheckCircle2 size={16} /> LIVE
+                </span>
+              ) : feedStatus === 'cached' ? (
+                <span className="text-xl font-bold text-sky-400 flex items-center gap-1.5">
+                  <Database size={16} /> CACHED
                 </span>
               ) : feedStatus === 'degraded' ? (
                 <span className="text-xl font-bold text-amber-400 flex items-center gap-1.5">
-                  <AlertTriangle size={16} /> FALLBACK / DB EMPTY
+                  <AlertTriangle size={16} /> DEGRADED
                 </span>
               ) : (
                 <span className="text-xl font-bold text-sky-400 flex items-center gap-1.5">
@@ -296,7 +316,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
             </div>
             <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
               <span>Cron Cadence:</span>
-              <span className="font-semibold text-slate-300">Every 15 min</span>
+              <span className="font-semibold text-slate-300">Every 30 min</span>
             </div>
           </div>
 
@@ -323,12 +343,14 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
               <Database size={16} className="text-amber-400" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-amber-400">~2.4 MB</span>
-              <span className="text-[11px] text-slate-400">/ 500 MB (0.48%)</span>
+              <span className="text-2xl font-bold text-amber-400">
+                {snapshotSummary ? `${(snapshotSummary.totalSizeBytes / (1024 * 1024)).toFixed(2)} MB` : 'Checking...'}
+              </span>
+              <span className="text-[11px] text-slate-400">offline snapshots</span>
             </div>
             <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
-              <span>Rolling Prune Window:</span>
-              <span className="font-semibold text-slate-300">30 Days (for 30D Filter)</span>
+              <span>Snapshot Keys:</span>
+              <span className="font-semibold text-slate-300">{snapshotSummary ? snapshotSummary.snapshots.length : '—'} active (30d prune)</span>
             </div>
           </div>
 
@@ -340,13 +362,17 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold text-emerald-400">
-                {streams.filter(s => s.isLive || s.videoId).length} / {streams.length || 7}
+                {streamMeta ? streamMeta.liveCount : streams.filter(s => s.isLive).length} live
               </span>
-              <span className="text-[11px] text-slate-400">online</span>
+              <span className="text-[11px] text-slate-400">
+                / {streamMeta ? streamMeta.totalConfigured : streams.length} in directory
+              </span>
             </div>
             <div className="mt-2 text-[11px] text-slate-400 flex justify-between">
-              <span>Player Error 153:</span>
-              <span className="font-semibold text-emerald-400">0 (Strict Origin Fixed)</span>
+              <span>Monitored:</span>
+              <span className="font-semibold text-slate-300">
+                {streamMeta ? `${streamMeta.monitored} checked · ${streamMeta.resolutionMode}` : 'Checking...'}
+              </span>
             </div>
           </div>
         </div>
@@ -367,45 +393,45 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
             {/* Groq Primary */}
             <div className={`p-3 rounded border ${isDark ? 'bg-[#0e1422] border-slate-800/80' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-slate-200">Groq LLM (Llama-3.3-70b)</span>
+                <span className="font-bold text-slate-200">Groq LLM (Dynamic Discovery)</span>
                 <span className="text-emerald-400 text-[10px] font-bold">PRIMARY</span>
               </div>
-              <p className="text-[11px] text-slate-400 mb-2">Classification, geopolitical entity extraction & cluster synthesis.</p>
+              <p className="text-[11px] text-slate-400 mb-2">Classification, entity extraction & cluster synthesis.</p>
               <div className="space-y-1 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Daily Ingestion Runs:</span>
-                  <span className="font-semibold text-slate-300">96 calls / day</span>
+                  <span className="text-slate-400">Scheduled Runs:</span>
+                  <span className="font-semibold text-slate-300">48 runs / day (*/30)</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Daily Rate Limit:</span>
-                  <span className="font-semibold text-emerald-400">14,400 req/day (0.66% used)</span>
+                  <span className="text-slate-400">Model Selection:</span>
+                  <span className="font-semibold text-emerald-400">Auto-discovered</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Free Tier Ceiling:</span>
-                  <span className="font-semibold text-slate-300">50% limit = 7,200 req</span>
+                  <span className="text-slate-400">Env Override:</span>
+                  <span className="font-semibold text-slate-300">GROQ_MODEL</span>
                 </div>
               </div>
             </div>
 
-            {/* Gemini 1.5 Failover */}
+            {/* Gemini Flash Failover */}
             <div className={`p-3 rounded border ${isDark ? 'bg-[#0e1422] border-slate-800/80' : 'bg-slate-50 border-slate-200'}`}>
               <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-slate-200">Gemini 1.5 Flash</span>
+                <span className="font-bold text-slate-200">Gemini Flash (Failover)</span>
                 <span className="text-sky-400 text-[10px] font-bold">FAILOVER</span>
               </div>
-              <p className="text-[11px] text-slate-400 mb-2">Automated failover if Groq encounters rate limit or downtime.</p>
+              <p className="text-[11px] text-slate-400 mb-2">Automated failover if Groq encounters rate limits or downtime.</p>
               <div className="space-y-1 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Failover Triggers:</span>
-                  <span className="font-semibold text-slate-300">0 today (Groq stable)</span>
+                  <span className="text-slate-400">Preferred Models:</span>
+                  <span className="font-semibold text-slate-300">gemini-3.5-flash-lite / 2.5</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Daily Free Quota:</span>
-                  <span className="font-semibold text-emerald-400">1,500 req/day (0.0% used)</span>
+                  <span className="text-slate-400">Offline Fallback:</span>
+                  <span className="font-semibold text-emerald-400">Deterministic indexing</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Free Tier Ceiling:</span>
-                  <span className="font-semibold text-slate-300">50% limit = 750 req</span>
+                  <span className="text-slate-400">Env Override:</span>
+                  <span className="font-semibold text-slate-300">GEMINI_MODEL</span>
                 </div>
               </div>
             </div>
@@ -416,15 +442,15 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
                 <span className="font-bold text-slate-200">GitHub Actions & Edge</span>
                 <span className="text-emerald-400 text-[10px] font-bold">AUTOMATION</span>
               </div>
-              <p className="text-[11px] text-slate-400 mb-2">Headless ingestion workflow & Vercel edge caching.</p>
+              <p className="text-[11px] text-slate-400 mb-2">Scheduled ingestion workflow & Vercel edge caching.</p>
               <div className="space-y-1 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Run Duration:</span>
-                  <span className="font-semibold text-slate-300">~22s per cycle</span>
+                  <span className="text-slate-400">Typical Run Duration:</span>
+                  <span className="font-semibold text-slate-300">~4–5 min per cycle</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Public Repo Minutes:</span>
-                  <span className="font-semibold text-emerald-400">UNLIMITED (0 min quota used)</span>
+                  <span className="text-slate-400">Trigger Source:</span>
+                  <span className="font-semibold text-emerald-400">CF Worker Cron (*/30)</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Edge SWR Cache:</span>
@@ -435,15 +461,17 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
           </div>
         </section>
 
-        {/* YouTube Tactical Streams Status Table */}
+        {/* Video Channel Directory & Live Status Table */}
         <section className={`p-5 rounded-lg border ${isDark ? 'bg-[#0b101b] border-slate-800' : 'bg-white border-slate-200'}`}>
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Video size={18} className="text-rose-400" />
-              <h2 className="text-sm font-bold tracking-wide uppercase">YouTube Live Broadcast Catalogue & Fallback Matrix</h2>
+              <h2 className="text-sm font-bold tracking-wide uppercase">
+                Video Channel Directory &amp; Live Status ({streamMeta ? `${streamMeta.liveCount} live · ${streamMeta.monitored} monitored · ${streamMeta.totalConfigured} channels` : `${streams.length} channels`})
+              </h2>
             </div>
             <span className="text-[11px] text-slate-400">
-              Clean Origin &middot; No Deprecated /live_stream URLs &middot; Zero CORS Proxies
+              {streamMeta?.lastCheckedAt ? `Last checked: ${streamMeta.lastCheckedAt.slice(0, 16).replace('T', ' ')} UTC` : 'Clean Origin · Direct Embeds'}
             </span>
           </div>
 
@@ -464,6 +492,7 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
                   const channelTitle = s.title || s.name || s.channel || s.id;
                   const activeId = s.youtubeId || s.videoId || `UU${s.channelId.substring(2)}`;
                   const isLiveStream = Boolean(s.isLive && activeId !== 'videoseries' && !activeId.startsWith('UU'));
+                  const isChecked = Boolean(s.checkedAt || s.lastChecked);
                   const watchUrl = isLiveStream ? `https://www.youtube.com/watch?v=${activeId}` : s.externalUrl || `https://www.youtube.com/channel/${s.channelId}`;
                   return (
                     <tr key={s.id} className={isDark ? 'hover:bg-slate-900/40' : 'hover:bg-slate-50'}>
@@ -483,12 +512,17 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
                         {isLiveStream ? (
                           <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                            LIVE BROADCAST
+                            LIVE
                           </span>
-                        ) : (
+                        ) : isChecked ? (
                           <span className="inline-flex items-center gap-1 text-amber-400 font-semibold">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                            PLAYLIST EMBED
+                            STANDBY
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-slate-400 font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+                            DIRECTORY
                           </span>
                         )}
                       </td>
@@ -559,12 +593,12 @@ export const StatusDiag: React.FC<StatusDiagProps> = ({
                       <td className="py-2 px-2 font-mono text-[10px] text-slate-400">{entry.kind}</td>
                       <td className="py-2 px-2">
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${badgeCls}`}>
-                          {rt.status === 'FRESH' ? 'LIVE' : rt.status === 'STATIC' ? 'STATIC REFERENCE' : rt.status}
+                          {rt.status === 'FRESH' ? 'LIVE' : rt.status === 'STATIC' ? 'REFERENCE' : rt.status === 'UNAVAILABLE' ? 'OFFLINE' : rt.status}
                         </span>
                       </td>
                       <td className="py-2 px-2 font-mono text-[11px] tabular-nums">
                         {entry.asOfDate
-                          ? `${entry.asOfBasis === 'file-edit' ? 'edited' : 'as of'} ${entry.asOfDate}`
+                          ? `${entry.asOfBasis === 'file-edit' ? 'compiled' : 'as of'} ${entry.asOfDate}`
                           : formatAgeLabel(rt.ageMinutes)}
                       </td>
                       <td className="py-2 px-2">
