@@ -31,5 +31,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SNAPSHOT_BASE_URL: https://manvis.tech
+          SNAPSHOT_BASE_URL: https://www.manvis.tech
         run: npx tsx scripts/snapshot-feeds.ts

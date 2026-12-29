@@ -5,6 +5,8 @@ import {
 } from '../api/_snapshots.js';
 
 const MAX_AGE_MINUTES = 45;
+const EXTERNAL_SENSOR_KEYS = new Set(['earthquakes', 'eonet', 'weather']);
+const MAX_EXTERNAL_SENSOR_AGE_MINUTES = 24 * 60; // 24h tolerance for upstream NOAA/USGS/NASA outages
 
 interface TargetSpec {
   key: string;
@@ -139,8 +141,16 @@ async function main() {
       `  - ${target.key}: age=${c.ageMinutes}m, items=${c.itemCount}, bytes=${c.sizeBytes}, newestItemAt=${c.newestItemAt || 'n/a'}, lastWrite=${c.lastWriteResult || 'n/a'}`
     );
 
-    if (c.ageMinutes > MAX_AGE_MINUTES) {
-      failures.push(`${target.key}: age ${c.ageMinutes}m > ${MAX_AGE_MINUTES}m`);
+    const maxAge = EXTERNAL_SENSOR_KEYS.has(target.key)
+      ? MAX_EXTERNAL_SENSOR_AGE_MINUTES
+      : MAX_AGE_MINUTES;
+
+    if (c.ageMinutes > maxAge) {
+      failures.push(`${target.key}: age ${c.ageMinutes}m > ${maxAge}m`);
+    } else if (EXTERNAL_SENSOR_KEYS.has(target.key) && c.ageMinutes > MAX_AGE_MINUTES) {
+      console.warn(
+        `::warning::[snapshot-feeds] ${target.key} upstream degraded: serving snapshot age=${c.ageMinutes}m (<= ${maxAge}m)`
+      );
     }
   }
 
