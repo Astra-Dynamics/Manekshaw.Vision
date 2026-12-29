@@ -6,6 +6,7 @@ Manekshaw.Vision is an open-source, non-commercial situational awareness and def
 
 If you discover a security vulnerability or privilege misconfiguration, please disclose it responsibly:
 
+- **Email**: [security@manvis.tech](mailto:security@manvis.tech)
 - **Private Security Advisory**: [Open a Private Advisory](https://github.com/Astra-Dynamics/Manekshaw.Vision/security/advisories/new)
 - **Supported Versions**: The latest commit on the `main` branch.
 

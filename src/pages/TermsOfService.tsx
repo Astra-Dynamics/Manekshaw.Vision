@@ -156,7 +156,9 @@ export const TermsOfService: React.FC<TermsOfServiceProps> = ({
             <div className="p-3.5 rounded bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300 space-y-1">
               <div><strong>Entity:</strong> Astra Dynamics</div>
               <div><strong>Project:</strong> Manekshaw.Vision (<a href="https://manvis.tech" className="text-sky-400 hover:underline">manvis.tech</a>)</div>
-              <div><strong>Inquiries:</strong> <a href="https://github.com/Astra-Dynamics/Manekshaw.Vision/issues" target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">GitHub Repository Issues</a></div>
+              <div><strong>Legal, Compliance & Support:</strong> <a href="mailto:support@manvis.tech" className="text-sky-400 hover:underline">support@manvis.tech</a></div>
+              <div><strong>Privacy Requests:</strong> <a href="mailto:privacy@manvis.tech" className="text-sky-400 hover:underline">privacy@manvis.tech</a></div>
+              <div><strong>Public Bugs & Features:</strong> <a href="https://github.com/Astra-Dynamics/Manekshaw.Vision/issues" target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">GitHub Issues</a></div>
             </div>
           </section>
         </div>
