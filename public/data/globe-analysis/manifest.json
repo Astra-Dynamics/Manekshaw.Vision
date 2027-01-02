@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2027-01-01T12:53:56.438Z",
+  "generatedAt": "2027-01-02T11:33:01.780Z",
   "datasets": {
     "airbases": {
       "source": "Wikidata Military Airbases (wd:Q695850)",
       "sourceUrl": "https://query.wikidata.org/",
       "licence": "CC0 1.0 Universal (Public Domain)",
-      "asOfDate": "2027-01-01",
-      "recordCount": 1114,
+      "asOfDate": "2027-01-02",
+      "recordCount": 1081,
       "status": "ok"
     },
     "ports": {
       "source": "Wikidata Seaports (NGA WPI returned 503)",
       "sourceUrl": "https://query.wikidata.org/",
       "licence": "CC0 1.0 Universal (Public Domain)",
-      "asOfDate": "2027-01-01",
-      "recordCount": 1143,
+      "asOfDate": "2027-01-02",
+      "recordCount": 1166,
       "status": "ok"
     },
     "cables": {
       "source": "OpenStreetMap Submarine Cables (Overpass API)",
       "sourceUrl": "https://www.openstreetmap.org/",
       "licence": "ODbL (OpenStreetMap Contributors) — Coverage incomplete",
-      "asOfDate": "2027-01-01",
+      "asOfDate": "2027-01-02",
       "recordCount": 200,
       "status": "ok"
     },
